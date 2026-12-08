@@ -1,0 +1,239 @@
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AuthError } from '@core/auth/auth-error';
+import { AuthService } from '@core/auth/auth.service';
+import type { User } from '@data/models/user.model';
+import { LoginPage } from './login.page';
+
+const authFake = { login: vi.fn(), loginWithGoogle: vi.fn(), resetPassword: vi.fn() };
+
+function profileWithRole(role: User['role']): User {
+  return { id: 'user-1', role, status: 'active' } as User;
+}
+
+function setValue(element: HTMLInputElement, value: string): void {
+  element.value = value;
+  element.dispatchEvent(new Event('input'));
+}
+
+describe('LoginPage', () => {
+  let page: HTMLElement;
+  let navigateSpy: ReturnType<typeof vi.spyOn>;
+
+  async function openLogin(url = '/auth/login'): Promise<void> {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url, LoginPage);
+    page = harness.routeNativeElement as HTMLElement;
+    navigateSpy = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    harness.detectChanges();
+  }
+
+  const emailInput = () => page.querySelector<HTMLInputElement>('input[type="email"]') as HTMLInputElement;
+  const passwordInput = () => page.querySelector<HTMLInputElement>('input[type="password"]') as HTMLInputElement;
+  const buttonWithText = (text: string) =>
+    Array.from(page.querySelectorAll('button')).find((button) => button.textContent?.includes(text)) as HTMLButtonElement;
+
+  async function settle(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    TestBed.tick();
+  }
+
+  async function click(button: HTMLButtonElement): Promise<void> {
+    button.click();
+    await settle();
+  }
+
+  async function submitWith(email: string, password: string): Promise<void> {
+    setValue(emailInput(), email);
+    setValue(passwordInput(), password);
+    await click(buttonWithText('Log in'));
+  }
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([{ path: 'auth/login', component: LoginPage }]), { provide: AuthService, useValue: authFake }],
+    });
+  });
+
+  it('shows the email and password fields, the Google button and a link to register', async () => {
+    await openLogin();
+
+    expect(emailInput()).toBeTruthy();
+    expect(passwordInput()).toBeTruthy();
+    expect(buttonWithText('Continue with Google')).toBeTruthy();
+    expect(page.querySelector('a[href="/auth/register"]')).toBeTruthy();
+  });
+
+  describe('validation: nothing is sent when the input is wrong', () => {
+    it('empty form', async () => {
+      await openLogin();
+
+      await click(buttonWithText('Log in'));
+
+      expect(authFake.login).not.toHaveBeenCalled();
+      expect(page.textContent).toContain('This field is required.');
+    });
+
+    it('bad email', async () => {
+      await openLogin();
+
+      await submitWith('not-an-email', 'secret123');
+
+      expect(authFake.login).not.toHaveBeenCalled();
+      expect(page.textContent).toContain('Enter a valid email address.');
+    });
+
+    it('password shorter than 8 characters', async () => {
+      await openLogin();
+
+      await submitWith('lina@example.com', 'short');
+
+      expect(authFake.login).not.toHaveBeenCalled();
+      expect(page.textContent).toContain('Enter at least 8 characters.');
+    });
+  });
+
+  describe('successful login', () => {
+    it('goes to the returnUrl', async () => {
+      authFake.login.mockResolvedValue(profileWithRole('customer'));
+      await openLogin('/auth/login?returnUrl=/events');
+
+      await submitWith('lina@example.com', 'secret123');
+
+      expect(authFake.login).toHaveBeenCalledWith('lina@example.com', 'secret123');
+      expect(navigateSpy).toHaveBeenCalledWith('/events');
+    });
+
+    it.each([
+      ['customer', '/'],
+      ['company', '/seller'],
+      ['provider', '/seller'],
+      ['admin', '/admin'],
+    ] as const)('sends a %s to %s when there is no returnUrl', async (role, expectedUrl) => {
+      authFake.login.mockResolvedValue(profileWithRole(role));
+      await openLogin();
+
+      await submitWith('lina@example.com', 'secret123');
+
+      expect(navigateSpy).toHaveBeenCalledWith(expectedUrl);
+    });
+
+    it('ignores a returnUrl that points to another website', async () => {
+      authFake.login.mockResolvedValue(profileWithRole('customer'));
+      await openLogin('/auth/login?returnUrl=https://evil.com');
+
+      await submitWith('lina@example.com', 'secret123');
+
+      expect(navigateSpy).toHaveBeenCalledWith('/');
+    });
+  });
+
+  describe('failed login', () => {
+    it('shows one generic message and stays on the page', async () => {
+      authFake.login.mockRejectedValue(new AuthError('wrong-credentials'));
+      await openLogin();
+
+      await submitWith('lina@example.com', 'secret123');
+
+      expect(page.querySelector('[role="alert"]')?.textContent).toContain('Wrong email or password.');
+      expect(navigateSpy).not.toHaveBeenCalled();
+      expect(buttonWithText('Log in').disabled).toBe(false);
+    });
+
+    it('tells a pending company that an admin has to approve it first', async () => {
+      authFake.login.mockRejectedValue(new AuthError('pending-approval'));
+      await openLogin();
+
+      await submitWith('owner@royal.com', 'secret123');
+
+      expect(page.querySelector('[role="alert"]')?.textContent).toContain('An admin has to approve your company first');
+    });
+
+    it('shows a friendly message (not a raw error) for an unexpected failure', async () => {
+      authFake.login.mockRejectedValue({ code: 'auth/some-new-code' });
+      await openLogin();
+
+      await submitWith('lina@example.com', 'secret123');
+
+      const message = page.querySelector('[role="alert"]')?.textContent ?? '';
+      expect(message).toContain('Something went wrong');
+      expect(message).not.toContain('auth/');
+    });
+
+    it('shows a network message when the connection fails', async () => {
+      authFake.login.mockRejectedValue(new AuthError('network'));
+      await openLogin();
+
+      await submitWith('lina@example.com', 'secret123');
+
+      expect(page.querySelector('[role="alert"]')?.textContent).toContain('internet connection');
+    });
+  });
+
+  it('disables the buttons while a request is running', async () => {
+    let finishLogin: (user: User) => void = () => undefined;
+    authFake.login.mockReturnValue(new Promise<User>((resolve) => (finishLogin = resolve)));
+    await openLogin();
+
+    await submitWith('lina@example.com', 'secret123');
+
+    expect(buttonWithText('Please wait').disabled).toBe(true);
+    expect(buttonWithText('Continue with Google').disabled).toBe(true);
+
+    finishLogin(profileWithRole('customer'));
+    await settle();
+    expect(buttonWithText('Log in').disabled).toBe(false);
+  });
+
+  describe('Google', () => {
+    it('logs in with Google and goes to the role home', async () => {
+      authFake.loginWithGoogle.mockResolvedValue(profileWithRole('customer'));
+      await openLogin();
+
+      await click(buttonWithText('Continue with Google'));
+
+      expect(authFake.loginWithGoogle).toHaveBeenCalled();
+      expect(navigateSpy).toHaveBeenCalledWith('/');
+    });
+
+    it('shows no error when the person simply closes the Google window', async () => {
+      authFake.loginWithGoogle.mockRejectedValue(new AuthError('cancelled'));
+      await openLogin();
+
+      await click(buttonWithText('Continue with Google'));
+
+      expect(page.querySelector('[role="alert"]')).toBeNull();
+    });
+  });
+
+  describe('forgot password', () => {
+    it('asks for the email first and sends nothing when it is missing', async () => {
+      await openLogin();
+
+      await click(buttonWithText('Forgot password?'));
+
+      expect(authFake.resetPassword).not.toHaveBeenCalled();
+      expect(page.querySelector('[role="alert"]')?.textContent).toContain('Type your email above first');
+    });
+
+    it('sends the reset email and answers the same way for every address', async () => {
+      authFake.resetPassword.mockResolvedValue(undefined);
+      await openLogin();
+      setValue(emailInput(), 'lina@example.com');
+
+      await click(buttonWithText('Forgot password?'));
+
+      expect(authFake.resetPassword).toHaveBeenCalledWith('lina@example.com');
+      expect(page.querySelector('[role="status"]')?.textContent).toContain('If an account exists');
+    });
+  });
+
+  it('explains "waiting for approval" when a guard sent the person here', async () => {
+    await openLogin('/auth/login?reason=pending-approval');
+
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('An admin has to approve your company first');
+  });
+});
