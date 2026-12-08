@@ -12,6 +12,8 @@
     "userId": "ref:users",
     "companyId": "ref:companies",
     "eventId?": "ref:events",
+    "contactEmail?": "email // where the order emails go (set at checkout)",
+    "notes?": "string // note of the customer for the seller (set at checkout)",
     "items": [
       {
         "productId": "ref:products",
