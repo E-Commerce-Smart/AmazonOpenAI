@@ -1,19 +1,151 @@
-// Page #36   |   Owner: Alaa   |   URL: /auth/login
-// Email/password, Google, fingerprint (WebAuthn), optional face login.
-// Data used: users
-// YOUR PROMPT: run  npm run task -- 36  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
-// TODO: replace the placeholder below with the real page.
-import { Component } from '@angular/core';
+// Page #36   |   Owner: Eyad   |   URL: /auth/login
+// Email + password and Google. (Fingerprint / Face ID comes later, when the passkey part of AuthService exists.)
+// The page only calls AuthService: it never stores a password or a token.
+import { Component, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AuthService } from '@core/auth/auth.service';
+import { toAuthError } from '@core/auth/auth-error';
+import type { User } from '@data/models/user.model';
+import { FormFieldComponent, PageHeaderComponent } from '@shared/ui';
+import { roleHomeUrl, safeReturnUrl } from '../../services/auth-redirect';
+import { MIN_PASSWORD_LENGTH } from '../../services/password-strength';
+
+const PENDING_APPROVAL_REASON = 'pending-approval';
+const PENDING_APPROVAL_NOTICE = 'An admin has to approve your company first. We will let you in as soon as it is approved.';
+const RESET_EMAIL_SENT_NOTICE = 'If an account exists for this email, we sent a link to reset the password.';
+const TYPE_EMAIL_FIRST_MESSAGE = 'Type your email above first, then press "Forgot password?".';
 
 @Component({
   selector: 'app-login-page',
+  imports: [ReactiveFormsModule, RouterLink, FormFieldComponent, PageHeaderComponent],
   template: `
-    <section style="max-width: 50rem; margin: 2rem auto">
-      <h1>Login</h1>
-      <p>Email/password, Google, fingerprint (WebAuthn), optional face login.</p>
-      <p><i>Placeholder page — owner: Alaa.</i></p>
+    <section class="card">
+      <app-page-header title="Log in" subtitle="Welcome back to Smart Event Platform" />
 
+      @if (noticeMessage()) {
+        <p class="notice" role="status">{{ noticeMessage() }}</p>
+      }
+      @if (errorMessage()) {
+        <p class="error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <app-form-field label="Email" [control]="form.controls.email" [required]="true">
+          <input type="email" autocomplete="email" [formControl]="form.controls.email" />
+        </app-form-field>
+
+        <app-form-field label="Password" [control]="form.controls.password" [required]="true">
+          <input type="password" autocomplete="current-password" [formControl]="form.controls.password" />
+        </app-form-field>
+
+        <button type="submit" class="primary" [disabled]="isBusy()">
+          {{ isBusy() ? 'Please wait...' : 'Log in' }}
+        </button>
+      </form>
+
+      <button type="button" class="link" [disabled]="isBusy()" (click)="onForgotPasswordClick()">Forgot password?</button>
+
+      <p class="divider">or</p>
+
+      <button type="button" class="secondary" [disabled]="isBusy()" (click)="onGoogleClick()">Continue with Google</button>
+
+      <p class="switch">New here? <a routerLink="/auth/register">Create an account</a></p>
     </section>
   `,
+  styles: `
+    .card { max-inline-size: 28rem; margin: var(--space-5) auto; padding: var(--space-4); background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); }
+    input { inline-size: 100%; padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-bg); color: var(--c-text); font: inherit; box-sizing: border-box; }
+    button { font: inherit; cursor: pointer; border-radius: var(--radius); padding: var(--space-2) var(--space-3); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .primary { inline-size: 100%; background: var(--c-accent); color: #fff; border: 0; }
+    .secondary { inline-size: 100%; background: transparent; color: var(--c-text); border: 1px solid var(--c-border); }
+    .link { background: none; border: 0; color: var(--c-accent); padding: var(--space-2) 0; }
+    .divider { text-align: center; color: var(--c-muted); }
+    .switch { text-align: center; color: var(--c-muted); }
+    .error { color: var(--c-danger); }
+    .notice { color: var(--c-success); }
+  `,
 })
-export class LoginPage {}
+export class LoginPage {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+
+  protected readonly form = new FormGroup({
+    email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
+    password: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(MIN_PASSWORD_LENGTH)] }),
+  });
+
+  protected readonly isBusy = signal(false);
+  protected readonly errorMessage = signal('');
+  /** Good news or hints (for example "waiting for approval"), shown in green. */
+  protected readonly noticeMessage = signal(this.readNoticeFromUrl());
+
+  protected async onSubmit(): Promise<void> {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched(); // shows every field error, sends nothing
+      return;
+    }
+    const { email, password } = this.form.getRawValue();
+    await this.signIn(() => this.auth.login(email, password));
+  }
+
+  protected async onGoogleClick(): Promise<void> {
+    await this.signIn(() => this.auth.loginWithGoogle());
+  }
+
+  protected async onForgotPasswordClick(): Promise<void> {
+    const emailControl = this.form.controls.email;
+    if (emailControl.invalid) {
+      emailControl.markAsTouched();
+      this.errorMessage.set(TYPE_EMAIL_FIRST_MESSAGE);
+      return;
+    }
+    this.startRequest();
+    try {
+      await this.auth.resetPassword(emailControl.value);
+      this.noticeMessage.set(RESET_EMAIL_SENT_NOTICE);
+    } catch (error) {
+      this.errorMessage.set(toAuthError(error).message);
+    } finally {
+      this.isBusy.set(false);
+    }
+  }
+
+  /** Runs one login request, then sends the person to their returnUrl or to the home page of their role. */
+  private async signIn(login: () => Promise<User>): Promise<void> {
+    this.startRequest();
+    try {
+      const profile = await login();
+      await this.router.navigateByUrl(this.pickTargetUrl(profile));
+    } catch (error) {
+      this.showError(error);
+    } finally {
+      this.isBusy.set(false);
+    }
+  }
+
+  private startRequest(): void {
+    this.errorMessage.set('');
+    this.noticeMessage.set('');
+    this.isBusy.set(true);
+  }
+
+  private showError(error: unknown): void {
+    const authError = toAuthError(error);
+    if (authError.code === 'cancelled') return; // the person closed the Google window: nothing to report
+    this.errorMessage.set(authError.message);
+  }
+
+  private pickTargetUrl(profile: User): string {
+    const returnUrl = safeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
+    return returnUrl ?? roleHomeUrl(profile.role);
+  }
+
+  /** The route guard sends unapproved companies here with ?reason=pending-approval. */
+  private readNoticeFromUrl(): string {
+    const reason = this.route.snapshot.queryParamMap.get('reason');
+    return reason === PENDING_APPROVAL_REASON ? PENDING_APPROVAL_NOTICE : '';
+  }
+}
