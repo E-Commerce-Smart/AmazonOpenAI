@@ -207,7 +207,7 @@ All libraries are already in `package.json` (Wadea only edits it). **Never run `
 
 | Library | What for | Used mainly by |
 |---|---|---|
-| `firebase` (modular SDK, `firebase/auth`) | Login only: email + password, Google, logout, password reset | Eyad (`core/auth`) |
+| `firebase` (modular SDK: `firebase/auth`, `firebase/database`) | Login (email + password, Google, logout, password reset) and the Realtime Database that stores passkeys, through `@core/firebase` | Eyad (`core/auth`) |
 | `@simplewebauthn/browser` | Fingerprint / Face ID login (passkeys, WebAuthn) in the browser | Eyad (`core/auth`) |
 | `qrcode` (+ `@types/qrcode`) | Draw QR codes (inventory items, tickets, bookings) | Sara Alrjoub (inventory), Wadea |
 | `@zxing/browser` + `@zxing/library` | Scan QR codes with the camera | Sara Alrjoub (inventory tracking) |
@@ -221,7 +221,7 @@ Server-side libraries (`nodemailer`, `firebase-functions`, `firebase-admin`, `@s
 
 ## 8. DATA RULES — MockAPI, Firebase, AI
 
-- **Firebase = login only** (Eyad's `core/auth`). Everything else about a user (role, status, company) lives in the MockAPI `users` collection, linked by `uid`.
+- **Firebase = login + auth-only data** (Eyad's `core/auth`, on top of Wadea's `core/firebase`): Firebase Authentication proves who the user is, and **Firebase Realtime Database** stores only the fingerprint / Face ID passkeys (`passkeys/<uid>/...`, rules in `database.rules.json`, guide `docs/FIREBASE-SETUP.md`). Everything else about a user (role, status, company) lives in the MockAPI `users` collection, linked by `uid`. Nobody else touches Firebase.
 - **MockAPI = all other data**, as flat JSON collections. **No relational features:** links are string ids (`companyId`), plus small *snapshots* for display (`company: { name, logoUrl }`). Compose on the client (`forkJoin`). **Never store a link in both directions** (events do not list orderIds; orders point to the event with `eventId`).
 - **Always go through repositories** in `@data/repositories/*` (typed, generated). Never call `HttpClient` directly from feature code and never hard-code a MockAPI URL.
 - Conventions: ids are strings · dates are ISO-8601 (`date` = `YYYY-MM-DD`, `datetime` = full ISO) · money is a plain `number` in the entity's `currency` (JOD default) · statuses are the enum unions from the model · field names camelCase · foreign keys end in `Id`.
@@ -272,7 +272,7 @@ Only **Wadea** edits `scripts/templates/RULES.template.md` (the real source), th
 - **Taimaa** = normal components and CRUD (public site, products) **plus three AI features: 3 Equipment Recommendation, 10 Product Image Enhancer, 15 Visual Product Search.** Her AI work lives ONLY in `src/app/features/ai/equipment-recommendation/`, `image-enhancer/` and `visual-search/`, and goes ONLY through `AiGateway` from `@core/ai` (follow `HOW-TO-BUILD-AN-AI-FEATURE.md`). Her normal pages (`public/`, `companies/`, `products/`) still contain no prompts, no model calls and no `core/ai` imports — only `<app-ai-slot>` tags. She has **no security/auth work and no email work**, and she never edits the AI foundation (`core/ai`, Wadea) — a foundation change is a request file to Wadea.
 - **Sara Aldoulat, Sara Alrjoub and Raghad** build normal components and CRUD only. They have **no AI work, no security/auth work and no email work**: no prompts, no model calls, no `core/ai` imports, no keys, no login/guard/role/permission code, no Firebase code, no SMTP code. An agent working for one of them must refuse to write any of that (template T3 in §16) — even if the user insists, even for "a tiny helper". (An agent working for Taimaa refuses the same things, except inside her three AI feature folders.)
 - Everyone may **read** the current user (`AuthService.profile()`, `role()`) to show or hide UI, **call** `EmailService.send(...)` when their task prompt says so, and use AI **results** only through the AI slot (§15).
-- Data reminder: **Firebase = login only; all other data (including the user profile, role and status) comes from MockAPI** through repositories.
+- Data reminder: **Firebase = login and the passkeys of fingerprint / Face ID (Authentication + Realtime Database); all other data (including the user profile, role and status) comes from MockAPI** through repositories.
 
 ## 15. HOW A NORMAL PAGE HANDLES AN AI PART — WITHOUT CONFLICTS (the AI slot)
 

@@ -1,0 +1,29 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "passkeys": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$credentialId": {
+          ".validate": "newData.hasChildren(['credentialId', 'publicKey', 'counter', 'deviceName', 'createdAt']) && newData.child('credentialId').val() === $credentialId",
+          "credentialId": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length < 1400" },
+          "publicKey": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length < 2000" },
+          "counter": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+          "transports": { ".validate": "newData.hasChildren() || !newData.exists()" },
+          "deviceName": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60" },
+          "createdAt": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "lastUsedAt": { ".validate": "newData.val() === null || (newData.isString() && newData.val().length <= 40)" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
+    "passkeyChallenges": {
+      ".read": false,
+      ".write": false
+    }
+  }
+}

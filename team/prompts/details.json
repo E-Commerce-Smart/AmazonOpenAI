@@ -1057,14 +1057,16 @@
       ]
     },
     "project-setup": {
-      "minimum": "Firebase config and MockAPI resources live; one repository call returns data in the running app.",
+      "minimum": "Firebase (Authentication + Realtime Database with published rules) and MockAPI resources are live; the config is in environment.ts; one repository call returns data in the running app.",
       "test": [
         "npm start shows categories from MockAPI.",
-        "Firebase sign-in method list shows Email and Google enabled."
+        "Firebase sign-in method list shows Email and Google enabled.",
+        "Realtime Database Rules playground: a signed-in user can write passkeys/<own uid>/x with the right fields, cannot write another uid, cannot read passkeyChallenges."
       ],
       "connects": [
-        "Unblocks Eyad's auth-foundation and every data page",
-        "emailApiUrl placeholder is for Alaa's smtp-email"
+        "Unblocks Eyad's auth-foundation (uses src/app/core/firebase) and every data page",
+        "emailApiUrl placeholder is for Alaa's smtp-email",
+        "docs/FIREBASE-SETUP.md is the step-by-step guide"
       ]
     },
     "ai-foundation": {
@@ -1093,15 +1095,17 @@
       ]
     },
     "auth-foundation": {
-      "minimum": "Register, login, logout, reset password and Google work; roles and the pending-approval block work; biometrics button works where supported.",
+      "minimum": "Register, login, logout, reset password and Google work; roles and the pending-approval block work; the fingerprint / Face ID button saves a passkey in Realtime Database and unlocks the session where supported.",
       "test": [
         "Create a company account: it is pending and /seller is blocked.",
         "Change its status to active in MockAPI: /seller opens.",
         "Open /admin as a customer: redirected.",
-        "Log in with fingerprint / Face ID on a supported device."
+        "Log in with fingerprint / Face ID on a supported device.",
+        "After enabling fingerprint / Face ID, Firebase console > Realtime Database > Data shows passkeys/<your uid>/<credentialId>."
       ],
       "connects": [
         "MockAPI `users` (by uid) — all profile data stays there",
+        "Firebase Realtime Database `passkeys/<uid>` (through Wadea's @core/firebase) — only passkeys, nothing else",
         "AuthService is read by every page",
         "Guards are used in the frozen app.routes.ts (Wadea)",
         "Alaa's admin approval pages change `status`; Alaa's EmailService sends 'welcome'"
