@@ -1,8 +1,9 @@
-// OWNER: Eyad (eyad) — Firebase Auth (who you are) + the MockAPI `users` record (role, status, company).
+// OWNER: Eyad (eyad) — Firebase Auth (who you are) + the `users` record in Realtime Database (role, status, company).
 // Everybody READS this service; nobody else writes auth logic. Names that other code relies on and must stay stable:
 // profile(), role(), isAuthenticated(), isActive(), whenReady(), logout().
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { RealtimeDbService, databasePaths, type PasskeyRecord } from '@core/firebase';
 import type { User } from '@data/models/user.model';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { UsersRepository } from '@data/repositories/users.repository';
@@ -16,7 +17,10 @@ import {
   type RegisterInput,
 } from './account-records';
 import { AuthError, toAuthError } from './auth-error';
+import { BiometricDeviceStore, type BiometricDevice } from './biometric-device-store';
 import { FirebaseAuthApi, type FirebaseUser } from './firebase-auth.api';
+import { buildAuthenticationOptions, buildPasskeyRecord, buildRegistrationOptions, describeDevice } from './passkey-records';
+import { WebAuthnApi } from './webauthn.api';
 
 export type { CompanyDetails, RegisterInput, SelfServiceRole } from './account-records';
 
@@ -25,18 +29,33 @@ export class AuthService {
   private readonly firebaseAuth = inject(FirebaseAuthApi);
   private readonly users = inject(UsersRepository);
   private readonly companies = inject(CompaniesRepository);
+  private readonly webAuthn = inject(WebAuthnApi);
+  private readonly database = inject(RealtimeDbService);
+  private readonly deviceStore = inject(BiometricDeviceStore);
 
   private readonly firebaseUser = signal<FirebaseUser | null>(null);
   private readonly currentProfile = signal<User | null>(null);
   private readonly isReady = signal(false);
+  /** The account that has a fingerprint / Face ID passkey on THIS browser (null = none). */
+  private readonly passkeyDevice = signal<BiometricDevice | null>(this.deviceStore.read());
 
-  /** The MockAPI user (role, status, companyId...) or null when nobody is logged in. */
+  /** The `users` record (role, status, companyId...) or null when nobody is logged in. */
   readonly profile = this.currentProfile.asReadonly();
   readonly ready = this.isReady.asReadonly();
   readonly isAuthenticated = computed(() => this.firebaseUser() !== null && this.currentProfile() !== null);
   readonly role = computed(() => this.currentProfile()?.role ?? null);
   /** company / provider accounts are `pending` until an admin approves them. */
   readonly isActive = computed(() => this.currentProfile()?.status === 'active');
+
+  /** False when the browser cannot do fingerprint / Face ID (or the page is not https / localhost): hide the buttons then. */
+  readonly passkeySupported = signal(this.webAuthn.isSupported()).asReadonly();
+  /** True when the saved Firebase session of this browser can be unlocked with the sensor (shown on the login page). */
+  readonly canUnlockWithPasskey = computed(() => {
+    const device = this.passkeyDevice();
+    return this.passkeySupported() && device !== null && device.uid === this.firebaseUser()?.uid;
+  });
+  /** The email of the account the sensor would unlock, or null. */
+  readonly passkeyAccountEmail = computed(() => (this.canUnlockWithPasskey() ? (this.firebaseUser()?.email ?? null) : null));
 
   /**
    * While register / login is running it loads the profile itself.
@@ -64,10 +83,14 @@ export class AuthService {
       return;
     }
     if (this.isSignInRunning) return;
+    if (this.isLockedOnThisDevice(firebaseUser.uid)) {
+      this.currentProfile.set(null); // logged out for the app, until the sensor unlocks the saved session
+      return;
+    }
     try {
       this.currentProfile.set(await this.loadProfile(firebaseUser.uid));
     } catch {
-      this.currentProfile.set(null); // MockAPI is down: treat as logged out instead of crashing the app
+      this.currentProfile.set(null); // the database is down: treat as logged out instead of crashing the app
     }
   }
 
@@ -90,7 +113,7 @@ export class AuthService {
   // ---------------------------------------------------------------- register
 
   /**
-   * Creates the Firebase account, the MockAPI `users` record and (company / provider) a `companies` record with status 'pending'.
+   * Creates the Firebase account, the `users` record and (company / provider) a `companies` record with status 'pending'.
    * Customers end up logged in. Companies and providers end up logged out until an admin approves them.
    */
   async register(input: RegisterInput): Promise<User> {
@@ -157,6 +180,7 @@ export class AuthService {
       await this.firebaseAuth.signOut();
       throw new AuthError(blockedReason);
     }
+    this.unlockThisDevice(firebaseUser.uid);
     this.currentProfile.set(profile);
     return profile;
   }
@@ -179,7 +203,90 @@ export class AuthService {
     }
   }
 
+  /**
+   * Logs the person out of the app. If fingerprint / Face ID is enabled for this account on this browser, the Firebase session is
+   * kept (locked) so the sensor can unlock it later. Use signOutCompletely() to really end the session.
+   */
   async logout(): Promise<void> {
+    const device = this.passkeyDevice();
+    if (!device || device.uid !== this.firebaseUser()?.uid) {
+      await this.firebaseAuth.signOut();
+      return;
+    }
+    this.saveDevice({ ...device, isLocked: true });
+    this.currentProfile.set(null);
+  }
+
+  /** Ends the Firebase session and forgets the passkey of this browser ("Use another account"). */
+  async signOutCompletely(): Promise<void> {
+    this.deviceStore.clear();
+    this.passkeyDevice.set(null);
     await this.firebaseAuth.signOut();
+  }
+
+  // ------------------------------------------------- fingerprint / Face ID
+
+  /**
+   * Mode A (no server): the device checks the finger / face and we save the passkey in Realtime Database (passkeys/<uid>/<id>).
+   * Later the same sensor unlocks the saved Firebase session. Must be called while logged in.
+   */
+  async enablePasskey(): Promise<void> {
+    const firebaseUser = this.firebaseUser();
+    const profile = this.currentProfile();
+    if (!firebaseUser || !profile) throw new AuthError('passkey-not-set-up');
+    if (!this.passkeySupported()) throw new AuthError('passkey-unavailable');
+
+    try {
+      const knownPasskeys = await this.database.read<Record<string, PasskeyRecord>>(databasePaths.passkeys(firebaseUser.uid));
+      const options = buildRegistrationOptions({
+        relyingPartyId: this.webAuthn.relyingPartyId(),
+        uid: firebaseUser.uid,
+        email: profile.email,
+        displayName: profile.displayName,
+        knownCredentialIds: Object.keys(knownPasskeys ?? {}),
+      });
+      const response = await this.webAuthn.createPasskey(options);
+      const record = buildPasskeyRecord(response, describeDevice(navigator.userAgent), new Date().toISOString());
+
+      await this.database.write(databasePaths.passkey(firebaseUser.uid, record.credentialId), record);
+      const updatedProfile = await firstValueFrom(this.users.update(profile.id, { biometric: { ...profile.biometric, passkeyEnabled: true } }));
+      this.currentProfile.set(updatedProfile);
+      this.saveDevice({ uid: firebaseUser.uid, credentialId: record.credentialId, isLocked: false });
+    } catch (error) {
+      throw toAuthError(error);
+    }
+  }
+
+  /** The sensor unlocks the Firebase session that this browser kept. It cannot log in somebody who never logged in here. */
+  async loginWithPasskey(): Promise<User> {
+    return this.runSignIn(async () => {
+      if (!this.passkeySupported()) throw new AuthError('passkey-unavailable');
+      const device = this.passkeyDevice();
+      const firebaseUser = this.firebaseUser();
+      if (!device || !firebaseUser || device.uid !== firebaseUser.uid) throw new AuthError('passkey-not-set-up');
+
+      const passkeyPath = databasePaths.passkey(device.uid, device.credentialId);
+      const savedPasskey = await this.database.read<PasskeyRecord>(passkeyPath);
+      if (!savedPasskey) throw new AuthError('passkey-not-set-up'); // it was removed from the database: no longer valid
+
+      await this.webAuthn.verifyPasskey(buildAuthenticationOptions(this.webAuthn.relyingPartyId(), [device.credentialId]));
+      await this.database.update(passkeyPath, { lastUsedAt: new Date().toISOString() });
+      return this.finishSignIn(firebaseUser);
+    });
+  }
+
+  private isLockedOnThisDevice(uid: string): boolean {
+    const device = this.passkeyDevice();
+    return device !== null && device.uid === uid && device.isLocked;
+  }
+
+  private unlockThisDevice(uid: string): void {
+    const device = this.passkeyDevice();
+    if (device && device.uid === uid && device.isLocked) this.saveDevice({ ...device, isLocked: false });
+  }
+
+  private saveDevice(device: BiometricDevice): void {
+    this.deviceStore.save(device);
+    this.passkeyDevice.set(device);
   }
 }

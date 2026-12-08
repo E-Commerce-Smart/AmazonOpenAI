@@ -1,5 +1,5 @@
 // Page #36   |   Owner: Eyad   |   URL: /auth/login
-// Email + password and Google. (Fingerprint / Face ID comes later, when the passkey part of AuthService exists.)
+// Email + password, Google, and fingerprint / Face ID (the button is hidden when the browser cannot do it).
 // The page only calls AuthService: it never stores a password or a token.
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -30,6 +30,19 @@ const TYPE_EMAIL_FIRST_MESSAGE = 'Type your email above first, then press "Forgo
         <p class="error" role="alert">{{ errorMessage() }}</p>
       }
 
+      @if (passkeySupported()) {
+        <button type="button" class="biometric" [disabled]="isBusy()" (click)="onPasskeyClick()">
+          {{ canUnlockWithPasskey() ? 'Unlock with fingerprint / Face ID' : 'Use fingerprint / Face ID' }}
+        </button>
+        @if (passkeyAccountEmail()) {
+          <p class="saved-account">
+            Saved account: {{ passkeyAccountEmail() }}.
+            <button type="button" class="link" [disabled]="isBusy()" (click)="onUseAnotherAccountClick()">Use another account</button>
+          </p>
+        }
+        <p class="divider">or log in with your email</p>
+      }
+
       <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
         <app-form-field label="Email" [control]="form.controls.email" [required]="true">
           <input type="email" autocomplete="email" [formControl]="form.controls.email" />
@@ -58,6 +71,8 @@ const TYPE_EMAIL_FIRST_MESSAGE = 'Type your email above first, then press "Forgo
     input { inline-size: 100%; padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-bg); color: var(--c-text); font: inherit; box-sizing: border-box; }
     button { font: inherit; cursor: pointer; border-radius: var(--radius); padding: var(--space-2) var(--space-3); }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .biometric { inline-size: 100%; background: var(--c-accent); color: #fff; border: 0; }
+    .saved-account { text-align: center; color: var(--c-muted); }
     .primary { inline-size: 100%; background: var(--c-accent); color: #fff; border: 0; }
     .secondary { inline-size: 100%; background: transparent; color: var(--c-text); border: 1px solid var(--c-border); }
     .link { background: none; border: 0; color: var(--c-accent); padding: var(--space-2) 0; }
@@ -71,6 +86,10 @@ export class LoginPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+
+  protected readonly passkeySupported = this.auth.passkeySupported;
+  protected readonly canUnlockWithPasskey = this.auth.canUnlockWithPasskey;
+  protected readonly passkeyAccountEmail = this.auth.passkeyAccountEmail;
 
   protected readonly form = new FormGroup({
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
@@ -93,6 +112,14 @@ export class LoginPage {
 
   protected async onGoogleClick(): Promise<void> {
     await this.signIn(() => this.auth.loginWithGoogle());
+  }
+
+  protected async onPasskeyClick(): Promise<void> {
+    await this.signIn(() => this.auth.loginWithPasskey());
+  }
+
+  protected async onUseAnotherAccountClick(): Promise<void> {
+    await this.auth.signOutCompletely();
   }
 
   protected async onForgotPasswordClick(): Promise<void> {
@@ -134,7 +161,7 @@ export class LoginPage {
 
   private showError(error: unknown): void {
     const authError = toAuthError(error);
-    if (authError.code === 'cancelled') return; // the person closed the Google window: nothing to report
+    if (authError.code === 'cancelled') return; // the person closed the Google window or the fingerprint prompt: nothing to report
     this.errorMessage.set(authError.message);
   }
 
