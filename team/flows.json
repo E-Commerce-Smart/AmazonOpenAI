@@ -1,7 +1,7 @@
 [
   {
     "id": "signup", "title": "Sign up, approval & login",
-    "summary": "Customers are active immediately. Companies and service providers stay `pending` until an admin approves them. Firebase only authenticates; the role/status lives in MockAPI `users`.",
+    "summary": "Customers are active immediately. Companies and service providers stay `pending` until an admin approves them. Firebase only authenticates; the role/status lives in the database `users`.",
     "lanes": ["customer", "company", "admin", "system"],
     "steps": [
       { "id": "a", "lane": "customer", "label": "Open Register", "page": 37, "next": ["b"] },

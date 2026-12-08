@@ -1,7 +1,7 @@
 // OWNER: Wadea (wadea) — a tiny, typed wrapper around Firebase Realtime Database.
 // Use the paths from database-paths.ts. Only core/auth (Eyad) uses it: it stores passkeys (fingerprint / Face ID).
 import { Injectable, inject } from '@angular/core';
-import { get, onValue, ref, remove, set, update } from 'firebase/database';
+import { get, onValue, push, ref, remove, set, update } from 'firebase/database';
 import { FirebaseService } from './firebase.service';
 
 @Injectable({ providedIn: 'root' })
@@ -16,6 +16,11 @@ export class RealtimeDbService {
   async read<T>(path: string): Promise<T | null> {
     const snapshot = await get(this.refOf(path));
     return snapshot.exists() ? (snapshot.val() as T) : null;
+  }
+
+  /** Makes a new unique id for a row inside a collection path. Nothing is saved yet. */
+  newKey(collectionPath: string): string {
+    return push(this.refOf(collectionPath)).key as string;
   }
 
   /** Writes a value at a path (replaces what was there). */

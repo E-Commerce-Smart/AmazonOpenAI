@@ -52,3 +52,4 @@ Thumbs.db
 # generated locally (npm run gen / npm run blueprint)
 docs/blueprint/data.js
 docs/blueprint/blueprint-standalone.html
+mock-data/database.json

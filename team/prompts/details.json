@@ -1,10 +1,10 @@
 {
   "pages": {
     "home": {
-      "minimum": "Hero + search box, category chips, 8 featured products, 6 featured companies and the AI slot render from real MockAPI data; every block has loading/empty/error states.",
+      "minimum": "Hero + search box, category chips, 8 featured products, 6 featured companies and the AI slot render from real the database data; every block has loading/empty/error states.",
       "test": [
         "Open / : all blocks fill with data; search 'chair' goes to /products/search?q=chair.",
-        "Stop the network or give a wrong mockApiUrl: each block shows its error message, the page does not crash.",
+        "Stop the network or give a wrong databaseURL: each block shows its error message, the page does not crash.",
         "Click a category chip: the product list opens already filtered."
       ],
       "connects": [
@@ -18,7 +18,7 @@
       "minimum": "Static sections rendered from siteContent with friendly defaults when a key is missing.",
       "test": [
         "Open /about: all 4 sections show text.",
-        "Delete one siteContent key in MockAPI: the default text appears instead of an empty block."
+        "Delete one siteContent key in the database: the default text appears instead of an empty block."
       ],
       "connects": [
         "Texts come from siteContent (you own it)",
@@ -29,7 +29,7 @@
       "minimum": "A validated form that saves a contactMessages record and shows success; FAQ accordion works.",
       "test": [
         "Submit an empty form: errors under every field and no request is sent.",
-        "Submit valid data: a new record with status 'new' appears in MockAPI and the form resets.",
+        "Submit valid data: a new record with status 'new' appears in the database and the form resets.",
         "Unit test the validators with invalid email / short message."
       ],
       "connects": [
@@ -53,7 +53,7 @@
     "company-profile": {
       "minimum": "Header + tabs (products, services, packages, gallery, reviews) loaded in parallel for one company.",
       "test": [
-        "Open /companies/1 with MockAPI sample data: every tab has data or its own empty text.",
+        "Open /companies/1 with the database sample data: every tab has data or its own empty text.",
         "Open /companies/does-not-exist: not-found message, no crash."
       ],
       "connects": [
@@ -154,7 +154,7 @@
       "minimum": "Validated booking form that creates a pending booking and redirects to My Bookings.",
       "test": [
         "Past date or 0 guests: errors, nothing sent.",
-        "Valid submit: a bookings record kind 'service', status 'pending' exists in MockAPI and My Bookings lists it.",
+        "Valid submit: a bookings record kind 'service', status 'pending' exists in the database and My Bookings lists it.",
         "Double click on submit creates only one record."
       ],
       "connects": [
@@ -277,7 +277,7 @@
       "test": [
         "Create a booking with eventId = this event: it appears under Bookings.",
         "Edit the schedule rows and reload: they persist.",
-        "No link is stored on the event for orders/bookings (check the MockAPI record)."
+        "No link is stored on the event for orders/bookings (check the the database record)."
       ],
       "connects": [
         "Requirements -> #29",
@@ -301,7 +301,7 @@
     "admin-dashboard-home": {
       "minimum": "Count cards, revenue, pending companies list and quick links, all read-only.",
       "test": [
-        "Numbers equal the number of records in MockAPI.",
+        "Numbers equal the number of records in the database.",
         "Pending companies list links to #53 and does not approve anything itself."
       ],
       "connects": [
@@ -510,7 +510,7 @@
         "On a browser without WebAuthn the biometric button is hidden."
       ],
       "connects": [
-        "Uses AuthService (yours) and the MockAPI `users` record",
+        "Uses AuthService (yours) and the the database `users` record",
         "Redirects by role to /, /seller or /admin",
         "Every protected page sends users here with returnUrl"
       ]
@@ -519,7 +519,7 @@
       "minimum": "3-step sign-up creating the Firebase account, the users record and (company/provider) a pending company.",
       "test": [
         "Mismatched passwords or bad phone: blocked.",
-        "Customer: lands logged in; company: record status 'pending' in MockAPI and access to /seller denied.",
+        "Customer: lands logged in; company: record status 'pending' in the database and access to /seller denied.",
         "Role 'admin' cannot be sent."
       ],
       "connects": [
@@ -531,7 +531,7 @@
     "my-profile": {
       "minimum": "Edit name/phone/language/avatar, change password, activity counts.",
       "test": [
-        "Change the name: MockAPI users record updated, header shows the new name.",
+        "Change the name: the users record is updated, header shows the new name.",
         "Role and status fields cannot be changed from this page."
       ],
       "connects": [
@@ -1057,9 +1057,9 @@
       ]
     },
     "project-setup": {
-      "minimum": "MockAPI resources are live and environment.ts holds the MockAPI URL and Eyad's Firebase config; one repository call returns data in the running app.",
+      "minimum": "The database holds the sample collections and environment.ts holds the Firebase config; one repository call returns data in the running app.",
       "test": [
-        "npm start shows categories from MockAPI.",
+        "npm start shows categories from the database.",
         "You can open the Firebase project in the console (you are Owner).",
         "environment.ts has projectId and databaseURL that are not REPLACE_ME."
       ],
@@ -1099,13 +1099,13 @@
       "test": [
         "Firebase console shows Email and Google enabled and the Realtime Database rules published; the Rules playground blocks another uid and passkeyChallenges.",
         "Create a company account: it is pending and /seller is blocked.",
-        "Change its status to active in MockAPI: /seller opens.",
+        "Change its status to active in the database: /seller opens.",
         "Open /admin as a customer: redirected.",
         "Log in with fingerprint / Face ID on a supported device.",
         "After enabling fingerprint / Face ID, Firebase console > Realtime Database > Data shows passkeys/<your uid>/<credentialId>."
       ],
       "connects": [
-        "MockAPI `users` (by uid) — all profile data stays there",
+        "The `users` record (by uid) — all profile data stays there",
         "Firebase Realtime Database `passkeys/<uid>` (through Wadea's @core/firebase) — only passkeys, nothing else",
         "AuthService is read by every page",
         "Guards are used in the frozen app.routes.ts (Wadea)",
