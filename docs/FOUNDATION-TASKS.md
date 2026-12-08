@@ -8,13 +8,13 @@ These are the big base tasks. Everyone else builds on them, so they come first.
 
 **Why:** Make the repo safe so that nobody can merge a conflict or an out-of-zone change.
 
-Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 ## What this task is
 Make the repo safe so that nobody can merge a conflict or an out-of-zone change.
 
 ## Minimum result (what counts as "done enough")
-Repo on GitHub, protected main, CODEOWNERS review required, team invited.
+Repo on GitHub, protected dev and main, CODEOWNERS review required, team invited.
 
 ## How to test it
 - Open a PR touching an out-of-zone file from a teammate account: it cannot be merged without the zone owner's approval.
@@ -24,24 +24,24 @@ Repo on GitHub, protected main, CODEOWNERS review required, team invited.
 - Everything: all other tasks are delivered through PRs
 
 ## Steps
-1. git init, create the GitHub repository, push the first commit to main.
+1. git init, create the GitHub repository, push the first commit to main, then create the `dev` branch from it and make `dev` the default branch in Settings > Branches.
 2. Fill the `github` username of all 7 members in team/profiles (each member runs `npm run onboard`, or you edit their profile), then `npm run gen` to write .github/CODEOWNERS. Commit.
-3. Branch protection for main: require a pull request, require CODEOWNERS review, require branches to be UP TO DATE before merging, block force pushes and deletions, include administrators.
+3. Branch protection for BOTH dev and main (main only changes by a reviewed PR from dev): require a pull request, require CODEOWNERS review, require branches to be UP TO DATE before merging, block force pushes and deletions, include administrators.
 4. Invite the 6 teammates with write access (not admin).
 5. Send the team: the clone command, `npm install`, `npm run onboard`, and the sentence 'read RULES.md and run npm run sync before every session'.
 
 ## Done when
 - A test PR from another account that touches an out-of-zone file cannot be merged without the zone owner's approval.
-- A PR that is behind main cannot be merged until updated.
+- A PR that is behind dev cannot be merged until updated.
 
 ## After you finish — MANDATORY before you push
 Do ALL of this. Do not say "done" until every line is true, and tell the user the result of each line.
 1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
 2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
 3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
-4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+4. **Check for conflicts:** run `npm run sync` again (dev may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
 5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
-6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main or dev) and open the PR into dev. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
 
 ---
 
@@ -51,7 +51,7 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 
 **Why:** Create the external services and put their public config in the project.
 
-Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 ## What this task is
 Create the external services and put their public config in the project.
@@ -83,9 +83,9 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
 2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
 3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
-4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+4. **Check for conflicts:** run `npm run sync` again (dev may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
 5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
-6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main or dev) and open the PR into dev. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
 
 ---
 
@@ -95,7 +95,7 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 
 **Why:** You build this FIRST so that Alaa, Eyad and you can build AI features without waiting and without conflicts.
 
-Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 ## What this task is
 You build this FIRST so that Alaa, Eyad and you can build AI features without waiting and without conflicts.
@@ -136,9 +136,9 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
 2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
 3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
-4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+4. **Check for conflicts:** run `npm run sync` again (dev may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
 5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
-6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main or dev) and open the PR into dev. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
 
 ---
 
@@ -148,7 +148,7 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 
 **Why:** Small reusable components so every page looks the same and juniors do not rebuild them. A first version is already in src/app/shared/ui (page header, data-state with loading/empty/error, confirm dialog, status badge, rating stars, pagination, data table, form field) with tests and src/app/shared/README.md. Your job now: review it in the browser, extend it when 3+ features ask for the same thing, and keep it simple.
 
-Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 ## What this task is
 Small reusable components so every page looks the same and juniors do not rebuild them. A first version is already in src/app/shared/ui (page header, data-state with loading/empty/error, confirm dialog, status badge, rating stars, pagination, data table, form field) with tests and src/app/shared/README.md. Your job now: review it in the browser, extend it when 3+ features ask for the same thing, and keep it simple.
@@ -183,9 +183,9 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
 2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
 3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
-4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+4. **Check for conflicts:** run `npm run sync` again (dev may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
 5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
-6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main or dev) and open the PR into dev. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
 
 ---
 
@@ -195,7 +195,7 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 
 **Why:** The platform must send real emails (welcome, account approved or rejected, order and rental confirmations, booking updates, quote received, contact replies). A browser app can never hold SMTP credentials, so sending happens in a small server function and the app only calls EmailService.
 
-Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 ## What this task is
 The platform must send real emails (welcome, account approved or rejected, order and rental confirmations, booking updates, quote received, contact replies). A browser app can never hold SMTP credentials, so sending happens in a small server function and the app only calls EmailService.
@@ -232,9 +232,9 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
 2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
 3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
-4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+4. **Check for conflicts:** run `npm run sync` again (dev may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
 5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
-6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main or dev) and open the PR into dev. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
 
 ---
 
@@ -244,7 +244,7 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 
 **Why:** A checklist you run before every release. Browser role checks are UX only; remember MockAPI has no server rules.
 
-Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 ## What this task is
 A checklist you run before every release. Browser role checks are UX only; remember MockAPI has no server rules.
@@ -275,9 +275,9 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
 2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
 3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
-4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+4. **Check for conflicts:** run `npm run sync` again (dev may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
 5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
-6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main or dev) and open the PR into dev. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
 
 ---
 
@@ -287,7 +287,7 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 
 **Why:** Everything that tells the app who the user is. Firebase proves the login; every other fact about the user (role, status, company) comes from MockAPI. Other people only READ the result through AuthService.
 
-Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 ## What this task is
 Everything that tells the app who the user is. Firebase proves the login; every other fact about the user (role, status, company) comes from MockAPI. Other people only READ the result through AuthService.
@@ -329,9 +329,9 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
 2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
 3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
-4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+4. **Check for conflicts:** run `npm run sync` again (dev may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
 5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
-6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main or dev) and open the PR into dev. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
 
 ---
 

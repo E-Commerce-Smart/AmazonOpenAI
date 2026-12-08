@@ -1,5 +1,5 @@
 #!/bin/sh
-# Blocks pushes to main, pushes from a wrongly named branch, and force pushes. Owner: wadea.
+# Blocks pushes to main and dev, pushes from a wrongly named branch, and force pushes. Owner: wadea.
 # Do NOT bypass with --no-verify: GitHub branch protection enforces the same rules on the server.
 node scripts/team.mjs guard-branch || exit 1
 
@@ -7,8 +7,15 @@ zero="0000000000000000000000000000000000000000"
 while read local_ref local_sha remote_ref remote_sha; do
   case "$remote_ref" in
     refs/heads/main|refs/heads/master)
-      echo "⛔ Never push to main. Push your own branch and open a pull request."
+      echo "⛔ Never push to main. Push your own branch and open a pull request into dev."
       exit 1
+      ;;
+    refs/heads/dev)
+      # creating dev for the very first time is allowed (remote_sha is all zeros); updating it is not
+      if [ "$remote_sha" != "$zero" ]; then
+        echo "⛔ Never push to dev. Push your own branch and open a pull request into dev."
+        exit 1
+      fi
       ;;
   esac
   # a normal push only adds commits; if the remote commit is not part of what we push, history was rewritten

@@ -9,7 +9,8 @@ Angular 22 (standalone components) · Firebase Auth (login only) · MockAPI (all
 ```powershell
 npm install
 npm run onboard -- <wadea|alaa|eyad|taimaa|sara-aldoulat|sara-alrjoub|raghad>   # asks 4 short questions, remembers who you are
-npm run sync           # PULL FIRST: fetch + rebase on main (required before any work, every session)
+npm run begin          # FIRST COMMAND of every session (AI agents run it automatically): who am I, onboarding, install, pull
+npm run sync           # PULL FIRST: fetch + rebase on dev (required before any work, every session)
 npm run tasks          # your tasks
 npm run task -- 7      # the ready prompt of page #7 (or a module slug, e.g. rental-advisor)
 npm start              # http://localhost:4200
@@ -23,12 +24,20 @@ npm start              # http://localhost:4200
 - **Taimaa**: public site and products (normal components and CRUD) **plus three AI features: 3 Equipment Recommendation, 10 Product Image Enhancer, 15 Visual Product Search** (only in their own folders, only through `AiGateway`). No auth/security, no email.
 - **Sara Aldoulat, Sara Alrjoub, Raghad**: normal components and CRUD only. No AI, no auth/security, no email. Where a page needs AI they place `<app-ai-slot feature="..." />` and stop (RULES §15).
 
+## Libraries (already installed — never `npm install` another one)
+
+`firebase` (login) · `@simplewebauthn/browser` (fingerprint / Face ID) · `qrcode` and `@zxing/browser` (QR codes and scanning) · `chart.js` (charts) · `signature_pad` (contract signatures) · `jspdf` (PDF export). What each is for and who uses it: RULES §7.2. Server-side libraries (`nodemailer`, `firebase-admin`, `@simplewebauthn/server`) go into `functions/package.json` (Alaa, see `team/requests/`).
+
+## Branches
+
+`dev` is the default branch: everybody starts from it (`npm run branch -- <feature>-<task>`) and opens pull requests into it. `main` only receives reviewed releases from `dev`. Nobody commits or pushes to `main` or `dev` directly.
+
 ## Daily commands
 
 | Command | What it does |
 |---|---|
-| `npm run branch -- <feature>-<task>` | create your own branch `<you>/<feature>-<task>` from the latest main (never work or push on `main`) |
-| `npm run sync` | pull first: fetch + rebase on `origin/main`, proves you are up to date (rule 1.1) |
+| `npm run branch -- <feature>-<task>` | create your own branch `<you>/<feature>-<task>` from the latest `dev` (never work or push on `main` or `dev`) |
+| `npm run sync` | pull first: fetch + rebase on `origin/dev`, proves you are up to date (rule 1.1) |
 | `npm run tasks` / `npm run task -- <no\|slug>` | list your tasks / print one ready prompt |
 | `npm run zone` | prints the files/folders you own |
 | `npm run who -- <path>` | who owns this path? |
@@ -57,7 +66,7 @@ scripts/               ownership checker, generator, scaffold
 
 ## Setup TODO for Wadea (tech lead)
 
-1. `git init`, push to GitHub, enable branch protection on `main` (require PR + CODEOWNERS review + up-to-date branch).
+1. `git init`, push to GitHub, make `dev` the default branch, enable branch protection on `dev` and `main` (require PR + CODEOWNERS review + up-to-date branch).
 2. Each member runs `npm run onboard` and commits their profile (their GitHub username goes into `.github/CODEOWNERS` on the next `npm run gen`). Branch protection must include "require branches to be up to date before merging".
 3. Create the Firebase project and the MockAPI project; put their values in `src/environments/environment.ts` (MockAPI's free plan allows very few resources — you may need the paid plan).
 4. Create one MockAPI resource per file in `mock-data/`.
