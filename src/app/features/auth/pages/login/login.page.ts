@@ -23,47 +23,58 @@ const TYPE_EMAIL_FIRST_MESSAGE = 'Type your email above first, then press "Forgo
     <section class="card">
       <app-page-header title="Log in" subtitle="Welcome back to Smart Event Platform" />
 
-      @if (noticeMessage()) {
-        <p class="notice" role="status">{{ noticeMessage() }}</p>
-      }
-      @if (errorMessage()) {
-        <p class="error" role="alert">{{ errorMessage() }}</p>
-      }
-
-      @if (passkeySupported()) {
-        <button type="button" class="biometric" [disabled]="isBusy()" (click)="onPasskeyClick()">
-          {{ canUnlockWithPasskey() ? 'Unlock with fingerprint / Face ID' : 'Use fingerprint / Face ID' }}
-        </button>
-        @if (passkeyAccountEmail()) {
-          <p class="saved-account">
-            Saved account: {{ passkeyAccountEmail() }}.
-            <button type="button" class="link" [disabled]="isBusy()" (click)="onUseAnotherAccountClick()">Use another account</button>
-          </p>
+      @if (pendingTargetUrl()) {
+        <p role="status">Welcome back! Next time you can log in with your fingerprint or Face ID instead of typing your password.</p>
+        @if (errorMessage()) {
+          <p class="error" role="alert">{{ errorMessage() }}</p>
         }
-        <p class="divider">or log in with your email</p>
-      }
-
-      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-        <app-form-field label="Email" [control]="form.controls.email" [required]="true">
-          <input type="email" autocomplete="email" [formControl]="form.controls.email" />
-        </app-form-field>
-
-        <app-form-field label="Password" [control]="form.controls.password" [required]="true">
-          <input type="password" autocomplete="current-password" [formControl]="form.controls.password" />
-        </app-form-field>
-
-        <button type="submit" class="primary" [disabled]="isBusy()">
-          {{ isBusy() ? 'Please wait...' : 'Log in' }}
+        <button type="button" class="biometric" [disabled]="isBusy()" (click)="onEnablePasskeyClick()">
+          {{ isBusy() ? 'Please wait...' : 'Enable fingerprint / Face ID' }}
         </button>
-      </form>
+        <button type="button" class="link" [disabled]="isBusy()" (click)="onSkipPasskeyClick()">Not now</button>
+      } @else {
+        @if (noticeMessage()) {
+          <p class="notice" role="status">{{ noticeMessage() }}</p>
+        }
+        @if (errorMessage()) {
+          <p class="error" role="alert">{{ errorMessage() }}</p>
+        }
 
-      <button type="button" class="link" [disabled]="isBusy()" (click)="onForgotPasswordClick()">Forgot password?</button>
+        @if (passkeySupported()) {
+          <button type="button" class="biometric" [disabled]="isBusy()" (click)="onPasskeyClick()">
+            {{ canUnlockWithPasskey() ? 'Unlock with fingerprint / Face ID' : 'Use fingerprint / Face ID' }}
+          </button>
+          @if (passkeyAccountEmail()) {
+            <p class="saved-account">
+              Saved account: {{ passkeyAccountEmail() }}.
+              <button type="button" class="link" [disabled]="isBusy()" (click)="onUseAnotherAccountClick()">Use another account</button>
+            </p>
+          }
+          <p class="divider">or log in with your email</p>
+        }
 
-      <p class="divider">or</p>
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+          <app-form-field label="Email" [control]="form.controls.email" [required]="true">
+            <input type="email" autocomplete="email" [formControl]="form.controls.email" />
+          </app-form-field>
 
-      <button type="button" class="secondary" [disabled]="isBusy()" (click)="onGoogleClick()">Continue with Google</button>
+          <app-form-field label="Password" [control]="form.controls.password" [required]="true">
+            <input type="password" autocomplete="current-password" [formControl]="form.controls.password" />
+          </app-form-field>
 
-      <p class="switch">New here? <a routerLink="/auth/register">Create an account</a></p>
+          <button type="submit" class="primary" [disabled]="isBusy()">
+            {{ isBusy() ? 'Please wait...' : 'Log in' }}
+          </button>
+        </form>
+
+        <button type="button" class="link" [disabled]="isBusy()" (click)="onForgotPasswordClick()">Forgot password?</button>
+
+        <p class="divider">or</p>
+
+        <button type="button" class="secondary" [disabled]="isBusy()" (click)="onGoogleClick()">Continue with Google</button>
+
+        <p class="switch">New here? <a routerLink="/auth/register">Create an account</a></p>
+      }
     </section>
   `,
   styles: `
@@ -97,6 +108,8 @@ export class LoginPage {
   });
 
   protected readonly isBusy = signal(false);
+  /** Set after a password / Google login on a device that can do fingerprint / Face ID: we offer to enable it, then go here. */
+  protected readonly pendingTargetUrl = signal<string | null>(null);
   protected readonly errorMessage = signal('');
   /** Good news or hints (for example "waiting for approval"), shown in green. */
   protected readonly noticeMessage = signal(this.readNoticeFromUrl());
@@ -107,15 +120,33 @@ export class LoginPage {
       return;
     }
     const { email, password } = this.form.getRawValue();
-    await this.signIn(() => this.auth.login(email, password));
+    await this.signIn(() => this.auth.login(email, password), { offerPasskey: true });
   }
 
   protected async onGoogleClick(): Promise<void> {
-    await this.signIn(() => this.auth.loginWithGoogle());
+    await this.signIn(() => this.auth.loginWithGoogle(), { offerPasskey: true });
   }
 
   protected async onPasskeyClick(): Promise<void> {
     await this.signIn(() => this.auth.loginWithPasskey());
+  }
+
+  protected async onEnablePasskeyClick(): Promise<void> {
+    this.errorMessage.set('');
+    this.isBusy.set(true);
+    try {
+      await this.auth.enablePasskey();
+      await this.goToPendingTarget();
+    } catch (error) {
+      const authError = toAuthError(error);
+      if (authError.code !== 'cancelled') this.errorMessage.set(authError.message); // closing the prompt is not an error
+    } finally {
+      this.isBusy.set(false);
+    }
+  }
+
+  protected async onSkipPasskeyClick(): Promise<void> {
+    await this.goToPendingTarget();
   }
 
   protected async onUseAnotherAccountClick(): Promise<void> {
@@ -141,16 +172,31 @@ export class LoginPage {
   }
 
   /** Runs one login request, then sends the person to their returnUrl or to the home page of their role. */
-  private async signIn(login: () => Promise<User>): Promise<void> {
+  private async signIn(login: () => Promise<User>, options: { offerPasskey?: boolean } = {}): Promise<void> {
     this.startRequest();
     try {
       const profile = await login();
-      await this.router.navigateByUrl(this.pickTargetUrl(profile));
+      const targetUrl = this.pickTargetUrl(profile);
+      if (options.offerPasskey && this.shouldOfferPasskey()) {
+        this.pendingTargetUrl.set(targetUrl); // the person is logged in already: ask about the sensor before they leave
+        return;
+      }
+      await this.router.navigateByUrl(targetUrl);
     } catch (error) {
       this.showError(error);
     } finally {
       this.isBusy.set(false);
     }
+  }
+
+  /** Only offer it when this browser can do it and the sensor is not enabled for this account here yet. */
+  private shouldOfferPasskey(): boolean {
+    return this.auth.passkeySupported() && !this.auth.canUnlockWithPasskey();
+  }
+
+  private async goToPendingTarget(): Promise<void> {
+    const targetUrl = this.pendingTargetUrl() ?? '/';
+    await this.router.navigateByUrl(targetUrl);
   }
 
   private startRequest(): void {

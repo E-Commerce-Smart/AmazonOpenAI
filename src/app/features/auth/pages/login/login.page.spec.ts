@@ -15,6 +15,7 @@ const authFake = {
   login: vi.fn(),
   loginWithGoogle: vi.fn(),
   loginWithPasskey: vi.fn(),
+  enablePasskey: vi.fn(),
   signOutCompletely: vi.fn(),
   resetPassword: vi.fn(),
   passkeySupported,
@@ -149,6 +150,81 @@ describe('LoginPage', () => {
       await click(buttonWithText('fingerprint / Face ID'));
 
       expect(page.querySelector('[role="alert"]')).toBeNull();
+    });
+  });
+
+  describe('offer to enable fingerprint / Face ID after a password login', () => {
+    async function loginWithPassword(): Promise<void> {
+      authFake.login.mockResolvedValue(profileWithRole('customer'));
+      await openLogin('/auth/login?returnUrl=/events');
+      await submitWith('lina@example.com', 'secret123');
+    }
+
+    it('offers it when the browser can do it and it is not enabled here yet', async () => {
+      passkeySupported.set(true);
+
+      await loginWithPassword();
+
+      expect(page.textContent).toContain('Enable fingerprint / Face ID');
+      expect(navigateSpy).not.toHaveBeenCalled(); // we wait for the choice
+    });
+
+    it('does not offer it when the browser cannot do it', async () => {
+      await loginWithPassword();
+
+      expect(navigateSpy).toHaveBeenCalledWith('/events');
+    });
+
+    it('does not offer it again when it is already enabled for this account here', async () => {
+      passkeySupported.set(true);
+      canUnlockWithPasskey.set(true);
+
+      await loginWithPassword();
+
+      expect(navigateSpy).toHaveBeenCalledWith('/events');
+    });
+
+    it('enables it and then goes to the page the person wanted', async () => {
+      passkeySupported.set(true);
+      authFake.enablePasskey.mockResolvedValue(undefined);
+      await loginWithPassword();
+
+      await click(buttonWithText('Enable fingerprint / Face ID'));
+
+      expect(authFake.enablePasskey).toHaveBeenCalled();
+      expect(navigateSpy).toHaveBeenCalledWith('/events');
+    });
+
+    it('"Not now" skips it and goes on', async () => {
+      passkeySupported.set(true);
+      await loginWithPassword();
+
+      await click(buttonWithText('Not now'));
+
+      expect(authFake.enablePasskey).not.toHaveBeenCalled();
+      expect(navigateSpy).toHaveBeenCalledWith('/events');
+    });
+
+    it('stays on the offer and shows the message when enabling fails', async () => {
+      passkeySupported.set(true);
+      authFake.enablePasskey.mockRejectedValue(new AuthError('passkey-failed'));
+      await loginWithPassword();
+
+      await click(buttonWithText('Enable fingerprint / Face ID'));
+
+      expect(page.querySelector('[role="alert"]')?.textContent).toContain('could not verify');
+      expect(navigateSpy).not.toHaveBeenCalled();
+    });
+
+    it('says nothing when the person closes the sensor prompt', async () => {
+      passkeySupported.set(true);
+      authFake.enablePasskey.mockRejectedValue(new AuthError('cancelled'));
+      await loginWithPassword();
+
+      await click(buttonWithText('Enable fingerprint / Face ID'));
+
+      expect(page.querySelector('[role="alert"]')).toBeNull();
+      expect(navigateSpy).not.toHaveBeenCalled();
     });
   });
 
