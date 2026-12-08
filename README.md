@@ -73,6 +73,6 @@ scripts/               ownership checker, generator, scaffold
 
 1. (The repository is already on GitHub.) Make `dev` the default branch, enable branch protection on `dev` and `main` (require PR + CODEOWNERS review + up-to-date branch).
 2. Each member runs `npm run onboard` and commits their profile (their GitHub username goes into `.github/CODEOWNERS` on the next `npm run gen`). Branch protection must include "require branches to be up to date before merging".
-3. Create the Firebase project (`docs/FIREBASE-SETUP.md`) and the MockAPI project; put their values in `src/environments/environment.ts` (MockAPI's free plan allows very few resources — you may need the paid plan).
+3. Eyad creates the Firebase project (`docs/FIREBASE-SETUP.md`) and sends you its config; you create the MockAPI project and put both sets of values in `src/environments/environment.ts` (MockAPI's free plan allows very few resources — you may need the paid plan).
 4. Create one MockAPI resource per file in `mock-data/`.
 5. Do the foundation tasks first (`docs/FOUNDATION-TASKS.md`): github-setup, project-setup, ai-foundation, shared-ui-kit. Eyad: auth-foundation. Alaa: smtp-email, security-review.

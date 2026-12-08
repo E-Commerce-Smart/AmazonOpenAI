@@ -15,7 +15,7 @@ Do these in order. Nobody else can do them (they need admin rights on the reposi
    - require branches to be up to date before merging
    - block force pushes and branch deletion
    - include administrators
-5. **Firebase:** follow [`FIREBASE-SETUP.md`](FIREBASE-SETUP.md) (Authentication + Realtime Database, config and rules).
+5. **Firebase:** Eyad creates the project (see [`FIREBASE-SETUP.md`](FIREBASE-SETUP.md)), adds you as **Owner** and sends you the config. You paste it into `src/environments/environment.ts` (a frozen file) and the project id into `.firebaserc`.
 6. **MockAPI:** create the project and one resource per file in `mock-data/` (see `mock-data/README.md`), then put the base URL in `src/environments/environment.ts` (`mockApiUrl`).
 7. **Send the team the message in Part 2.**
 8. **After the teammates have merged their profile files** (each contains their GitHub username): on a branch run `npm run gen`, commit, open a pull request. This writes their usernames into `.github/CODEOWNERS`, so GitHub can ask the right owner for a review.
@@ -71,4 +71,4 @@ Never commit or push to `main` or `dev`, never force-push, never use `--no-verif
 | You are on `main` after cloning | Run `git switch dev`. Wadea must set `dev` as the default branch. |
 | `npm run sync` fails | Run `git status`, send the output to your AI or to Wadea. Never use `--force`. |
 | The hook says "ZONE VIOLATION" | You changed a file that is not yours. Revert it and send a request file (`team/requests/`). |
-| The app shows no data | Firebase / MockAPI values are still `REPLACE_ME` in `src/environments/environment.ts`: ask Wadea. |
+| The app shows no data | Firebase / MockAPI values are still `REPLACE_ME` in `src/environments/environment.ts`: ask Wadea (Firebase values come from Eyad). |

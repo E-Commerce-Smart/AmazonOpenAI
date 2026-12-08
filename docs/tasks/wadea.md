@@ -6,7 +6,7 @@
 ## Contents
 
 - [GitHub: repository, protection, CODEOWNERS](#github-repository-protection-codeowners) — `npm run task -- github-setup`
-- [Firebase (Auth + Realtime Database) + MockAPI + environments](#firebase-auth--realtime-database--mockapi--environments) — `npm run task -- project-setup`
+- [MockAPI + environments (the Firebase project is created by Eyad)](#mockapi--environments-the-firebase-project-is-created-by-eyad) — `npm run task -- project-setup`
 - [AI foundation (the base every AI feature uses)](#ai-foundation-the-base-every-ai-feature-uses) — `npm run task -- ai-foundation`
 - [Shared UI kit (first version built — review and extend)](#shared-ui-kit-first-version-built--review-and-extend) — `npm run task -- shared-ui-kit`
 - [Page #11 Rental Details](#page-11-rental-details) — `npm run task -- 11`
@@ -72,45 +72,43 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 
 ---
 
-## Firebase (Auth + Realtime Database) + MockAPI + environments
+## MockAPI + environments (the Firebase project is created by Eyad)
 
 
 > Owner: **Wadea**. Read RULES.md first.
 
-**Why:** Create the external services and put their public config in the project. Firebase = login + the Realtime Database that stores fingerprint / Face ID passkeys. The code foundation (src/app/core/firebase, database.rules.json, firebase.json) already exists; the guide is docs/FIREBASE-SETUP.md.
+**Why:** Create the MockAPI project and put ALL public config in src/environments/environment.ts (a frozen file, so only you edit it). Eyad creates the Firebase project and sends you its config values; you paste them. The Firebase code foundation (src/app/core/firebase, database.rules.json, firebase.json) already exists.
 
 Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 #### What this task is
-Create the external services and put their public config in the project. Firebase = login + the Realtime Database that stores fingerprint / Face ID passkeys. The code foundation (src/app/core/firebase, database.rules.json, firebase.json) already exists; the guide is docs/FIREBASE-SETUP.md.
+Create the MockAPI project and put ALL public config in src/environments/environment.ts (a frozen file, so only you edit it). Eyad creates the Firebase project and sends you its config values; you paste them. The Firebase code foundation (src/app/core/firebase, database.rules.json, firebase.json) already exists.
 
 #### Minimum result (what counts as "done enough")
-Firebase (Authentication + Realtime Database with published rules) and MockAPI resources are live; the config is in environment.ts; one repository call returns data in the running app.
+MockAPI resources are live and environment.ts holds the MockAPI URL and Eyad's Firebase config; one repository call returns data in the running app.
 
 #### How to test it
 - npm start shows categories from MockAPI.
-- Firebase sign-in method list shows Email and Google enabled.
-- Realtime Database Rules playground: a signed-in user can write passkeys/<own uid>/x with the right fields, cannot write another uid, cannot read passkeyChallenges.
+- You can open the Firebase project in the console (you are Owner).
+- environment.ts has projectId and databaseURL that are not REPLACE_ME.
 
 #### Connects with
-- Unblocks Eyad's auth-foundation (uses src/app/core/firebase) and every data page
+- Needs Eyad's Firebase config (his auth-foundation task, guide docs/FIREBASE-SETUP.md)
+- Unblocks every data page
 - emailApiUrl placeholder is for Alaa's smtp-email
-- docs/FIREBASE-SETUP.md is the step-by-step guide
 
 #### Steps
-1. Follow docs/FIREBASE-SETUP.md: create the Firebase project, register the web app, enable Email/Password and Google sign-in, and create the Realtime Database in locked mode.
-2. Copy the web config AND the databaseURL into src/environments/environment.ts, and the project id into .firebaserc (the Firebase web config is public by design; never put a secret there).
-3. Publish database.rules.json (paste it in Realtime Database > Rules, or `npx firebase-tools deploy --only database`). Try the Rules playground: a signed-in user can write passkeys/<own uid>/..., not another uid, and cannot touch passkeyChallenges.
-4. Create the MockAPI project and one resource per file in mock-data/ (28). The free plan allows very few resources: check the plan, upgrade if needed. Import the sample JSON of each file.
-5. Put the MockAPI base URL in environment.ts (`mockApiUrl`). Never commit AI keys.
-6. Run `npm start` and check that a repository call works (e.g. CategoriesRepository.list()) and that the console shows no Firebase error.
-7. Decide the Firebase plan: Spark (free) is enough for login and passkeys stored by the browser (mode A); a server-verified passkey login and the SMTP function (Alaa) need Blaze.
-8. Tell Eyad that Firebase is ready (auth-foundation task) and tell Alaa the email URL placeholder in environment.ts is hers to fill (smtp-email task) and tell everyone that the data exists.
+1. Create the MockAPI project and one resource per file in mock-data/ (28). The free plan allows very few resources: check the plan, upgrade if needed. Import the sample JSON of each file.
+2. Put the MockAPI base URL in src/environments/environment.ts (`mockApiUrl`). Never commit AI keys.
+3. Eyad creates the Firebase project (his auth-foundation task, guide docs/FIREBASE-SETUP.md) and adds your Google account as Owner. When he sends you the config (apiKey, authDomain, projectId, appId, databaseURL), paste it into environment.ts and put the project id in .firebaserc. Check you can open the project in the Firebase console.
+4. Run `npm start` and check that a repository call works (e.g. CategoriesRepository.list()) and that the console shows no Firebase error.
+5. Decide the Firebase plan with Eyad: Spark (free) is enough for login and passkeys stored by the browser (mode A); a server-verified passkey login and the SMTP function (Alaa) need Blaze.
+6. Tell everyone that the data exists, and tell Alaa the email URL placeholder in environment.ts is hers to fill (smtp-email task).
 
 #### Done when
 - `npm start` shows data from MockAPI in at least one page.
-- Firebase config (with databaseURL) is in environment.ts and nothing secret is committed.
-- The rules are published and the Rules playground behaves as described.
+- MockAPI URL and Eyad's Firebase config (with databaseURL) are in environment.ts and nothing secret is committed.
+- You are Owner of the Firebase project.
 
 #### After you finish — MANDATORY before you push
 Do ALL of this. Do not say "done" until every line is true, and tell the user the result of each line.
