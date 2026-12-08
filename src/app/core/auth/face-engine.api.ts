@@ -37,6 +37,14 @@ const HUMAN_CONFIG: Partial<Config> = {
   segmentation: { enabled: false },
 };
 
+/** Options of one scan. Both are optional: without them the camera runs invisibly and cannot be cancelled. */
+export interface FaceScanOptions {
+  /** A visible <video> on the page: the person sees the live camera while we scan. */
+  preview?: HTMLVideoElement;
+  /** Abort it to stop the scan (the camera is closed right away). */
+  signal?: AbortSignal;
+}
+
 /** What one camera picture told us. */
 export interface FaceScan {
   facesFound: number;
@@ -54,6 +62,11 @@ export function toFaceScan(faces: Pick<FaceResult, 'embedding' | 'real' | 'live'
   return { facesFound: 1, embedding: face.embedding ?? null, isRealPerson };
 }
 
+/** Cancelling is an "AbortError": the person closed the scan window, which is not a failure. */
+function stopIfAborted(signal: AbortSignal | undefined): void {
+  if (signal?.aborted) throw new DOMException('The face scan was cancelled.', 'AbortError');
+}
+
 @Injectable({ providedIn: 'root' })
 export class FaceEngineApi {
   private humanPromise: Promise<Human> | null = null;
@@ -64,13 +77,17 @@ export class FaceEngineApi {
   }
 
   /** Opens the camera, looks at ONE picture, and always closes the camera again. */
-  async scanFace(): Promise<FaceScan> {
+  async scanFace(options: FaceScanOptions = {}): Promise<FaceScan> {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
     try {
-      const video = await this.startVideo(stream);
+      stopIfAborted(options.signal);
+      const video = await this.startVideo(stream, options.preview);
       const human = await this.loadHuman();
+      stopIfAborted(options.signal);
       await new Promise((resolve) => setTimeout(resolve, CAMERA_WARMUP_MS));
+      stopIfAborted(options.signal);
       const result = await human.detect(video);
+      stopIfAborted(options.signal);
       return toFaceScan(result.face);
     } finally {
       stream.getTracks().forEach((track) => track.stop());
@@ -83,8 +100,8 @@ export class FaceEngineApi {
     return human.match.similarity(first, second);
   }
 
-  private async startVideo(stream: MediaStream): Promise<HTMLVideoElement> {
-    const video = document.createElement('video');
+  private async startVideo(stream: MediaStream, preview?: HTMLVideoElement): Promise<HTMLVideoElement> {
+    const video = preview ?? document.createElement('video');
     video.muted = true;
     video.playsInline = true;
     video.srcObject = stream;

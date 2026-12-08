@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthError } from '@core/auth/auth-error';
 import { AuthService } from '@core/auth/auth.service';
 import { BiometricOfferComponent } from './biometric-offer.component';
+import { SUCCESS_PAUSE_MS } from './face-scan-dialog.component';
 
 const passkeySupported = signal(true);
 const faceSupported = signal(true);
@@ -92,7 +93,12 @@ describe('BiometricOfferComponent', () => {
 
     await click('Enable face unlock');
 
-    expect(authFake.enableFaceUnlock).toHaveBeenCalled();
+    expect(element.querySelector('app-face-scan-dialog [role="dialog"]')).toBeTruthy();
+    expect(authFake.enableFaceUnlock.mock.calls[0][0].preview).toBeInstanceOf(HTMLVideoElement);
+    await new Promise((resolve) => setTimeout(resolve, SUCCESS_PAUSE_MS + 100)); // the green result pause
+    TestBed.tick();
+
+    expect(element.querySelector('app-face-scan-dialog')).toBeNull();
     expect(buttonWithText('Enable face unlock')).toBeUndefined();
     expect(buttonWithText('Enable fingerprint / Face ID')).toBeTruthy();
     expect(finished).not.toHaveBeenCalled();

@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthError } from '@core/auth/auth-error';
 import { AuthService } from '@core/auth/auth.service';
 import type { User } from '@data/models/user.model';
+import { SUCCESS_PAUSE_MS } from '../../components/face-scan-dialog.component';
 import { LoginPage } from './login.page';
 
 const passkeySupported = signal(false);
@@ -58,6 +59,12 @@ describe('LoginPage', () => {
 
   async function settle(): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, 0));
+    TestBed.tick();
+  }
+
+  /** Waits for the "face recognized" pause of the scan window to end. */
+  async function waitForScanPause(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve, SUCCESS_PAUSE_MS + 100));
     TestBed.tick();
   }
 
@@ -180,16 +187,32 @@ describe('LoginPage', () => {
       expect(buttonWithText('Turn off face unlock')).toBeTruthy();
     });
 
-    it('unlocks with the face and goes to the role home', async () => {
+    it('opens the scan window with the live camera when the button is pressed', async () => {
+      faceSupported.set(true);
+      canUnlockWithFace.set(true);
+      authFake.unlockWithFace.mockReturnValue(new Promise(() => undefined));
+      await openLogin();
+
+      await click(buttonWithText('Unlock with face'));
+
+      expect(page.querySelector('app-face-scan-dialog [role="dialog"]')).toBeTruthy();
+      expect(page.querySelector('app-face-scan-dialog video')).toBeTruthy();
+      expect(authFake.unlockWithFace).toHaveBeenCalled();
+      expect(navigateSpy).not.toHaveBeenCalled(); // nobody is in until the scan says so
+    });
+
+    it('goes to the role home after the face is recognized', async () => {
       faceSupported.set(true);
       canUnlockWithFace.set(true);
       authFake.unlockWithFace.mockResolvedValue(profileWithRole('customer'));
       await openLogin();
 
       await click(buttonWithText('Unlock with face'));
+      expect(navigateSpy).not.toHaveBeenCalled(); // the green result is still showing
+      await waitForScanPause();
 
-      expect(authFake.unlockWithFace).toHaveBeenCalled();
       expect(navigateSpy).toHaveBeenCalledWith('/');
+      expect(page.querySelector('app-face-scan-dialog')).toBeNull();
     });
 
     it('shows the friendly message when the face does not match', async () => {
@@ -200,8 +223,21 @@ describe('LoginPage', () => {
 
       await click(buttonWithText('Unlock with face'));
 
-      expect(page.querySelector('[role="alert"]')?.textContent).toContain('password or passkey');
+      expect(page.querySelector('app-face-scan-dialog [role="alert"]')?.textContent).toContain('password or passkey');
       expect(navigateSpy).not.toHaveBeenCalled();
+    });
+
+    it('lets the person close the scan window and use the password instead', async () => {
+      faceSupported.set(true);
+      canUnlockWithFace.set(true);
+      authFake.unlockWithFace.mockRejectedValue(new AuthError('face-too-many-tries'));
+      await openLogin();
+      await click(buttonWithText('Unlock with face'));
+
+      await click(buttonWithText('Use password instead'));
+
+      expect(page.querySelector('app-face-scan-dialog')).toBeNull();
+      expect(emailInput()).toBeTruthy();
     });
 
     it('"Turn off face unlock" removes the face from this device', async () => {

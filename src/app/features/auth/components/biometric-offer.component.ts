@@ -4,6 +4,7 @@
 import { Component, computed, inject, output, signal } from '@angular/core';
 import { AuthService } from '@core/auth/auth.service';
 import { toAuthError } from '@core/auth/auth-error';
+import { FaceScanDialogComponent } from './face-scan-dialog.component';
 
 type BiometricKind = 'passkey' | 'face';
 
@@ -14,6 +15,7 @@ const FACE_CONSENT_TEXT =
 
 @Component({
   selector: 'app-biometric-offer',
+  imports: [FaceScanDialogComponent],
   template: `
     <p role="status">Welcome! You can unlock this account faster on this device.</p>
 
@@ -24,8 +26,8 @@ const FACE_CONSENT_TEXT =
     @if (canOfferPasskey()) {
       <section class="offer">
         <p>Use your fingerprint or Face ID instead of typing your password.</p>
-        <button type="button" class="primary" [disabled]="isBusy()" (click)="onEnableClick('passkey')">
-          {{ isBusy() && busyKind() === 'passkey' ? 'Please wait...' : 'Enable fingerprint / Face ID' }}
+        <button type="button" class="primary" [disabled]="isBusy()" (click)="onEnablePasskeyClick()">
+          {{ isBusy() ? 'Please wait...' : 'Enable fingerprint / Face ID' }}
         </button>
       </section>
     }
@@ -33,13 +35,15 @@ const FACE_CONSENT_TEXT =
     @if (canOfferFace()) {
       <section class="offer">
         <p class="consent">{{ consentText }}</p>
-        <button type="button" class="primary" [disabled]="isBusy()" (click)="onEnableClick('face')">
-          {{ isBusy() && busyKind() === 'face' ? 'Look at the camera...' : 'Enable face unlock' }}
-        </button>
+        <button type="button" class="primary" [disabled]="isBusy() || isFaceScanOpen()" (click)="onEnableFaceClick()">Enable face unlock</button>
       </section>
     }
 
     <button type="button" class="link" [disabled]="isBusy()" (click)="finished.emit()">Not now</button>
+
+    @if (isFaceScanOpen()) {
+      <app-face-scan-dialog mode="enable" (succeeded)="onFaceEnabled()" (closed)="isFaceScanOpen.set(false)" />
+    }
   `,
   styles: `
     .offer { margin-block-end: var(--space-3); }
@@ -59,7 +63,7 @@ export class BiometricOfferComponent {
 
   protected readonly consentText = FACE_CONSENT_TEXT;
   protected readonly isBusy = signal(false);
-  protected readonly busyKind = signal<BiometricKind | null>(null);
+  protected readonly isFaceScanOpen = signal(false);
   protected readonly errorMessage = signal('');
   /** What the person enabled just now, so we stop offering it (AuthService updates its own signals too). */
   private readonly enabledNow = signal<BiometricKind[]>([]);
@@ -71,20 +75,32 @@ export class BiometricOfferComponent {
     () => this.auth.faceSupported() && !this.auth.canUnlockWithFace() && !this.enabledNow().includes('face'),
   );
 
-  protected async onEnableClick(kind: BiometricKind): Promise<void> {
+  protected async onEnablePasskeyClick(): Promise<void> {
     this.errorMessage.set('');
-    this.busyKind.set(kind);
     this.isBusy.set(true);
     try {
-      await (kind === 'passkey' ? this.auth.enablePasskey() : this.auth.enableFaceUnlock());
-      this.enabledNow.update((list) => [...list, kind]);
-      if (!this.canOfferPasskey() && !this.canOfferFace()) this.finished.emit(); // nothing left to offer
+      await this.auth.enablePasskey();
+      this.markEnabled('passkey');
     } catch (error) {
       const authError = toAuthError(error);
       if (authError.code !== 'cancelled') this.errorMessage.set(authError.message); // closing the passkey prompt is not an error
     } finally {
       this.isBusy.set(false);
-      this.busyKind.set(null);
     }
+  }
+
+  protected onEnableFaceClick(): void {
+    this.errorMessage.set('');
+    this.isFaceScanOpen.set(true); // the window scans the face and shows the camera
+  }
+
+  protected onFaceEnabled(): void {
+    this.isFaceScanOpen.set(false);
+    this.markEnabled('face');
+  }
+
+  private markEnabled(kind: BiometricKind): void {
+    this.enabledNow.update((list) => [...list, kind]);
+    if (!this.canOfferPasskey() && !this.canOfferFace()) this.finished.emit(); // nothing left to offer
   }
 }

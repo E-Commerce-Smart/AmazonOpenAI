@@ -62,6 +62,19 @@ describe('FaceUnlockService', () => {
       expect(engine.similarity).toHaveBeenCalledWith(GOOD_SCAN.embedding, SAVED_TEMPLATE);
     });
 
+    it('tells the window which try it is on and hands the preview and cancel signal to the camera', async () => {
+      const onTry = vi.fn();
+      const preview = document.createElement('video');
+      const signal = new AbortController().signal;
+      engine.scanFace.mockResolvedValue(GOOD_SCAN);
+      engine.similarity.mockResolvedValue(0.1);
+
+      await expect(service.unlock('uid-1', { onTry, preview, signal })).rejects.toMatchObject({ code: 'face-too-many-tries' });
+
+      expect(onTry.mock.calls.map((call) => call[0])).toEqual([1, 2, 3]);
+      expect(engine.scanFace).toHaveBeenCalledWith({ preview, signal });
+    });
+
     it('accepts a similarity exactly at the threshold', async () => {
       engine.scanFace.mockResolvedValue(GOOD_SCAN);
       engine.similarity.mockResolvedValue(FACE_MATCH_THRESHOLD);
@@ -118,6 +131,12 @@ describe('FaceUnlockService', () => {
 
       await expect(service.enable('uid-1')).rejects.toMatchObject({ code: expectedCode });
     });
+  });
+
+  it('a cancelled scan becomes a "cancelled" error, not a failure message', async () => {
+    engine.scanFace.mockRejectedValue(new DOMException('cancelled', 'AbortError'));
+
+    await expect(service.enable('uid-1')).rejects.toMatchObject({ code: 'cancelled' });
   });
 
   it('remove deletes only the template of that account from this device', () => {

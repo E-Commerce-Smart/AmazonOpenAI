@@ -19,7 +19,8 @@ import {
 import { AuthError, toAuthError } from './auth-error';
 import { BiometricDeviceStore, type BiometricDevice } from './biometric-device-store';
 import { FirebaseAuthApi, type FirebaseUser } from './firebase-auth.api';
-import { FaceUnlockService } from './face-unlock.service';
+import type { FaceScanOptions } from './face-engine.api';
+import { FaceUnlockService, type FaceUnlockOptions } from './face-unlock.service';
 import { buildAuthenticationOptions, buildPasskeyRecord, buildRegistrationOptions, describeDevice } from './passkey-records';
 import { WebAuthnApi } from './webauthn.api';
 
@@ -290,7 +291,7 @@ export class AuthService {
    * Camera face unlock: a convenience lock for the session already saved on this device (passkeys are the secure option).
    * Must be called while logged in. The template stays on this device; only the yes/no is written to the user record.
    */
-  async enableFaceUnlock(): Promise<void> {
+  async enableFaceUnlock(options: FaceScanOptions = {}): Promise<void> {
     const firebaseUser = this.firebaseUser();
     const profile = this.currentProfile();
     if (!firebaseUser || !profile) throw new AuthError('face-not-set-up');
@@ -298,7 +299,7 @@ export class AuthService {
 
     const hadFaceBefore = this.savedDevice()?.hasFace === true;
     try {
-      await this.faceUnlock.enable(firebaseUser.uid);
+      await this.faceUnlock.enable(firebaseUser.uid, options);
       const updatedProfile = await firstValueFrom(this.users.update(profile.id, { biometric: { ...profile.biometric, faceEnabled: true } }));
       this.currentProfile.set(updatedProfile);
       this.saveDevice({ uid: firebaseUser.uid, credentialId: this.savedDevice()?.credentialId ?? null, hasFace: true, isLocked: false });
@@ -309,14 +310,14 @@ export class AuthService {
   }
 
   /** The camera checks the face; a match unlocks the Firebase session that this browser kept. */
-  async unlockWithFace(): Promise<User> {
+  async unlockWithFace(options: FaceUnlockOptions = {}): Promise<User> {
     return this.runSignIn(async () => {
       if (!this.faceSupported()) throw new AuthError('face-unavailable');
       const device = this.savedDevice();
       const firebaseUser = this.firebaseUser();
       if (!device || !device.hasFace || !firebaseUser) throw new AuthError('face-not-set-up');
 
-      await this.faceUnlock.unlock(device.uid);
+      await this.faceUnlock.unlock(device.uid, options);
       return this.finishSignIn(firebaseUser);
     });
   }

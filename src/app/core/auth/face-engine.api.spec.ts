@@ -116,6 +116,22 @@ describe('FaceEngineApi', () => {
     await expect(engine.scanFace()).rejects.toMatchObject({ name: 'NotAllowedError' });
   });
 
+  it('shows the camera in the given video element instead of a hidden one', async () => {
+    const preview = document.createElement('video');
+
+    await engine.scanFace({ preview });
+
+    expect(preview.srcObject).toBeTruthy();
+  });
+
+  it('stops with an AbortError and releases the camera when the scan is cancelled', async () => {
+    const controller = new AbortController();
+    controller.abort();
+
+    await expect(engine.scanFace({ signal: controller.signal })).rejects.toMatchObject({ name: 'AbortError' });
+    expect(stopTrack).toHaveBeenCalledTimes(1);
+  });
+
   it('tries to load the library again after a failed load', async () => {
     humanFake.load.mockRejectedValueOnce(new Error('models missing'));
 

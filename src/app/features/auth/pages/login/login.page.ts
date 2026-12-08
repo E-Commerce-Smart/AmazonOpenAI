@@ -10,18 +10,18 @@ import { toAuthError } from '@core/auth/auth-error';
 import type { User } from '@data/models/user.model';
 import { FormFieldComponent, PageHeaderComponent } from '@shared/ui';
 import { BiometricOfferComponent } from '../../components/biometric-offer.component';
+import { FaceScanDialogComponent } from '../../components/face-scan-dialog.component';
 import { roleHomeUrl, safeReturnUrl } from '../../services/auth-redirect';
 import { MIN_PASSWORD_LENGTH } from '../../services/password-strength';
 
 const PENDING_APPROVAL_REASON = 'pending-approval';
 const PENDING_APPROVAL_NOTICE = 'An admin has to approve your company first. We will let you in as soon as it is approved.';
 const RESET_EMAIL_SENT_NOTICE = 'If an account exists for this email, we sent a link to reset the password.';
-const LOOK_AT_CAMERA_NOTICE = 'Look straight at the camera...';
 const TYPE_EMAIL_FIRST_MESSAGE = 'Type your email above first, then press "Forgot password?".';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, RouterLink, FormFieldComponent, PageHeaderComponent, BiometricOfferComponent],
+  imports: [ReactiveFormsModule, RouterLink, FormFieldComponent, PageHeaderComponent, BiometricOfferComponent, FaceScanDialogComponent],
   template: `
     <section class="card">
       <app-page-header title="Log in" subtitle="Welcome back to Smart Event Platform" />
@@ -81,6 +81,10 @@ const TYPE_EMAIL_FIRST_MESSAGE = 'Type your email above first, then press "Forgo
 
         <p class="switch">New here? <a routerLink="/auth/register">Create an account</a></p>
       }
+
+      @if (isFaceScanOpen()) {
+        <app-face-scan-dialog mode="unlock" (succeeded)="onFaceUnlocked($event)" (closed)="isFaceScanOpen.set(false)" />
+      }
     </section>
   `,
   styles: `
@@ -115,6 +119,8 @@ export class LoginPage {
   });
 
   protected readonly isBusy = signal(false);
+  /** True while the face scan window is open. */
+  protected readonly isFaceScanOpen = signal(false);
   /** Set after a password / Google login on a device that can do fingerprint / Face ID: we offer to enable it, then go here. */
   protected readonly pendingTargetUrl = signal<string | null>(null);
   protected readonly errorMessage = signal('');
@@ -142,8 +148,16 @@ export class LoginPage {
     await this.goToPendingTarget();
   }
 
-  protected async onFaceClick(): Promise<void> {
-    await this.signIn(() => this.auth.unlockWithFace(), { notice: LOOK_AT_CAMERA_NOTICE });
+  protected onFaceClick(): void {
+    this.errorMessage.set('');
+    this.noticeMessage.set('');
+    this.isFaceScanOpen.set(true); // the window scans the face and shows the camera
+  }
+
+  /** The face matched: the window already unlocked the saved session, so we only move on. */
+  protected async onFaceUnlocked(profile: User | undefined): Promise<void> {
+    this.isFaceScanOpen.set(false);
+    await this.router.navigateByUrl(profile ? this.pickTargetUrl(profile) : '/');
   }
 
   protected async onRemoveFaceClick(): Promise<void> {
@@ -173,9 +187,8 @@ export class LoginPage {
   }
 
   /** Runs one login request, then sends the person to their returnUrl or to the home page of their role. */
-  private async signIn(login: () => Promise<User>, options: { offerBiometrics?: boolean; notice?: string } = {}): Promise<void> {
+  private async signIn(login: () => Promise<User>, options: { offerBiometrics?: boolean } = {}): Promise<void> {
     this.startRequest();
-    if (options.notice) this.noticeMessage.set(options.notice);
     try {
       const profile = await login();
       const targetUrl = this.pickTargetUrl(profile);

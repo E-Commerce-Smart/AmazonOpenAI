@@ -569,7 +569,7 @@ describe('AuthService', () => {
 
         await enableFace();
 
-        expect(faceUnlock.enable).toHaveBeenCalledWith('uid-1');
+        expect(faceUnlock.enable).toHaveBeenCalledWith('uid-1', {});
         expect(users.update).toHaveBeenCalledWith('user-1', { biometric: { passkeyEnabled: false, faceEnabled: true } });
         expect(auth.canUnlockWithFace()).toBe(true);
         expect(auth.canUnlockWithPasskey()).toBe(false);
@@ -642,7 +642,7 @@ describe('AuthService', () => {
 
         const profile = await auth.unlockWithFace();
 
-        expect(faceUnlock.unlock).toHaveBeenCalledWith('uid-1');
+        expect(faceUnlock.unlock).toHaveBeenCalledWith('uid-1', {});
         expect(profile.uid).toBe('uid-1');
         expect(auth.isAuthenticated()).toBe(true);
         expect(readSavedDevice()?.['isLocked']).toBe(false);
