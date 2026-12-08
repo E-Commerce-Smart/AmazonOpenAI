@@ -1,0 +1,7 @@
+// OWNER: Wadea (wadea) — FROZEN global styles. Everyone else styles inside their own components.
+@use './styles/tokens';
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--font); background: var(--c-bg); color: var(--c-text); line-height: 1.5; }
+a { color: var(--c-accent); }

@@ -1,0 +1,109 @@
+{
+  "defaultOwner": "wadea",
+  "note": "Most specific (longest literal prefix) pattern wins. Feature, module and entity zones are derived from features.json, modules.json and entities/*.json.",
+  "zones": [
+    {
+      "owner": "wadea",
+      "label": "Platform core (default)",
+      "paths": [
+        "src/app/core/**",
+        "src/app/shared/**",
+        "src/styles/**",
+        "src/styles.scss",
+        "src/environments/**",
+        "src/main.ts",
+        "src/index.html",
+        "src/app/app.*",
+        "public/**",
+        "src/app/data/**"
+      ]
+    },
+    {
+      "owner": "wadea",
+      "label": "AI Service (foundation)",
+      "paths": [
+        "src/app/core/ai/**"
+      ]
+    },
+    {
+      "owner": "eyad",
+      "label": "Authentication",
+      "paths": [
+        "src/app/core/auth/**"
+      ]
+    },
+    {
+      "owner": "alaa",
+      "label": "Email / SMTP",
+      "paths": [
+        "src/app/core/email/**",
+        "functions/**"
+      ]
+    },
+    {
+      "owner": "taimaa",
+      "label": "i18n & currency",
+      "paths": [
+        "src/app/core/i18n/**"
+      ]
+    },
+    {
+      "owner": "wadea",
+      "label": "Repository, tooling & docs",
+      "paths": [
+        "angular.json",
+        "package.json",
+        "package-lock.json",
+        "tsconfig*.json",
+        ".github/**",
+        ".githooks/**",
+        ".vscode/**",
+        ".editorconfig",
+        ".prettierrc",
+        ".gitignore",
+        ".gitattributes",
+        "scripts/**",
+        "team/**",
+        "docs/**",
+        "README.md",
+        "mock-data/README.md",
+        "RULES.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "GEMINI.md",
+        "AGENT.md",
+        ".kiro/**",
+        ".amazonq/**",
+        "CONVENTIONS.md",
+        ".cursorrules",
+        ".cursor/**",
+        ".windsurfrules",
+        ".clinerules",
+        ".roorules",
+        ".aiderrules",
+        ".junie/**",
+        ".augment/**",
+        ".trae/**",
+        ".continue/**",
+        ".zed/**",
+        "**/AGENTS.md",
+        "**/CLAUDE.md"
+      ]
+    },
+    {
+      "owner": "wadea",
+      "label": "Generated notices & task prompts (AGENTS.md / CLAUDE.md / TASKS.md in folders)",
+      "priority": 100,
+      "paths": [
+        "**/AGENTS.md",
+        "**/CLAUDE.md",
+        "**/TASKS.md",
+        "**/TASK.md"
+      ]
+    }
+  ],
+  "openPaths": [
+    "team/requests/**"
+  ],
+  "openPathsNote": "Anyone may ADD new uniquely-named files under team/requests/ (change requests to other owners). Nothing else is open."
+}

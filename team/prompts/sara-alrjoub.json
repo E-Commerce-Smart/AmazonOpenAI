@@ -1,0 +1,207 @@
+{
+  "pages": {
+    "dashboard-home": {
+      "goal": "The seller's start page: how the business is doing today.",
+      "build": [
+        "Find the seller's company with AuthService.profile().companyId and load only that company's orders, rentals, bookings and products (filter by companyId).",
+        "KPI cards: total sales (sum of paid orders), rental revenue, active rentals, pending bookings, low-stock products.",
+        "Revenue by period: a simple bar chart drawn with plain HTML/CSS (div heights) for the last 6 months, with a switch Week / Month / Year.",
+        "Top 5 products table (units sold) and a 'Needs attention' list (pending rentals, pending bookings, late returns) with links to the right pages."
+      ],
+      "rules": [
+        "Plain calculations; no chart library (Wadea owns package.json).",
+        "Loading/empty/error states for each card."
+      ],
+      "ai": [
+        {
+          "feature": "pricing-advisor",
+          "label": "Get pricing suggestions",
+          "where": "A card at the bottom of the dashboard."
+        },
+        {
+          "feature": "seller-assistant",
+          "label": "Ask the AI seller assistant",
+          "where": "A small help button in the page header."
+        }
+      ]
+    },
+    "manage-products": {
+      "goal": "Full CRUD for the company's products.",
+      "build": [
+        "Table of the company's products: photo, name, category, price, rent price/day, quantity, offer type (sale/rent/both), status, Edit and Delete.",
+        "Add/Edit form (reactive, validated): name (required), category (select from `categories`), description, price >= 0, rent price/day >= 0, total quantity >= 0 (integer), offer type, specs (key/value rows you can add/remove), photos (list of image URLs - a plain text input for each; file upload is not part of this task).",
+        "Delete asks for confirmation. Saving uses ProductsRepository with companyId and a company snapshot {name, logoUrl}.",
+        "Search box + category filter + pagination."
+      ],
+      "rules": [
+        "Each product must belong to the seller's company (companyId from the profile)."
+      ],
+      "ai": [
+        {
+          "feature": "seller-assistant",
+          "label": "Fill this form from a photo",
+          "where": "A button at the top of the Add/Edit form."
+        },
+        {
+          "feature": "image-enhancer",
+          "label": "Improve photos",
+          "where": "Under the photos list."
+        }
+      ]
+    },
+    "manage-rentals": {
+      "goal": "Handle the incoming rental requests of the company.",
+      "build": [
+        "Table of the company's rentals with filters by status (requested, accepted, rejected, delivered, returned, late, cancelled).",
+        "Row actions by status: Accept / Reject (requested), Mark delivered (accepted), Mark returned (delivered), Mark late (past end date).",
+        "Each change = RentalsRepository.update(id, { status, history: [...] }) and, for returned items, add a condition note.",
+        "Details drawer: customer, dates, quantity, address, payment info, notes.",
+        "Email (optional, only if `EmailService` from `@core/email/email.service` exists in your copy): after the action succeeds call `this.email.send({ to, template: 'rental-update', data: {...} })` and do NOT block the page on it; if it fails just log it. You never write email text or SMTP code (Alaa's job)."
+      ],
+      "rules": [
+        "Only allow valid status transitions (write the allowed next statuses in one small object at the top of the file).",
+        "Ask for confirmation on Reject."
+      ],
+      "ai": [
+        {
+          "feature": "condition-checker",
+          "label": "Check condition from a photo",
+          "where": "Inside the 'Mark returned' dialog."
+        }
+      ]
+    },
+    "inventory-management": {
+      "goal": "See and correct the available / sold / rented quantities so we never oversell.",
+      "build": [
+        "Table per product: total, sold, currently rented (overlapping active rentals today), available = total - sold - rented. Colour low stock.",
+        "Edit total quantity inline with validation (not below sold + rented).",
+        "Click a product to see its `inventoryItems` (single units with code, condition, status) - this links to the QR module (#23, also yours).",
+        "Use the availability function from @core/rental-engine to compute the rented number; do not copy the formula."
+      ],
+      "rules": [
+        "Never allow a negative available quantity."
+      ],
+      "ai": [
+        {
+          "feature": "condition-checker",
+          "label": "Check an item's condition",
+          "where": "Button on each inventory item row."
+        }
+      ]
+    },
+    "manage-services": {
+      "goal": "CRUD for the company's services, venues, catering offers and packages.",
+      "build": [
+        "Tabs: Services | Venues | Catering | Packages. Each tab has a table + Add/Edit form (reactive, validated) with the fields of its model (see the generated model files).",
+        "Packages tab: name, description, list of included items (products/services picked from lists), total price, published flag.",
+        "Availability dates: a simple list of blocked dates you can add/remove.",
+        "Delete with confirmation. Everything is saved with the company's id."
+      ],
+      "rules": [
+        "Use the right repository per tab (ServicesRepository, VenuesRepository, CateringRepository, PackagesRepository)."
+      ],
+      "ai": [
+        {
+          "feature": "package-builder",
+          "label": "Build a package with AI",
+          "where": "Button on the Packages tab."
+        }
+      ]
+    },
+    "manage-bookings": {
+      "goal": "Accept or reject booking requests of services, venues and catering.",
+      "build": [
+        "Table of the company's bookings filtered by status and kind.",
+        "Actions: Accept, Reject (with a reason textarea), Mark completed. Update through BookingsRepository.update.",
+        "Details drawer: customer, event date, guests, notes, price.",
+        "When accepted, the date becomes blocked for that venue/service (add the date to blockedDates through the matching repository).",
+        "Email (optional, only if `EmailService` from `@core/email/email.service` exists in your copy): after the action succeeds call `this.email.send({ to, template: 'booking-update', data: {...} })` and do NOT block the page on it; if it fails just log it. You never write email text or SMTP code (Alaa's job)."
+      ],
+      "rules": [
+        "Same status-transition rule as manage-rentals.",
+        "Warn if the date is already booked."
+      ]
+    },
+    "availability-calendar": {
+      "goal": "A month calendar of booked vs free days.",
+      "build": [
+        "Month grid built with plain @for (7 columns). Navigation: previous/next month, today.",
+        "Choose what to look at: a product, service or venue (select). Mark days: green = free, red = booked/rented, grey = blocked.",
+        "Click a day to list the rentals/bookings on it.",
+        "Data: rentals and bookings of the company for the selected item."
+      ],
+      "rules": [
+        "Display only; changing statuses happens in the other pages."
+      ]
+    },
+    "manage-orders": {
+      "goal": "Track and update sales orders.",
+      "build": [
+        "Table of the company's orders: number, customer, date, total, payment status, delivery status.",
+        "Update delivery status (processing -> shipped -> delivered, or cancelled) with OrdersRepository.update.",
+        "Details drawer with items and the delivery address.",
+        "Filters by status and date range; pagination."
+      ],
+      "rules": [
+        "Only valid status transitions."
+      ]
+    },
+    "financial-reports": {
+      "goal": "Money reports for the company.",
+      "build": [
+        "Date range filter (default: last 30 days).",
+        "Cards: sales, rental revenue, bookings revenue, number of orders, average order value.",
+        "Table by day or month; CSV export built with a Blob and a download link (client side only).",
+        "Revenue split: sales vs rentals vs bookings as three coloured bars."
+      ],
+      "rules": [
+        "Plain calculations over repositories; filter payments with status paid only."
+      ],
+      "ai": [
+        {
+          "feature": "seller-assistant",
+          "label": "Explain these numbers",
+          "where": "Button under the cards."
+        }
+      ]
+    },
+    "company-profile-management": {
+      "goal": "Let the company edit its public profile.",
+      "build": [
+        "Reactive form with the fields of `companies`: name, description, logo URL, contact email/phone, city/address, gallery URLs (add/remove rows), social links.",
+        "Preview card showing how the public profile will look.",
+        "Save with CompaniesRepository.update(companyId, {...}); show success/failure."
+      ],
+      "rules": [
+        "Never change the company's approval status here (that belongs to the admin and security part)."
+      ]
+    }
+  },
+  "modules": {
+    "inventory-tracking": {
+      "inputs": [
+        "Product, unit code or scanned QR text",
+        "Location, condition, status"
+      ],
+      "output": "Every physical unit has a record, a printable QR code value, and a history of handovers and returns.",
+      "build": [
+        "Page with a table of `inventoryItems` for the company: code, product, location, condition (new/good/fair/poor), status (available/rented/maintenance/lost).",
+        "Add units in bulk: choose a product + number -> create that many records with codes like PRD-<productId>-001.",
+        "Show the code as text and as a QR image. Without adding a package, show the code in a monospaced box with a 'Copy' button, and put a TODO: Wadea can add a QR package through a request file.",
+        "Handover / return buttons: change status, add a history entry {date, action, note}. A search box finds a unit by typing or pasting its code.",
+        "Link from each rental in manage-rentals to the assigned units (field `assignedUnitIds` if the model has it)."
+      ],
+      "actions": [
+        "Add units",
+        "Search by code",
+        "Hand over",
+        "Return",
+        "Change condition"
+      ],
+      "rules": [
+        "No camera scanning in this task - typing/pasting the code is enough.",
+        "Condition checking by AI is a separate module (Eyad): only add an <app-ai-slot feature=\"condition-checker\">."
+      ]
+    }
+  }
+}

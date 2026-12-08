@@ -1,0 +1,56 @@
+{
+  "collection": "orders",
+  "entity": "Order",
+  "owner": "wadea",
+  "title": "Purchase order",
+  "description": "A purchase from ONE company (a mixed cart is split into one order per company). Items are embedded snapshots.",
+  "notes": [
+    "Orders point to the event with `eventId`; the event does NOT list its orders (avoids two-way writes)."
+  ],
+  "fields": {
+    "orderNo": "string",
+    "userId": "ref:users",
+    "companyId": "ref:companies",
+    "eventId?": "ref:events",
+    "items": [
+      {
+        "productId": "ref:products",
+        "name": "string",
+        "imageUrl": "url",
+        "quantity": "number",
+        "unitPrice": "money",
+        "lineTotal": "money"
+      }
+    ],
+    "totals": {
+      "subtotal": "money",
+      "deliveryFee": "money",
+      "discount": "money",
+      "total": "money",
+      "currency": "enum:JOD|USD|EUR|SAR|AED"
+    },
+    "delivery": {
+      "address": {
+        "recipientName": "string",
+        "phone": "phone",
+        "line1": "string",
+        "city": "string"
+      },
+      "method": "enum:delivery|pickup",
+      "expectedDate?": "date"
+    },
+    "status": "enum:pending|confirmed|preparing|shipped|delivered|cancelled|refunded",
+    "paymentId?": "ref:payments",
+    "statusHistory": [
+      {
+        "status": "string",
+        "at": "datetime",
+        "byUserId": "ref:users"
+      }
+    ]
+  },
+  "sample": {
+    "orderNo": "ORD-2026-0001",
+    "status": "confirmed"
+  }
+}

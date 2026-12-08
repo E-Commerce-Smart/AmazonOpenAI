@@ -1,0 +1,39 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "rfqId": "1",
+    "companyId": "1",
+    "company": {
+      "name": "Sample Name",
+      "logoUrl": "https://picsum.photos/seed/logoUrl0/800/600"
+    },
+    "lines": [
+      {
+        "description": "Sample text describing this record.",
+        "quantity": 10,
+        "unitPrice": 25,
+        "total": 25
+      }
+    ],
+    "fees": [
+      {
+        "label": "Sample title",
+        "amount": 25
+      }
+    ],
+    "total": 25,
+    "currency": "JOD",
+    "validUntil": "2026-12-20",
+    "terms": "Sample text describing this record.",
+    "thread": [
+      {
+        "fromUserId": "1",
+        "message": "Sample text describing this record.",
+        "at": "2026-12-20T10:00:00.000Z"
+      }
+    ],
+    "status": "submitted"
+  }
+]

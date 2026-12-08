@@ -1,0 +1,21 @@
+{
+  "collection": "eventRequirements",
+  "entity": "EventRequirement",
+  "owner": "raghad",
+  "title": "Event requirement",
+  "description": "Checklist line of an event (e.g. 150 chairs). Can be linked to a real item once chosen.",
+  "fields": {
+    "eventId": "ref:events",
+    "label": "string",
+    "category": "enum:furniture|sound-lighting|screens|stage|decor|photography|catering|venue|other",
+    "quantity": "number",
+    "priority": "enum:low|medium|high",
+    "status": "enum:open|linked|done",
+    "estimatedCost?": "money",
+    "linkedItem?": {
+      "type": "enum:product|service|venue|catering",
+      "id": "id",
+      "mode?": "enum:buy|rent"
+    }
+  }
+}

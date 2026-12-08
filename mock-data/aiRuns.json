@@ -1,0 +1,33 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "feature": "sample feature",
+    "model": "gemini-model-name",
+    "input": {
+      "prompt": "sample prompt",
+      "imageUrls": [
+        "https://picsum.photos/seed/imageUrls0/800/600"
+      ],
+      "params": {}
+    },
+    "output": {
+      "text": "sample text",
+      "data": {},
+      "suggestedItems": [
+        {
+          "type": "product",
+          "id": "1",
+          "reason": "Sample text describing this record."
+        }
+      ]
+    },
+    "tokens": {
+      "input": 25,
+      "output": 25
+    },
+    "latencyMs": 25,
+    "status": "success"
+  }
+]

@@ -1,0 +1,39 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "kind": "rental",
+    "customerId": "1",
+    "companyId": "1",
+    "terms": {
+      "cancellationPolicy": "Sample text describing this record.",
+      "paymentTerms": "Sample text describing this record.",
+      "lateFeePerDay": 25,
+      "notes": "Sample text describing this record."
+    },
+    "deposit": {
+      "amount": 25,
+      "status": "none"
+    },
+    "signatures": [
+      {
+        "userId": "1",
+        "signedAt": "2026-12-20T10:00:00.000Z",
+        "signatureDataUrl": "sample signatureDataUrl"
+      }
+    ],
+    "conditionReports": [
+      {
+        "phase": "before-delivery",
+        "notes": "Sample text describing this record.",
+        "photos": [
+          "https://picsum.photos/seed/photos0/800/600"
+        ],
+        "checkedByUserId": "1",
+        "checkedAt": "2026-12-20T10:00:00.000Z"
+      }
+    ],
+    "status": "draft"
+  }
+]

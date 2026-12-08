@@ -1,0 +1,20 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "uid": "firebase-uid-abc123",
+    "email": "customer@example.com",
+    "displayName": "Lina Haddad",
+    "role": "customer",
+    "status": "active",
+    "preferences": {
+      "language": "en",
+      "currency": "JOD"
+    },
+    "biometric": {
+      "passkeyEnabled": false,
+      "faceEnabled": false
+    }
+  }
+]

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Blocks commits that touch files outside the committer's zone. Owner: wadea.
+# Do NOT bypass with --no-verify: CI runs the same check on every pull request.
+node scripts/team.mjs guard-branch || exit 1
+node scripts/team.mjs fresh || exit 1
+node scripts/team.mjs check --staged || exit 1
+node scripts/generate.mjs --check || { echo "Generated files are out of date: run  npm run gen  and commit the result."; exit 1; }

@@ -1,0 +1,22 @@
+{
+  "collection": "categories",
+  "entity": "Category",
+  "owner": "taimaa",
+  "title": "Category",
+  "description": "Categories for products, services, venues and catering (admin-managed).",
+  "fields": {
+    "type": "enum:product|service|venue|catering",
+    "name": "string",
+    "nameAr?": "string",
+    "slug": "string",
+    "parentId?": "ref:categories",
+    "icon": "string",
+    "sortOrder": "number",
+    "isActive": "boolean"
+  },
+  "sample": {
+    "type": "product",
+    "name": "Furniture & Venue Setup",
+    "slug": "furniture-venue-setup"
+  }
+}

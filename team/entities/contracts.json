@@ -1,0 +1,44 @@
+{
+  "collection": "contracts",
+  "entity": "Contract",
+  "owner": "alaa",
+  "title": "Digital contract & deposit",
+  "description": "E-signed agreement for a rental or booking, with deposit state and before/after condition reports.",
+  "notes": [
+    "One contract per rental/booking. The rental stores `contractId`."
+  ],
+  "fields": {
+    "kind": "enum:rental|booking",
+    "rentalId?": "ref:rentals",
+    "bookingId?": "ref:bookings",
+    "customerId": "ref:users",
+    "companyId": "ref:companies",
+    "terms": {
+      "cancellationPolicy": "string",
+      "paymentTerms": "string",
+      "lateFeePerDay": "money",
+      "notes?": "string"
+    },
+    "deposit": {
+      "amount": "money",
+      "status": "enum:none|held|released|forfeited"
+    },
+    "signatures": [
+      {
+        "userId": "ref:users",
+        "signedAt": "datetime",
+        "signatureDataUrl": "string // base64 PNG of the drawn signature"
+      }
+    ],
+    "conditionReports": [
+      {
+        "phase": "enum:before-delivery|after-return",
+        "notes": "string",
+        "photos": "url[]",
+        "checkedByUserId": "ref:users",
+        "checkedAt": "datetime"
+      }
+    ],
+    "status": "enum:draft|awaiting-signature|active|completed|cancelled"
+  }
+}

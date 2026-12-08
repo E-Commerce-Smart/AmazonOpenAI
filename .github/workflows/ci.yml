@@ -1,0 +1,28 @@
+# OWNER: Wadea. Every PR must pass the ownership check (zero-conflict rule), generated-files check, build and tests.
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Ownership check (PR author may only touch their own zone)
+        if: github.event_name == 'pull_request'
+        run: node scripts/team.mjs check --base origin/${{ github.base_ref }} --actor "${{ github.event.pull_request.user.login }}"
+        env:
+          TEAM_MEMBER: ''
+      - name: Generated files are up to date
+        run: node scripts/generate.mjs --check
+      - run: npm run build
+      - run: npm test -- --no-watch

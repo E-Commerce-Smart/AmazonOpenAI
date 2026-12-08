@@ -1,0 +1,76 @@
+{
+  "collection": "rentals",
+  "entity": "Rental",
+  "owner": "wadea",
+  "title": "Rental order",
+  "description": "ONE product per rental record (so availability can be queried with ?productId=...). Overlap check = fetch active rentals of that product and compare dates on the client.",
+  "notes": [
+    "Counts against stock while status is approved / delivered / active / late.",
+    "Cost = quantity x unitPriceDaily x days. totalDue = rentCost + deliveryFee + depositAmount (deposit is refundable).",
+    "Early return behaviour comes from product.rentalTerms.earlyReturnPolicy; store the result in `return.refundAmount`."
+  ],
+  "fields": {
+    "rentalNo": "string",
+    "userId": "ref:users",
+    "companyId": "ref:companies",
+    "productId": "ref:products",
+    "eventId?": "ref:events",
+    "product": {
+      "name": "string",
+      "imageUrl": "url"
+    },
+    "quantity": "number",
+    "startDate": "date",
+    "endDate": "date",
+    "days": "number",
+    "unitPriceDaily": "money",
+    "rentCost": "money",
+    "deliveryFee": "money",
+    "depositAmount": "money",
+    "totalDue": "money",
+    "currency": "enum:JOD|USD|EUR|SAR|AED",
+    "status": "enum:requested|approved|rejected|delivered|active|returned|late|cancelled|completed",
+    "delivery": {
+      "address": {
+        "recipientName": "string",
+        "phone": "phone",
+        "line1": "string",
+        "city": "string"
+      },
+      "scheduledDate?": "date",
+      "deliveredAt?": "datetime"
+    },
+    "return": {
+      "dueDate": "date",
+      "returnedAt?": "datetime",
+      "earlyReturn": "boolean",
+      "refundAmount?": "money",
+      "conditionNotes?": "string"
+    },
+    "paymentId?": "ref:payments",
+    "contractId?": "ref:contracts",
+    "statusHistory": [
+      {
+        "status": "string",
+        "at": "datetime",
+        "byUserId": "ref:users"
+      }
+    ]
+  },
+  "sample": {
+    "rentalNo": "RNT-2026-0001",
+    "quantity": 10,
+    "startDate": "2026-12-20",
+    "endDate": "2026-12-23",
+    "days": 3,
+    "unitPriceDaily": 2,
+    "rentCost": 60,
+    "deliveryFee": 5,
+    "depositAmount": 20,
+    "totalDue": 85,
+    "status": "approved",
+    "product": {
+      "name": "Chiavari Chair - Gold"
+    }
+  }
+}

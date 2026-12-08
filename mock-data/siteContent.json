@@ -1,0 +1,14 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "kind": "faq",
+    "key": "sample key",
+    "title": "Sample title",
+    "body": "Sample text describing this record.",
+    "locale": "en",
+    "sortOrder": 1,
+    "isActive": true
+  }
+]

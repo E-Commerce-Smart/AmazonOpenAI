@@ -1,0 +1,18 @@
+[
+  { "key": "public",          "layout": "public", "base": "",          "owner": "taimaa",        "group": "Public",            "title": "Public pages" },
+  { "key": "companies",       "layout": "public", "base": "companies", "owner": "taimaa",        "group": "Public",            "title": "Companies" },
+  { "key": "products",        "layout": "public", "base": "products",  "owner": "taimaa",        "group": "Marketplace",       "title": "Product marketplace" },
+  { "key": "rentals",         "layout": "public", "base": "rentals",   "owner": "wadea",         "group": "Rentals",           "title": "Rental management" },
+  { "key": "shop",            "layout": "public", "base": "shop",      "owner": "wadea",         "group": "E-commerce",        "title": "Cart, checkout & orders" },
+  { "key": "services",        "layout": "public", "base": "services",  "owner": "sara-aldoulat", "group": "Services",          "title": "Services marketplace" },
+  { "key": "bookings",        "layout": "public", "base": "bookings",  "owner": "sara-aldoulat", "group": "Services",          "title": "My bookings" },
+  { "key": "venues",          "layout": "public", "base": "venues",    "owner": "sara-aldoulat", "group": "Venues",            "title": "Venues marketplace" },
+  { "key": "catering",        "layout": "public", "base": "catering",  "owner": "sara-aldoulat", "group": "Catering",          "title": "Catering marketplace" },
+  { "key": "events",          "layout": "public", "base": "events",    "owner": "raghad",        "group": "Event planning",    "title": "Event planning" },
+  { "key": "auth",            "layout": "public", "base": "auth",      "owner": "eyad",          "group": "Account",           "title": "Login & register" },
+  { "key": "account",         "layout": "public", "base": "account",   "owner": "alaa",          "group": "Account",           "title": "My account" },
+  { "key": "seller",          "layout": "seller", "base": "",          "owner": "sara-alrjoub",  "group": "Company dashboard", "title": "Company / seller dashboard" },
+  { "key": "admin",           "layout": "admin",  "base": "",          "owner": "raghad",        "group": "Admin dashboard",   "title": "Admin dashboard" },
+  { "key": "admin-users",     "layout": "admin",  "base": "users",     "owner": "alaa",          "group": "Admin dashboard",   "title": "Admin: users" },
+  { "key": "admin-companies", "layout": "admin",  "base": "companies", "owner": "alaa",          "group": "Admin dashboard",   "title": "Admin: companies" }
+]

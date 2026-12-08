@@ -1,0 +1,23 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "userId": "1",
+    "items": [
+      {
+        "lineId": "sample lineId",
+        "itemType": "product",
+        "itemId": "1",
+        "companyId": "1",
+        "mode": "buy",
+        "quantity": 10,
+        "rentStart": "2026-12-20",
+        "rentEnd": "2026-12-20",
+        "unitPriceSnapshot": 25,
+        "nameSnapshot": "Sample Name",
+        "imageSnapshot": "https://picsum.photos/seed/imageSnapshot0/800/600"
+      }
+    ]
+  }
+]

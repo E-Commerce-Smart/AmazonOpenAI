@@ -1,0 +1,45 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "orderNo": "ORD-2026-0001",
+    "userId": "1",
+    "companyId": "1",
+    "items": [
+      {
+        "productId": "1",
+        "name": "Sample Name",
+        "imageUrl": "https://picsum.photos/seed/imageUrl0/800/600",
+        "quantity": 10,
+        "unitPrice": 25,
+        "lineTotal": 25
+      }
+    ],
+    "totals": {
+      "subtotal": 25,
+      "deliveryFee": 25,
+      "discount": 12,
+      "total": 25,
+      "currency": "JOD"
+    },
+    "delivery": {
+      "address": {
+        "recipientName": "Sample Name",
+        "phone": "+962790000000",
+        "line1": "12 Sample Street",
+        "city": "Amman"
+      },
+      "method": "delivery",
+      "expectedDate": "2026-12-20"
+    },
+    "status": "confirmed",
+    "statusHistory": [
+      {
+        "status": "sample status",
+        "at": "2026-12-20T10:00:00.000Z",
+        "byUserId": "1"
+      }
+    ]
+  }
+]

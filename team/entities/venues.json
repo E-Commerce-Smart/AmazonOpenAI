@@ -1,0 +1,47 @@
+{
+  "collection": "venues",
+  "entity": "Venue",
+  "owner": "sara-aldoulat",
+  "title": "Venue",
+  "description": "Halls, meeting rooms, gardens, hotels and outdoor spaces.",
+  "fields": {
+    "companyId": "ref:companies",
+    "company": {
+      "name": "string",
+      "logoUrl": "url"
+    },
+    "name": "string",
+    "description": "string",
+    "images": "url[]",
+    "location": {
+      "city": "string",
+      "address": "string",
+      "lat?": "number",
+      "lng?": "number"
+    },
+    "capacity": {
+      "min": "number",
+      "max": "number"
+    },
+    "areaSqm": "number",
+    "eventTypes": "string[]",
+    "amenities": "string[]",
+    "includedEquipment": "string[]",
+    "pricing": {
+      "model": "enum:per-hour|per-day",
+      "price": "money",
+      "currency": "enum:JOD|USD|EUR|SAR|AED"
+    },
+    "bookingTerms": "string",
+    "availability": {
+      "from": "date",
+      "to": "date",
+      "blockedDates?": "date[] // already-booked / unavailable days"
+    },
+    "rating": {
+      "average": "number // 0-5",
+      "count": "number"
+    },
+    "status": "enum:draft|pending-review|published|hidden|rejected"
+  }
+}

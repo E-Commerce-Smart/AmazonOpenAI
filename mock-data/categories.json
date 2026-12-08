@@ -1,0 +1,13 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "type": "product",
+    "name": "Furniture & Venue Setup",
+    "slug": "furniture-venue-setup",
+    "icon": "chair",
+    "sortOrder": 1,
+    "isActive": true
+  }
+]

@@ -1,0 +1,46 @@
+{
+  "collection": "bookings",
+  "entity": "Booking",
+  "owner": "sara-aldoulat",
+  "title": "Service / venue / catering booking",
+  "description": "One collection for all booking requests. `kind` + `refId` say what was booked.",
+  "fields": {
+    "bookingNo": "string",
+    "kind": "enum:service|venue|catering",
+    "refId": "id // serviceId, venueId or cateringId depending on kind",
+    "refName": "string",
+    "companyId": "ref:companies",
+    "userId": "ref:users",
+    "eventId?": "ref:events",
+    "packageId?": "string",
+    "eventType": "string",
+    "date": "date",
+    "startTime?": "string // HH:mm",
+    "endTime?": "string // HH:mm",
+    "guests": "number",
+    "location?": {
+      "address": "string",
+      "city": "string"
+    },
+    "notes": "string",
+    "price": {
+      "total": "money",
+      "currency": "enum:JOD|USD|EUR|SAR|AED",
+      "depositAmount?": "money"
+    },
+    "status": "enum:pending|accepted|rejected|cancelled|completed",
+    "rejectionReason?": "string",
+    "statusHistory": [
+      {
+        "status": "string",
+        "at": "datetime",
+        "byUserId": "ref:users"
+      }
+    ]
+  },
+  "sample": {
+    "bookingNo": "BKG-2026-0001",
+    "kind": "venue",
+    "status": "pending"
+  }
+}

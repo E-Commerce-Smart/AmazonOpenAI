@@ -1,0 +1,27 @@
+{
+  "collection": "addresses",
+  "entity": "Address",
+  "owner": "alaa",
+  "title": "Saved address",
+  "description": "Delivery addresses and event locations of a user.",
+  "fields": {
+    "userId": "ref:users",
+    "label": "string // Home, Office...",
+    "kind": "enum:delivery|event",
+    "recipientName": "string",
+    "phone": "phone",
+    "line1": "string",
+    "line2?": "string",
+    "city": "string",
+    "country": "string",
+    "location?": {
+      "lat": "number",
+      "lng": "number"
+    },
+    "isDefault": "boolean"
+  },
+  "sample": {
+    "country": "Jordan",
+    "city": "Amman"
+  }
+}

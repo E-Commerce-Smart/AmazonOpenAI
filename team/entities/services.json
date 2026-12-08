@@ -1,0 +1,45 @@
+{
+  "collection": "services",
+  "entity": "Service",
+  "owner": "sara-aldoulat",
+  "title": "Service",
+  "description": "Event services: planning, decoration, photography, technical setup, transport/delivery.",
+  "fields": {
+    "companyId": "ref:companies",
+    "company": {
+      "name": "string",
+      "logoUrl": "url"
+    },
+    "categoryId": "ref:categories",
+    "kind": "enum:planning|decoration|photography|technical|transport|other",
+    "name": "string",
+    "description": "string",
+    "images": "url[]",
+    "pricing": {
+      "model": "enum:fixed|per-hour|per-day|per-person",
+      "basePrice": "money",
+      "currency": "enum:JOD|USD|EUR|SAR|AED"
+    },
+    "packages": [
+      {
+        "id": "string",
+        "name": "string",
+        "description": "string",
+        "price": "money",
+        "includes": "string[]"
+      }
+    ],
+    "scope": "string",
+    "coveredLocations": "string[]",
+    "availability": {
+      "from": "date",
+      "to": "date",
+      "blockedDates?": "date[] // already-booked / unavailable days"
+    },
+    "rating": {
+      "average": "number // 0-5",
+      "count": "number"
+    },
+    "status": "enum:draft|pending-review|published|hidden|rejected"
+  }
+}

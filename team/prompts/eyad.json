@@ -1,0 +1,218 @@
+{
+  "foundation": [
+    {
+      "id": "auth-foundation",
+      "title": "Authentication foundation (Firebase, session, guards, fingerprint / Face ID)",
+      "summary": "Everything that tells the app who the user is. Firebase proves the login; every other fact about the user (role, status, company) comes from MockAPI. Other people only READ the result through AuthService.",
+      "steps": [
+        "Wait for Wadea's Firebase config (project-setup task). Until then code against the placeholders in src/environments/environment.ts.",
+        "Implement Firebase Auth in src/app/core/auth/auth.service.ts: email+password sign-up and sign-in, Google sign-in, sign-out, password reset email, and an email verification step if time allows. Passwords never touch MockAPI.",
+        "MockAPI link: after every login load the `users` record whose `uid` equals the Firebase uid (UsersRepository.list({ uid })). If none exists (first login) create it: role from the register form (customer / company / provider), status 'active' for customers and 'pending' for company/provider. NEVER let the client choose role 'admin' (admins are set directly in MockAPI by Wadea).",
+        "Expose signals on AuthService and keep the names stable because everybody uses them: `profile()` (the MockAPI user), `role()`, `isAuthenticated()`, `isActive()`, `whenReady()`.",
+        "Guards in guards.ts: authGuard (login required, returnUrl), roleGuard(...roles) (role + pending-approval redirect). Check that every page with access other than 'public' in team/pages.json is protected by app.routes.ts or its feature routes; if one is not, send Wadea a request file (app.routes.ts is frozen).",
+        "Fingerprint / Face ID = WebAuthn passkeys: the browser asks the device (Touch ID, Face ID, Windows Hello, Android fingerprint) to verify the user. DECISION to confirm with Wadea first: (A, recommended for this project) after a normal login the user can press 'Enable fingerprint / Face ID'; we store the passkey credential id on the user's `users` record, and later the user unlocks the saved Firebase session with the device biometric (a convenience gate, no password typing). (B) a fully server-verified passkey login needs a small server function (Firebase Cloud Function with the Blaze plan) that checks the WebAuthn signature and returns a Firebase custom token. Implement A first, document B in core/auth/README.md. Check the current Firebase and WebAuthn documentation before you start; browsers only allow WebAuthn on https or localhost.",
+        "Optional only if time remains: a camera 'face recognition' login is NOT the same as Face ID and is easy to spoof in a browser; do not build it. Explain this in the README and use device biometrics (passkeys) instead.",
+        "Write core/auth/README.md (10-15 lines): how to read the current user, what never to do in a page (no role logic, no writing users), how to request a guard.",
+        "Tell Alaa (admin approval pages and EmailService 'welcome' / 'account-approved' emails) and Wadea (the shared guards used in app.routes.ts) when AuthService is usable."
+      ],
+      "doneWhen": [
+        "A customer can register, log in, log out, reset the password and log in with Google.",
+        "A company or provider account is created as 'pending' and is blocked from /seller until an admin approves it.",
+        "Opening /seller or /admin without the right role redirects away.",
+        "The fingerprint / Face ID button works on a device that supports it and hides itself when the browser does not."
+      ]
+    }
+  ],
+  "pages": {
+    "login": {
+      "goal": "Let people sign in with email and password, Google, or fingerprint / Face ID.",
+      "build": [
+        "Reactive form: email (email validator) + password (required, min 8), 'Forgot password?' link (calls AuthService.resetPassword), Google button, and a 'Use fingerprint / Face ID' button that is shown ONLY when AuthService.passkeySupported() is true.",
+        "Call only AuthService methods (you wrote them in the auth-foundation task). After success go to the returnUrl query parameter, otherwise to the role home: customer -> /, company/provider -> /seller, admin -> /admin.",
+        "Show clear messages for: wrong email or password, account pending approval ('An admin has to approve your company first'), account suspended, network error.",
+        "Disable the buttons while a request is running; never show raw Firebase error codes."
+      ],
+      "rules": [
+        "The page never stores passwords or tokens.",
+        "Never reveal whether an email exists (use one generic 'wrong email or password' message)."
+      ]
+    },
+    "register": {
+      "goal": "Sign-up for customers, companies and providers.",
+      "build": [
+        "Step 1: choose the account type (customer / company / provider). Step 2: common fields (full name, email, phone with the phone validator, password with a strength hint, confirm password must match). Step 3 for company/provider only: company name, city, description, logo URL.",
+        "On submit call AuthService.register(...). It creates the Firebase account, the MockAPI `users` record and (for company/provider) the `companies` record with status 'pending'.",
+        "Success screen: customers go straight in; companies/providers see 'Thanks! An admin will review your account' and are signed out until approved.",
+        "Offer 'Enable fingerprint / Face ID' after the first successful login (not during sign-up)."
+      ],
+      "rules": [
+        "Strong validation on every field. The role 'admin' can never be chosen.",
+        "Never write the password anywhere except through Firebase."
+      ]
+    }
+  },
+  "modules": {
+    "event-designer": {
+      "inputs": [
+        "Event type",
+        "Attendees",
+        "Area in m2 or a photo of the place",
+        "Style",
+        "Budget"
+      ],
+      "output": "A suggested layout list (tables, chairs, stage, screens, lighting, sound, decor) mapped to REAL products/services with buy/rent options and a total.",
+      "build": [
+        "Wizard in 3 steps: basics, place (area or photo via the image helper), style + budget.",
+        "Gateway returns JSON {zones:[{name, items:[{kind, query, quantity}]}]}; then the catalog search tool maps each `query` to a real item with price.",
+        "Result: a list per zone with item cards, rent/buy toggle, subtotal and total vs budget (red if over).",
+        "Buttons: Add all to cart, Add to event requirements (choose an event), Regenerate."
+      ],
+      "actions": [
+        "Add all to cart",
+        "Add to requirements",
+        "Regenerate"
+      ],
+      "rules": [
+        "Totals are calculated in code from real prices."
+      ]
+    },
+    "room-scanner": {
+      "inputs": [
+        "Photo(s) of the hall"
+      ],
+      "output": "Placement suggestions for furniture, stage, screens and lighting, with a before/after preview and links to products.",
+      "build": [
+        "Upload 1-3 photos (image helper). Gateway returns {roomType, estimatedAreaM2, placements:[{item, position, reason}], products:[{query, quantity}]}.",
+        "Show the photo with numbered markers (absolute-positioned dots from x/y percentages in the JSON) and a legend.",
+        "Map products with the catalog search tool; Add to cart / requirements buttons.",
+        "Before/after: the original photo next to the same photo with the markers."
+      ],
+      "actions": [
+        "Add suggested items",
+        "Retake photo"
+      ],
+      "rules": [
+        "Never claim exact measurements; show 'estimated'."
+      ]
+    },
+    "budget-planner": {
+      "inputs": [
+        "Total budget",
+        "Event type",
+        "Attendees",
+        "Priorities"
+      ],
+      "output": "A split of the budget (venue, equipment, food, decor, photo...), cheaper options and overspend warnings.",
+      "build": [
+        "Form + optional event picker (prefills from the event).",
+        "Gateway returns {split:[{category, percent, reason}], warnings[], savings[]}; amounts = percent x budget calculated in code.",
+        "Bar breakdown, warnings list, and a button 'Save as event budget' (EventsRepository.update budget lines) after confirmation."
+      ],
+      "actions": [
+        "Save to event",
+        "Regenerate"
+      ],
+      "rules": [
+        "Percentages must add up to 100; fix in code if not."
+      ]
+    },
+    "seller-assistant": {
+      "inputs": [
+        "A product photo"
+      ],
+      "output": "A draft product listing: name, description, category, keywords, specs, starting price.",
+      "build": [
+        "Company-only page. Upload a photo; gateway returns {name, description, categoryGuess, keywords[], specs{}, priceSuggestion}.",
+        "Map categoryGuess to a real category id (CategoriesRepository).",
+        "Editable preview form; 'Create product' saves with ProductsRepository after the company confirms (status 'draft').",
+        "Support ?productId=<id> to improve an existing listing."
+      ],
+      "actions": [
+        "Create draft product",
+        "Copy text"
+      ],
+      "rules": [
+        "Never publish automatically; always a draft the company reviews."
+      ]
+    },
+    "condition-checker": {
+      "inputs": [
+        "Photos of an item (before or after rental)"
+      ],
+      "output": "Detected scratches/wear and a suggested condition rating (new/good/fair/poor).",
+      "build": [
+        "Company-only page: pick an inventory item (InventoryItemsRepository) and upload 1-4 photos.",
+        "Gateway returns {rating, findings:[{type, severity, note}], confidence}.",
+        "Show findings; the company must confirm or change the rating; 'Save' updates the item's condition and adds a history entry."
+      ],
+      "actions": [
+        "Confirm rating",
+        "Change rating"
+      ],
+      "rules": [
+        "AI suggests, the company decides."
+      ]
+    },
+    "package-builder": {
+      "inputs": [
+        "Event type",
+        "Attendees",
+        "Budget"
+      ],
+      "output": "A suggested package of the company's own products and services with a total price.",
+      "build": [
+        "Company-only page. Load the company's products/services; send a compact list (ids, names, prices) to the gateway.",
+        "Gateway returns {name, description, items:[{id, kind, quantity}]}; the total is computed in code and a discount % field is editable.",
+        "'Save package' creates a Package (unpublished) with PackagesRepository."
+      ],
+      "actions": [
+        "Save package",
+        "Regenerate"
+      ],
+      "rules": [
+        "Only items of the company; reject unknown ids."
+      ]
+    },
+    "schedule-generator": {
+      "inputs": [
+        "Start/end time",
+        "Sessions, speakers, breaks"
+      ],
+      "output": "An editable schedule saved in the event.",
+      "build": [
+        "Form with the inputs and an event picker.",
+        "Gateway returns {items:[{start, end, title, speaker?, type}]}; validate in code that times do not overlap and fit inside start/end.",
+        "Editable table (change time/title, add/remove row). 'Save to event' writes the list into the event schedule field."
+      ],
+      "actions": [
+        "Save to event",
+        "Regenerate"
+      ],
+      "rules": [
+        "Overlaps are fixed or flagged before saving."
+      ]
+    },
+    "layout-optimizer": {
+      "inputs": [
+        "Venue (or width x length)",
+        "Guests",
+        "Layout type (theatre, banquet, classroom)",
+        "Stage and screens"
+      ],
+      "output": "A seating/stage/screen arrangement that respects space, comfort, accessibility and safety, drawn on a plan.",
+      "build": [
+        "Form + venue picker (VenuesRepository) that prefills the area.",
+        "Compute the arrangement numbers in code (tables per row, aisle widths, exits) with simple rules documented in comments; gateway only writes the explanation and extra tips.",
+        "Draw the plan with an inline SVG (rooms, tables as circles/rects, stage, exits).",
+        "Show checks: capacity OK, aisle width >= 1.2 m, accessible spots, emergency exits."
+      ],
+      "actions": [
+        "Save layout to event",
+        "Change layout type"
+      ],
+      "rules": [
+        "Geometry comes from code; AI explains."
+      ]
+    }
+  }
+}

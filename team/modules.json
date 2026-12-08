@@ -1,0 +1,433 @@
+[
+  {
+    "no": 1,
+    "kind": "ai",
+    "slug": "event-designer",
+    "name": "AI Event Designer",
+    "owner": "eyad",
+    "access": "authenticated",
+    "entities": [
+      "products",
+      "services",
+      "events",
+      "aiRuns"
+    ],
+    "description": "Event type + attendees + area/photo + style + budget -> layout (tables, chairs, stage, screens, lighting, sound, decor) -> real platform items with buy/rent options."
+  },
+  {
+    "no": 2,
+    "kind": "ai",
+    "slug": "room-scanner",
+    "name": "AI Room Scanner",
+    "owner": "eyad",
+    "access": "authenticated",
+    "entities": [
+      "products",
+      "aiRuns"
+    ],
+    "description": "Photo/video of the hall -> furniture/stage/screen/lighting placement, before/after preview, linked to products."
+  },
+  {
+    "no": 3,
+    "kind": "ai",
+    "slug": "equipment-recommendation",
+    "name": "AI Equipment Recommendation",
+    "owner": "taimaa",
+    "access": "public",
+    "entities": [
+      "products",
+      "aiRuns"
+    ],
+    "description": "'Equip a conference for 150 people' -> equipment list -> real products, companies, prices, buy/rent."
+  },
+  {
+    "no": 4,
+    "kind": "ai",
+    "slug": "offer-comparison",
+    "name": "AI Smart Offer Comparison",
+    "owner": "alaa",
+    "access": "public",
+    "entities": [
+      "products",
+      "companies",
+      "aiRuns"
+    ],
+    "description": "Compares offers (price, specs, availability, delivery, rating, terms) and explains the best pick."
+  },
+  {
+    "no": 5,
+    "kind": "ai",
+    "slug": "budget-planner",
+    "name": "AI Budget Planner",
+    "owner": "eyad",
+    "access": "authenticated",
+    "entities": [
+      "events",
+      "aiRuns"
+    ],
+    "description": "Splits a budget across venue/equipment/food/decor/photo, suggests cheaper options, warns on overspend."
+  },
+  {
+    "no": 6,
+    "kind": "ai",
+    "slug": "shopping-assistant",
+    "name": "AI Shopping Assistant",
+    "owner": "wadea",
+    "access": "authenticated",
+    "entities": [
+      "products",
+      "services",
+      "carts",
+      "aiRuns"
+    ],
+    "description": "Natural language -> search catalog -> options -> add to cart / requirements, up to the payment step."
+  },
+  {
+    "no": 7,
+    "kind": "ai",
+    "slug": "rental-advisor",
+    "name": "AI Rental Advisor",
+    "owner": "wadea",
+    "access": "public",
+    "entities": [
+      "products",
+      "aiRuns"
+    ],
+    "description": "Buy vs rent cost comparison with transport and extra fees."
+  },
+  {
+    "no": 8,
+    "kind": "ai",
+    "slug": "availability-assistant",
+    "name": "AI Availability Assistant",
+    "owner": "wadea",
+    "access": "public",
+    "entities": [
+      "products",
+      "rentals",
+      "aiRuns"
+    ],
+    "description": "Checks inventory/bookings for date+qty, suggests alternatives or splits across companies."
+  },
+  {
+    "no": 9,
+    "kind": "ai",
+    "slug": "seller-assistant",
+    "name": "AI Seller Assistant",
+    "owner": "eyad",
+    "access": "company",
+    "entities": [
+      "products",
+      "aiRuns"
+    ],
+    "description": "Product photo -> name, description, category, keywords, specs, starting price (company reviews before publish)."
+  },
+  {
+    "no": 10,
+    "kind": "ai",
+    "slug": "image-enhancer",
+    "name": "AI Product Image Enhancer",
+    "owner": "taimaa",
+    "access": "company",
+    "entities": [
+      "products",
+      "aiRuns"
+    ],
+    "description": "Background removal, clarity/lighting enhancement, clean commercial images."
+  },
+  {
+    "no": 11,
+    "kind": "ai",
+    "slug": "condition-checker",
+    "name": "AI Equipment Condition Checker",
+    "owner": "eyad",
+    "access": "company",
+    "entities": [
+      "products",
+      "inventoryItems",
+      "aiRuns"
+    ],
+    "description": "Detects scratches/wear in photos, suggests an initial condition rating (company confirms)."
+  },
+  {
+    "no": 12,
+    "kind": "ai",
+    "slug": "package-builder",
+    "name": "AI Package Builder",
+    "owner": "eyad",
+    "access": "company",
+    "entities": [
+      "packages",
+      "products",
+      "services",
+      "aiRuns"
+    ],
+    "description": "Event type + attendees -> suggested package with total price; company edits then publishes."
+  },
+  {
+    "no": 13,
+    "kind": "ai",
+    "slug": "schedule-generator",
+    "name": "AI Event Schedule Generator",
+    "owner": "eyad",
+    "access": "authenticated",
+    "entities": [
+      "events",
+      "aiRuns"
+    ],
+    "description": "Start/end, sessions, speakers, breaks -> editable schedule saved in the event."
+  },
+  {
+    "no": 14,
+    "kind": "ai",
+    "slug": "customer-support",
+    "name": "AI Customer Support",
+    "owner": "alaa",
+    "access": "public",
+    "entities": [
+      "siteContent",
+      "orders",
+      "rentals",
+      "bookings",
+      "aiRuns"
+    ],
+    "description": "Answers buying/renting/booking/cancel/delivery/status questions and routes to the right page."
+  },
+  {
+    "no": 15,
+    "kind": "ai",
+    "slug": "visual-search",
+    "name": "AI Visual Product Search",
+    "owner": "taimaa",
+    "access": "public",
+    "entities": [
+      "products",
+      "aiRuns"
+    ],
+    "description": "Upload a photo of a chair/light/stage -> similar real products with prices and buy/rent."
+  },
+  {
+    "no": 16,
+    "kind": "ai",
+    "slug": "feasibility-analyzer",
+    "name": "AI Event Feasibility Analyzer",
+    "owner": "alaa",
+    "access": "authenticated",
+    "entities": [
+      "events",
+      "products",
+      "services",
+      "aiRuns"
+    ],
+    "description": "Finds challenges, budget limits and resource gaps before booking."
+  },
+  {
+    "no": 17,
+    "kind": "ai",
+    "slug": "layout-optimizer",
+    "name": "AI Venue Layout Optimizer",
+    "owner": "eyad",
+    "access": "authenticated",
+    "entities": [
+      "venues",
+      "events",
+      "aiRuns"
+    ],
+    "description": "Optimal seating/stage/screen arrangement for space, comfort, accessibility and safety."
+  },
+  {
+    "no": 18,
+    "kind": "ai",
+    "slug": "quote-analyzer",
+    "name": "AI Contract & Quote Analyzer",
+    "owner": "alaa",
+    "access": "authenticated",
+    "entities": [
+      "quotes",
+      "contracts",
+      "aiRuns"
+    ],
+    "description": "Extracts key terms and hidden costs from quotes/contracts and compares offers."
+  },
+  {
+    "no": 19,
+    "kind": "ai",
+    "slug": "pricing-advisor",
+    "name": "AI Dynamic Pricing Advisor",
+    "owner": "wadea",
+    "access": "company",
+    "entities": [
+      "products",
+      "rentals",
+      "aiRuns"
+    ],
+    "description": "Price suggestions from demand, season, availability, duration and history."
+  },
+  {
+    "no": 20,
+    "kind": "ai",
+    "slug": "risk-planner",
+    "name": "AI Risk & Contingency Planner",
+    "owner": "alaa",
+    "access": "authenticated",
+    "entities": [
+      "events",
+      "aiRuns"
+    ],
+    "description": "Operational risks (cancellations, delays, weather) with contingency plans."
+  },
+  {
+    "no": 21,
+    "kind": "ai",
+    "slug": "sustainability-advisor",
+    "name": "AI Sustainability Advisor",
+    "owner": "alaa",
+    "access": "authenticated",
+    "entities": [
+      "events",
+      "products",
+      "aiRuns"
+    ],
+    "description": "Eco-friendly options: reusable materials, efficient equipment, waste reduction."
+  },
+  {
+    "no": 22,
+    "kind": "platform",
+    "slug": "rfq-bidding",
+    "name": "RFQ & Vendor Bidding System",
+    "owner": "sara-aldoulat",
+    "access": "authenticated",
+    "entities": [
+      "rfqs",
+      "quotes",
+      "companies",
+      "notifications"
+    ],
+    "description": "Customer sends an RFQ to many suppliers, suppliers bid, customer compares/negotiates/selects."
+  },
+  {
+    "no": 23,
+    "kind": "platform",
+    "slug": "inventory-tracking",
+    "name": "Smart Inventory & Equipment Tracking",
+    "owner": "sara-alrjoub",
+    "access": "company",
+    "entities": [
+      "inventoryItems",
+      "products",
+      "rentals"
+    ],
+    "description": "Per-unit tracking with QR/barcode: location, condition, status, handover & return."
+  },
+  {
+    "no": 24,
+    "kind": "platform",
+    "slug": "digital-contracts",
+    "name": "Digital Contracts & Rental Deposits",
+    "owner": "alaa",
+    "access": "authenticated",
+    "entities": [
+      "contracts",
+      "rentals",
+      "payments"
+    ],
+    "description": "E-signatures, deposits, cancellation policy, condition reports before delivery and after return."
+  },
+  {
+    "no": 25,
+    "kind": "platform",
+    "slug": "event-dashboard",
+    "name": "Event Management Dashboard",
+    "owner": "raghad",
+    "access": "authenticated",
+    "entities": [
+      "events",
+      "bookings",
+      "rentals",
+      "orders",
+      "eventRequirements"
+    ],
+    "description": "One overview of bookings, suppliers, tasks, schedule, budget, payments, progress."
+  },
+  {
+    "no": 26,
+    "kind": "platform",
+    "slug": "event-collaboration",
+    "name": "Event Collaboration & Team Management",
+    "owner": "alaa",
+    "access": "authenticated",
+    "entities": [
+      "events",
+      "users",
+      "notifications"
+    ],
+    "description": "Invite team members, assign tasks, roles/permissions, shared schedule."
+  },
+  {
+    "no": 27,
+    "kind": "platform",
+    "slug": "multi-event",
+    "name": "Multi-Event Management",
+    "owner": "raghad",
+    "access": "authenticated",
+    "entities": [
+      "events"
+    ],
+    "description": "Many events under one account, each with its own budget, suppliers, reports."
+  },
+  {
+    "no": 28,
+    "kind": "platform",
+    "slug": "notifications",
+    "name": "Real-Time Notifications & Alerts",
+    "owner": "wadea",
+    "access": "authenticated",
+    "entities": [
+      "notifications"
+    ],
+    "description": "Booking confirmations, payment deadlines, quote updates, delivery/return reminders."
+  },
+  {
+    "no": 29,
+    "kind": "platform",
+    "slug": "supplier-score",
+    "name": "Supplier Performance & Quality Score",
+    "owner": "sara-aldoulat",
+    "access": "public",
+    "entities": [
+      "companies",
+      "reviews",
+      "rentals",
+      "bookings"
+    ],
+    "description": "Score from reviews, condition, punctuality, completion rate, pricing transparency."
+  },
+  {
+    "no": 30,
+    "kind": "platform",
+    "slug": "post-event-analytics",
+    "name": "Post-Event Analytics & Reports",
+    "owner": "sara-aldoulat",
+    "access": "authenticated",
+    "entities": [
+      "events",
+      "bookings",
+      "rentals",
+      "orders",
+      "reviews"
+    ],
+    "description": "Actual vs planned budget, supplier performance, feedback, issues."
+  },
+  {
+    "no": 31,
+    "kind": "platform",
+    "slug": "language-currency",
+    "name": "Multi-Language & Multi-Currency",
+    "owner": "taimaa",
+    "access": "public",
+    "entities": [
+      "users"
+    ],
+    "description": "Language switcher (EN/AR + RTL), currency conversion and localized pricing."
+  }
+]

@@ -1,0 +1,70 @@
+{
+  "collection": "events",
+  "entity": "EventPlan",
+  "owner": "raghad",
+  "title": "Customer event",
+  "description": "An event a customer is planning. Orders / rentals / bookings / requirements point TO the event via eventId.",
+  "notes": [
+    "Never store lists of orderIds here — query `orders?eventId=...` instead.",
+    "`schedule`, `team` and `tasks` are embedded arrays (edited by AI schedule generator and collaboration modules)."
+  ],
+  "fields": {
+    "userId": "ref:users",
+    "name": "string",
+    "type": "enum:wedding|conference|exhibition|birthday|graduation|corporate|other",
+    "startDate": "datetime",
+    "endDate": "datetime",
+    "location": {
+      "name": "string",
+      "address": "string",
+      "city": "string"
+    },
+    "attendees": "number",
+    "budget": {
+      "total": "money",
+      "currency": "enum:JOD|USD|EUR|SAR|AED",
+      "allocations": [
+        {
+          "category": "string",
+          "planned": "money",
+          "actual": "money"
+        }
+      ]
+    },
+    "description": "string",
+    "venuePhotoUrl?": "url",
+    "status": "enum:draft|planning|confirmed|live|completed|cancelled",
+    "schedule": [
+      {
+        "id": "string",
+        "title": "string",
+        "start": "string // HH:mm",
+        "end": "string // HH:mm",
+        "speaker?": "string",
+        "type": "enum:session|break|setup|other"
+      }
+    ],
+    "team": [
+      {
+        "userId": "ref:users",
+        "email": "email",
+        "role": "enum:owner|organizer|viewer",
+        "permissions": "string[]"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "string",
+        "title": "string",
+        "assigneeUserId?": "ref:users",
+        "dueDate?": "date",
+        "done": "boolean"
+      }
+    ]
+  },
+  "sample": {
+    "name": "Annual Tech Conference 2027",
+    "type": "conference",
+    "attendees": 150
+  }
+}

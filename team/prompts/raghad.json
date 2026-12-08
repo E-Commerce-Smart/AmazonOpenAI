@@ -1,0 +1,78 @@
+{
+  "pages": {
+    "create-event": {
+      "goal": "Create a new event plan.",
+      "build": ["Reactive form: name (required, min 3), type (wedding, conference, birthday, exhibition, other), date (not in the past), city/location, attendees (1..100000), budget (>= 0), description (max 1000), venue photo URL (optional).", "Preview the budget per guest live (budget / attendees).", "Submit: EventsRepository.create({ ownerId from AuthService.profile(), status: 'planning', ... }) then go to /events/<newId>.", "Disable the button while saving; show errors."],
+      "rules": ["All fields validated; the date cannot be in the past."],
+      "ai": [{ "feature": "event-designer", "label": "Design my event with AI", "where": "A banner at the top of the form." }, { "feature": "budget-planner", "label": "Split my budget with AI", "where": "Next to the budget field." }]
+    },
+    "my-events": {
+      "goal": "The list of the user's events.",
+      "build": ["Cards or table: name, type, date, city, attendees, budget, status badge, progress bar (requirements done / total).", "Actions: Open, Edit (inline dialog with the create form), Delete (confirm).", "Filter by status (planning, confirmed, done, cancelled) and sort by date.", "Empty state with a big 'Create your first event' button."],
+      "rules": ["Only the current user's events (filter by ownerId)."]
+    },
+    "event-details": {
+      "goal": "One place to see everything that belongs to an event.",
+      "build": ["Load the event by :id and in parallel its requirements, bookings, rentals and orders (filter by eventId). Remember: links go FROM those records TO the event, never the other way.", "Sections: Summary (editable), Budget (planned vs spent bar), Requirements (counts per status), Bookings, Rentals, Orders (each as a small table with status and a link), Schedule (list of items stored on the event, editable rows).", "Buttons: Add requirements -> /events/<id>/requirements, Edit, Delete."],
+      "rules": ["The schedule is a plain editable list saved into the event. Generating it with AI is another module."],
+      "ai": [{ "feature": "schedule-generator", "label": "Generate a schedule with AI", "where": "Button in the Schedule section." }, { "feature": "feasibility-analyzer", "label": "Is my plan realistic?", "where": "Card in the Summary section." }, { "feature": "risk-planner", "label": "What could go wrong?", "where": "Card at the bottom." }]
+    },
+    "event-requirements": {
+      "goal": "The checklist of what the event needs, linked to real items.",
+      "build": ["List of `eventRequirements` of the event: title, category (equipment, venue, catering, service, other), quantity, status (todo, linked, booked, done), linked item (productId/serviceId + snapshot).", "Add a requirement manually, or search products/services in a side panel (text + category) and click 'Link to this requirement' / 'Add as requirement'.", "Change status, edit quantity, remove. Show total estimated cost from the linked items.", "Progress bar at the top."],
+      "rules": ["Link with ids + a small snapshot (name, price); never copy the whole item."],
+      "ai": [{ "feature": "equipment-recommendation", "label": "Suggest equipment for this event", "where": "Button at the top of the list." }]
+    },
+    "admin-dashboard-home": {
+      "goal": "Platform-wide numbers for the admin.",
+      "build": ["Cards: users, companies (pending approval highlighted), products, services, orders, rentals, bookings (counts), revenue (sum of paid orders + rentals).", "Latest 5 pending companies with a link to the Manage Companies page (do not approve here).", "Orders per month bar chart in plain HTML/CSS.", "Quick links to every admin page."],
+      "rules": ["Read only. Approvals and user actions belong to Alaa's admin pages."]
+    },
+    "admin-products": {
+      "goal": "Moderate products.",
+      "build": ["Table of all products: photo, name, company, category, price, status (active/hidden/flagged).", "Actions: Hide/Show, Flag, Delete (confirm). Filter by company/category/status; search by name; pagination.", "Click a row for a read-only details drawer."],
+      "rules": ["Admin pages are protected by the route guard in app.routes.ts; do not add checks yourself."]
+    },
+    "admin-services-venues": {
+      "goal": "Moderate services, venues and catering offers.",
+      "build": ["Tabs: Services | Venues | Catering. Same table pattern as admin-products with status Hide/Show/Delete.", "Filter by company and status."],
+      "rules": ["Reuse the same component structure per tab; keep each tab short."]
+    },
+    "admin-categories": {
+      "goal": "CRUD for categories.",
+      "build": ["Table: name (en), name (ar), slug, icon, sort order, active flag.", "Add/Edit form (reactive): name required, slug auto-generated from the name and unique, sort number.", "Delete: block it with a message if any product uses the category; otherwise confirm and delete.", "Drag-free reordering: up/down buttons that swap the sort numbers."],
+      "rules": ["Slug must be unique among categories."]
+    },
+    "admin-orders-rentals": {
+      "goal": "Monitor all purchase and rental transactions.",
+      "build": ["Tabs: Orders | Rentals. Tables with number, customer, company, date, total, status.", "Filters: status, company, date range; search by number.", "Details drawer. Admin may cancel an order/rental (confirm) with a reason.", "Totals row for the filtered list."],
+      "rules": ["Status changes only through the repositories and only valid transitions."]
+    },
+    "admin-bookings": {
+      "goal": "Monitor all venue/service/catering bookings.",
+      "build": ["Table of all bookings: kind, item, customer, company, date, guests, status.", "Filters by kind/status/date; search.", "Admin may cancel a booking with a reason; details drawer."],
+      "rules": ["Same status-transition rule as the seller pages."]
+    },
+    "admin-reports": {
+      "goal": "Platform performance reports.",
+      "build": ["Date range filter. Cards: new users, new companies, orders, rentals, bookings, revenue.", "Tables: top companies by revenue, top products by sales/rentals, bookings by kind.", "CSV export of the visible table (client side Blob).", "Plain HTML/CSS bars; no chart package."],
+      "rules": ["All numbers computed from repositories on the client."]
+    }
+  },
+  "modules": {
+    "event-dashboard": {
+      "inputs": ["Event id"],
+      "output": "One overview screen for an event: bookings, suppliers, tasks, schedule, budget, payments, progress.",
+      "build": ["Page /modules/event-dashboard: choose an event (select of the user's events), then show widgets: Progress (requirements done %), Budget (planned vs committed vs paid), Suppliers (distinct companies from bookings/rentals/orders), Upcoming (next dates), Tasks (simple todo list stored on the event as `tasks[]`), Payments (list of payments).", "Everything is read from repositories filtered by eventId; the task list is the only thing this page writes (EventsRepository.update).", "Each widget has loading/empty/error states."],
+      "actions": ["Choose event", "Add/complete task"],
+      "rules": ["Never store orderIds/bookingIds on the event (links go from them to the event)."]
+    },
+    "multi-event": {
+      "inputs": ["Several events of the same user"],
+      "output": "A portfolio view of all the user's events with a quick switcher and per-event budget totals.",
+      "build": ["Page /modules/multi-event: table of the user's events with date, status, budget, committed spend, remaining, progress.", "Totals row across events; filter by status; sort by date.", "A 'Set as active event' button saves the chosen event id in localStorage (key activeEventId) so other pages can read it later.", "Link each row to /events/<id> and /modules/event-dashboard?event=<id>."],
+      "actions": ["Filter events", "Set active event"],
+      "rules": ["Read-mostly; creating events stays on the Create Event page."]
+    }
+  }
+}

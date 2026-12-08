@@ -1,0 +1,62 @@
+{
+  "collection": "companies",
+  "entity": "Company",
+  "owner": "taimaa",
+  "title": "Company / service provider",
+  "description": "Public business profile of an equipment owner, service provider, venue or caterer. Owned by a user (role company/provider).",
+  "notes": [
+    "`gallery` is the portfolio of previous work (embedded array — no join).",
+    "`rating`, `stats` and `score` are denormalised snapshots refreshed when reviews/products change."
+  ],
+  "fields": {
+    "ownerUserId": "ref:users",
+    "name": "string",
+    "slug": "string",
+    "kinds": "enum:equipment|service|venue|catering[]",
+    "logoUrl": "url",
+    "coverUrl": "url",
+    "description": "string",
+    "businessType": "string",
+    "location": {
+      "city": "string",
+      "address": "string",
+      "lat?": "number",
+      "lng?": "number"
+    },
+    "contact": {
+      "phone": "phone",
+      "email": "email",
+      "website?": "url"
+    },
+    "gallery": [
+      {
+        "url": "url",
+        "caption?": "string"
+      }
+    ],
+    "rating": {
+      "average": "number // 0-5",
+      "count": "number"
+    },
+    "stats": {
+      "productCount": "number",
+      "serviceCount": "number"
+    },
+    "score?": {
+      "overall": "number // 0-100",
+      "punctuality": "number",
+      "quality": "number",
+      "pricingTransparency": "number",
+      "completionRate": "number"
+    },
+    "status": "enum:pending|approved|suspended|rejected",
+    "approvedAt?": "datetime"
+  },
+  "sample": {
+    "name": "Royal Events Equipment",
+    "kinds": [
+      "equipment"
+    ],
+    "status": "approved"
+  }
+}

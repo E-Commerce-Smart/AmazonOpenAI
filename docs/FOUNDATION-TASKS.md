@@ -1,0 +1,338 @@
+# Foundation tasks (GENERATED from team/prompts/*.json — do not edit)
+
+These are the big base tasks. Everyone else builds on them, so they come first.
+
+# READY PROMPT — Foundation task: GitHub: repository, protection, CODEOWNERS, CI
+
+> Owner: **Wadea**. Read RULES.md first.
+
+**Why:** Make the repo safe so that nobody can merge a conflict or an out-of-zone change.
+
+Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+
+## What this task is
+Make the repo safe so that nobody can merge a conflict or an out-of-zone change.
+
+## Minimum result (what counts as "done enough")
+Repo on GitHub, protected main, CODEOWNERS and CI working, team invited.
+
+## How to test it
+- Open a PR touching an out-of-zone file from a teammate account: CI fails.
+- A PR behind main cannot be merged.
+
+## Connects with
+- Everything: all other tasks are delivered through PRs
+
+## Steps
+1. git init, create the GitHub repository, push the first commit to main.
+2. Fill the `github` username of all 7 members in team/profiles (each member runs `npm run onboard`, or you edit their profile), then `npm run gen` to write .github/CODEOWNERS. Commit.
+3. Branch protection for main: require a pull request, require the `CI` status check, require CODEOWNERS review, require branches to be UP TO DATE before merging, block force pushes and deletions, include administrators.
+4. Invite the 6 teammates with write access (not admin).
+5. Check the CI workflow runs: ownership check, `gen --check`, build, tests.
+6. Send the team: the clone command, `npm install`, `npm run onboard`, and the sentence 'read RULES.md and run npm run sync before every session'.
+
+## Done when
+- A test PR from another account that touches an out-of-zone file is blocked by CI.
+- A PR that is behind main cannot be merged until updated.
+
+## After you finish — MANDATORY before you push
+Do ALL of this. Do not say "done" until every line is true, and tell the user the result of each line.
+1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
+2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
+3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
+4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+
+---
+
+# READY PROMPT — Foundation task: Firebase + MockAPI + environments
+
+> Owner: **Wadea**. Read RULES.md first.
+
+**Why:** Create the external services and put their public config in the project.
+
+Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+
+## What this task is
+Create the external services and put their public config in the project.
+
+## Minimum result (what counts as "done enough")
+Firebase config and MockAPI resources live; one repository call returns data in the running app.
+
+## How to test it
+- npm start shows categories from MockAPI.
+- Firebase sign-in method list shows Email and Google enabled.
+
+## Connects with
+- Unblocks Eyad's auth-foundation and every data page
+- emailApiUrl placeholder is for Alaa's smtp-email
+
+## Steps
+1. Create the Firebase project, enable Email/Password and Google sign-in, copy the web config into src/environments/environment.ts (the Firebase web config is public by design).
+2. Create the MockAPI project and one resource per file in mock-data/ (28). The free plan allows very few resources: check the plan, upgrade if needed. Import the sample JSON of each file.
+3. Put the MockAPI base URL in environment.ts (`mockApiUrl`). Never commit AI keys.
+4. Run `npm start` and check that a repository call works (e.g. CategoriesRepository.list()).
+5. Tell Eyad that Firebase is ready (auth-foundation task) and tell Alaa the email URL placeholder in environment.ts is hers to fill (smtp-email task) and tell everyone that the data exists.
+
+## Done when
+- `npm start` shows data from MockAPI in at least one page.
+- Firebase config is in environment.ts and nothing secret is committed.
+
+## After you finish — MANDATORY before you push
+Do ALL of this. Do not say "done" until every line is true, and tell the user the result of each line.
+1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
+2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
+3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
+4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+
+---
+
+# READY PROMPT — Foundation task: AI foundation (the base every AI feature uses)
+
+> Owner: **Wadea**. Read RULES.md first.
+
+**Why:** You build this FIRST so that Alaa, Eyad and you can build AI features without waiting and without conflicts.
+
+Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+
+## What this task is
+You build this FIRST so that Alaa, Eyad and you can build AI features without waiting and without conflicts.
+
+## Minimum result (what counts as "done enough")
+An example AI page works end to end with MockAiProvider and the how-to guide exists.
+
+## How to test it
+- Call the gateway 11 times in a minute: the rate limit message appears.
+- Unknown ids returned by a provider are dropped.
+- No key in the bundle (search the dist folder).
+
+## Connects with
+- Used by all 21 AI features (Wadea, Alaa, Eyad)
+- aiRuns written only by the gateway
+
+## Steps
+1. Keep the contract in src/app/core/ai/ai.contract.ts stable: AiRequest { feature, prompt, context, images? } and AiResponse { text, data?, items[] (real catalog ids), usage }. Additive changes only.
+2. MockAiProvider (exists): make it return believable fixed answers per `feature` so every AI page can be built and demoed with no key.
+3. Real provider: pick one (recommended: Gemini through Firebase AI Logic, so the key is not in the browser) and implement `AiProvider` in core/ai/providers/. Switch with one line in AI_PROVIDER. AI keys must NEVER be in client code.
+4. Prompts live with their feature: every AI feature keeps its own prompt + JSON shape in its own folder (`<slug>.prompt.ts`) and passes it to the gateway. You provide the `AiPrompt<TInput, TOutput>` type and an example in the guide. This is what keeps AI work conflict-free: nobody edits a shared prompt file.
+5. Structured output helper: `gateway.runJson<T>(feature, input, schema)` that validates the model's JSON and retries once.
+6. Image input helper: accepts File/Blob -> resized base64 (max 1024 px) so features just pass images.
+7. Catalog search tool: `catalogSearch(query, kinds)` that queries the repositories so AI answers contain REAL ids of products/services/venues; the gateway drops any id that does not exist.
+8. Guards: per-user rate limit (e.g. 10 calls/minute), max prompt size, timeout, friendly error messages.
+9. Logging: every call is saved to `aiRuns` (feature, userId, durationMs, ok, tokens) — only the gateway writes this collection.
+10. Shared UI in core/ai/ui: chat box, loading state, result card with action buttons (Add to cart, Add to requirements, Book) that call repositories.
+11. Write core/ai/HOW-TO-BUILD-AN-AI-FEATURE.md: a 1-page recipe (inject AiGateway, build the input form, call runJson, show the result card, handle errors, add the slot tag users click) with a copy-paste example page.
+12. Tell Eyad and Alaa the moment the mock provider + guide are ready (they can start immediately, before the real provider).
+
+## Done when
+- An example AI page works end to end with MockAiProvider.
+- Switching to the real provider changes one line.
+- No AI key exists in the repository or the built bundle.
+
+## After you finish — MANDATORY before you push
+Do ALL of this. Do not say "done" until every line is true, and tell the user the result of each line.
+1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
+2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
+3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
+4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+
+---
+
+# READY PROMPT — Foundation task: Shared UI kit (first version built — review and extend)
+
+> Owner: **Wadea**. Read RULES.md first.
+
+**Why:** Small reusable components so every page looks the same and juniors do not rebuild them. A first version is already in src/app/shared/ui (page header, data-state with loading/empty/error, confirm dialog, status badge, rating stars, pagination, data table, form field) with tests and src/app/shared/README.md. Your job now: review it in the browser, extend it when 3+ features ask for the same thing, and keep it simple.
+
+Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+
+## What this task is
+Small reusable components so every page looks the same and juniors do not rebuild them. A first version is already in src/app/shared/ui (page header, data-state with loading/empty/error, confirm dialog, status badge, rating stars, pagination, data table, form field) with tests and src/app/shared/README.md. Your job now: review it in the browser, extend it when 3+ features ask for the same thing, and keep it simple.
+
+## Minimum result (what counts as "done enough")
+The listed components exist in src/app/shared/ui with a usage example each in the README and passing tests (already true for the first version).
+
+## How to test it
+- Run npm test: the ui.spec.ts tests pass.
+- Render <app-data-state> with loading, error, empty and data in a throwaway page and see all four.
+- Switch the browser to dark mode and to dir=rtl: nothing overlaps or turns unreadable.
+
+## Connects with
+- Used by every page owner through `@shared/ui` (their prompts say so)
+- form-field reads the validators from @core/validation (yours)
+- <app-ai-slot> lives next to it in src/app/shared/ai-slot
+
+## Steps
+1. Read src/app/shared/README.md and the components in src/app/shared/ui/ (all standalone, signals, design tokens only).
+2. Put the kit on a throwaway page (or a unit test) and look at every component in light mode, dark mode and RTL (dir=rtl); fix spacing or colours with the design tokens.
+3. Check the form-field message against every validator in @core/validation (futureDate, dateRange, quantity, phone) and add a message for any new validator you create.
+4. When a teammate sends a request file asking for a shared component (or three features need the same piece), add it to src/app/shared/ui, export it from index.ts, document it in the README table and add a test.
+5. Tell the team once the kit is merged: `import { DataStateComponent, ... } from '@shared/ui'`.
+
+## Done when
+- Every component has a usage line in src/app/shared/README.md and a test in ui.spec.ts.
+- A page can show loading, error and empty states with one tag (<app-data-state>).
+- The kit looks right in light, dark and RTL.
+
+## After you finish — MANDATORY before you push
+Do ALL of this. Do not say "done" until every line is true, and tell the user the result of each line.
+1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
+2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
+3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
+4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+
+---
+
+# READY PROMPT — Foundation task: Email (SMTP) service
+
+> Owner: **Alaa**. Read RULES.md first.
+
+**Why:** The platform must send real emails (welcome, account approved or rejected, order and rental confirmations, booking updates, quote received, contact replies). A browser app can never hold SMTP credentials, so sending happens in a small server function and the app only calls EmailService.
+
+Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+
+## What this task is
+The platform must send real emails (welcome, account approved or rejected, order and rental confirmations, booking updates, quote received, contact replies). A browser app can never hold SMTP credentials, so sending happens in a small server function and the app only calls EmailService.
+
+## Minimum result (what counts as "done enough")
+EmailService.send delivers a real 'welcome' email through the server function; no secret in the client.
+
+## How to test it
+- Send each template to a test inbox and check wording in EN and AR.
+- Call the function without a token: 401.
+- Search the Angular bundle and repo for the SMTP password: not found.
+
+## Connects with
+- Called by Eyad's Register, Alaa's approval page, Wadea's checkout/rentals/notifications, Sara Aldoulat's bookings/RFQ, Taimaa's contact form
+- environment.emailApiUrl (Wadea)
+- Needs the Firebase project from project-setup
+
+## Steps
+1. Decision to confirm with Wadea first: where the server function runs. Recommended: a Firebase Cloud Function (same Firebase project as login). Outbound SMTP from Cloud Functions needs the paid Blaze plan; if the team cannot pay, use a small free-tier host or an email API provider instead and keep the same EmailService contract. Check the current pricing and provider terms before choosing.
+2. Create the `functions/` folder (your zone): its own package.json, TypeScript, `nodemailer`, and one HTTPS function `sendEmail`. The SMTP host, port, user and password are server SECRETS (functions secrets / environment config), never in the repo, never in src/environments.
+3. The function accepts { to, template, data } only from logged-in users: the app sends the Firebase ID token in the Authorization header and the function verifies it (firebase-admin). Reject unknown templates, invalid addresses, and apply a rate limit per user (e.g. 20 emails per hour).
+4. Templates (plain HTML + text, EN and AR): welcome, account-approved, account-rejected, order-confirmation, rental-update, booking-update, quote-received, contact-reply. Keep them in functions/src/templates/ with {{placeholders}} filled from `data`.
+5. Client side: replace the mock in src/app/core/email/email.service.ts with a POST to environment.emailApiUrl (Wadea fills the URL in environment.ts through a request file). Keep the `send({ to, template, data })` signature stable: other people already call it.
+6. Tell the team who should call it: Eyad's Register page ('welcome'), your admin approval page ('account-approved' / 'account-rejected'), Wadea's checkout and rentals ('order-confirmation', 'rental-update') and notifications module, Sara Aldoulat's bookings and RFQ ('booking-update', 'quote-received'), Taimaa's contact form ('contact-reply'). Write core/email/README.md with 5 usage lines. They call EmailService; they never build emails themselves.
+7. Test with a real SMTP account (a personal mailbox or a test inbox service) and put the setup steps in functions/README.md.
+
+## Done when
+- Calling EmailService.send from the running app delivers a real email with the right template.
+- No SMTP password or API key exists in the Angular code, the repository or the browser network tab.
+- An unauthenticated request to the function is rejected.
+
+## After you finish — MANDATORY before you push
+Do ALL of this. Do not say "done" until every line is true, and tell the user the result of each line.
+1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
+2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
+3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
+4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+
+---
+
+# READY PROMPT — Foundation task: Security review of the whole app
+
+> Owner: **Alaa**. Read RULES.md first.
+
+**Why:** A checklist you run before every release. Browser role checks are UX only; remember MockAPI has no server rules.
+
+Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+
+## What this task is
+A checklist you run before every release. Browser role checks are UX only; remember MockAPI has no server rules.
+
+## Minimum result (what counts as "done enough")
+A written checklist with findings, each assigned to an owner through a request file.
+
+## How to test it
+- Search the repo for 'apiKey', 'secret', 'password' strings and review every hit.
+- Try opening each protected URL while logged out.
+
+## Connects with
+- Findings go to Eyad (auth), Wadea (config/AI), page owners
+
+## Steps
+1. Search the repo for secrets (keys, tokens): none may be committed; AI keys must not reach the browser.
+2. Check that no page writes `role`, `status` or `companyId` of users except the auth pages (Eyad) and the admin approval pages (yours).
+3. Check every route in team/pages.json against its `access` value and Eyad's guards (core/auth/guards.ts); send Eyad a request file for anything unprotected.
+4. Check that forms validate inputs and that nothing renders user text with innerHTML.
+5. Check that payments stay mock and that no card data is collected.
+6. Write the findings in docs/security-checklist.md via a request file to Wadea (docs/ is his zone) and send fix requests to the owners.
+
+## Done when
+- Checklist reviewed and every finding has an owner and a request file.
+
+## After you finish — MANDATORY before you push
+Do ALL of this. Do not say "done" until every line is true, and tell the user the result of each line.
+1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
+2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
+3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
+4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+
+---
+
+# READY PROMPT — Foundation task: Authentication foundation (Firebase, session, guards, fingerprint / Face ID)
+
+> Owner: **Eyad**. Read RULES.md first.
+
+**Why:** Everything that tells the app who the user is. Firebase proves the login; every other fact about the user (role, status, company) comes from MockAPI. Other people only READ the result through AuthService.
+
+Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+
+## What this task is
+Everything that tells the app who the user is. Firebase proves the login; every other fact about the user (role, status, company) comes from MockAPI. Other people only READ the result through AuthService.
+
+## Minimum result (what counts as "done enough")
+Register, login, logout, reset password and Google work; roles and the pending-approval block work; biometrics button works where supported.
+
+## How to test it
+- Create a company account: it is pending and /seller is blocked.
+- Change its status to active in MockAPI: /seller opens.
+- Open /admin as a customer: redirected.
+- Log in with fingerprint / Face ID on a supported device.
+
+## Connects with
+- MockAPI `users` (by uid) — all profile data stays there
+- AuthService is read by every page
+- Guards are used in the frozen app.routes.ts (Wadea)
+- Alaa's admin approval pages change `status`; Alaa's EmailService sends 'welcome'
+
+## Steps
+1. Wait for Wadea's Firebase config (project-setup task). Until then code against the placeholders in src/environments/environment.ts.
+2. Implement Firebase Auth in src/app/core/auth/auth.service.ts: email+password sign-up and sign-in, Google sign-in, sign-out, password reset email, and an email verification step if time allows. Passwords never touch MockAPI.
+3. MockAPI link: after every login load the `users` record whose `uid` equals the Firebase uid (UsersRepository.list({ uid })). If none exists (first login) create it: role from the register form (customer / company / provider), status 'active' for customers and 'pending' for company/provider. NEVER let the client choose role 'admin' (admins are set directly in MockAPI by Wadea).
+4. Expose signals on AuthService and keep the names stable because everybody uses them: `profile()` (the MockAPI user), `role()`, `isAuthenticated()`, `isActive()`, `whenReady()`.
+5. Guards in guards.ts: authGuard (login required, returnUrl), roleGuard(...roles) (role + pending-approval redirect). Check that every page with access other than 'public' in team/pages.json is protected by app.routes.ts or its feature routes; if one is not, send Wadea a request file (app.routes.ts is frozen).
+6. Fingerprint / Face ID = WebAuthn passkeys: the browser asks the device (Touch ID, Face ID, Windows Hello, Android fingerprint) to verify the user. DECISION to confirm with Wadea first: (A, recommended for this project) after a normal login the user can press 'Enable fingerprint / Face ID'; we store the passkey credential id on the user's `users` record, and later the user unlocks the saved Firebase session with the device biometric (a convenience gate, no password typing). (B) a fully server-verified passkey login needs a small server function (Firebase Cloud Function with the Blaze plan) that checks the WebAuthn signature and returns a Firebase custom token. Implement A first, document B in core/auth/README.md. Check the current Firebase and WebAuthn documentation before you start; browsers only allow WebAuthn on https or localhost.
+7. Optional only if time remains: a camera 'face recognition' login is NOT the same as Face ID and is easy to spoof in a browser; do not build it. Explain this in the README and use device biometrics (passkeys) instead.
+8. Write core/auth/README.md (10-15 lines): how to read the current user, what never to do in a page (no role logic, no writing users), how to request a guard.
+9. Tell Alaa (admin approval pages and EmailService 'welcome' / 'account-approved' emails) and Wadea (the shared guards used in app.routes.ts) when AuthService is usable.
+
+## Done when
+- A customer can register, log in, log out, reset the password and log in with Google.
+- A company or provider account is created as 'pending' and is blocked from /seller until an admin approves it.
+- Opening /seller or /admin without the right role redirects away.
+- The fingerprint / Face ID button works on a device that supports it and hides itself when the browser does not.
+
+## After you finish — MANDATORY before you push
+Do ALL of this. Do not say "done" until every line is true, and tell the user the result of each line.
+1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
+2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
+3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
+4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+
+---
+

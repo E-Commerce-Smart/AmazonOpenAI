@@ -1,0 +1,12 @@
+{
+  "collection": "favorites",
+  "entity": "Favorite",
+  "owner": "taimaa",
+  "title": "Wishlist item",
+  "description": "One row per saved item (not an array on the user) so toggling is a simple create/delete.",
+  "fields": {
+    "userId": "ref:users",
+    "itemType": "enum:product|service|venue|catering|company",
+    "itemId": "id"
+  }
+}

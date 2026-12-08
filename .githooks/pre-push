@@ -1,0 +1,22 @@
+#!/bin/sh
+# Blocks pushes to main, pushes from a wrongly named branch, and force pushes. Owner: wadea.
+# Do NOT bypass with --no-verify: GitHub branch protection enforces the same rules on the server.
+node scripts/team.mjs guard-branch || exit 1
+
+zero="0000000000000000000000000000000000000000"
+while read local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master)
+      echo "⛔ Never push to main. Push your own branch and open a pull request."
+      exit 1
+      ;;
+  esac
+  # a normal push only adds commits; if the remote commit is not part of what we push, history was rewritten
+  if [ "$local_sha" != "$zero" ] && [ "$remote_sha" != "$zero" ]; then
+    if ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+      echo "⛔ This push would rewrite history (force push). Not allowed: run  npm run sync  and push normally."
+      exit 1
+    fi
+  fi
+done
+exit 0

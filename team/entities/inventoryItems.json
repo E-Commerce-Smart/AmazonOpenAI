@@ -1,0 +1,25 @@
+{
+  "collection": "inventoryItems",
+  "entity": "InventoryItem",
+  "owner": "sara-alrjoub",
+  "title": "Tracked equipment unit",
+  "description": "One physical unit (QR/barcode) of a product, for smart inventory tracking.",
+  "fields": {
+    "companyId": "ref:companies",
+    "productId": "ref:products",
+    "code": "string // value printed in the QR/barcode",
+    "serialNumber?": "string",
+    "location": "string",
+    "condition": "enum:new|good|fair|damaged|needs-repair",
+    "status": "enum:available|reserved|rented|maintenance|lost",
+    "currentRentalId?": "ref:rentals",
+    "history": [
+      {
+        "at": "datetime",
+        "action": "enum:handover|return|maintenance|inspection|move",
+        "byUserId": "ref:users",
+        "notes?": "string"
+      }
+    ]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "collection": "aiRuns",
+  "entity": "AiRun",
+  "owner": "wadea",
+  "title": "AI run log",
+  "description": "Every call through the AI Service is logged here (history, rate limiting, debugging, cost tracking).",
+  "notes": [
+    "Written ONLY by the AI Service (core/ai, Wadea). AI feature pages never write this collection directly."
+  ],
+  "fields": {
+    "userId?": "ref:users",
+    "feature": "string // module slug, e.g. event-designer",
+    "model": "string",
+    "input": {
+      "prompt?": "string",
+      "imageUrls?": "url[]",
+      "params": "json"
+    },
+    "output": {
+      "text?": "string",
+      "data": "json",
+      "suggestedItems": [
+        {
+          "type": "enum:product|service|venue|catering",
+          "id": "id",
+          "reason": "string"
+        }
+      ]
+    },
+    "tokens": {
+      "input": "number",
+      "output": "number"
+    },
+    "latencyMs": "number",
+    "status": "enum:success|error|blocked",
+    "error?": "string"
+  }
+}

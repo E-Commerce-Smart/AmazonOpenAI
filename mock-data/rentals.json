@@ -1,0 +1,50 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "rentalNo": "RNT-2026-0001",
+    "userId": "1",
+    "companyId": "1",
+    "productId": "1",
+    "product": {
+      "name": "Chiavari Chair - Gold",
+      "imageUrl": "https://picsum.photos/seed/imageUrl0/800/600"
+    },
+    "quantity": 10,
+    "startDate": "2026-12-20",
+    "endDate": "2026-12-23",
+    "days": 3,
+    "unitPriceDaily": 2,
+    "rentCost": 60,
+    "deliveryFee": 5,
+    "depositAmount": 20,
+    "totalDue": 85,
+    "currency": "JOD",
+    "status": "approved",
+    "delivery": {
+      "address": {
+        "recipientName": "Sample Name",
+        "phone": "+962790000000",
+        "line1": "12 Sample Street",
+        "city": "Amman"
+      },
+      "scheduledDate": "2026-12-20",
+      "deliveredAt": "2026-12-20T10:00:00.000Z"
+    },
+    "return": {
+      "dueDate": "2026-12-20",
+      "returnedAt": "2026-12-20T10:00:00.000Z",
+      "earlyReturn": false,
+      "refundAmount": 25,
+      "conditionNotes": "Sample text describing this record."
+    },
+    "statusHistory": [
+      {
+        "status": "sample status",
+        "at": "2026-12-20T10:00:00.000Z",
+        "byUserId": "1"
+      }
+    ]
+  }
+]

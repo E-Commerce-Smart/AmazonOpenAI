@@ -1,0 +1,222 @@
+{
+  "pages": {
+    "services-listing": {
+      "goal": "Browse event services (photography, decoration, sound, entertainment...) and open one.",
+      "build": [
+        "Grid of service cards: cover image, name, kind, provider (company snapshot), starting price, rating, city.",
+        "Filters: kind (from the `services` kind enum), city, max price, minimum rating; sort by price / rating. Filters live in query params.",
+        "Pagination 12 per page; card links to /services/<id>.",
+        "Loading skeleton, empty state, error state."
+      ],
+      "rules": [
+        "Filter/sort on the client over the loaded list."
+      ],
+      "ai": [
+        {
+          "feature": "equipment-recommendation",
+          "label": "Not sure what you need? Ask AI",
+          "where": "A banner above the grid."
+        }
+      ]
+    },
+    "service-details": {
+      "goal": "Full details of one service with a Book button.",
+      "build": [
+        "Load the service by :id (ServicesRepository.get) and its reviews (ReviewsRepository.list({targetId})).",
+        "Show gallery, description, scope list, packages table (name, what is included, price), service locations, available dates, provider block linking to the company profile.",
+        "Reviews section: average and list (read only here).",
+        "Button 'Book this service' -> /services/<id>/book."
+      ],
+      "rules": [
+        "If the service is not active show 'This service is not available'."
+      ]
+    },
+    "service-booking": {
+      "goal": "A form that creates a booking request for a service.",
+      "build": [
+        "Reactive form: event type (select), date (not in the past), location (required), number of guests (1..10000), package (select from the service packages), notes (optional, max 500). Optionally choose one of the user's `events` to link (eventId).",
+        "Show a live price summary: selected package price (+ extra per guest if the service defines it).",
+        "On submit: BookingsRepository.create({ kind: 'service', status: 'pending', serviceId, customerId from AuthService.profile(), snapshot of service name + company, ... }). Then go to My Bookings with a success message.",
+        "Block double submit; show server errors.",
+        "Email (optional, only if `EmailService` from `@core/email/email.service` exists in your copy): after the action succeeds call `this.email.send({ to, template: 'booking-update', data: {...} })` and do NOT block the page on it; if it fails just log it. You never write email text or SMTP code (Alaa's job)."
+      ],
+      "rules": [
+        "Every field validated (date not in the past, guests >= 1).",
+        "The booking is only a REQUEST (status pending). The company accepts it in the seller dashboard (not your page)."
+      ]
+    },
+    "my-bookings": {
+      "goal": "All of the user's bookings (services, venues, catering) in one place.",
+      "build": [
+        "Load bookings of the current user. Tabs/filters by kind (all/service/venue/catering) and status (pending/accepted/rejected/cancelled/completed).",
+        "Each row: item name, company, date, guests, price, status badge, Cancel button (only while pending or accepted -> sets status 'cancelled' via BookingsRepository.update).",
+        "Click a row to expand details (notes, location).",
+        "Empty state links to the marketplaces."
+      ],
+      "rules": [
+        "Ask for confirmation before cancelling."
+      ]
+    },
+    "venues-listing": {
+      "goal": "Find a venue by location, price, capacity and amenities.",
+      "build": [
+        "Filters: city, capacity (min guests), max price/day, event type, amenities (checkboxes), date (hide venues already booked on that date using the venue's blockedDates).",
+        "Cards: photo, name, city, capacity, price per day, rating, amenities icons. Link to /venues/<id>.",
+        "Sort and paginate like the other listings."
+      ],
+      "rules": [
+        "Date filter uses `blockedDates` of the venue only (no other collection)."
+      ],
+      "ai": [
+        {
+          "feature": "layout-optimizer",
+          "label": "Plan my seating layout",
+          "where": "A small link near the capacity filter."
+        }
+      ]
+    },
+    "venue-details": {
+      "goal": "Everything about a venue and a Book button.",
+      "build": [
+        "Photo gallery, description, capacity (seated / standing), price per day / hour, amenities, address with city, rules and terms, cancellation policy text.",
+        "Availability calendar (simple month grid) marking blockedDates and already booked days from `bookings` where venueId matches and status is accepted.",
+        "Reviews average + list.",
+        "Button 'Book this venue' -> /venues/<id>/book."
+      ],
+      "rules": [
+        "The calendar is display only; the booking page does the validation."
+      ],
+      "ai": [
+        {
+          "feature": "layout-optimizer",
+          "label": "Find the best layout for this venue",
+          "where": "Next to the capacity block."
+        }
+      ]
+    },
+    "venue-booking": {
+      "goal": "Request to book a venue for a date and time.",
+      "build": [
+        "Reactive form: date (not past, not in blockedDates), start time, end time (end after start), attendees (1..venue capacity), requirements (textarea), optional link to one of the user's events.",
+        "Price summary: hours or days x venue price + deposit if defined.",
+        "Submit: BookingsRepository.create({ kind: 'venue', status: 'pending', ... }). Check again just before saving that no accepted booking overlaps the same date/time.",
+        "Redirect to My Bookings with a success message."
+      ],
+      "rules": [
+        "Attendees can never exceed capacity.",
+        "Pending booking only; the company decides."
+      ],
+      "ai": [
+        {
+          "feature": "layout-optimizer",
+          "label": "Suggest an optimal layout for my guests",
+          "where": "Under the attendees field."
+        }
+      ]
+    },
+    "catering-listing": {
+      "goal": "Browse catering offers.",
+      "build": [
+        "Cards: cover photo, caterer, cuisine tags, price per person, minimum guests, rating.",
+        "Filters: cuisine, max price per person, min guests, city, dietary tags (vegetarian, halal...).",
+        "Link to /catering/<id>."
+      ],
+      "rules": [
+        "Same listing pattern as services-listing; reuse its structure by copy (no cross-feature imports)."
+      ]
+    },
+    "catering-details": {
+      "goal": "Menu and packages of one catering offer.",
+      "build": [
+        "Menu sections (starters, mains, desserts, drinks) from the offer `menu` array, each item with name, description, dietary tags.",
+        "Packages table with price per person and minimum guests; notes about delivery and service staff.",
+        "Availability: dates the caterer is already booked (bookings with cateringId, accepted).",
+        "Reviews list and Book button -> /catering/<id>/book."
+      ],
+      "rules": [
+        "Prices shown per person; the total is calculated on the booking page."
+      ],
+      "ai": [
+        {
+          "feature": "sustainability-advisor",
+          "label": "Make this menu greener",
+          "where": "A small link under the menu."
+        }
+      ]
+    },
+    "catering-booking": {
+      "goal": "Request catering for an event.",
+      "build": [
+        "Reactive form: package/menu choice, guests (>= minimum guests), date (not past), delivery location, dietary requirements, notes.",
+        "Live total = guests x price per person (+ delivery fee if defined).",
+        "Submit: BookingsRepository.create({ kind: 'catering', status: 'pending', ... }) then redirect to My Bookings."
+      ],
+      "rules": [
+        "Guests below the minimum order is a validation error with a clear message."
+      ]
+    }
+  },
+  "modules": {
+    "rfq-bidding": {
+      "inputs": [
+        "Customer: title, event date, items needed, budget, deadline, chosen suppliers",
+        "Supplier: price, notes, delivery time for a bid"
+      ],
+      "output": "A customer can send one request to many suppliers, compare the bids side by side and accept one.",
+      "build": [
+        "Three screens inside features/advanced/rfq-bidding (use child routes in your rfq-bidding.routes.ts): 1) New RFQ form (RfqsRepository), 2) My RFQs list with bids count, 3) RFQ details with a comparison table of `quotes` (price, delivery, notes, supplier rating) and buttons Accept / Reject / Ask a question.",
+        "Supplier view (users with role company/provider): list of RFQs addressed to their company and a form to submit a quote (QuotesRepository.create).",
+        "Accepting a quote sets quote.status='accepted', other quotes 'rejected', rfq.status='awarded'. Create a notification record (NotificationsRepository.create) for the supplier.",
+        "Statuses: rfq open/awarded/closed, quote submitted/accepted/rejected.",
+        "Email (optional, only if `EmailService` from `@core/email/email.service` exists in your copy): after the action succeeds call `this.email.send({ to, template: 'quote-received', data: {...} })` and do NOT block the page on it; if it fails just log it. You never write email text or SMTP code (Alaa's job)."
+      ],
+      "actions": [
+        "Create RFQ",
+        "Submit quote",
+        "Compare quotes",
+        "Accept quote"
+      ],
+      "rules": [
+        "Plain CRUD and comparisons only. The 'AI Quote Analyzer' is a separate module by Alaa: add an <app-ai-slot feature=\"quote-analyzer\"> on the comparison screen, nothing more."
+      ]
+    },
+    "supplier-score": {
+      "inputs": [
+        "Company id"
+      ],
+      "output": "A score from 0 to 100 and a breakdown for each company, shown on the company profile and a ranking page.",
+      "build": [
+        "A pure function in features/advanced/supplier-score/score.ts: score = 40% average review rating, 20% on-time rate (rentals/bookings delivered on time), 20% completion rate (completed / accepted), 10% condition reports, 10% price transparency. Document the formula in comments.",
+        "Ranking page: table of companies sorted by score with the breakdown bars. Click goes to the company profile.",
+        "Compute on the client from reviews, rentals and bookings (no stored score)."
+      ],
+      "actions": [
+        "View ranking",
+        "View breakdown"
+      ],
+      "rules": [
+        "Plain maths only, no AI."
+      ]
+    },
+    "post-event-analytics": {
+      "inputs": [
+        "Event id"
+      ],
+      "output": "A report for a finished event: planned vs actual budget, supplier performance, feedback, issues.",
+      "build": [
+        "Pick one of the user's finished events. Load its bookings, rentals, orders and reviews (filter by eventId).",
+        "Cards: planned budget, actual spend, difference (green/red). Table of spend by supplier and by type.",
+        "Feedback list from reviews linked to the event; an Issues list from bookings/rentals with status cancelled or late.",
+        "Button 'Print report' (window.print with a print stylesheet inside the component)."
+      ],
+      "actions": [
+        "Choose event",
+        "View report",
+        "Print"
+      ],
+      "rules": [
+        "Only calculations over existing data; no AI."
+      ]
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "collection": "products",
+  "entity": "Product",
+  "owner": "taimaa",
+  "title": "Product / equipment",
+  "description": "Equipment listed for sale, rent or both by a company.",
+  "notes": [
+    "`company` is a snapshot (name+logo) so listing cards need no second request.",
+    "`quantity.total` and `quantity.sold` are stored. Rented quantity is NOT stored: compute it from active `rentals` for the date range (see rental engine).",
+    "Rental cost = quantity x rentPriceDaily x days (e.g. 10 chairs x 2 JOD x 3 days = 60 JOD)."
+  ],
+  "fields": {
+    "companyId": "ref:companies",
+    "company": {
+      "name": "string",
+      "logoUrl": "url"
+    },
+    "categoryId": "ref:categories",
+    "name": "string",
+    "description": "string",
+    "images": "url[]",
+    "condition": "enum:new|like-new|good|fair",
+    "specifications": [
+      {
+        "label": "string",
+        "value": "string"
+      }
+    ],
+    "offerType": "enum:sale|rent|both",
+    "salePrice?": "money // JOD, plain number",
+    "rentPriceDaily?": "money // JOD, plain number",
+    "rentPriceWeekly?": "money",
+    "currency": "enum:JOD|USD|EUR|SAR|AED",
+    "quantity": {
+      "total": "number",
+      "sold": "number"
+    },
+    "rentalTerms?": {
+      "minDays": "number",
+      "maxDays": "number",
+      "depositAmount": "money",
+      "deliveryFee": "money",
+      "lateFeePerDay": "money",
+      "earlyReturnPolicy": "enum:no-refund|prorated|full-refund",
+      "cancellationPolicy": "string"
+    },
+    "availability": {
+      "from": "date",
+      "to": "date",
+      "blockedDates?": "date[] // already-booked / unavailable days"
+    },
+    "location": {
+      "city": "string"
+    },
+    "tags": "string[]",
+    "rating": {
+      "average": "number // 0-5",
+      "count": "number"
+    },
+    "status": "enum:draft|pending-review|published|hidden|rejected",
+    "aiMeta?": {
+      "generatedByAi": "boolean",
+      "conditionScore?": "number // 0-100"
+    }
+  },
+  "samples": [
+    {
+      "name": "Chiavari Chair - Gold",
+      "offerType": "both",
+      "salePrice": 18,
+      "rentPriceDaily": 2,
+      "rentPriceWeekly": 11,
+      "quantity": {
+        "total": 200,
+        "sold": 12
+      },
+      "status": "published"
+    },
+    {
+      "name": "LED Screen 3x2m",
+      "offerType": "rent",
+      "rentPriceDaily": 150,
+      "quantity": {
+        "total": 4,
+        "sold": 0
+      },
+      "status": "published"
+    }
+  ]
+}

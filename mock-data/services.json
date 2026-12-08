@@ -1,0 +1,51 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "companyId": "1",
+    "company": {
+      "name": "Sample Name",
+      "logoUrl": "https://picsum.photos/seed/logoUrl0/800/600"
+    },
+    "categoryId": "1",
+    "kind": "planning",
+    "name": "Sample Name",
+    "description": "Sample text describing this record.",
+    "images": [
+      "https://picsum.photos/seed/images0/800/600"
+    ],
+    "pricing": {
+      "model": "fixed",
+      "basePrice": 25,
+      "currency": "JOD"
+    },
+    "packages": [
+      {
+        "id": "sample id",
+        "name": "Sample Name",
+        "description": "Sample text describing this record.",
+        "price": 25,
+        "includes": [
+          "sample includes"
+        ]
+      }
+    ],
+    "scope": "Sample text describing this record.",
+    "coveredLocations": [
+      "sample coveredLocations"
+    ],
+    "availability": {
+      "from": "2026-12-20",
+      "to": "2026-12-20",
+      "blockedDates": [
+        "2026-12-20"
+      ]
+    },
+    "rating": {
+      "average": 4.5,
+      "count": 12
+    },
+    "status": "draft"
+  }
+]

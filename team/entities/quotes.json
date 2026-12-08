@@ -1,0 +1,42 @@
+{
+  "collection": "quotes",
+  "entity": "Quote",
+  "owner": "sara-aldoulat",
+  "title": "Supplier quote (bid)",
+  "description": "A company bid on an RFQ, with a negotiation thread.",
+  "fields": {
+    "rfqId": "ref:rfqs",
+    "companyId": "ref:companies",
+    "company": {
+      "name": "string",
+      "logoUrl": "url"
+    },
+    "lines": [
+      {
+        "description": "string",
+        "quantity": "number",
+        "unitPrice": "money",
+        "total": "money"
+      }
+    ],
+    "fees": [
+      {
+        "label": "string",
+        "amount": "money"
+      }
+    ],
+    "total": "money",
+    "currency": "enum:JOD|USD|EUR|SAR|AED",
+    "validUntil": "date",
+    "terms": "string",
+    "thread": [
+      {
+        "fromUserId": "ref:users",
+        "message": "string",
+        "at": "datetime"
+      }
+    ],
+    "status": "enum:submitted|shortlisted|accepted|rejected|withdrawn",
+    "attachmentUrl?": "url"
+  }
+}

@@ -1,0 +1,55 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "companyId": "1",
+    "company": {
+      "name": "Sample Name",
+      "logoUrl": "https://picsum.photos/seed/logoUrl0/800/600"
+    },
+    "name": "Sample Name",
+    "description": "Sample text describing this record.",
+    "images": [
+      "https://picsum.photos/seed/images0/800/600"
+    ],
+    "location": {
+      "city": "Amman",
+      "address": "12 Sample Street",
+      "lat": 31.9539,
+      "lng": 35.9106
+    },
+    "capacity": {
+      "min": 10,
+      "max": 150
+    },
+    "areaSqm": 25,
+    "eventTypes": [
+      "sample eventTypes"
+    ],
+    "amenities": [
+      "sample amenities"
+    ],
+    "includedEquipment": [
+      "sample includedEquipment"
+    ],
+    "pricing": {
+      "model": "per-hour",
+      "price": 25,
+      "currency": "JOD"
+    },
+    "bookingTerms": "Sample text describing this record.",
+    "availability": {
+      "from": "2026-12-20",
+      "to": "2026-12-20",
+      "blockedDates": [
+        "2026-12-20"
+      ]
+    },
+    "rating": {
+      "average": 4.5,
+      "count": 12
+    },
+    "status": "draft"
+  }
+]

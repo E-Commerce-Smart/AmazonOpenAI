@@ -1,0 +1,33 @@
+{
+  "github.copilot.chat.codeGeneration.instructions": [
+    {
+      "file": "RULES.md"
+    }
+  ],
+  "github.copilot.chat.testGeneration.instructions": [
+    {
+      "file": "RULES.md"
+    }
+  ],
+  "github.copilot.chat.reviewSelection.instructions": [
+    {
+      "file": "RULES.md"
+    }
+  ],
+  "github.copilot.chat.commitMessageGeneration.instructions": [
+    {
+      "file": "RULES.md"
+    }
+  ],
+  "chat.instructionsFilesLocations": {
+    ".github/instructions": true
+  },
+  "files.readonlyInclude": {
+    "RULES.md": true,
+    "**/AGENTS.md": true,
+    "**/CLAUDE.md": true,
+    "src/app/data/models/**": true,
+    "src/app/data/repositories/**": true,
+    "mock-data/**": true
+  }
+}

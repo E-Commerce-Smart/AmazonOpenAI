@@ -1,0 +1,1134 @@
+{
+  "pages": {
+    "home": {
+      "minimum": "Hero + search box, category chips, 8 featured products, 6 featured companies and the AI slot render from real MockAPI data; every block has loading/empty/error states.",
+      "test": [
+        "Open / : all blocks fill with data; search 'chair' goes to /products/search?q=chair.",
+        "Stop the network or give a wrong mockApiUrl: each block shows its error message, the page does not crash.",
+        "Click a category chip: the product list opens already filtered."
+      ],
+      "connects": [
+        "Search box -> #10 Advanced Search (Taimaa)",
+        "Category chip / product card -> #6 Products Listing, #7 Product Details",
+        "Company card -> #5 Company Profile",
+        "AI slot -> /ai/shopping-assistant (Wadea)"
+      ]
+    },
+    "about": {
+      "minimum": "Static sections rendered from siteContent with friendly defaults when a key is missing.",
+      "test": [
+        "Open /about: all 4 sections show text.",
+        "Delete one siteContent key in MockAPI: the default text appears instead of an empty block."
+      ],
+      "connects": [
+        "Texts come from siteContent (you own it)",
+        "Linked from the footer of the public layout (Wadea)"
+      ]
+    },
+    "contact": {
+      "minimum": "A validated form that saves a contactMessages record and shows success; FAQ accordion works.",
+      "test": [
+        "Submit an empty form: errors under every field and no request is sent.",
+        "Submit valid data: a new record with status 'new' appears in MockAPI and the form resets.",
+        "Unit test the validators with invalid email / short message."
+      ],
+      "connects": [
+        "Saves to contactMessages (read later by admin reports)",
+        "May call EmailService 'contact-reply' once Alaa's email task exists (optional, only if it is ready)",
+        "AI slot -> /ai/customer-support (Alaa)"
+      ]
+    },
+    "companies-listing": {
+      "minimum": "Grid of active companies with search, city filter, sort and pagination.",
+      "test": [
+        "Type a name: the grid filters instantly.",
+        "Pick a city that has no company: the empty state with 'Clear filters' shows.",
+        "Click a card: /companies/<id> opens."
+      ],
+      "connects": [
+        "Card -> #5 Company Profile",
+        "Companies are created by Eyad's Register page and approved on Alaa's #53 Manage Companies; only 'active' ones show here"
+      ]
+    },
+    "company-profile": {
+      "minimum": "Header + tabs (products, services, packages, gallery, reviews) loaded in parallel for one company.",
+      "test": [
+        "Open /companies/1 with MockAPI sample data: every tab has data or its own empty text.",
+        "Open /companies/does-not-exist: not-found message, no crash."
+      ],
+      "connects": [
+        "Product card -> #7 Product Details",
+        "Service cards -> #17 Service Details (Sara Aldoulat)",
+        "Reviews list shared pattern with #7"
+      ]
+    },
+    "products-listing": {
+      "minimum": "Filterable, sortable, paginated product grid with product-card component, add to wishlist and compare.",
+      "test": [
+        "Set category + price range: grid and URL query params update; reload keeps the filters.",
+        "Add 5 items to compare: the 5th is refused with a message.",
+        "Click the heart while logged out: you are sent to /auth/login."
+      ],
+      "connects": [
+        "Card -> #7 Product Details",
+        "Heart -> favorites -> #9 Wishlist",
+        "Compare -> #8 Compare Products (shared ComparisonService in your folder)",
+        "AI slots -> /ai/visual-search and /ai/equipment-recommendation (Eyad)"
+      ]
+    },
+    "product-details": {
+      "minimum": "Gallery, price, buy box and rental box (days + total from the rental engine), reviews and comments list.",
+      "test": [
+        "Choose dates 20 -> 23 Dec, quantity 2: the page shows 3 days and the total from the engine (unit test the glue code).",
+        "End date before start date: error, button disabled.",
+        "Post a comment, reply to it, like it; delete only your own comment."
+      ],
+      "connects": [
+        "Add to cart -> #30 Shopping Cart (Wadea)",
+        "Rent now -> #11 Rental Details (Wadea) with dates as query params",
+        "Heart -> #9 Wishlist",
+        "AI slot -> /ai/rental-advisor (Wadea)"
+      ]
+    },
+    "compare-products": {
+      "minimum": "Table comparing up to 4 selected products with best price / rating highlighted.",
+      "test": [
+        "Select 2 products in the listing then open /products/compare: both appear.",
+        "Remove one: the table updates; clear all: empty state shows."
+      ],
+      "connects": [
+        "Selection comes from #6 / #7 via ComparisonService",
+        "Add to cart -> #30",
+        "AI slot -> /ai/offer-comparison (Alaa)"
+      ]
+    },
+    "wishlist": {
+      "minimum": "Two tabs (products, services) listing the user's favorites with remove and add-to-cart.",
+      "test": [
+        "Add a favorite on the product page: it appears here.",
+        "Remove it: the card disappears and the favorite record is deleted.",
+        "Log in as another user: you see only their favorites."
+      ],
+      "connects": [
+        "Favorites are created in #6 / #7 / #17",
+        "Add to cart -> #30 Shopping Cart"
+      ]
+    },
+    "advanced-search": {
+      "minimum": "One search box + type filters returning grouped results from 5 collections.",
+      "test": [
+        "Search 'chair' with only Products ticked: only products come back, with a count.",
+        "Open /products/search?q=light directly: the query is prefilled and results shown.",
+        "Type fast: only one request wave after 300 ms."
+      ],
+      "connects": [
+        "Header/home search box opens this page",
+        "Results link to #7, #17, #21, #24, #5 detail pages",
+        "AI slot -> /ai/shopping-assistant"
+      ]
+    },
+    "services-listing": {
+      "minimum": "Paginated service grid with kind, city, price and rating filters.",
+      "test": [
+        "Filter by kind: URL updates and the grid matches.",
+        "No match: empty state; broken API: error state."
+      ],
+      "connects": [
+        "Card -> #17 Service Details",
+        "Services are created by the seller on #45 Manage Services (Sara Alrjoub)",
+        "AI slot -> /ai/equipment-recommendation"
+      ]
+    },
+    "service-details": {
+      "minimum": "Service info, packages table, reviews average and a working Book button.",
+      "test": [
+        "Open a service: packages and reviews show.",
+        "Inactive service shows 'not available' and hides the Book button."
+      ],
+      "connects": [
+        "Book -> #18 Service Booking",
+        "Provider link -> #5 Company Profile (Taimaa)"
+      ]
+    },
+    "service-booking": {
+      "minimum": "Validated booking form that creates a pending booking and redirects to My Bookings.",
+      "test": [
+        "Past date or 0 guests: errors, nothing sent.",
+        "Valid submit: a bookings record kind 'service', status 'pending' exists in MockAPI and My Bookings lists it.",
+        "Double click on submit creates only one record."
+      ],
+      "connects": [
+        "Appears in #19 My Bookings",
+        "Provider accepts it on #46 Manage Bookings (Sara Alrjoub)",
+        "May call EmailService 'booking-update' (optional, when Alaa's email task is ready)",
+        "Optional link to an event (#27 My Events, Raghad)"
+      ]
+    },
+    "my-bookings": {
+      "minimum": "List of the user's bookings with kind/status filters and a cancel action with confirmation.",
+      "test": [
+        "Create bookings of 3 kinds: all show with the right badge.",
+        "Cancel a pending booking: status becomes 'cancelled'; accepted/completed ones cannot be cancelled by mistake."
+      ],
+      "connects": [
+        "Bookings come from #18, #22, #25",
+        "Statuses are changed by the seller in #46"
+      ]
+    },
+    "venues-listing": {
+      "minimum": "Venue grid with city, capacity, price, amenities and date filters.",
+      "test": [
+        "Capacity 200: only venues with capacity >= 200 remain.",
+        "Date filter hides a venue whose blockedDates contain it."
+      ],
+      "connects": [
+        "Card -> #21 Venue Details",
+        "Venues created in #45 (Sara Alrjoub)",
+        "AI slot -> /ai/layout-optimizer (Eyad)"
+      ]
+    },
+    "venue-details": {
+      "minimum": "Venue info, availability calendar (blocked + booked days) and a Book button.",
+      "test": [
+        "Blocked dates appear marked in the calendar.",
+        "Book button leads to /venues/<id>/book."
+      ],
+      "connects": [
+        "Book -> #22 Venue Booking",
+        "Calendar uses bookings (#22, accepted in #46)",
+        "AI slot -> /ai/layout-optimizer"
+      ]
+    },
+    "venue-booking": {
+      "minimum": "Validated venue request (date, time range, attendees <= capacity) creating a pending booking.",
+      "test": [
+        "Attendees above capacity: error.",
+        "End time before start time: error.",
+        "A date already blocked: refused with a message.",
+        "Valid submit: pending record shows in My Bookings."
+      ],
+      "connects": [
+        "#19 My Bookings",
+        "#46 Manage Bookings accepts it",
+        "AI slot -> /ai/layout-optimizer"
+      ]
+    },
+    "catering-listing": {
+      "minimum": "Catering grid with cuisine, price, minimum guests and dietary filters.",
+      "test": [
+        "Filter by cuisine and max price per person: results match.",
+        "Empty/error states appear correctly."
+      ],
+      "connects": [
+        "Card -> #24 Catering Details",
+        "Offers created in #45"
+      ]
+    },
+    "catering-details": {
+      "minimum": "Menu sections, packages, availability and Book button.",
+      "test": [
+        "Menu items show dietary tags.",
+        "Book leads to /catering/<id>/book."
+      ],
+      "connects": [
+        "Book -> #25",
+        "AI slot -> /ai/sustainability-advisor (Alaa)"
+      ]
+    },
+    "catering-booking": {
+      "minimum": "Catering request form (guests >= minimum, date, address) creating a pending booking with live total.",
+      "test": [
+        "Guests below minimum: validation error.",
+        "Total = guests x price per person (check with a unit test).",
+        "Valid submit appears in My Bookings."
+      ],
+      "connects": [
+        "#19 My Bookings",
+        "#46 Manage Bookings"
+      ]
+    },
+    "create-event": {
+      "minimum": "Validated form that creates an event (status 'planning') and opens its details page.",
+      "test": [
+        "Past date, 0 attendees, negative budget: errors.",
+        "Valid submit: new events record with ownerId = current user, redirect to /events/<id>."
+      ],
+      "connects": [
+        "Event shows in #27 My Events and #28 Event Details",
+        "Booking pages (#18, #22, #25) can link to it with eventId",
+        "AI slots -> /ai/event-designer and /ai/budget-planner (Eyad)"
+      ]
+    },
+    "my-events": {
+      "minimum": "List of the user's events with status filter, edit dialog and delete with confirmation.",
+      "test": [
+        "Only your events show.",
+        "Delete asks for confirmation; after confirming the record is gone.",
+        "Empty state shows the create button."
+      ],
+      "connects": [
+        "Row -> #28",
+        "Create -> #26",
+        "Multi-event module #27 (yours) reads the same list"
+      ]
+    },
+    "event-details": {
+      "minimum": "Event summary plus tables for requirements, bookings, rentals, orders and an editable schedule.",
+      "test": [
+        "Create a booking with eventId = this event: it appears under Bookings.",
+        "Edit the schedule rows and reload: they persist.",
+        "No link is stored on the event for orders/bookings (check the MockAPI record)."
+      ],
+      "connects": [
+        "Requirements -> #29",
+        "Bookings/rentals/orders come from #19, #14, #34 pointing at the event with eventId",
+        "AI slots -> /ai/schedule-generator, /ai/feasibility-analyzer, /ai/risk-planner"
+      ]
+    },
+    "event-requirements": {
+      "minimum": "Checklist CRUD with status, quantity, linking to a real product/service and a progress bar.",
+      "test": [
+        "Add a requirement, link a product: the snapshot (name, price) is saved with its id.",
+        "Change status to done: progress bar updates.",
+        "Total estimated cost sums linked items."
+      ],
+      "connects": [
+        "Search panel reads products/services (#6, #16)",
+        "Used by #28 and the Event Dashboard module (#25)",
+        "AI slot -> /ai/equipment-recommendation can add requirements here via ?event=<id>"
+      ]
+    },
+    "admin-dashboard-home": {
+      "minimum": "Count cards, revenue, pending companies list and quick links, all read-only.",
+      "test": [
+        "Numbers equal the number of records in MockAPI.",
+        "Pending companies list links to #53 and does not approve anything itself."
+      ],
+      "connects": [
+        "Links to every admin page (#52-#59)",
+        "Pending companies are approved in #53 (Alaa)"
+      ]
+    },
+    "admin-products": {
+      "minimum": "Moderation table: hide/show, flag, delete with confirmation, filters and pagination.",
+      "test": [
+        "Hide a product: it disappears from the public listing (#6).",
+        "Delete asks for confirmation."
+      ],
+      "connects": [
+        "Affects #6, #7 (Taimaa) via the product status",
+        "Sellers manage the same data in #42"
+      ]
+    },
+    "admin-services-venues": {
+      "minimum": "Three tabs (services, venues, catering) with hide/show/delete and filters.",
+      "test": [
+        "Hide a venue: it no longer shows in #20.",
+        "Each tab loads independently."
+      ],
+      "connects": [
+        "Affects #16, #20, #23 (Sara Aldoulat)",
+        "Sellers manage the data in #45"
+      ]
+    },
+    "admin-categories": {
+      "minimum": "Category CRUD with unique slug, ordering and delete protection.",
+      "test": [
+        "Create a duplicate slug: refused.",
+        "Delete a category used by a product: blocked with a message.",
+        "Up/down buttons change the order."
+      ],
+      "connects": [
+        "Categories feed #1 Home chips, #6 filters and #42 product form"
+      ]
+    },
+    "admin-orders-rentals": {
+      "minimum": "Two tabs with filters, details drawer and admin cancel with reason.",
+      "test": [
+        "Filter by status/date: totals row matches.",
+        "Cancel an order: status 'cancelled' and the customer's #34 shows it."
+      ],
+      "connects": [
+        "Data from #31-#35 and #11-#15 (Wadea)",
+        "Seller side: #43, #48"
+      ]
+    },
+    "admin-bookings": {
+      "minimum": "Table of all bookings with filters, details and admin cancel with reason.",
+      "test": [
+        "Filter by kind/status works.",
+        "Cancelled booking shows as cancelled in #19."
+      ],
+      "connects": [
+        "Bookings come from #18, #22, #25",
+        "Seller side: #46"
+      ]
+    },
+    "admin-reports": {
+      "minimum": "Date-range cards, top companies/products tables and CSV export of the visible table.",
+      "test": [
+        "Change the date range: numbers change.",
+        "CSV export opens in a spreadsheet with the same rows as the table."
+      ],
+      "connects": [
+        "Reads orders, rentals, bookings, users, companies",
+        "Seller version of reports is #49"
+      ]
+    },
+    "rental-details": {
+      "minimum": "Date + quantity form with live availability and cost from the rental engine, then 'Continue to checkout' adds a rental line to the cart.",
+      "test": [
+        "20 -> 23 Dec, qty 2, price 10/day => 3 days, 60 JOD (matches the engine unit tests).",
+        "Quantity above available: error; item already rented those days: 'not available' message.",
+        "Continue puts the line into carts and opens /rentals/checkout."
+      ],
+      "connects": [
+        "Arrives from #7 Product Details (query params)",
+        "Next: #12 Rental Checkout, cart #30",
+        "AI slots -> /ai/availability-assistant, /ai/rental-advisor (yours)"
+      ]
+    },
+    "rental-checkout": {
+      "minimum": "Review, address, terms checkbox and confirm creating the rental(s) with status 'requested'.",
+      "test": [
+        "Confirm without accepting terms: blocked.",
+        "Availability changes before confirm: refusal with message.",
+        "Success creates rentals + mock payment and opens /rentals/confirmation/<id>."
+      ],
+      "connects": [
+        "Addresses come from #39 (Alaa)",
+        "Result -> #13, #14, seller #43",
+        "May call EmailService 'rental-update' (when Alaa's email task is ready)"
+      ]
+    },
+    "rental-confirmation": {
+      "minimum": "Shows rental number, period, cost and status for the owner only.",
+      "test": [
+        "Open it as the owner: details show.",
+        "Open another user's id: not-found."
+      ],
+      "connects": [
+        "After #12",
+        "Buttons to #14 My Rentals"
+      ]
+    },
+    "my-rentals": {
+      "minimum": "List with active/upcoming/past filters, cancel for requested rentals and early return preview.",
+      "test": [
+        "Cancel a requested rental: status cancelled.",
+        "Early return preview matches the engine's policy (unit tests)."
+      ],
+      "connects": [
+        "Statuses are changed by the seller in #43",
+        "Detail -> #15"
+      ]
+    },
+    "rental-order-details": {
+      "minimum": "Read-only detail page: company, lines, cost breakdown, payment/deposit, timeline, contract status.",
+      "test": [
+        "Timeline shows every status change.",
+        "Contract block shows 'no contract yet' when none exists."
+      ],
+      "connects": [
+        "Contract signing UI is Alaa's module #24",
+        "Payments from the mock payment (#32)"
+      ]
+    },
+    "shopping-cart": {
+      "minimum": "Cart lines (buy and rent) with quantity stepper, remove, totals and checkout button, persisted for logged-in users.",
+      "test": [
+        "Quantity can't go below 1 or above stock.",
+        "Reload keeps the cart.",
+        "Remove the last line: empty state."
+      ],
+      "connects": [
+        "Lines are added from #7, #11 and AI results (#6 module)",
+        "Next: #31 Checkout"
+      ]
+    },
+    "checkout": {
+      "minimum": "Customer/address form that creates an order 'pending' and opens payment.",
+      "test": [
+        "Invalid phone/email: errors.",
+        "Valid submit: orders record with line snapshots, redirect to /shop/payment?order=<id>."
+      ],
+      "connects": [
+        "Addresses #39 (Alaa)",
+        "Next: #32 Payment"
+      ]
+    },
+    "payment": {
+      "minimum": "Mock payment: choose method, wait 1.5 s, create paid payment record and mark the order paid; failure path with retry.",
+      "test": [
+        "Success: payment status paid and order paid.",
+        "Forced failure: error + Retry, order stays pending.",
+        "No card number field exists anywhere."
+      ],
+      "connects": [
+        "After #31, then #33",
+        "Seller sees paid order in #48; calls EmailService 'order-confirmation' when available"
+      ]
+    },
+    "order-confirmation": {
+      "minimum": "Success page with order number, items, total, address (owner only).",
+      "test": [
+        "Owner sees the order; others get not-found."
+      ],
+      "connects": [
+        "After #32",
+        "Links to #34 My Orders"
+      ]
+    },
+    "my-orders": {
+      "minimum": "Paginated order history with status filter linking to details.",
+      "test": [
+        "Only your orders show.",
+        "Status filter works."
+      ],
+      "connects": [
+        "Detail -> #35",
+        "Statuses updated by sellers in #48"
+      ]
+    },
+    "order-details": {
+      "minimum": "One order in detail with timeline and cancel while pending.",
+      "test": [
+        "Cancel pending order: status cancelled.",
+        "Delivered order has no cancel button."
+      ],
+      "connects": [
+        "From #34",
+        "Seller view: #48"
+      ]
+    },
+    "login": {
+      "minimum": "Email/password and Google login with clear errors, plus the fingerprint / Face ID button when supported.",
+      "test": [
+        "Wrong password: one generic message.",
+        "Pending company: 'waiting for approval' message.",
+        "Login with ?returnUrl=/events: you land there.",
+        "On a browser without WebAuthn the biometric button is hidden."
+      ],
+      "connects": [
+        "Uses AuthService (yours) and the MockAPI `users` record",
+        "Redirects by role to /, /seller or /admin",
+        "Every protected page sends users here with returnUrl"
+      ]
+    },
+    "register": {
+      "minimum": "3-step sign-up creating the Firebase account, the users record and (company/provider) a pending company.",
+      "test": [
+        "Mismatched passwords or bad phone: blocked.",
+        "Customer: lands logged in; company: record status 'pending' in MockAPI and access to /seller denied.",
+        "Role 'admin' cannot be sent."
+      ],
+      "connects": [
+        "Writes users + companies (shapes: users yours, companies Taimaa)",
+        "Sends 'welcome' through EmailService (Alaa) when ready",
+        "Pending companies are approved in #53 (Alaa)"
+      ]
+    },
+    "my-profile": {
+      "minimum": "Edit name/phone/language/avatar, change password, activity counts.",
+      "test": [
+        "Change the name: MockAPI users record updated, header shows the new name.",
+        "Role and status fields cannot be changed from this page."
+      ],
+      "connects": [
+        "Reads the current user from AuthService (Eyad)",
+        "Company users link to #50"
+      ]
+    },
+    "my-addresses": {
+      "minimum": "Address CRUD with a single default.",
+      "test": [
+        "Setting a new default unsets the old one.",
+        "Delete asks for confirmation."
+      ],
+      "connects": [
+        "Used by #12 Rental Checkout and #31 Checkout"
+      ]
+    },
+    "my-reviews": {
+      "minimum": "List, edit and delete the user's own reviews.",
+      "test": [
+        "Edit rating/text: record updated.",
+        "Another user's reviews never show."
+      ],
+      "connects": [
+        "Reviews are created on #7, #17, #21, #24",
+        "Feed Supplier Score (#29)"
+      ]
+    },
+    "dashboard-home": {
+      "minimum": "KPI cards, 6-month revenue bars, top 5 products and attention list for the seller's company only.",
+      "test": [
+        "Log in as company A: numbers exclude company B's data.",
+        "Attention list links open the right seller pages."
+      ],
+      "connects": [
+        "Links to #43, #46, #44",
+        "AI slots -> /ai/pricing-advisor (Wadea), /ai/seller-assistant (Eyad)"
+      ]
+    },
+    "manage-products": {
+      "minimum": "Product table + validated add/edit/delete form saved with the company's id.",
+      "test": [
+        "Create a product: it appears in #6 for customers.",
+        "Negative price or quantity: refused.",
+        "Edit another company's product id in the URL: not found."
+      ],
+      "connects": [
+        "Products feed #6, #7, #44 inventory",
+        "Categories from #56",
+        "AI slots -> /ai/seller-assistant, /ai/image-enhancer (Eyad)"
+      ]
+    },
+    "manage-rentals": {
+      "minimum": "Table with status filter and valid transition buttons (accept, reject, delivered, returned, late).",
+      "test": [
+        "From 'requested' you can only accept/reject.",
+        "Mark returned: the quantity is available again in #44.",
+        "Reject asks for confirmation."
+      ],
+      "connects": [
+        "Rentals created on #12 Rental Checkout (Wadea)",
+        "Customer sees status in #14, #15",
+        "May call EmailService 'rental-update' when available",
+        "AI slot -> /ai/condition-checker (Eyad)"
+      ]
+    },
+    "inventory-management": {
+      "minimum": "Table with total / sold / rented / available per product and safe quantity editing.",
+      "test": [
+        "Available = total - sold - rented (unit test).",
+        "Setting total below sold + rented: refused."
+      ],
+      "connects": [
+        "Uses the rental engine (Wadea) for rented counts",
+        "Opens units of module #23 (yours)",
+        "AI slot -> /ai/condition-checker"
+      ]
+    },
+    "manage-services": {
+      "minimum": "Four tabs (services, venues, catering, packages) each with validated CRUD.",
+      "test": [
+        "Create a venue: it shows in #20.",
+        "Delete a package: confirm step."
+      ],
+      "connects": [
+        "Feeds #16, #20, #23",
+        "AI slot -> /ai/package-builder (Eyad)"
+      ]
+    },
+    "manage-bookings": {
+      "minimum": "Accept/reject/complete bookings with details drawer and blocked-date update.",
+      "test": [
+        "Accepting blocks the date in the venue/service.",
+        "Reject needs a reason.",
+        "Already-booked date shows a warning."
+      ],
+      "connects": [
+        "Bookings come from #18, #22, #25",
+        "Customer sees the change in #19",
+        "May call EmailService 'booking-update' when available"
+      ]
+    },
+    "availability-calendar": {
+      "minimum": "Month grid colouring free/booked/blocked days for one chosen item.",
+      "test": [
+        "A rental over 3 days colours exactly the billed days.",
+        "Previous/next month and today buttons work."
+      ],
+      "connects": [
+        "Reads rentals (#43) and bookings (#46)"
+      ]
+    },
+    "manage-orders": {
+      "minimum": "Order table with valid delivery status transitions and details drawer.",
+      "test": [
+        "processing -> shipped -> delivered only in order.",
+        "Customer sees the new status in #35."
+      ],
+      "connects": [
+        "Orders created on #31-#32 (Wadea)",
+        "Revenue shows in #41, #49"
+      ]
+    },
+    "financial-reports": {
+      "minimum": "Date-range totals for sales, rentals and bookings with CSV export.",
+      "test": [
+        "Totals equal the sum of paid records in the range (unit test the maths).",
+        "CSV opens correctly."
+      ],
+      "connects": [
+        "Reads orders, rentals, bookings, payments",
+        "Admin version is #59",
+        "AI slot -> /ai/seller-assistant"
+      ]
+    },
+    "company-profile-management": {
+      "minimum": "Edit the company's public profile with live preview and save.",
+      "test": [
+        "Save a new name: #5 Company Profile shows it.",
+        "Status field cannot be edited."
+      ],
+      "connects": [
+        "Public view is #5 (Taimaa)",
+        "Company approval is handled in #53 (Alaa)"
+      ]
+    },
+    "manage-users": {
+      "minimum": "User table with search, role/status filters and suspend/reactivate with reason.",
+      "test": [
+        "Suspended user cannot log in (Eyad's login shows 'suspended').",
+        "Admin cannot suspend themselves."
+      ],
+      "connects": [
+        "Reads/writes the `users` status only (shape owned by Eyad)",
+        "Login behaviour is Eyad's #36"
+      ]
+    },
+    "manage-companies": {
+      "minimum": "Tabs Pending/Active/Suspended; approve or reject updates the company and owner user and sends an email.",
+      "test": [
+        "Approve a pending company: both records 'active', the owner can now open /seller.",
+        "Reject asks for a reason and calls EmailService 'account-rejected'."
+      ],
+      "connects": [
+        "Companies are created by Eyad's #37 Register",
+        "Email through Alaa's EmailService",
+        "Admin dashboard #51 links here"
+      ]
+    }
+  },
+  "modules": {
+    "event-designer": {
+      "minimum": "3-step wizard returns a layout list mapped to real products with a code-computed total (works with the mock provider).",
+      "test": [
+        "Mock provider: all items have real product ids and prices.",
+        "Total in code equals the sum of the cards.",
+        "Over budget turns the total red."
+      ],
+      "connects": [
+        "Linked from #26 Create Event via the AI slot",
+        "Add all to cart -> #30; Add to requirements -> #29",
+        "Uses AiGateway (Wadea) and the catalog search"
+      ]
+    },
+    "room-scanner": {
+      "minimum": "Upload photo(s), show numbered placement markers and mapped products (mock provider is enough).",
+      "test": [
+        "Upload a JPG: image is resized before sending.",
+        "Unknown product query shows 'no match', never a made-up item."
+      ],
+      "connects": [
+        "AiGateway image helper (Wadea)",
+        "Products -> cart #30 / requirements #29"
+      ]
+    },
+    "equipment-recommendation": {
+      "minimum": "One sentence in, list of real products with company, price and availability out.",
+      "test": [
+        "'Equip a conference for 150 people' returns real ids.",
+        "Opening with ?event=<id> adds to that event's requirements."
+      ],
+      "connects": [
+        "Slots on #6, #16, #29",
+        "Add to cart #30 / requirements #29"
+      ]
+    },
+    "offer-comparison": {
+      "minimum": "Pick 2-5 offers, show a facts table and the AI's reasoned best pick.",
+      "test": [
+        "Best offer highlighted and equals a real id.",
+        "Only facts from repositories are shown as numbers."
+      ],
+      "connects": [
+        "Slot on #8 Compare Products",
+        "Add to cart #30"
+      ]
+    },
+    "budget-planner": {
+      "minimum": "Budget in, percentage split out; amounts computed in code; save to event.",
+      "test": [
+        "Percentages always total 100.",
+        "Save to event updates the event record after confirmation."
+      ],
+      "connects": [
+        "Slot on #26 Create Event",
+        "Writes events (Raghad's shape) through EventsRepository"
+      ]
+    },
+    "shopping-assistant": {
+      "minimum": "Chat that returns real catalog items with Add to cart / Add to requirements buttons.",
+      "test": [
+        "Ask for chairs: only existing products shown.",
+        "Add to cart creates a cart line; it never reaches payment by itself."
+      ],
+      "connects": [
+        "Slots on #1 Home, #10 Search, #30 Cart",
+        "Cart #30, requirements #29"
+      ]
+    },
+    "rental-advisor": {
+      "minimum": "Buy vs rent numbers from code (rental engine) plus a one-sentence AI recommendation and break-even days.",
+      "test": [
+        "Rent total equals the rental engine result.",
+        "Break-even days correct for a sample product (unit test)."
+      ],
+      "connects": [
+        "Slots on #7 and #11",
+        "Rent -> #11, Buy -> cart #30"
+      ]
+    },
+    "availability-assistant": {
+      "minimum": "Availability from the engine plus alternatives (other dates, similar products).",
+      "test": [
+        "Fully booked product shows nearby free dates computed by the engine.",
+        "Alternative links open #11 with dates."
+      ],
+      "connects": [
+        "Slot on #11 Rental Details",
+        "Uses the rental engine and rentals data"
+      ]
+    },
+    "seller-assistant": {
+      "minimum": "Photo in, editable draft product out, saved as a draft only after confirmation.",
+      "test": [
+        "Category guess maps to a real category id.",
+        "Created product has status 'draft' and does not show publicly."
+      ],
+      "connects": [
+        "Slots on #41, #42, #49",
+        "Creates products (Taimaa's shape) through ProductsRepository"
+      ]
+    },
+    "image-enhancer": {
+      "minimum": "Upload, choose remove-background / enhance, before-after slider (mock preview is enough).",
+      "test": [
+        "Original image is never overwritten.",
+        "Download button saves the result."
+      ],
+      "connects": [
+        "Slot on #42 Manage Products",
+        "Returns the image to the product form"
+      ]
+    },
+    "condition-checker": {
+      "minimum": "Photos in, findings list and suggested rating out; company confirms and the item is updated.",
+      "test": [
+        "Confirming saves the rating and a history entry.",
+        "Cancel leaves the item untouched."
+      ],
+      "connects": [
+        "Slots on #43, #44 and inventory module #23",
+        "Updates inventoryItems (Sara Alrjoub's shape)"
+      ]
+    },
+    "package-builder": {
+      "minimum": "Suggest a package from the company's own items with a code-computed total and save it unpublished.",
+      "test": [
+        "Unknown item ids are rejected.",
+        "Saved package has published = false."
+      ],
+      "connects": [
+        "Slot on #45 Manage Services",
+        "Writes packages through PackagesRepository"
+      ]
+    },
+    "schedule-generator": {
+      "minimum": "Generate an editable, overlap-free schedule and save it into the event.",
+      "test": [
+        "Overlapping items are flagged or fixed before save.",
+        "Saved schedule shows on #28 Event Details."
+      ],
+      "connects": [
+        "Slot on #28 Event Details",
+        "Writes the event schedule (Raghad's shape)"
+      ]
+    },
+    "customer-support": {
+      "minimum": "Chat answering from FAQ + the user's own order/rental/booking statuses, with a link button to the right page.",
+      "test": [
+        "'Where is my order?' links to #34 and shows the right status.",
+        "Unknown routes in the answer are dropped."
+      ],
+      "connects": [
+        "Slot on #3 Contact Us",
+        "Reads siteContent, orders, rentals, bookings"
+      ]
+    },
+    "visual-search": {
+      "minimum": "Upload a photo, get real similar products.",
+      "test": [
+        "Photo of a chair returns chairs from the catalog.",
+        "Nothing similar: 'no similar product found'."
+      ],
+      "connects": [
+        "Slot on #6 Products Listing",
+        "Results -> #7 / cart #30"
+      ]
+    },
+    "feasibility-analyzer": {
+      "minimum": "Pick an event, get score, challenges, budget gaps and missing resources; add suggestions as requirements.",
+      "test": [
+        "Score is within 0-100.",
+        "Add suggestion creates an eventRequirement linked to the event."
+      ],
+      "connects": [
+        "Slot on #28 Event Details",
+        "Writes eventRequirements (Raghad's shape)"
+      ]
+    },
+    "layout-optimizer": {
+      "minimum": "Numbers computed in code, SVG plan drawn, safety checks listed.",
+      "test": [
+        "Capacity check fails when guests exceed the venue.",
+        "Aisle width rule produces a warning below 1.2 m (unit test)."
+      ],
+      "connects": [
+        "Slots on #20, #21, #22",
+        "Saves the layout to an event"
+      ]
+    },
+    "quote-analyzer": {
+      "minimum": "Select quotes or paste text and get terms, hidden costs, risks, recommendation.",
+      "test": [
+        "Recommendation names one of the selected quote ids.",
+        "Disclaimer is visible."
+      ],
+      "connects": [
+        "Slot on RFQ comparison (#22 module)",
+        "Reads quotes, contracts"
+      ]
+    },
+    "pricing-advisor": {
+      "minimum": "Pick a product, see stats and a suggested price; apply only after confirmation.",
+      "test": [
+        "Apply updates the product price; Dismiss changes nothing.",
+        "Stats equal the recorded rentals."
+      ],
+      "connects": [
+        "Slot on #41 Dashboard Home",
+        "Updates products (Taimaa's shape)"
+      ]
+    },
+    "risk-planner": {
+      "minimum": "Risk table with probability/impact/plan; save appends to the event description.",
+      "test": [
+        "Existing description text is kept.",
+        "Table sorts by risk."
+      ],
+      "connects": [
+        "Slot on #28 Event Details"
+      ]
+    },
+    "sustainability-advisor": {
+      "minimum": "Suggest greener real alternatives and replace them in requirements on request.",
+      "test": [
+        "Suggested ids exist in the catalog.",
+        "Replace updates the requirement."
+      ],
+      "connects": [
+        "Slot on #24 Catering Details",
+        "Reads events, products"
+      ]
+    },
+    "rfq-bidding": {
+      "minimum": "Create RFQ, supplier submits quote, customer compares and accepts one (status changes everywhere).",
+      "test": [
+        "Accept one quote: others become rejected and the RFQ 'awarded'.",
+        "Supplier only sees RFQs addressed to their company."
+      ],
+      "connects": [
+        "Writes rfqs, quotes (yours), notifications (Wadea)",
+        "Slot -> /ai/quote-analyzer (Alaa)",
+        "Sends 'quote-received' with EmailService when available"
+      ]
+    },
+    "inventory-tracking": {
+      "minimum": "Create units with codes, search by code, hand over/return with history.",
+      "test": [
+        "Create 5 units: codes are unique.",
+        "Hand over then return updates status and history."
+      ],
+      "connects": [
+        "Used by #43 Manage Rentals and #44 Inventory",
+        "AI slot -> /ai/condition-checker"
+      ]
+    },
+    "digital-contracts": {
+      "minimum": "Contract page with terms, canvas signature by both sides, deposit status and condition checklists.",
+      "test": [
+        "Both signatures stored with timestamp and user id.",
+        "Release deposit creates a payment record."
+      ],
+      "connects": [
+        "Shown on #15 Rental Order Details",
+        "Uses rentals and payments (Wadea)"
+      ]
+    },
+    "event-dashboard": {
+      "minimum": "Event picker with progress, budget, suppliers, tasks and payments widgets.",
+      "test": [
+        "Adding and completing a task persists on the event.",
+        "Numbers match the underlying records."
+      ],
+      "connects": [
+        "Reads data of #26-#29, bookings, rentals, orders",
+        "Linked from Multi-Event module"
+      ]
+    },
+    "event-collaboration": {
+      "minimum": "Invite members with roles and assign/track tasks on an event.",
+      "test": [
+        "Invited user gets a notification record.",
+        "Role change persists."
+      ],
+      "connects": [
+        "Writes events and notifications",
+        "Reads current user from AuthService (Eyad)"
+      ]
+    },
+    "multi-event": {
+      "minimum": "Table of all the user's events with totals and an 'active event' switcher.",
+      "test": [
+        "Totals equal the sum of rows.",
+        "Set active stores activeEventId in localStorage."
+      ],
+      "connects": [
+        "Links to #28 and the Event Dashboard module"
+      ]
+    },
+    "notifications": {
+      "minimum": "notify() service, bell with unread count (30 s polling) and a notifications page.",
+      "test": [
+        "notify() creates a record and the bell increments within 30 s.",
+        "Mark all read sets every record read."
+      ],
+      "connects": [
+        "Called by RFQ, collaboration, admin approval, bookings",
+        "Optional email channel through Alaa's EmailService"
+      ]
+    },
+    "supplier-score": {
+      "minimum": "Pure score function and a ranking page with breakdown.",
+      "test": [
+        "Unit tests for the formula with sample data.",
+        "Ranking sorted by score."
+      ],
+      "connects": [
+        "Reads companies, reviews, rentals, bookings",
+        "Shown on #5 Company Profile (optional link)"
+      ]
+    },
+    "post-event-analytics": {
+      "minimum": "Report for one finished event: planned vs actual, suppliers, feedback, issues, print.",
+      "test": [
+        "Difference = planned - actual (unit test).",
+        "Print view hides navigation."
+      ],
+      "connects": [
+        "Reads data of #28 and its bookings, rentals, orders, reviews"
+      ]
+    },
+    "language-currency": {
+      "minimum": "Language (EN/AR with RTL) and currency switchers working app-wide with saved choice.",
+      "test": [
+        "Switch to Arabic: document dir becomes rtl.",
+        "Same price shows correctly in JOD and USD.",
+        "Reload keeps the choice."
+      ],
+      "connects": [
+        "Pipes used by every page; Wadea places the switchers in the header after a request file"
+      ]
+    }
+  },
+  "foundation": {
+    "github-setup": {
+      "minimum": "Repo on GitHub, protected main, CODEOWNERS and CI working, team invited.",
+      "test": [
+        "Open a PR touching an out-of-zone file from a teammate account: CI fails.",
+        "A PR behind main cannot be merged."
+      ],
+      "connects": [
+        "Everything: all other tasks are delivered through PRs"
+      ]
+    },
+    "project-setup": {
+      "minimum": "Firebase config and MockAPI resources live; one repository call returns data in the running app.",
+      "test": [
+        "npm start shows categories from MockAPI.",
+        "Firebase sign-in method list shows Email and Google enabled."
+      ],
+      "connects": [
+        "Unblocks Eyad's auth-foundation and every data page",
+        "emailApiUrl placeholder is for Alaa's smtp-email"
+      ]
+    },
+    "ai-foundation": {
+      "minimum": "An example AI page works end to end with MockAiProvider and the how-to guide exists.",
+      "test": [
+        "Call the gateway 11 times in a minute: the rate limit message appears.",
+        "Unknown ids returned by a provider are dropped.",
+        "No key in the bundle (search the dist folder)."
+      ],
+      "connects": [
+        "Used by all 21 AI features (Wadea, Alaa, Eyad)",
+        "aiRuns written only by the gateway"
+      ]
+    },
+    "shared-ui-kit": {
+      "minimum": "The listed components exist in src/app/shared/ui with a usage example each in the README and passing tests (already true for the first version).",
+      "test": [
+        "Run npm test: the ui.spec.ts tests pass.",
+        "Render <app-data-state> with loading, error, empty and data in a throwaway page and see all four.",
+        "Switch the browser to dark mode and to dir=rtl: nothing overlaps or turns unreadable."
+      ],
+      "connects": [
+        "Used by every page owner through `@shared/ui` (their prompts say so)",
+        "form-field reads the validators from @core/validation (yours)",
+        "<app-ai-slot> lives next to it in src/app/shared/ai-slot"
+      ]
+    },
+    "auth-foundation": {
+      "minimum": "Register, login, logout, reset password and Google work; roles and the pending-approval block work; biometrics button works where supported.",
+      "test": [
+        "Create a company account: it is pending and /seller is blocked.",
+        "Change its status to active in MockAPI: /seller opens.",
+        "Open /admin as a customer: redirected.",
+        "Log in with fingerprint / Face ID on a supported device."
+      ],
+      "connects": [
+        "MockAPI `users` (by uid) — all profile data stays there",
+        "AuthService is read by every page",
+        "Guards are used in the frozen app.routes.ts (Wadea)",
+        "Alaa's admin approval pages change `status`; Alaa's EmailService sends 'welcome'"
+      ]
+    },
+    "security-review": {
+      "minimum": "A written checklist with findings, each assigned to an owner through a request file.",
+      "test": [
+        "Search the repo for 'apiKey', 'secret', 'password' strings and review every hit.",
+        "Try opening each protected URL while logged out."
+      ],
+      "connects": [
+        "Findings go to Eyad (auth), Wadea (config/AI), page owners"
+      ]
+    },
+    "smtp-email": {
+      "minimum": "EmailService.send delivers a real 'welcome' email through the server function; no secret in the client.",
+      "test": [
+        "Send each template to a test inbox and check wording in EN and AR.",
+        "Call the function without a token: 401.",
+        "Search the Angular bundle and repo for the SMTP password: not found."
+      ],
+      "connects": [
+        "Called by Eyad's Register, Alaa's approval page, Wadea's checkout/rentals/notifications, Sara Aldoulat's bookings/RFQ, Taimaa's contact form",
+        "environment.emailApiUrl (Wadea)",
+        "Needs the Firebase project from project-setup"
+      ]
+    }
+  }
+}

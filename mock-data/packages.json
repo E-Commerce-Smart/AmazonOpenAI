@@ -1,0 +1,32 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "companyId": "1",
+    "company": {
+      "name": "Sample Name",
+      "logoUrl": "https://picsum.photos/seed/logoUrl0/800/600"
+    },
+    "name": "Sample Name",
+    "description": "Sample text describing this record.",
+    "eventType": "sample eventType",
+    "guestRange": {
+      "min": 10,
+      "max": 150
+    },
+    "items": [
+      {
+        "itemType": "product",
+        "itemId": "1",
+        "name": "Sample Name",
+        "quantity": 10,
+        "unitPrice": 25
+      }
+    ],
+    "totalPrice": 25,
+    "currency": "JOD",
+    "isAiGenerated": false,
+    "status": "draft"
+  }
+]

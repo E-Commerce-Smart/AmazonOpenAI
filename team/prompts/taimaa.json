@@ -1,0 +1,258 @@
+{
+  "pages": {
+    "home": {
+      "goal": "The landing page. A visitor must understand the platform in 5 seconds and reach products, services, venues or the event planner in one click.",
+      "build": [
+        "Hero section: headline, one-line promise, a search box (submits to /products/search?q=...) and 3 buttons: Shop, Rent, Plan an event.",
+        "Categories strip: list `categories` (CategoriesRepository.list()) as icon + name chips linking to /products?category=<id>.",
+        "Featured products: first 8 `products` sorted by rating, shown with the same product card used in the listing page (build the card once in features/products/components/product-card.component.ts and reuse it).",
+        "Featured companies: first 6 `companies` as small cards linking to /companies/<id>.",
+        "Offers/packages block: `packages` that are published, with title, price and a button to the company profile.",
+        "Customer reviews block: latest 3 `reviews` (rating stars + text + author name).",
+        "Static texts (hero text, footer promises) come from the `siteContent` collection by `key`, never hard-coded."
+      ],
+      "rules": [
+        "Every block has its own loading skeleton, empty message and error message; one failing block must not break the page.",
+        "No logic about who is logged in beyond showing the header (the layout does that)."
+      ],
+      "ai": [
+        {
+          "feature": "shopping-assistant",
+          "label": "Tell us what you need and let AI find it",
+          "where": "A highlighted section under the hero (title + short text + the slot button)."
+        }
+      ]
+    },
+    "about": {
+      "goal": "Explain the platform: what it is, who it serves, how renting and booking work.",
+      "build": [
+        "Sections: Our goal, Who is it for (customers, companies, service providers), How it works (4 numbered steps), What AI does for you (static text only).",
+        "Read the texts from `siteContent` (keys: about.goal, about.users, about.how, about.ai). If a key is missing show a friendly default text.",
+        "Plain responsive layout with the design tokens; no forms."
+      ],
+      "rules": [
+        "The 'What AI does' section is static text only. Do not call any AI."
+      ]
+    },
+    "contact": {
+      "goal": "Let a visitor send us a message and read the FAQ.",
+      "build": [
+        "Reactive form: name (required, min 2), email (email validator from @core/validation), subject (required), message (required, min 10, max 1000). Show an error under each field after it is touched.",
+        "On submit: ContactMessagesRepository.create({...status: 'new'}), then show a success message and reset the form. Disable the button while sending and show a failure message if the request fails.",
+        "FAQ list from `siteContent` (key prefix faq.), built as an accordion with plain @for + a toggle signal.",
+        "Email (optional, only if `EmailService` from `@core/email/email.service` exists in your copy): after the action succeeds call `this.email.send({ to, template: 'contact-reply', data: {...} })` and do NOT block the page on it; if it fails just log it. You never write email text or SMTP code (Alaa's job). Use it only when an admin replies; the visitor-facing form itself sends nothing."
+      ],
+      "rules": [
+        "Validation on every field; never submit an invalid form.",
+        "Never send the form to anything but the repository."
+      ],
+      "ai": [
+        {
+          "feature": "customer-support",
+          "label": "Ask our AI assistant",
+          "where": "A card next to the form saying 'Need a quick answer? Ask our assistant'."
+        }
+      ]
+    },
+    "companies-listing": {
+      "goal": "Browse all companies and open one.",
+      "build": [
+        "Grid of company cards: logo, name, city, average rating (stars), products count, services count, button 'View profile' -> /companies/<id>.",
+        "Search by name box + city dropdown + sort by rating or name (filter on the client after loading).",
+        "Only companies whose `status` is 'active' are shown.",
+        "Simple pagination (12 per page) with signals."
+      ],
+      "rules": [
+        "Empty result shows 'No companies match your search' with a Clear filters button."
+      ]
+    },
+    "company-profile": {
+      "goal": "Show one company: who they are and everything they offer.",
+      "build": [
+        "Read :id from the route. Load the company, then (in parallel with forkJoin) its products, services, packages and reviews using `companyId` filters.",
+        "Header: logo, name, rating, city, contact buttons. Tabs: Products | Services | Packages | Gallery | Reviews (simple @switch on a signal, no router tabs).",
+        "Reviews tab: average + list; reuse the review list component from features/products/components.",
+        "If the company does not exist show the shared not-found message."
+      ],
+      "rules": [
+        "Compose data on the client; never expect the API to join collections."
+      ]
+    },
+    "products-listing": {
+      "goal": "The main catalog page with powerful filters.",
+      "build": [
+        "Left filter panel (top on mobile): category, min/max price, location (city), offer type (sale / rent / both), minimum rating, newest first. Filters live in query params so the URL can be shared.",
+        "Product grid using product-card.component (image, name, company name from the snapshot, price, rent price per day, rating, buttons Add to wishlist and Compare).",
+        "Sorting: price low/high, rating, newest. Pagination 12 per page.",
+        "Add to wishlist -> FavoritesRepository (only if logged in, otherwise route to /auth/login). Compare -> keep up to 4 ids in a small ComparisonService in features/products/services (localStorage)."
+      ],
+      "rules": [
+        "Filtering and sorting happen on the client over the loaded list unless the list is huge.",
+        "Loading, empty and error states for the grid."
+      ],
+      "ai": [
+        {
+          "feature": "visual-search",
+          "label": "Search by photo",
+          "where": "A small button next to the search box."
+        },
+        {
+          "feature": "equipment-recommendation",
+          "label": "Help me choose equipment",
+          "where": "A banner above the grid."
+        }
+      ]
+    },
+    "product-details": {
+      "goal": "Everything about one product, including renting it and discussing it.",
+      "build": [
+        "Gallery (main image + thumbnails), name, company link, price, rent price/day, stock, description, specs table.",
+        "Buy box: quantity (1..available) + Add to cart (CartsRepository via a small CartService inside features/products/services; ask Wadea if the cart shape is unclear).",
+        "Rental box: start date, end date, quantity -> show days and total using the rental engine from @core/rental-engine (import and call, never copy the maths). Button 'Rent now' goes to /rentals/details/<productId> with the dates as query params.",
+        "Availability line from the rental engine (available quantity for the chosen dates).",
+        "Reviews: average, list, and a form to add a review (rating 1-5, text min 10) for logged-in users.",
+        "Social comments: comments with replies (parentId) and reactions (like) using `comments` and `reactions`; a user can delete only their own comment.",
+        "Similar products: 4 other products from the same category."
+      ],
+      "rules": [
+        "Quantity can never be below 1 or above what is available. End date must be after start date.",
+        "Show the right button for each state: not logged in -> 'Log in to rent'."
+      ],
+      "ai": [
+        {
+          "feature": "rental-advisor",
+          "label": "Should I buy or rent?",
+          "where": "Under the price block."
+        }
+      ]
+    },
+    "compare-products": {
+      "goal": "Compare up to 4 products side by side.",
+      "build": [
+        "Read the selected ids from ComparisonService (localStorage) and load those products.",
+        "Table: first column = attribute names (price, rent/day, rating, company, specs keys...), then one column per product. Highlight the best price and best rating cell.",
+        "Buttons: remove a product, clear all, add to cart, view details.",
+        "Empty state: 'Pick products from the catalog to compare' with a link."
+      ],
+      "rules": [
+        "Maximum 4 products; show a message when the user tries to add a fifth."
+      ],
+      "ai": [
+        {
+          "feature": "offer-comparison",
+          "label": "Which one is the best for me?",
+          "where": "A card under the table."
+        }
+      ]
+    },
+    "wishlist": {
+      "goal": "The user's saved products and services.",
+      "build": [
+        "Load the user's `favorites` (by userId from AuthService.profile()), then the products/services they point to.",
+        "Two tabs: Products | Services. Cards with a remove (heart) button and Add to cart / View buttons.",
+        "Removing deletes the favorite record and updates the screen immediately."
+      ],
+      "rules": [
+        "Page is protected by the route guard already (do not add auth logic)."
+      ]
+    },
+    "advanced-search": {
+      "goal": "One search across products, services, companies, venues and catering.",
+      "build": [
+        "Search input + type checkboxes (Products, Services, Companies, Venues, Catering) + price range + city + sort.",
+        "Run the repositories in parallel (forkJoin), filter on the client by text (name, description, tags), then show grouped results with counts per group.",
+        "Read q from the query string so the header search box can open this page.",
+        "Highlight nothing fancy: plain list cards with a type badge."
+      ],
+      "rules": [
+        "Debounce typing by 300 ms (setTimeout or rxjs debounceTime).",
+        "Empty query shows suggestions (popular categories)."
+      ],
+      "ai": [
+        {
+          "feature": "shopping-assistant",
+          "label": "Describe what you want in your own words",
+          "where": "A line under the search box."
+        }
+      ]
+    }
+  },
+  "modules": {
+    "language-currency": {
+      "inputs": [
+        "Language choice (en / ar)",
+        "Currency choice (JOD, USD, EUR, SAR, AED)"
+      ],
+      "output": "The whole app switches language (RTL for Arabic) and shows prices in the chosen currency.",
+      "build": [
+        "Work inside src/app/core/i18n (your zone) and features/advanced/language-currency/.",
+        "TranslateService: signal `lang`, `t(key)` lookup from two plain JSON/TS dictionaries (en, ar), a `translate` pipe, and set `document.documentElement.dir/lang` when the language changes. Remember the choice in localStorage.",
+        "CurrencyService: signal `currency`, a small fixed exchange-rate table (base JOD, editable constants, clearly commented as mock), a `money` pipe that converts and formats with Intl.NumberFormat.",
+        "A LanguageSwitcher and CurrencySwitcher component (inside your module folder). Ask Wadea to place them in the header once ready (request file).",
+        "The module page `/modules/language-currency` shows a live preview: a sample price in every currency and a sample sentence in both languages."
+      ],
+      "actions": [
+        "Switch language",
+        "Switch currency"
+      ],
+      "rules": [
+        "Use logical CSS properties so RTL works.",
+        "No AI and no real currency API (mock rates only)."
+      ]
+    },
+    "equipment-recommendation": {
+      "inputs": [
+        "A sentence like 'Equip a conference for 150 people'"
+      ],
+      "output": "An equipment list matched to real products, companies and prices (buy or rent).",
+      "build": [
+        "One text box + examples chips. Gateway returns {items:[{query, quantity, why}]}; catalog tool maps to real products.",
+        "Cards with company, price, rent/day, availability for chosen dates; total.",
+        "Add to cart / event requirements buttons; accept ?event=<id> to preselect an event."
+      ],
+      "actions": [
+        "Add to cart",
+        "Add to requirements"
+      ],
+      "rules": [
+        "Public page: do not require login to see results; require login only to add."
+      ]
+    },
+    "visual-search": {
+      "inputs": [
+        "A photo of a chair, light, stage..."
+      ],
+      "output": "Similar real products with prices and buy/rent buttons.",
+      "build": [
+        "Upload or paste a photo (image helper). Gateway returns {label, attributes[], queries[]}.",
+        "Use the catalog search tool with each query and merge/score results; show product cards.",
+        "Public page. Accept ?image= only from the upload, never from a URL."
+      ],
+      "actions": [
+        "View product",
+        "Add to cart"
+      ],
+      "rules": [
+        "Show 'no similar product found' when the catalog has none; never invent."
+      ]
+    },
+    "image-enhancer": {
+      "inputs": [
+        "A product image"
+      ],
+      "output": "A cleaned image: background removed or lighting improved.",
+      "build": [
+        "Company-only page: upload, choose Remove background / Enhance light / Both.",
+        "Call the gateway image mode (the foundation decides the real provider). With the mock provider return the original with a CSS filter preview so the UI can be built.",
+        "Show before/after slider (simple range input over two stacked images). 'Use this image' returns the data URL or URL to the product form (copy to clipboard in this version)."
+      ],
+      "actions": [
+        "Download",
+        "Use for product"
+      ],
+      "rules": [
+        "Never overwrite the original; the result is a new image."
+      ]
+    }
+  }
+}

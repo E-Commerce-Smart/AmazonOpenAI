@@ -1,0 +1,20 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "userId": "1",
+    "label": "Sample title",
+    "kind": "delivery",
+    "recipientName": "Sample Name",
+    "phone": "+962790000000",
+    "line1": "12 Sample Street",
+    "city": "Amman",
+    "country": "Jordan",
+    "location": {
+      "lat": 31.9539,
+      "lng": 35.9106
+    },
+    "isDefault": false
+  }
+]

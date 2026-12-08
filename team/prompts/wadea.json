@@ -1,0 +1,314 @@
+{
+  "foundation": [
+    {
+      "id": "github-setup",
+      "title": "GitHub: repository, protection, CODEOWNERS, CI",
+      "summary": "Make the repo safe so that nobody can merge a conflict or an out-of-zone change.",
+      "steps": [
+        "git init, create the GitHub repository, push the first commit to main.",
+        "Fill the `github` username of all 7 members in team/profiles (each member runs `npm run onboard`, or you edit their profile), then `npm run gen` to write .github/CODEOWNERS. Commit.",
+        "Branch protection for main: require a pull request, require the `CI` status check, require CODEOWNERS review, require branches to be UP TO DATE before merging, block force pushes and deletions, include administrators.",
+        "Invite the 6 teammates with write access (not admin).",
+        "Check the CI workflow runs: ownership check, `gen --check`, build, tests.",
+        "Send the team: the clone command, `npm install`, `npm run onboard`, and the sentence 'read RULES.md and run npm run sync before every session'."
+      ],
+      "doneWhen": [
+        "A test PR from another account that touches an out-of-zone file is blocked by CI.",
+        "A PR that is behind main cannot be merged until updated."
+      ]
+    },
+    {
+      "id": "project-setup",
+      "title": "Firebase + MockAPI + environments",
+      "summary": "Create the external services and put their public config in the project.",
+      "steps": [
+        "Create the Firebase project, enable Email/Password and Google sign-in, copy the web config into src/environments/environment.ts (the Firebase web config is public by design).",
+        "Create the MockAPI project and one resource per file in mock-data/ (28). The free plan allows very few resources: check the plan, upgrade if needed. Import the sample JSON of each file.",
+        "Put the MockAPI base URL in environment.ts (`mockApiUrl`). Never commit AI keys.",
+        "Run `npm start` and check that a repository call works (e.g. CategoriesRepository.list()).",
+        "Tell Eyad that Firebase is ready (auth-foundation task) and tell Alaa the email URL placeholder in environment.ts is hers to fill (smtp-email task) and tell everyone that the data exists."
+      ],
+      "doneWhen": [
+        "`npm start` shows data from MockAPI in at least one page.",
+        "Firebase config is in environment.ts and nothing secret is committed."
+      ]
+    },
+    {
+      "id": "ai-foundation",
+      "title": "AI foundation (the base every AI feature uses)",
+      "summary": "You build this FIRST so that Alaa, Eyad and you can build AI features without waiting and without conflicts.",
+      "steps": [
+        "Keep the contract in src/app/core/ai/ai.contract.ts stable: AiRequest { feature, prompt, context, images? } and AiResponse { text, data?, items[] (real catalog ids), usage }. Additive changes only.",
+        "MockAiProvider (exists): make it return believable fixed answers per `feature` so every AI page can be built and demoed with no key.",
+        "Real provider: pick one (recommended: Gemini through Firebase AI Logic, so the key is not in the browser) and implement `AiProvider` in core/ai/providers/. Switch with one line in AI_PROVIDER. AI keys must NEVER be in client code.",
+        "Prompts live with their feature: every AI feature keeps its own prompt + JSON shape in its own folder (`<slug>.prompt.ts`) and passes it to the gateway. You provide the `AiPrompt<TInput, TOutput>` type and an example in the guide. This is what keeps AI work conflict-free: nobody edits a shared prompt file.",
+        "Structured output helper: `gateway.runJson<T>(feature, input, schema)` that validates the model's JSON and retries once.",
+        "Image input helper: accepts File/Blob -> resized base64 (max 1024 px) so features just pass images.",
+        "Catalog search tool: `catalogSearch(query, kinds)` that queries the repositories so AI answers contain REAL ids of products/services/venues; the gateway drops any id that does not exist.",
+        "Guards: per-user rate limit (e.g. 10 calls/minute), max prompt size, timeout, friendly error messages.",
+        "Logging: every call is saved to `aiRuns` (feature, userId, durationMs, ok, tokens) — only the gateway writes this collection.",
+        "Shared UI in core/ai/ui: chat box, loading state, result card with action buttons (Add to cart, Add to requirements, Book) that call repositories.",
+        "Write core/ai/HOW-TO-BUILD-AN-AI-FEATURE.md: a 1-page recipe (inject AiGateway, build the input form, call runJson, show the result card, handle errors, add the slot tag users click) with a copy-paste example page.",
+        "Tell Eyad and Alaa the moment the mock provider + guide are ready (they can start immediately, before the real provider)."
+      ],
+      "doneWhen": [
+        "An example AI page works end to end with MockAiProvider.",
+        "Switching to the real provider changes one line.",
+        "No AI key exists in the repository or the built bundle."
+      ]
+    },
+    {
+      "id": "shared-ui-kit",
+      "title": "Shared UI kit (first version built — review and extend)",
+      "summary": "Small reusable components so every page looks the same and juniors do not rebuild them. A first version is already in src/app/shared/ui (page header, data-state with loading/empty/error, confirm dialog, status badge, rating stars, pagination, data table, form field) with tests and src/app/shared/README.md. Your job now: review it in the browser, extend it when 3+ features ask for the same thing, and keep it simple.",
+      "steps": [
+        "Read src/app/shared/README.md and the components in src/app/shared/ui/ (all standalone, signals, design tokens only).",
+        "Put the kit on a throwaway page (or a unit test) and look at every component in light mode, dark mode and RTL (dir=rtl); fix spacing or colours with the design tokens.",
+        "Check the form-field message against every validator in @core/validation (futureDate, dateRange, quantity, phone) and add a message for any new validator you create.",
+        "When a teammate sends a request file asking for a shared component (or three features need the same piece), add it to src/app/shared/ui, export it from index.ts, document it in the README table and add a test.",
+        "Tell the team once the kit is merged: `import { DataStateComponent, ... } from '@shared/ui'`."
+      ],
+      "doneWhen": [
+        "Every component has a usage line in src/app/shared/README.md and a test in ui.spec.ts.",
+        "A page can show loading, error and empty states with one tag (<app-data-state>).",
+        "The kit looks right in light, dark and RTL."
+      ]
+    }
+  ],
+  "pages": {
+    "rental-details": {
+      "goal": "Choose dates and quantity for renting one product and see the full cost before checkout.",
+      "build": [
+        "Read :productId, load the product and the active rentals of that product.",
+        "Form: start date (not past), end date (after start), quantity (1..available for the chosen dates). Available quantity comes from the rental engine in @core/rental-engine.",
+        "Cost box from the rental engine: days (end date is the return day and is not billed), price per day x quantity x days, delivery fee, deposit, total. Show terms (cancellation, late fee, early return).",
+        "Button 'Continue to checkout' puts the choice into the cart (CartsRepository, line type 'rental') and goes to /rentals/checkout."
+      ],
+      "rules": [
+        "Never re-implement the maths: call the rental engine.",
+        "Show a clear message when the item is not available for those dates."
+      ],
+      "ai": [
+        {
+          "feature": "availability-assistant",
+          "label": "Not available? Ask AI for alternatives",
+          "where": "Under the availability message."
+        },
+        {
+          "feature": "rental-advisor",
+          "label": "Buy or rent?",
+          "where": "Next to the cost box."
+        }
+      ]
+    },
+    "rental-checkout": {
+      "goal": "Review the rental and confirm it.",
+      "build": [
+        "Summary of the rental lines, customer info (prefilled from profile), delivery address (select from the user's addresses or add one), accept terms checkbox.",
+        "Re-check availability right before confirming (rental engine).",
+        "Confirm creates the rental(s) with status 'requested' and a payment record (mock) if the deposit is due, then goes to /rentals/confirmation/<id>.",
+        "Email (optional, only if `EmailService` from `@core/email/email.service` exists in your copy): after the action succeeds call `this.email.send({ to, template: 'rental-update', data: {...} })` and do NOT block the page on it; if it fails just log it. You never write email text or SMTP code (Alaa's job)."
+      ],
+      "rules": [
+        "Mock payment only; never ask for card data."
+      ]
+    },
+    "rental-confirmation": {
+      "goal": "Success page after a rental request.",
+      "build": [
+        "Load rental by :id: number, period, cost, status, company. Next-steps text and buttons (My rentals, Continue shopping)."
+      ],
+      "rules": [
+        "Only the owner of the rental sees it (compare userId; otherwise show not found)."
+      ]
+    },
+    "my-rentals": {
+      "goal": "All the user's rentals.",
+      "build": [
+        "Table/cards with pickup and return dates, status, total. Filters: active, upcoming, past. Cancel button for 'requested' rentals.",
+        "Early return button (calls rental engine to compute the refund/fee preview, then updates the rental)."
+      ],
+      "rules": [
+        "Confirm before cancelling or returning early."
+      ]
+    },
+    "rental-order-details": {
+      "goal": "Everything about one rental.",
+      "build": [
+        "Company, equipment lines, period, cost breakdown, payment/deposit status, delivery and return info, timeline of statuses.",
+        "Contract block: show the contract record linked by rentalId (status, link to sign). The signing UI itself belongs to the Digital Contracts module (Alaa)."
+      ],
+      "rules": [
+        "Read-only page plus the cancel button."
+      ]
+    },
+    "shopping-cart": {
+      "goal": "The user's cart (purchases and rentals).",
+      "build": [
+        "Cart lines with image, name, type (buy/rent + dates), quantity stepper, line total, remove. Totals: subtotal, delivery, total.",
+        "Quantity validation against stock/availability. Persist through CartsRepository for logged-in users.",
+        "Buttons: Continue shopping, Checkout."
+      ],
+      "rules": [
+        "Quantity >= 1 and <= available."
+      ],
+      "ai": [
+        {
+          "feature": "shopping-assistant",
+          "label": "Anything missing for your event?",
+          "where": "A card under the cart lines."
+        }
+      ]
+    },
+    "checkout": {
+      "goal": "Collect the delivery info and final costs.",
+      "build": [
+        "Order summary, customer details form (name, phone with validator, email), delivery address select/add, delivery method, notes.",
+        "Create the order with status 'pending' (OrdersRepository) with line snapshots and go to /shop/payment?order=<id>."
+      ],
+      "rules": [
+        "All fields validated."
+      ]
+    },
+    "payment": {
+      "goal": "MOCK payment.",
+      "build": [
+        "Choose method (card, cash on delivery, wallet) — display only; no card numbers are ever entered or stored.",
+        "Pay button simulates a 1.5 s delay, then creates a payment record (status paid, reference) and marks the order paid.",
+        "Handle the 'fail' case with a Retry button (random 10% failure or a debug switch).",
+        "Email (optional, only if `EmailService` from `@core/email/email.service` exists in your copy): after the action succeeds call `this.email.send({ to, template: 'order-confirmation', data: {...} })` and do NOT block the page on it; if it fails just log it. You never write email text or SMTP code (Alaa's job)."
+      ],
+      "rules": [
+        "NEVER ask for or store real card data."
+      ]
+    },
+    "order-confirmation": {
+      "goal": "Success page after payment.",
+      "build": [
+        "Load the order by :id and show number, items, total, delivery address and next steps; button to My Orders."
+      ],
+      "rules": [
+        "Owner-only view."
+      ]
+    },
+    "my-orders": {
+      "goal": "The user's purchase history.",
+      "build": [
+        "List with number, date, total, status badge; filters by status; link to details; pagination."
+      ],
+      "rules": [
+        "Only the current user's orders."
+      ]
+    },
+    "order-details": {
+      "goal": "One order in detail.",
+      "build": [
+        "Items with prices, seller, payment info, delivery address, status timeline, Cancel button while pending."
+      ],
+      "rules": [
+        "Owner-only view."
+      ]
+    }
+  },
+  "modules": {
+    "shopping-assistant": {
+      "inputs": [
+        "A chat message in natural language, e.g. 'I need chairs and sound for 100 people on Friday under 500 JOD'"
+      ],
+      "output": "A short answer plus real products/services as cards the user can add to the cart or to event requirements.",
+      "build": [
+        "A chat page with the shared chat box from core/ai/ui.",
+        "Call the gateway with feature 'shopping-assistant' and the conversation; the foundation's catalog search tool returns real items (never invented).",
+        "Show the items with Add to cart (CartsRepository) and Add to requirements (choose an event first), and a 'Refine' quick reply row."
+      ],
+      "actions": [
+        "Add to cart",
+        "Add to event requirements",
+        "Refine search"
+      ],
+      "rules": [
+        "Stops before payment; the user always pays through the normal checkout."
+      ]
+    },
+    "rental-advisor": {
+      "inputs": [
+        "Product",
+        "Number of days",
+        "Quantity",
+        "Delivery distance (km)"
+      ],
+      "output": "Buy vs rent comparison with transport and extra fees and a one-sentence recommendation.",
+      "build": [
+        "Form with the inputs; the NUMBERS come from the rental engine (rent total) and the product price (buy total). Do not let the model calculate money.",
+        "Send the numbers to the gateway only to write the explanation and recommendation.",
+        "Show two cost columns + the recommendation + break-even days."
+      ],
+      "actions": [
+        "Rent now",
+        "Buy now"
+      ],
+      "rules": [
+        "Maths in code, wording from AI."
+      ]
+    },
+    "availability-assistant": {
+      "inputs": [
+        "Product or category",
+        "Dates",
+        "Quantity"
+      ],
+      "output": "Available or not, and if not: alternatives (other dates, similar products, split between companies).",
+      "build": [
+        "Compute availability with the rental engine for the requested product and for alternatives (nearby dates, same category products, other companies).",
+        "Gateway call only to phrase the suggestions; ids come from your calculation.",
+        "Cards with 'Rent this instead' linking to rental-details."
+      ],
+      "actions": [
+        "Rent alternative",
+        "Change dates"
+      ],
+      "rules": [
+        "Never claim availability the engine did not return."
+      ]
+    },
+    "pricing-advisor": {
+      "inputs": [
+        "A product of the company",
+        "Demand, season, availability, history (read from repositories)"
+      ],
+      "output": "A suggested sale price and daily rent price with a short reason and the expected effect.",
+      "build": [
+        "Company-only page: choose a product; show its stats (rentals last 90 days, occupancy %, current price).",
+        "Gateway call with those stats; show suggestion + reason + a button 'Apply price' that updates the product (ProductsRepository.update) after a confirmation."
+      ],
+      "actions": [
+        "Apply suggested price",
+        "Dismiss"
+      ],
+      "rules": [
+        "The company must confirm; never change a price automatically."
+      ]
+    },
+    "notifications": {
+      "inputs": [
+        "Events from other features: booking updates, payment deadlines, quote updates, delivery/return reminders"
+      ],
+      "output": "A notification centre (bell + page) per user.",
+      "build": [
+        "NotificationService (in your module folder) with `notify(userId, type, title, body, link)` which creates a `notifications` record, and signals `unread`.",
+        "Polling every 30 s with setInterval for logged-in users (MockAPI has no push).",
+        "Notification page: list, mark read, mark all read, delete, link to the related page.",
+        "Document `notify()` in the module README for other owners (they call it, they never write the collection by hand).",
+        "Email channel (optional): for important types (payment deadline, delivery/return reminder) also call `EmailService.send(...)` from `@core/email/email.service` if it exists; the in-app notification stays the main channel."
+      ],
+      "actions": [
+        "Mark read",
+        "Mark all read",
+        "Delete"
+      ],
+      "rules": [
+        "Real-time = polling only."
+      ]
+    }
+  }
+}

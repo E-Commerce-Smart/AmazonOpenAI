@@ -1,0 +1,43 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "ownerUserId": "1",
+    "name": "Royal Events Equipment",
+    "slug": "sample-slug-1",
+    "kinds": [
+      "equipment"
+    ],
+    "logoUrl": "https://picsum.photos/seed/logoUrl0/800/600",
+    "coverUrl": "https://picsum.photos/seed/coverUrl0/800/600",
+    "description": "Sample text describing this record.",
+    "businessType": "sample businessType",
+    "location": {
+      "city": "Amman",
+      "address": "12 Sample Street",
+      "lat": 31.9539,
+      "lng": 35.9106
+    },
+    "contact": {
+      "phone": "+962790000000",
+      "email": "user@example.com",
+      "website": "https://picsum.photos/seed/website0/800/600"
+    },
+    "gallery": [
+      {
+        "url": "https://picsum.photos/seed/url0/800/600",
+        "caption": "sample caption"
+      }
+    ],
+    "rating": {
+      "average": 4.5,
+      "count": 12
+    },
+    "stats": {
+      "productCount": 12,
+      "serviceCount": 12
+    },
+    "status": "approved"
+  }
+]

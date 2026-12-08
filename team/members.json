@@ -1,0 +1,181 @@
+{
+  "wadea": {
+    "name": "Wadea",
+    "tier": "core",
+    "title": "Tech Lead — GitHub, Platform Core, AI Foundation, Rentals & Checkout",
+    "github": "TODO-wadea-github-username",
+    "summary": "Owns the repository (GitHub, CI, branch protection, CODEOWNERS), the platform core (shell, routing, data layer, shared UI, styles, environments, tooling), the AI FOUNDATION that every AI feature builds on, and the money path: rental engine, cart, checkout, payment, orders. Also builds four AI features.",
+    "responsibilities": [
+      "GitHub: repo, branch protection (require PR, CI, CODEOWNERS review AND 'branch up to date'), CODEOWNERS, PR template, CI, releases.",
+      "Only person allowed to edit package.json / lockfile, and frozen files: app.routes.ts, app.config.ts, app.ts, angular.json, tsconfig*, styles, environments, scripts/, team/*.json, rules files.",
+      "Core data layer: MockApiRepository base, environment config, shared form validators, shared UI kit and layouts, design tokens.",
+      "AI FOUNDATION (src/app/core/ai): AiGateway contract, providers (MockAiProvider + a real one), the AiPrompt type (each feature keeps its own prompt in its own folder), structured-output helper, image input, catalog-search tool, rate limits, aiRuns logging, shared AI result card, and the guide HOW-TO-BUILD-AN-AI-FEATURE.md. Eyad and Alaa build their AI features on top of it.",
+      "Rental engine (availability, overlap, cost, late fees), cart, checkout, mock payment, orders (pages 11-15, 30-35).",
+      "Notifications (module 28) and four AI features: Shopping Assistant (6), Rental Advisor (7), Availability Assistant (8), Dynamic Pricing Advisor (19).",
+      "Review every request file about AI or GitHub and route it to the right core member (auth -> Eyad, email -> Alaa)."
+    ],
+    "askAbout": [
+      "git / GitHub / CI / merge problems",
+      "adding an npm package",
+      "routing, app config, shared components, styles",
+      "MockAPI setup or env config",
+      "AI gateway / provider / API keys / AI limits (foundation)",
+      "rental maths, cart, checkout, payment, orders",
+      "notifications",
+      "AI features 6, 7, 8, 19"
+    ],
+    "scope": "full"
+  },
+  "alaa": {
+    "name": "Alaa",
+    "tier": "core",
+    "title": "Email (SMTP), Contracts, Collaboration, Account pages (+ some AI features)",
+    "github": "TODO-alaa-github-username",
+    "summary": "Owns everything email: the SMTP sending service and its server-side function. Also contracts and deposits, event collaboration, the account pages (profile, addresses, my reviews), the admin approval screens, and six AI features built on Wadea's AI foundation.",
+    "responsibilities": [
+      "EMAIL / SMTP: the server-side sender (the `functions/` folder, a small Cloud Function using nodemailer + SMTP credentials kept as server secrets, never in the browser) and the client EmailService in src/app/core/email that everybody calls: send({ to, template, data }). Templates: welcome, account-approved, account-rejected, order-confirmation, rental-update, booking-update, quote-received, contact-reply.",
+      "Account pages (38-40): My Profile, My Addresses, My Reviews. Admin pages (52-53): Manage Users and Manage Companies (approve / suspend). They READ the auth state from Eyad's AuthService and call EmailService on approval/rejection.",
+      "Platform modules: Digital Contracts & Rental Deposits (24), Event Collaboration & Team Management (26).",
+      "AI features (use Wadea's AiGateway): Smart Offer Comparison (4), Customer Support (14), Feasibility Analyzer (16), Contract & Quote Analyzer (18), Risk & Contingency Planner (20), Sustainability Advisor (21).",
+      "Security review of the whole app (checklist before each release): secrets, guards on every protected route, no role/status writes outside auth/admin pages. Fixes go to the owners as request files."
+    ],
+    "askAbout": [
+      "sending emails / SMTP / email templates",
+      "profile, addresses, my reviews",
+      "admin approval of users and companies",
+      "contracts, signatures, deposits",
+      "team roles in events",
+      "security review findings",
+      "AI features 4, 14, 16, 18, 20, 21"
+    ],
+    "scope": "full"
+  },
+  "eyad": {
+    "name": "Eyad",
+    "tier": "core",
+    "title": "Authentication (Firebase, passkeys, Face ID / fingerprint) + AI features (vision & planning)",
+    "github": "TODO-eyad-github-username",
+    "summary": "Owns authentication end to end: Firebase Auth, session, roles, guards, the approval status check, passkeys (fingerprint / Face ID) and the Login and Register pages. Also builds eight AI features on top of Wadea's AI foundation (he does not own the foundation).",
+    "responsibilities": [
+      "AUTHENTICATION (src/app/core/auth + pages 36-37): Firebase Auth (email+password, Google, logout, password reset), passkeys / WebAuthn for fingerprint and Face ID (device biometrics), AuthService (profile, role, status), authGuard, roleGuard and the pending-approval redirect.",
+      "Firebase is for LOGIN ONLY: role, status and companyId live in the MockAPI `users` collection (looked up by Firebase uid). Users repository shape is yours (team/entities/users.json).",
+      "Keep AuthService names stable (profile(), role(), isAuthenticated(), isActive(), whenReady()); everyone reads them, nobody writes auth logic.",
+      "Protecting a route or a role rule requested by another member: they send a request file, you add the guard in the shared guards and tell Wadea if app.routes.ts needs a change.",
+      "AI features (use AiGateway from Wadea; never call a model directly): Event Designer (1), Room Scanner (2), Budget Planner (5), Seller Assistant (9), Condition Checker (11), Package Builder (12), Schedule Generator (13), Layout Optimizer (17).",
+      "Each AI feature lives in src/app/features/ai/<slug>/ and only reads/writes data through repositories, with real catalog ids; keep the /ai/<slug> URLs stable (other pages link to them with <app-ai-slot>)."
+    ],
+    "askAbout": [
+      "login / register / logout / password reset",
+      "Firebase config or auth errors",
+      "fingerprint / Face ID (passkeys)",
+      "roles, permissions, guards, route protection",
+      "user status (pending / active / suspended)",
+      "AI features 1, 2, 5, 9, 11, 12, 13, 17"
+    ],
+    "scope": "full"
+  },
+  "taimaa": {
+    "name": "Taimaa",
+    "tier": "member",
+    "title": "Public Site & Product Marketplace (+ 3 product AI features)",
+    "github": "TODO-taimaa-github-username",
+    "summary": "Owns the public site and product discovery: home, about, contact, companies, products (+ reviews, comments, reactions), compare, wishlist, search, plus language/currency. Also builds three product-related AI features on top of Wadea's AI foundation: Equipment Recommendation, Visual Product Search and Product Image Enhancer. Everything else is normal components and CRUD.",
+    "responsibilities": [
+      "Pages 1-10: Home, About, Contact, Companies Listing, Company Profile, Products Listing, Product Details (+ reviews, comments, replies, reactions), Compare, Wishlist, Advanced Search.",
+      "Owns entities: products, companies, categories, reviews, comments, reactions, favorites, siteContent, contactMessages.",
+      "Multi-Language & Multi-Currency (module 31) incl. src/app/core/i18n (translate pipe, currency pipe, language switcher).",
+      "AI features (use Wadea's AiGateway, only inside their own folder src/app/features/ai/<slug>/): Equipment Recommendation (3), Visual Product Search (15), Product Image Enhancer (10). On normal pages elsewhere, drop an <app-ai-slot> tag; the AI owner builds that feature."
+    ],
+    "askAbout": [
+      "product or company shape",
+      "reviews / comments / likes",
+      "wishlist, compare, search",
+      "home page content",
+      "translations, currency formatting",
+      "AI features 3, 10, 15"
+    ],
+    "scope": "components-and-crud",
+    "cannotDo": [
+      "AI outside your three features: no prompts, model calls, AiGateway usage or AI keys in any page or any other folder. You build AI ONLY in src/app/features/ai/equipment-recommendation, visual-search and image-enhancer, ONLY through AiGateway (never a model directly, never a key). For every other AI need put an <app-ai-slot> tag and stop (RULES §15).",
+      "Security of any kind: no login/guard/role/permission logic, no Firebase code, no keys or secrets, no email/SMTP code. Read the current user through AuthService only; ask Eyad (auth) or Alaa (email).",
+      "GitHub / CI / branch protection / npm packages / routing / shared UI / styles: ask Wadea."
+    ]
+  },
+  "sara-aldoulat": {
+    "name": "Sara Aldoulat",
+    "tier": "member",
+    "title": "Services, Venues & Catering Marketplaces",
+    "github": "TODO-sara-aldoulat-github-username",
+    "summary": "Owns the services, venues and catering marketplaces, My Bookings, and the RFQ / supplier-score / post-event-analytics modules. Normal components and CRUD only.",
+    "responsibilities": [
+      "Pages 16-25: Services, Bookings, Venues, Catering (listing, details, booking).",
+      "Owns entities: services, venues, catering, bookings, rfqs, quotes.",
+      "Platform modules: RFQ & Vendor Bidding (22), Supplier Performance Score (29), Post-Event Analytics (30). The scores/analytics are plain calculations, not AI.",
+      "Where a page needs AI (e.g. customer-support chat), drop an <app-ai-slot> tag."
+    ],
+    "askAbout": [
+      "service / venue / catering shape",
+      "booking flow and statuses",
+      "RFQ or quotes",
+      "supplier score",
+      "post-event reports"
+    ],
+    "scope": "components-and-crud",
+    "cannotDo": [
+      "AI of any kind: no prompts, no model calls, no AiGateway usage, no AI keys. Put an <app-ai-slot> tag where an AI feature belongs and stop there (RULES §15).",
+      "Security of any kind: no login/guard/role/permission logic, no Firebase code, no keys or secrets, no email/SMTP code. Read the current user through AuthService only; ask Eyad (auth) or Alaa (email).",
+      "GitHub / CI / branch protection / npm packages / routing / shared UI / styles: ask Wadea."
+    ]
+  },
+  "sara-alrjoub": {
+    "name": "Sara Alrjoub",
+    "tier": "member",
+    "title": "Company / Seller Dashboard",
+    "github": "TODO-sara-alrjoub-github-username",
+    "summary": "Owns the company/service-provider back-office: dashboard, products, rentals, inventory + QR, services, bookings, calendar, orders, reports, company profile. Normal components and CRUD only.",
+    "responsibilities": [
+      "Pages 41-50 (seller dashboard pages).",
+      "Owns entities: inventoryItems, packages.",
+      "Platform module: Smart Inventory & QR Tracking (23).",
+      "Where a page needs AI (e.g. 'suggest a price', 'build a package from a photo'), drop an <app-ai-slot> tag; Eyad / Wadea build those features."
+    ],
+    "askAbout": [
+      "seller dashboard screens",
+      "inventory & QR",
+      "packages",
+      "company reports"
+    ],
+    "scope": "components-and-crud",
+    "cannotDo": [
+      "AI of any kind: no prompts, no model calls, no AiGateway usage, no AI keys. Put an <app-ai-slot> tag where an AI feature belongs and stop there (RULES §15).",
+      "Security of any kind: no login/guard/role/permission logic, no Firebase code, no keys or secrets, no email/SMTP code. Read the current user through AuthService only; ask Eyad (auth) or Alaa (email).",
+      "GitHub / CI / branch protection / npm packages / routing / shared UI / styles: ask Wadea."
+    ]
+  },
+  "raghad": {
+    "name": "Raghad",
+    "tier": "member",
+    "title": "Event Planning & Admin Dashboard",
+    "github": "TODO-raghad-github-username",
+    "summary": "Owns the event-planning pages and the admin back-office, plus Event Dashboard and Multi-Event modules. Normal components and CRUD only.",
+    "responsibilities": [
+      "Pages 26-29: Create Event, My Events, Event Details, Event Requirements.",
+      "Pages 51, 54-59: Admin Dashboard Home, Manage Products, Services & Venues, Categories, Orders & Rentals, Bookings, Reports & Analytics.",
+      "Owns entities: events, eventRequirements.",
+      "Platform modules: Event Management Dashboard (25), Multi-Event Management (27).",
+      "Where a page needs AI (budget, schedule, risks), drop an <app-ai-slot> tag; Eyad / Alaa build those features."
+    ],
+    "askAbout": [
+      "event shape, budget, schedule",
+      "event requirements checklist",
+      "admin dashboard screens",
+      "reports & analytics"
+    ],
+    "scope": "components-and-crud",
+    "cannotDo": [
+      "AI of any kind: no prompts, no model calls, no AiGateway usage, no AI keys. Put an <app-ai-slot> tag where an AI feature belongs and stop there (RULES §15).",
+      "Security of any kind: no login/guard/role/permission logic, no Firebase code, no keys or secrets, no email/SMTP code. Read the current user through AuthService only; ask Eyad (auth) or Alaa (email).",
+      "GitHub / CI / branch protection / npm packages / routing / shared UI / styles: ask Wadea."
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+// GENERATED from team/entities/orders.json — DO NOT EDIT BY HAND.
+// Owner: Wadea (wadea). To change this shape: edit the JSON, then run `npm run gen`.
+
+/** Purchase order — A purchase from ONE company (a mixed cart is split into one order per company). Items are embedded snapshots. */
+export interface Order {
+  id: string; // assigned by MockAPI
+  createdAt: string; // ISO datetime (set by repository)
+  updatedAt: string; // ISO datetime (set by repository)
+  orderNo: string;
+  userId: string;
+  companyId: string;
+  eventId?: string;
+  items: Array<{
+    productId: string;
+    name: string;
+    imageUrl: string;
+    quantity: number;
+    unitPrice: number;
+    lineTotal: number;
+  }>;
+  totals: {
+    subtotal: number;
+    deliveryFee: number;
+    discount: number;
+    total: number;
+    currency: 'JOD' | 'USD' | 'EUR' | 'SAR' | 'AED';
+  };
+  delivery: {
+    address: {
+      recipientName: string;
+      phone: string;
+      line1: string;
+      city: string;
+    };
+    method: 'delivery' | 'pickup';
+    expectedDate?: string;
+  };
+  status: 'pending' | 'confirmed' | 'preparing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded';
+  paymentId?: string;
+  statusHistory: Array<{
+    status: string;
+    at: string;
+    byUserId: string;
+  }>;
+}
+
+/** Payload for creating a Order (id and timestamps are added for you). */
+export type NewOrder = Omit<Order, 'id' | 'createdAt' | 'updatedAt'>;

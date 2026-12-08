@@ -1,0 +1,48 @@
+{
+  "name": "smart-event-platform",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "gen": "node scripts/generate.mjs",
+    "gen:check": "node scripts/generate.mjs --check",
+    "scaffold": "node scripts/scaffold.mjs",
+    "check": "node scripts/team.mjs check --base origin/main",
+    "whoami": "node scripts/team.mjs whoami",
+    "who": "node scripts/team.mjs who",
+    "zone": "node scripts/team.mjs zone",
+    "sync": "node scripts/team.mjs sync",
+    "branch": "node scripts/team.mjs branch",
+    "verify": "node scripts/team.mjs verify",
+    "onboard": "node scripts/team.mjs onboard",
+    "task": "node scripts/team.mjs task",
+    "tasks": "node scripts/team.mjs tasks",
+    "blueprint": "node scripts/generate.mjs && node scripts/open-blueprint.mjs",
+    "prepare": "node scripts/team.mjs hooks"
+  },
+  "private": true,
+  "packageManager": "npm@12.2.3",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "firebase": "^13.4.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "collection": "notifications",
+  "entity": "AppNotification",
+  "owner": "wadea",
+  "title": "Notification",
+  "description": "In-app notifications / reminders created by the system when statuses change.",
+  "fields": {
+    "userId": "ref:users",
+    "type": "enum:booking|order|rental|payment|quote|reminder|system",
+    "title": "string",
+    "body": "string",
+    "link?": "string // in-app route e.g. /rentals/12",
+    "read": "boolean",
+    "readAt?": "datetime"
+  }
+}

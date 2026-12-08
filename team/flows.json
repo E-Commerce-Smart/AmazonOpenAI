@@ -1,0 +1,123 @@
+[
+  {
+    "id": "signup", "title": "Sign up, approval & login",
+    "summary": "Customers are active immediately. Companies and service providers stay `pending` until an admin approves them. Firebase only authenticates; the role/status lives in MockAPI `users`.",
+    "lanes": ["customer", "company", "admin", "system"],
+    "steps": [
+      { "id": "a", "lane": "customer", "label": "Open Register", "page": 37, "next": ["b"] },
+      { "id": "b", "lane": "customer", "label": "Pick account type", "kind": "decision", "next": ["c", "d"], "note": "customer vs company / provider" },
+      { "id": "c", "lane": "system", "label": "Firebase creates account", "next": ["e"], "note": "email + password (Google / passkey later)" },
+      { "id": "e", "lane": "system", "label": "Create users doc (active)", "writes": ["users"], "next": ["f"] },
+      { "id": "f", "lane": "customer", "label": "Logged in → Home", "page": 1 },
+      { "id": "d", "lane": "company", "label": "Fill company profile", "page": 37, "writes": ["companies", "users"], "next": ["g"], "note": "users.status = pending, companies.status = pending" },
+      { "id": "g", "lane": "admin", "label": "Review in Manage Companies", "page": 53, "reads": ["companies"], "next": ["h"] },
+      { "id": "h", "lane": "admin", "label": "Approve or reject", "kind": "decision", "writes": ["companies", "users", "notifications"], "next": ["i"] },
+      { "id": "i", "lane": "company", "label": "Login → Seller dashboard", "page": 41, "note": "roleGuard blocks pending accounts" }
+    ]
+  },
+  {
+    "id": "buy", "title": "Buy equipment",
+    "summary": "Cart → checkout → MOCK payment. A cart with items from several companies is split into one order per company.",
+    "lanes": ["customer", "system", "company"],
+    "steps": [
+      { "id": "a", "lane": "customer", "label": "Browse & filter products", "page": 6, "reads": ["products", "categories"], "next": ["b"] },
+      { "id": "b", "lane": "customer", "label": "Product details", "page": 7, "reads": ["products", "reviews", "comments"], "next": ["c"] },
+      { "id": "c", "lane": "customer", "label": "Add to cart (mode = buy)", "page": 30, "writes": ["carts"], "next": ["d"] },
+      { "id": "d", "lane": "customer", "label": "Checkout: address & summary", "page": 31, "reads": ["addresses", "carts"], "next": ["e"] },
+      { "id": "e", "lane": "customer", "label": "Choose method, mock pay", "page": 32, "writes": ["payments"], "next": ["f"] },
+      { "id": "f", "lane": "system", "label": "Split cart → one order per company", "writes": ["orders", "products", "notifications"], "next": ["g"], "note": "increment product.quantity.sold; clear cart" },
+      { "id": "g", "lane": "customer", "label": "Order confirmation", "page": 33, "reads": ["orders"], "next": ["h"] },
+      { "id": "h", "lane": "company", "label": "Manage Orders: update status", "page": 48, "writes": ["orders", "notifications"], "next": ["i"] },
+      { "id": "i", "lane": "customer", "label": "Track in My Orders", "page": 34, "reads": ["orders"] }
+    ]
+  },
+  {
+    "id": "rent", "title": "Rent equipment (dates, availability, deposit, return)",
+    "summary": "Availability is computed on the client by the rental engine from active `rentals` of that product: overlapping approved/active rentals reduce the free quantity. Cost = quantity × daily price × days.",
+    "lanes": ["customer", "system", "company"],
+    "steps": [
+      { "id": "a", "lane": "customer", "label": "Pick start, end, quantity", "page": 7, "next": ["b"] },
+      { "id": "b", "lane": "system", "label": "Check availability (rental engine)", "reads": ["products", "rentals"], "next": ["c"], "note": "total − sold − peak overlapping rented qty" },
+      { "id": "c", "lane": "system", "label": "Enough stock?", "kind": "decision", "next": ["d", "x"] },
+      { "id": "x", "lane": "customer", "label": "AI Availability Assistant: alternatives / split", "module": 8, "writes": ["aiRuns"], "next": ["a"] },
+      { "id": "d", "lane": "customer", "label": "Rental details & cost", "page": 11, "next": ["e"], "note": "10 × 2 JOD × 3 days = 60 JOD (+ delivery + deposit)" },
+      { "id": "e", "lane": "customer", "label": "Rental checkout", "page": 12, "reads": ["addresses"], "next": ["f"] },
+      { "id": "f", "lane": "customer", "label": "Mock payment", "page": 32, "writes": ["payments", "rentals"], "next": ["g"], "note": "rental.status = requested" },
+      { "id": "g", "lane": "customer", "label": "Rental confirmation", "page": 13, "next": ["h"] },
+      { "id": "h", "lane": "company", "label": "Accept or reject request", "page": 43, "kind": "decision", "writes": ["rentals", "contracts", "notifications"], "next": ["i"] },
+      { "id": "i", "lane": "company", "label": "Deliver → status active", "page": 43, "writes": ["rentals", "inventoryItems"], "next": ["j"] },
+      { "id": "j", "lane": "customer", "label": "Return (early return follows product terms)", "page": 15, "writes": ["rentals"], "next": ["k"] },
+      { "id": "k", "lane": "company", "label": "Inspect, release deposit, complete", "page": 43, "writes": ["rentals", "contracts", "notifications"] }
+    ]
+  },
+  {
+    "id": "booking", "title": "Book a service, venue or catering",
+    "summary": "One `bookings` collection for all three. `kind` + `refId` tell what was booked. The company accepts or rejects; the customer follows the status.",
+    "lanes": ["customer", "company"],
+    "steps": [
+      { "id": "a", "lane": "customer", "label": "Browse listing", "page": 16, "reads": ["services", "venues", "catering"], "next": ["b"], "note": "pages 16 / 20 / 23" },
+      { "id": "b", "lane": "customer", "label": "Open details", "page": 17, "reads": ["reviews"], "next": ["c"], "note": "pages 17 / 21 / 24" },
+      { "id": "c", "lane": "customer", "label": "Fill booking form (validated)", "page": 18, "reads": ["events"], "writes": ["bookings"], "next": ["d"], "note": "status = pending; optional eventId" },
+      { "id": "d", "lane": "company", "label": "Manage Bookings", "page": 46, "kind": "decision", "writes": ["bookings", "notifications"], "next": ["e"], "note": "accept / reject (+ reason)" },
+      { "id": "e", "lane": "customer", "label": "Track in My Bookings", "page": 19, "reads": ["bookings"], "next": ["f"] },
+      { "id": "f", "lane": "customer", "label": "Leave a review", "page": 40, "writes": ["reviews"] }
+    ]
+  },
+  {
+    "id": "event", "title": "Plan an event end to end",
+    "summary": "Orders, rentals and bookings point TO the event with `eventId`; the event never stores lists of them.",
+    "lanes": ["customer", "system"],
+    "steps": [
+      { "id": "a", "lane": "customer", "label": "Create event", "page": 26, "writes": ["events"], "next": ["b"] },
+      { "id": "b", "lane": "customer", "label": "AI Budget Planner", "module": 5, "writes": ["events", "aiRuns"], "next": ["c"] },
+      { "id": "c", "lane": "customer", "label": "Build requirements checklist", "page": 29, "writes": ["eventRequirements"], "next": ["d"] },
+      { "id": "d", "lane": "customer", "label": "Search items & link to a requirement", "page": 29, "reads": ["products", "services"], "writes": ["eventRequirements"], "next": ["e"] },
+      { "id": "e", "lane": "customer", "label": "Buy / rent / book with eventId", "page": 30, "writes": ["orders", "rentals", "bookings"], "next": ["f"] },
+      { "id": "f", "lane": "system", "label": "Event details gathers by eventId", "page": 28, "reads": ["orders", "rentals", "bookings", "eventRequirements"], "next": ["g"] },
+      { "id": "g", "lane": "customer", "label": "Event dashboard & schedule", "module": 25, "reads": ["events"], "next": ["h"] },
+      { "id": "h", "lane": "customer", "label": "Post-event analytics", "module": 30, "reads": ["events", "bookings", "rentals", "reviews"] }
+    ]
+  },
+  {
+    "id": "ai", "title": "How every AI feature works (Event Designer example)",
+    "summary": "Features never call an LLM directly. They call `AiGateway`, which logs to `aiRuns` and must return suggestions that reference REAL catalog ids.",
+    "lanes": ["customer", "system"],
+    "steps": [
+      { "id": "a", "lane": "customer", "label": "Enter event type, guests, area/photo, style, budget", "module": 1, "next": ["b"] },
+      { "id": "b", "lane": "system", "label": "AiGateway.run({ feature, prompt, images, params })", "next": ["c"], "note": "core/ai — Eyad" },
+      { "id": "c", "lane": "system", "label": "Provider (mock → Gemini) returns structured JSON", "next": ["d"], "note": "layout: tables, chairs, stage, screens, lights, sound, decor" },
+      { "id": "d", "lane": "system", "label": "Catalog search tool maps needs → real items", "reads": ["products", "services"], "next": ["e"], "note": "never invent products" },
+      { "id": "e", "lane": "system", "label": "Log the run", "writes": ["aiRuns"], "next": ["f"] },
+      { "id": "f", "lane": "customer", "label": "Result cards with buy / rent / book actions", "next": ["g"] },
+      { "id": "g", "lane": "customer", "label": "Add to cart or requirements", "page": 30, "writes": ["carts", "eventRequirements"] }
+    ]
+  },
+  {
+    "id": "rfq", "title": "RFQ & vendor bidding",
+    "summary": "A customer asks several companies for a quote; companies bid; the customer compares (AI helps), negotiates and awards one.",
+    "lanes": ["customer", "company", "system"],
+    "steps": [
+      { "id": "a", "lane": "customer", "label": "Create RFQ (items, budget, deadline)", "module": 22, "writes": ["rfqs"], "next": ["b"] },
+      { "id": "b", "lane": "system", "label": "Notify invited companies", "writes": ["notifications"], "next": ["c"] },
+      { "id": "c", "lane": "company", "label": "Submit quote", "module": 22, "writes": ["quotes"], "next": ["d"] },
+      { "id": "d", "lane": "customer", "label": "Compare (AI Contract & Quote Analyzer)", "module": 18, "reads": ["quotes"], "writes": ["aiRuns"], "next": ["e"] },
+      { "id": "e", "lane": "customer", "label": "Negotiate in quote thread", "writes": ["quotes"], "next": ["f"] },
+      { "id": "f", "lane": "customer", "label": "Accept one quote", "kind": "decision", "writes": ["quotes", "rfqs"], "next": ["g"], "note": "rfq.status = awarded" },
+      { "id": "g", "lane": "system", "label": "Create digital contract", "module": 24, "writes": ["contracts", "notifications"] }
+    ]
+  },
+  {
+    "id": "listing", "title": "Company lists a product (with AI helpers)",
+    "summary": "AI suggests, the company reviews, the admin moderates. Only `published` products show up for customers.",
+    "lanes": ["company", "system", "admin", "customer"],
+    "steps": [
+      { "id": "a", "lane": "company", "label": "Manage Products → add", "page": 42, "next": ["b"] },
+      { "id": "b", "lane": "system", "label": "AI Seller Assistant (name, description, price)", "module": 9, "writes": ["aiRuns"], "next": ["c"] },
+      { "id": "c", "lane": "system", "label": "Image Enhancer + Condition Checker", "module": 10, "writes": ["aiRuns"], "next": ["d"] },
+      { "id": "d", "lane": "company", "label": "Review and save", "page": 42, "writes": ["products"], "next": ["e"], "note": "status = pending-review" },
+      { "id": "e", "lane": "admin", "label": "Moderate products", "page": 54, "kind": "decision", "writes": ["products", "notifications"], "next": ["f"] },
+      { "id": "f", "lane": "customer", "label": "Appears in listing (published)", "page": 6, "reads": ["products"], "next": ["g"] },
+      { "id": "g", "lane": "company", "label": "Track units & QR in inventory", "page": 44, "writes": ["inventoryItems"] }
+    ]
+  }
+]

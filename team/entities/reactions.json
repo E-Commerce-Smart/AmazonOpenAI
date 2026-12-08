@@ -1,0 +1,12 @@
+{
+  "collection": "reactions",
+  "entity": "Reaction",
+  "owner": "taimaa",
+  "title": "Comment reaction",
+  "description": "One row per (user, comment). Create/delete the row; then update comment.likeCount.",
+  "fields": {
+    "userId": "ref:users",
+    "commentId": "ref:comments",
+    "type": "enum:like|love|helpful|funny"
+  }
+}

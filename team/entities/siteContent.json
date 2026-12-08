@@ -1,0 +1,19 @@
+{
+  "collection": "siteContent",
+  "entity": "SiteContent",
+  "owner": "taimaa",
+  "title": "Site content",
+  "description": "Admin-editable content blocks: FAQs, banners, offers, static page text.",
+  "fields": {
+    "kind": "enum:faq|banner|offer|page",
+    "key": "string",
+    "title": "string",
+    "body": "string",
+    "imageUrl?": "url",
+    "link?": "string",
+    "locale": "enum:en|ar",
+    "sortOrder": "number",
+    "isActive": "boolean",
+    "validUntil?": "date"
+  }
+}

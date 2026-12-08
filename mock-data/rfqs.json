@@ -1,0 +1,23 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "userId": "1",
+    "title": "Sample title",
+    "description": "Sample text describing this record.",
+    "items": [
+      {
+        "description": "Sample text describing this record.",
+        "categoryId": "1",
+        "quantity": 10,
+        "mode": "buy"
+      }
+    ],
+    "neededBy": "2026-12-20",
+    "invitedCompanyIds": [
+      "1"
+    ],
+    "status": "open"
+  }
+]

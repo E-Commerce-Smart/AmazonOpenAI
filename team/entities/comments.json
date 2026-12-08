@@ -1,0 +1,20 @@
+{
+  "collection": "comments",
+  "entity": "Comment",
+  "owner": "taimaa",
+  "title": "Social comment",
+  "description": "Social-style comments with replies. Replies are separate rows with `parentId`.",
+  "fields": {
+    "targetType": "enum:product|service|venue|catering|company",
+    "targetId": "id",
+    "userId": "ref:users",
+    "user": {
+      "displayName": "string",
+      "avatarUrl?": "url"
+    },
+    "parentId?": "ref:comments // set when this is a reply",
+    "body": "string",
+    "likeCount": "number // denormalised counter",
+    "status": "enum:visible|hidden|flagged"
+  }
+}

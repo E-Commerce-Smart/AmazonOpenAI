@@ -1,0 +1,26 @@
+{
+  "collection": "carts",
+  "entity": "Cart",
+  "owner": "wadea",
+  "title": "Shopping cart",
+  "description": "One cart per user. Lines are either \"buy\" or \"rent\" (rent lines carry dates). Prices are snapshots; re-validate at checkout.",
+  "fields": {
+    "userId": "ref:users",
+    "eventId?": "ref:events // link the purchase to an event",
+    "items": [
+      {
+        "lineId": "string",
+        "itemType": "enum:product|service",
+        "itemId": "id",
+        "companyId": "ref:companies",
+        "mode": "enum:buy|rent",
+        "quantity": "number",
+        "rentStart?": "date",
+        "rentEnd?": "date",
+        "unitPriceSnapshot": "money",
+        "nameSnapshot": "string",
+        "imageSnapshot": "url"
+      }
+    ]
+  }
+}

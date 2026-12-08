@@ -1,0 +1,48 @@
+{
+  "collection": "catering",
+  "entity": "CateringOffer",
+  "owner": "sara-aldoulat",
+  "title": "Catering offer",
+  "description": "Buffets, meals, desserts, drinks, coffee/hospitality, live stations and serving staff.",
+  "fields": {
+    "companyId": "ref:companies",
+    "company": {
+      "name": "string",
+      "logoUrl": "url"
+    },
+    "categoryId": "ref:categories",
+    "kind": "enum:buffet|meal|dessert|beverage|coffee|live-station|staff",
+    "name": "string",
+    "description": "string",
+    "images": "url[]",
+    "menu": [
+      {
+        "name": "string",
+        "description": "string",
+        "dietaryTags": "string[]"
+      }
+    ],
+    "pricePerPerson": "money",
+    "minimumOrderGuests": "number",
+    "maxGuests": "number",
+    "leadTimeHours": "number",
+    "packages": [
+      {
+        "id": "string",
+        "name": "string",
+        "pricePerPerson": "money",
+        "items": "string[]"
+      }
+    ],
+    "availability": {
+      "from": "date",
+      "to": "date",
+      "blockedDates?": "date[] // already-booked / unavailable days"
+    },
+    "rating": {
+      "average": "number // 0-5",
+      "count": "number"
+    },
+    "status": "enum:draft|pending-review|published|hidden|rejected"
+  }
+}

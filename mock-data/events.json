@@ -1,0 +1,60 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "userId": "1",
+    "name": "Annual Tech Conference 2027",
+    "type": "conference",
+    "startDate": "2026-12-20T10:00:00.000Z",
+    "endDate": "2026-12-20T10:00:00.000Z",
+    "location": {
+      "name": "Sample Name",
+      "address": "12 Sample Street",
+      "city": "Amman"
+    },
+    "attendees": 150,
+    "budget": {
+      "total": 25,
+      "currency": "JOD",
+      "allocations": [
+        {
+          "category": "sample category",
+          "planned": 25,
+          "actual": 25
+        }
+      ]
+    },
+    "description": "Sample text describing this record.",
+    "status": "draft",
+    "schedule": [
+      {
+        "id": "sample id",
+        "title": "Sample title",
+        "start": "10:00",
+        "end": "10:00",
+        "speaker": "sample speaker",
+        "type": "session"
+      }
+    ],
+    "team": [
+      {
+        "userId": "1",
+        "email": "user@example.com",
+        "role": "owner",
+        "permissions": [
+          "sample permissions"
+        ]
+      }
+    ],
+    "tasks": [
+      {
+        "id": "sample id",
+        "title": "Sample title",
+        "assigneeUserId": "1",
+        "dueDate": "2026-12-20",
+        "done": false
+      }
+    ]
+  }
+]

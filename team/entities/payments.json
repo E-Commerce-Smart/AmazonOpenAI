@@ -1,0 +1,33 @@
+{
+  "collection": "payments",
+  "entity": "Payment",
+  "owner": "wadea",
+  "title": "Mock payment",
+  "description": "Record of a MOCK payment (no real gateway). One payment can settle several orders/rentals/bookings.",
+  "notes": [
+    "Never store full card numbers. `cardLast4` only, and in this project it is fake anyway."
+  ],
+  "fields": {
+    "userId": "ref:users",
+    "amount": "money",
+    "currency": "enum:JOD|USD|EUR|SAR|AED",
+    "method": "enum:card|cash-on-delivery|cliq|wallet",
+    "status": "enum:pending|paid|failed|refunded",
+    "mock": "boolean // always true in this project",
+    "reference": "string",
+    "targets": [
+      {
+        "type": "enum:order|rental|booking",
+        "id": "id"
+      }
+    ],
+    "cardLast4?": "string",
+    "paidAt?": "datetime"
+  },
+  "sample": {
+    "mock": true,
+    "status": "paid",
+    "method": "card",
+    "cardLast4": "4242"
+  }
+}

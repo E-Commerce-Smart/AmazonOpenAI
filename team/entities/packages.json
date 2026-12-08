@@ -1,0 +1,34 @@
+{
+  "collection": "packages",
+  "entity": "EventPackage",
+  "owner": "sara-alrjoub",
+  "title": "Package",
+  "description": "A company bundle of products/services/venue/catering for an event type, with a total price.",
+  "fields": {
+    "companyId": "ref:companies",
+    "company": {
+      "name": "string",
+      "logoUrl": "url"
+    },
+    "name": "string",
+    "description": "string",
+    "eventType": "string",
+    "guestRange": {
+      "min": "number",
+      "max": "number"
+    },
+    "items": [
+      {
+        "itemType": "enum:product|service|venue|catering",
+        "itemId": "id",
+        "name": "string",
+        "quantity": "number",
+        "unitPrice": "money"
+      }
+    ],
+    "totalPrice": "money",
+    "currency": "enum:JOD|USD|EUR|SAR|AED",
+    "isAiGenerated": "boolean",
+    "status": "enum:draft|published|hidden"
+  }
+}

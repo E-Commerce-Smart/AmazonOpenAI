@@ -1,0 +1,12 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "userId": "1",
+    "type": "booking",
+    "title": "Sample title",
+    "body": "Sample text describing this record.",
+    "read": false
+  }
+]

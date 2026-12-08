@@ -1,0 +1,118 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "companyId": "1",
+    "company": {
+      "name": "Sample Name",
+      "logoUrl": "https://picsum.photos/seed/logoUrl0/800/600"
+    },
+    "categoryId": "1",
+    "name": "Chiavari Chair - Gold",
+    "description": "Sample text describing this record.",
+    "images": [
+      "https://picsum.photos/seed/images0/800/600"
+    ],
+    "condition": "new",
+    "specifications": [
+      {
+        "label": "Sample title",
+        "value": "sample value"
+      }
+    ],
+    "offerType": "both",
+    "currency": "JOD",
+    "quantity": {
+      "total": 200,
+      "sold": 12
+    },
+    "rentalTerms": {
+      "minDays": 3,
+      "maxDays": 3,
+      "depositAmount": 25,
+      "deliveryFee": 25,
+      "lateFeePerDay": 25,
+      "earlyReturnPolicy": "no-refund",
+      "cancellationPolicy": "Sample text describing this record."
+    },
+    "availability": {
+      "from": "2026-12-20",
+      "to": "2026-12-20",
+      "blockedDates": [
+        "2026-12-20"
+      ]
+    },
+    "location": {
+      "city": "Amman"
+    },
+    "tags": [
+      "sample tags"
+    ],
+    "rating": {
+      "average": 4.5,
+      "count": 12
+    },
+    "status": "published",
+    "salePrice": 18,
+    "rentPriceDaily": 2,
+    "rentPriceWeekly": 11
+  },
+  {
+    "id": "2",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "companyId": "1",
+    "company": {
+      "name": "Sample Name 2",
+      "logoUrl": "https://picsum.photos/seed/logoUrl1/800/600"
+    },
+    "categoryId": "1",
+    "name": "LED Screen 3x2m",
+    "description": "Sample text describing this record.",
+    "images": [
+      "https://picsum.photos/seed/images1/800/600"
+    ],
+    "condition": "new",
+    "specifications": [
+      {
+        "label": "Sample title",
+        "value": "sample value"
+      }
+    ],
+    "offerType": "rent",
+    "currency": "JOD",
+    "quantity": {
+      "total": 4,
+      "sold": 0
+    },
+    "rentalTerms": {
+      "minDays": 3,
+      "maxDays": 3,
+      "depositAmount": 25,
+      "deliveryFee": 25,
+      "lateFeePerDay": 25,
+      "earlyReturnPolicy": "no-refund",
+      "cancellationPolicy": "Sample text describing this record."
+    },
+    "availability": {
+      "from": "2026-12-20",
+      "to": "2026-12-20",
+      "blockedDates": [
+        "2026-12-20"
+      ]
+    },
+    "location": {
+      "city": "Amman"
+    },
+    "tags": [
+      "sample tags"
+    ],
+    "rating": {
+      "average": 4.5,
+      "count": 12
+    },
+    "status": "published",
+    "rentPriceDaily": 150
+  }
+]

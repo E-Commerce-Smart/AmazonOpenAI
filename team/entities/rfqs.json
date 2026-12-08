@@ -1,0 +1,26 @@
+{
+  "collection": "rfqs",
+  "entity": "Rfq",
+  "owner": "sara-aldoulat",
+  "title": "Request for quotation",
+  "description": "Customer request sent to several companies. Companies answer with `quotes`.",
+  "fields": {
+    "userId": "ref:users",
+    "eventId?": "ref:events",
+    "title": "string",
+    "description": "string",
+    "items": [
+      {
+        "description": "string",
+        "categoryId?": "ref:categories",
+        "quantity": "number",
+        "mode": "enum:buy|rent"
+      }
+    ],
+    "budget?": "money",
+    "neededBy": "date",
+    "invitedCompanyIds": "ref:companies[]",
+    "status": "enum:open|closed|awarded|cancelled",
+    "awardedQuoteId?": "ref:quotes"
+  }
+}

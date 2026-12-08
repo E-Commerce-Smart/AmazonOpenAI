@@ -1,0 +1,250 @@
+{
+  "foundation": [
+    {
+      "id": "smtp-email",
+      "title": "Email (SMTP) service",
+      "summary": "The platform must send real emails (welcome, account approved or rejected, order and rental confirmations, booking updates, quote received, contact replies). A browser app can never hold SMTP credentials, so sending happens in a small server function and the app only calls EmailService.",
+      "steps": [
+        "Decision to confirm with Wadea first: where the server function runs. Recommended: a Firebase Cloud Function (same Firebase project as login). Outbound SMTP from Cloud Functions needs the paid Blaze plan; if the team cannot pay, use a small free-tier host or an email API provider instead and keep the same EmailService contract. Check the current pricing and provider terms before choosing.",
+        "Create the `functions/` folder (your zone): its own package.json, TypeScript, `nodemailer`, and one HTTPS function `sendEmail`. The SMTP host, port, user and password are server SECRETS (functions secrets / environment config), never in the repo, never in src/environments.",
+        "The function accepts { to, template, data } only from logged-in users: the app sends the Firebase ID token in the Authorization header and the function verifies it (firebase-admin). Reject unknown templates, invalid addresses, and apply a rate limit per user (e.g. 20 emails per hour).",
+        "Templates (plain HTML + text, EN and AR): welcome, account-approved, account-rejected, order-confirmation, rental-update, booking-update, quote-received, contact-reply. Keep them in functions/src/templates/ with {{placeholders}} filled from `data`.",
+        "Client side: replace the mock in src/app/core/email/email.service.ts with a POST to environment.emailApiUrl (Wadea fills the URL in environment.ts through a request file). Keep the `send({ to, template, data })` signature stable: other people already call it.",
+        "Tell the team who should call it: Eyad's Register page ('welcome'), your admin approval page ('account-approved' / 'account-rejected'), Wadea's checkout and rentals ('order-confirmation', 'rental-update') and notifications module, Sara Aldoulat's bookings and RFQ ('booking-update', 'quote-received'), Taimaa's contact form ('contact-reply'). Write core/email/README.md with 5 usage lines. They call EmailService; they never build emails themselves.",
+        "Test with a real SMTP account (a personal mailbox or a test inbox service) and put the setup steps in functions/README.md."
+      ],
+      "doneWhen": [
+        "Calling EmailService.send from the running app delivers a real email with the right template.",
+        "No SMTP password or API key exists in the Angular code, the repository or the browser network tab.",
+        "An unauthenticated request to the function is rejected."
+      ]
+    },
+    {
+      "id": "security-review",
+      "title": "Security review of the whole app",
+      "summary": "A checklist you run before every release. Browser role checks are UX only; remember MockAPI has no server rules.",
+      "steps": [
+        "Search the repo for secrets (keys, tokens): none may be committed; AI keys must not reach the browser.",
+        "Check that no page writes `role`, `status` or `companyId` of users except the auth pages (Eyad) and the admin approval pages (yours).",
+        "Check every route in team/pages.json against its `access` value and Eyad's guards (core/auth/guards.ts); send Eyad a request file for anything unprotected.",
+        "Check that forms validate inputs and that nothing renders user text with innerHTML.",
+        "Check that payments stay mock and that no card data is collected.",
+        "Write the findings in docs/security-checklist.md via a request file to Wadea (docs/ is his zone) and send fix requests to the owners."
+      ],
+      "doneWhen": [
+        "Checklist reviewed and every finding has an owner and a request file."
+      ]
+    }
+  ],
+  "pages": {
+    "my-profile": {
+      "goal": "Personal info and account activity.",
+      "build": [
+        "Edit name, phone, language preference, avatar URL (UsersRepository.update only for these fields).",
+        "Change password through AuthService.",
+        "Activity summary: counts of orders, rentals, bookings, events (read from repositories by userId).",
+        "For company users show a link to the company profile management."
+      ],
+      "rules": [
+        "Never let the user edit role/status."
+      ]
+    },
+    "my-addresses": {
+      "goal": "Manage delivery addresses and event locations.",
+      "build": [
+        "List of addresses with label, line1, city, country, phone, 'default' badge; add/edit form (validated) and delete with confirmation; set default.",
+        "Only one default address per user."
+      ],
+      "rules": [
+        "Simple CRUD with AddressesRepository."
+      ]
+    },
+    "my-reviews": {
+      "goal": "Manage the reviews the user wrote.",
+      "build": [
+        "List with item, rating, text, date, status; edit (rating 1-5, text min 10) and delete with confirmation.",
+        "Link to the reviewed product/service."
+      ],
+      "rules": [
+        "Only the user's own reviews."
+      ]
+    },
+    "manage-users": {
+      "goal": "Admin view of all user accounts.",
+      "build": [
+        "Table: name, email, role, status, created date. Search + filters (role, status). Pagination.",
+        "Actions: Suspend / Reactivate (with confirmation and a reason), view details drawer.",
+        "Updates only `status` through UsersRepository.update."
+      ],
+      "rules": [
+        "An admin cannot suspend themselves."
+      ]
+    },
+    "manage-companies": {
+      "goal": "Approve or suspend company and provider accounts.",
+      "build": [
+        "Tabs: Pending | Active | Suspended. Table with company, owner, city, created date.",
+        "Details drawer: description, contacts, documents/links.",
+        "Approve sets company status 'active' and the owner's user status 'active', then calls EmailService.send({ template: 'account-approved' }). Reject/Suspend asks for a reason and sends 'account-rejected'. Also create a notification record for the owner (NotificationsRepository.create)."
+      ],
+      "rules": [
+        "Every action confirmed; both records updated together (do the user update first, then the company)."
+      ]
+    }
+  },
+  "modules": {
+    "offer-comparison": {
+      "inputs": [
+        "2-5 products or offers chosen by the user"
+      ],
+      "output": "A comparison table and a plain explanation of the best choice and why.",
+      "build": [
+        "Page with product picker (search the catalog) and the selected offers table.",
+        "Gateway call with the facts (price, specs, availability, delivery, rating, terms) from the repositories; ask for a JSON ranking {bestId, reasons[], warnings[]}.",
+        "Display the table with the best offer highlighted and the reasons list."
+      ],
+      "actions": [
+        "Add to cart",
+        "Open product"
+      ],
+      "rules": [
+        "Facts come from the repositories; AI only explains."
+      ]
+    },
+    "customer-support": {
+      "inputs": [
+        "A question about buying, renting, booking, cancelling, delivery or order status"
+      ],
+      "output": "A helpful answer and a button to the right page.",
+      "build": [
+        "Chat page with the shared chat box.",
+        "Context for the model: FAQ texts from `siteContent`, and (if logged in) the user's latest orders/rentals/bookings statuses.",
+        "Answers may include a `link` field (one of the known app routes) shown as a button; unknown routes are dropped.",
+        "Add a 'Talk to a human' link to /contact."
+      ],
+      "actions": [
+        "Open suggested page",
+        "Contact us"
+      ],
+      "rules": [
+        "Never promise refunds or changes; send the user to the right page."
+      ]
+    },
+    "feasibility-analyzer": {
+      "inputs": [
+        "An event of the user (budget, attendees, date, venue, requirements)"
+      ],
+      "output": "A feasibility score, challenges, budget gaps and missing resources, each with a suggested fix.",
+      "build": [
+        "Pick an event; load requirements and linked bookings/rentals.",
+        "Gateway returns JSON {score, challenges[], budgetGaps[], missing[], suggestions[]}.",
+        "Cards per category + a button 'Add suggestion to requirements' that creates an eventRequirement."
+      ],
+      "actions": [
+        "Add suggestion to requirements"
+      ],
+      "rules": [
+        "Suggestions must reference real catalog ids when they name equipment."
+      ]
+    },
+    "quote-analyzer": {
+      "inputs": [
+        "One or more quotes (from `quotes`) or pasted contract text"
+      ],
+      "output": "Key terms, hidden costs, risks, and which quote is better.",
+      "build": [
+        "Select quotes of an RFQ or paste text.",
+        "Gateway returns JSON {terms[], hiddenCosts[], risks[], recommendation}.",
+        "Show a table per quote and the recommendation; save nothing except the aiRuns log (done by the gateway)."
+      ],
+      "actions": [
+        "Accept quote",
+        "Ask a question"
+      ],
+      "rules": [
+        "Always show 'AI assistance, check the contract yourself'."
+      ]
+    },
+    "risk-planner": {
+      "inputs": [
+        "An event (type, date, place, attendees)"
+      ],
+      "output": "A list of risks (cancellation, delay, weather, no-show...) with probability, impact and a contingency plan.",
+      "build": [
+        "Event picker. Gateway returns JSON {risks:[{title, probability, impact, plan}]}.",
+        "Table sorted by risk level; button 'Save as notes' to store the plan in the event description (EventsRepository.update) after confirmation."
+      ],
+      "actions": [
+        "Save plan to event"
+      ],
+      "rules": [
+        "Never overwrite existing event text; append."
+      ]
+    },
+    "sustainability-advisor": {
+      "inputs": [
+        "An event and its linked products/catering"
+      ],
+      "output": "Greener alternatives (reusable, efficient, local) from the real catalog and an estimated waste reduction.",
+      "build": [
+        "Event picker; list its items.",
+        "Gateway returns {alternatives:[{currentId, betterId, reason}], tips[]} where ids come from the catalog search tool.",
+        "Show before/after cards and 'Replace in requirements' buttons."
+      ],
+      "actions": [
+        "Replace item in requirements"
+      ],
+      "rules": [
+        "Only real ids."
+      ]
+    },
+    "digital-contracts": {
+      "inputs": [
+        "A rental or booking that needs a contract",
+        "Signature of both sides",
+        "Deposit amount"
+      ],
+      "output": "A signed contract record with deposit status and condition reports before delivery and after return.",
+      "build": [
+        "Contract page /modules/digital-contracts/:id: terms text (generated from a template with the rental data), cancellation policy, deposit amount and status (held, released, partly kept).",
+        "E-signature: a canvas where the user draws a signature; store the PNG data URL + timestamp + user id in the contract (ContractsRepository). Both customer and company sign.",
+        "Condition report forms (before delivery / after return): checklist + notes + photo URLs.",
+        "Release or keep the deposit (company action) with a reason; create a payment record (mock).",
+        "List page of the user's contracts with status."
+      ],
+      "actions": [
+        "Sign",
+        "Record condition",
+        "Release deposit",
+        "Keep deposit"
+      ],
+      "rules": [
+        "Mock payments only.",
+        "Plain CRUD, no AI (the quote analyzer is a separate module)."
+      ]
+    },
+    "event-collaboration": {
+      "inputs": [
+        "An event",
+        "Teammate email",
+        "Role (viewer, editor, manager)",
+        "Tasks"
+      ],
+      "output": "A team per event with roles, assigned tasks and a shared schedule view.",
+      "build": [
+        "Team panel: invite by email (creates a record in the team list stored on the event as `members[]` with role and status invited/accepted), change role, remove.",
+        "Tasks: title, assignee, due date, status; filter by assignee.",
+        "Permission helper `canEdit(event, userId)` in your module folder; the Events pages read it later through a request to Raghad if needed.",
+        "Send a notification record to invited users."
+      ],
+      "actions": [
+        "Invite",
+        "Change role",
+        "Assign task"
+      ],
+      "rules": [
+        "Role rules here are UX; real security is out of reach without a server (say so in the page footer)."
+      ]
+    }
+  }
+}

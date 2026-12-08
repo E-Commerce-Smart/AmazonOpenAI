@@ -1,0 +1,15 @@
+{
+  "collection": "contactMessages",
+  "entity": "ContactMessage",
+  "owner": "taimaa",
+  "title": "Contact form message",
+  "description": "Messages sent from the Contact Us form.",
+  "fields": {
+    "name": "string",
+    "email": "email",
+    "subject": "string",
+    "message": "string",
+    "status": "enum:new|read|replied",
+    "userId?": "ref:users"
+  }
+}

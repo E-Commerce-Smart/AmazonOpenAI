@@ -1,0 +1,26 @@
+{
+  "collection": "reviews",
+  "entity": "Review",
+  "owner": "taimaa",
+  "title": "Rating & review",
+  "description": "Star rating + written review for a product, service, venue, catering offer or company.",
+  "fields": {
+    "userId": "ref:users",
+    "user": {
+      "displayName": "string",
+      "avatarUrl?": "url"
+    },
+    "targetType": "enum:product|service|venue|catering|company",
+    "targetId": "id",
+    "rating": "number // 1-5",
+    "title?": "string",
+    "body": "string",
+    "images": "url[]",
+    "status": "enum:visible|hidden|flagged",
+    "helpfulCount": "number"
+  },
+  "sample": {
+    "rating": 5,
+    "targetType": "product"
+  }
+}

@@ -1,0 +1,21 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "companyId": "1",
+    "productId": "1",
+    "code": "QR-000123",
+    "location": "12 Sample Street",
+    "condition": "new",
+    "status": "available",
+    "history": [
+      {
+        "at": "2026-12-20T10:00:00.000Z",
+        "action": "handover",
+        "byUserId": "1",
+        "notes": "Sample text describing this record."
+      }
+    ]
+  }
+]

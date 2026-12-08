@@ -1,0 +1,17 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "targetType": "product",
+    "targetId": "1",
+    "userId": "1",
+    "user": {
+      "displayName": "Sample Name",
+      "avatarUrl": "https://picsum.photos/seed/avatarUrl0/800/600"
+    },
+    "body": "Sample text describing this record.",
+    "likeCount": 12,
+    "status": "visible"
+  }
+]

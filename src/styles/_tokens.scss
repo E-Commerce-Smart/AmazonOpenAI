@@ -1,0 +1,17 @@
+// OWNER: Wadea (wadea) — design tokens. Use these CSS variables in component styles; do not add global CSS.
+:root {
+  --c-bg: #f6f7f9;
+  --c-surface: #ffffff;
+  --c-text: #14171c;
+  --c-muted: #5b6573;
+  --c-border: #dde1e7;
+  --c-accent: #2f5bea;
+  --c-success: #1a7f4b;
+  --c-danger: #c0392b;
+  --radius: .6rem;
+  --space-1: .25rem; --space-2: .5rem; --space-3: 1rem; --space-4: 1.5rem; --space-5: 2.5rem;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --c-bg: #0f1216; --c-surface: #171b21; --c-text: #eef1f5; --c-muted: #9aa5b4; --c-border: #2a313b; --c-accent: #6b8cff; }
+}

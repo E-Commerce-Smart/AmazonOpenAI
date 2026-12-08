@@ -1,0 +1,38 @@
+{
+  "collection": "users",
+  "entity": "User",
+  "owner": "eyad",
+  "title": "User profile",
+  "description": "App profile for every Firebase account. Firebase only stores the login; role, status and companyId live HERE (looked up by uid).",
+  "notes": [
+    "Document is created right after Firebase sign-up. `uid` is the link to Firebase.",
+    "company/provider accounts start as `pending`; admin flips status to `active`.",
+    "Client-side role checks are UX only — MockAPI has no server rules."
+  ],
+  "fields": {
+    "uid": "string // Firebase Auth uid",
+    "email": "email",
+    "displayName": "string",
+    "phone?": "phone",
+    "avatarUrl?": "url",
+    "role": "enum:customer|company|provider|admin",
+    "status": "enum:pending|active|suspended|rejected // pending until admin approves company/provider",
+    "companyId?": "ref:companies // only for role company/provider",
+    "preferences": {
+      "language": "enum:en|ar",
+      "currency": "enum:JOD|USD|EUR|SAR|AED"
+    },
+    "biometric": {
+      "passkeyEnabled": "boolean",
+      "faceEnabled": "boolean"
+    },
+    "lastLoginAt?": "datetime"
+  },
+  "sample": {
+    "role": "customer",
+    "status": "active",
+    "uid": "firebase-uid-abc123",
+    "email": "customer@example.com",
+    "displayName": "Lina Haddad"
+  }
+}

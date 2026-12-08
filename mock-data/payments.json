@@ -1,0 +1,21 @@
+[
+  {
+    "id": "1",
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:00:00.000Z",
+    "userId": "1",
+    "amount": 25,
+    "currency": "JOD",
+    "method": "card",
+    "status": "paid",
+    "mock": true,
+    "reference": "PAY-2026-000123",
+    "targets": [
+      {
+        "type": "order",
+        "id": "1"
+      }
+    ],
+    "cardLast4": "4242"
+  }
+]
