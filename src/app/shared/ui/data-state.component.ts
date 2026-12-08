@@ -22,8 +22,13 @@ import { LoadingSkeletonComponent } from './loading-skeleton.component';
     } @else if (empty()) {
       <app-empty-state [title]="emptyTitle()" [message]="emptyMessage()"><ng-content select="[empty-action]" /></app-empty-state>
     } @else {
-      <ng-content />
+      <div class="content"><ng-content /></div>
     }
+  `,
+  // the real content fades in when the loading skeleton goes away
+  styles: `
+    .content { animation: fade-in var(--speed) var(--ease) backwards; }
+    @keyframes fade-in { from { opacity: 0; transform: translateY(6px); } }
   `,
 })
 export class DataStateComponent {

@@ -10,13 +10,16 @@ export function filledStars(value: number, max = 5): number {
   selector: 'app-rating-stars',
   template: `
     <span class="stars" role="img" [attr.aria-label]="label()">
-      @for (s of stars(); track $index) { <span [class.on]="s">★</span> }
+      @for (s of stars(); track $index) { <span class="star" [class.on]="s" [style.animation-delay.ms]="$index * 60">★</span> }
       @if (showNumber()) { <span class="num">{{ value().toFixed(1) }}</span> }
     </span>
   `,
   styles: `
     .stars { display: inline-flex; align-items: center; gap: 1px; color: var(--c-border); }
-    .on { color: #e8a200; }
+    /* the stars pop in one after the other */
+    .star { animation: star-pop 300ms var(--ease) backwards; }
+    .on { color: var(--c-star); }
+    @keyframes star-pop { from { opacity: 0; transform: scale(.3) rotate(-30deg); } }
     .num { margin-inline-start: var(--space-2); color: var(--c-muted); font-size: .85rem; }
   `,
 })

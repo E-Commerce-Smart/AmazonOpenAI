@@ -12,9 +12,15 @@ import { Component, computed, input } from '@angular/core';
   `,
   styles: `
     .box { display: grid; gap: var(--space-2); padding: var(--space-3); }
-    .line { block-size: 1rem; border-radius: var(--radius); background: var(--c-border); animation: pulse 1.2s ease-in-out infinite; }
+    /* a light stripe slides over each grey line (shimmer) */
+    .line {
+      block-size: 1rem; border-radius: var(--radius);
+      background: linear-gradient(90deg, var(--c-border) 25%, var(--c-surface) 50%, var(--c-border) 75%);
+      background-size: 300% 100%;
+      animation: shimmer 1.4s linear infinite;
+    }
     .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
-    @keyframes pulse { 50% { opacity: .5; } }
+    @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
   `,
 })
 export class LoadingSkeletonComponent {
