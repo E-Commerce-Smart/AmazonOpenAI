@@ -12,7 +12,7 @@ firebase: {
   authDomain: 'smart-event-platform-17738.firebaseapp.com',
   projectId: 'smart-event-platform-17738',
   appId: '1:958081029129:web:52d5f62a2612a96cd614d8',
-  databaseURL: 'https://REPLACE_ME',   // Eyad sends this when the Realtime Database is created
+  databaseURL: 'https://smart-event-platform-17738-default-rtdb.firebaseio.com',
 },
 ```
 
