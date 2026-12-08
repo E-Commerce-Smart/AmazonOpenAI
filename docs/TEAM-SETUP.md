@@ -17,7 +17,8 @@ Do these in order. Nobody else can do them (they need admin rights on the reposi
    - include administrators
 5. **Firebase:** Eyad creates the project (see [`FIREBASE-SETUP.md`](FIREBASE-SETUP.md)), adds you as **Owner** and sends you the config. You paste it into `src/environments/environment.ts` (a frozen file) and the project id into `.firebaserc`.
 6. **Database:** run `npm run seed -- <databaseURL>` once to fill the Realtime Database with the sample collections (see `mock-data/README.md`), then check `databaseURL` in `src/environments/environment.ts`.
-7. **Send the team the message in Part 2.**
+7. **AI key:** copy `.env.example` to `.env` and paste the NVIDIA test key (the `.env` file is never committed). The dev proxy reads it when you run `npm start`.
+8. **Send the team the message in Part 2.**
 8. **After the teammates have merged their profile files** (each contains their GitHub username): on a branch run `npm run gen`, commit, open a pull request. This writes their usernames into `.github/CODEOWNERS`, so GitHub can ask the right owner for a review.
 9. Your own tasks first: `npm run tasks` (github-setup, project-setup, ai-foundation, shared-ui-kit).
 
@@ -39,6 +40,8 @@ Then open your AI tool (Claude Code, Cursor, Copilot, ...) **in that folder**. T
 3. run `npm run sync` and create your own branch
 
 Commit only the one new file `team/profiles/<your key>.json`, on your own branch, and open a pull request into `dev`.
+
+**Only if you work with AI features:** copy `.env.example` to `.env` and paste the NVIDIA test key Wadea gives you (never commit `.env`). Without it, AI calls show "The AI is not available".
 
 If you work without an AI, run the same commands yourself:
 

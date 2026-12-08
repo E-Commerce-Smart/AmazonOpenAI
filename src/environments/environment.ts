@@ -12,6 +12,11 @@ export const environment = {
     databaseURL: 'https://openai-68166-default-rtdb.europe-west1.firebasedatabase.app',
   },
 
+  // Which AI answers: 'nvidia' = the real model through aiApiUrl, 'mock' = demo answers without any network.
+  // The secret key is NOT here: the proxy (proxy.conf.mjs, reads .env) adds it. NEVER put an AI key in this file.
+  aiProvider: 'nvidia' as 'mock' | 'nvidia',
+  aiApiUrl: '/api/ai',
+
   // URL of the server-side email function (Alaa's `functions/`). The SMTP password lives ONLY on that server.
   emailApiUrl: 'https://REPLACE_ME/sendEmail',
 };
