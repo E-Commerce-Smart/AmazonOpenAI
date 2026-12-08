@@ -66,6 +66,12 @@ Template: wrap it in `<app-data-state [loading]="loading()" [error]="error()">` 
 - Keep your `/ai/<slug>` URL and its query parameters (`?event=`, `?product=`) stable: other pages link to it with `<app-ai-slot>`.
 - Write a test: call your `parse` with a good and a bad answer.
 
-## 4. For Wadea: connecting a real model
+## 4. The real model (already connected for development)
 
-Create a class that implements `AiProvider` (`run(request)` returns `{ text, data, suggestedItems, model, usage }`; read `request.system`, `request.prompt`, `request.images`; parse the model's JSON into `data` with `extractJson`), put it in `core/ai/providers/`, and change the factory of `AI_PROVIDER` in `ai-gateway.service.ts`. The key must stay on the server side of Firebase (Firebase AI Logic) or in a Cloud Function, never in the Angular code.
+`environment.aiProvider` is `'nvidia'`: answers come from the NVIDIA model `nvidia/nemotron-3.5-super-vl-120b-a12b` (text, images and JSON). Set it to `'mock'` to work without network.
+
+- **One-time setup on your computer:** copy `.env.example` to `.env` and paste the test key (ask Wadea). Then run `npm start`. The dev proxy (`proxy.conf.mjs`) adds the key; the key is never in the Angular code and `.env` is never committed.
+- Without the key every AI call fails with the friendly "AI is not available" message; use `'mock'` if you only want demo answers.
+- A real answer takes about 5 to 15 seconds: show a loading state (the gateway gives up after 30 s).
+- The real site needs a server function at `/api/ai` doing what the proxy does (Wadea / Alaa, Blaze plan).
+- To add another provider: implement `AiProvider` (see `nvidia-ai.provider.ts`) and change the factory of `AI_PROVIDER` in `ai-gateway.service.ts`.

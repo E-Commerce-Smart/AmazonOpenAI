@@ -8,18 +8,20 @@
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
+import { environment } from '@env/environment';
 import { AiRunsRepository } from '@data/repositories/ai-runs.repository';
 import { AI_LIMITS, AiError } from './ai-errors';
 import { extractJson } from './ai-json';
 import type { AiPrompt, AiProvider, AiRequest, AiResponse, AiSuggestedItem } from './ai.contract';
 import { CatalogSearch } from './catalog-search.service';
 import { MockAiProvider } from './mock-ai.provider';
+import { NvidiaAiProvider } from './nvidia-ai.provider';
 import { RateLimiter } from './rate-limiter';
 
-/** Which provider is used. To switch to a real model, change this ONE line (the factory). */
+/** Which provider is used: set `aiProvider` in environment.ts ('nvidia' = real model, 'mock' = demo answers). */
 export const AI_PROVIDER = new InjectionToken<AiProvider>('AI_PROVIDER', {
   providedIn: 'root',
-  factory: () => inject(MockAiProvider),
+  factory: () => (environment.aiProvider === 'nvidia' ? inject(NvidiaAiProvider) : inject(MockAiProvider)),
 });
 
 export interface AiJsonResult<TOutput> {
