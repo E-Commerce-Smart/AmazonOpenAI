@@ -2,7 +2,7 @@
 
 Angular 22 (standalone components) · Firebase Auth (login only) · MockAPI (all JSON data) · AI through one gateway.
 
-> **Everyone — humans and AI agents — read [`RULES.md`](RULES.md) first.** Every file has exactly one owner; the rules, a pre-commit hook, CI and CODEOWNERS keep us at zero merge conflicts.
+> **Everyone — humans and AI agents — read [`RULES.md`](RULES.md) first.** Every file has exactly one owner; the rules, the git hooks and CODEOWNERS keep us at zero merge conflicts.
 
 ## Start (each teammate, once)
 
@@ -33,7 +33,7 @@ npm start              # http://localhost:4200
 | `npm run zone` | prints the files/folders you own |
 | `npm run who -- <path>` | who owns this path? |
 | `npm run verify` | the finish checklist before a push: freshness, ownership, generated files, conflict scan, build, tests |
-| `npm run check` | verifies your changes stay inside your zone (also runs on commit and in CI) |
+| `npm run check` | verifies your changes stay inside your zone (also runs on every commit) |
 | `npm run gen` | regenerates models, repositories, `mock-data/`, rules copies, task prompts, blueprint data from `team/*.json` |
 | `npm run blueprint` | opens the flow + data-shape website (docs/blueprint) |
 | `npm run build` / `npm test` | build and unit tests |
@@ -57,7 +57,7 @@ scripts/               ownership checker, generator, scaffold
 
 ## Setup TODO for Wadea (tech lead)
 
-1. `git init`, push to GitHub, enable branch protection on `main` (require PR + the `CI` check + CODEOWNERS review).
+1. `git init`, push to GitHub, enable branch protection on `main` (require PR + CODEOWNERS review + up-to-date branch).
 2. Each member runs `npm run onboard` and commits their profile (their GitHub username goes into `.github/CODEOWNERS` on the next `npm run gen`). Branch protection must include "require branches to be up to date before merging".
 3. Create the Firebase project and the MockAPI project; put their values in `src/environments/environment.ts` (MockAPI's free plan allows very few resources — you may need the paid plan).
 4. Create one MockAPI resource per file in `mock-data/`.
