@@ -14,6 +14,14 @@ export type AuthErrorCode =
   | 'passkey-unavailable'
   | 'passkey-not-set-up'
   | 'passkey-failed'
+  | 'face-unavailable'
+  | 'face-camera-blocked'
+  | 'face-not-set-up'
+  | 'face-not-found'
+  | 'face-many-people'
+  | 'face-not-live'
+  | 'face-too-many-tries'
+  | 'face-failed'
   | 'unknown';
 
 const MESSAGES: Record<AuthErrorCode, string> = {
@@ -30,6 +38,14 @@ const MESSAGES: Record<AuthErrorCode, string> = {
   'passkey-unavailable': 'Fingerprint / Face ID is not available in this browser. Use your email and password instead.',
   'passkey-not-set-up': 'Fingerprint / Face ID is not set up on this device yet. Log in with your email and password, then enable it.',
   'passkey-failed': 'We could not verify your fingerprint or Face ID. Please try again.',
+  'face-unavailable': 'Face unlock needs a camera, and this browser or device has none.',
+  'face-camera-blocked': 'The camera is blocked. Allow camera access for this site in your browser, then try again.',
+  'face-not-set-up': 'Face unlock is not set up on this device yet. Log in first, then enable it.',
+  'face-not-found': 'We could not see a face. Look straight at the camera in good light and try again.',
+  'face-many-people': 'We saw more than one face. Make sure only you are in front of the camera.',
+  'face-not-live': 'We could not confirm that a live person is in front of the camera. Look straight at it, without a photo or a screen, and try again.',
+  'face-too-many-tries': 'Your face did not match after 3 tries. Please log in with your password or passkey instead.',
+  'face-failed': 'Face unlock could not start. Try again, or use your password or passkey.',
   unknown: 'Something went wrong. Please try again.',
 };
 

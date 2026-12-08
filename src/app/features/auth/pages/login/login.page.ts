@@ -1,5 +1,6 @@
 // Page #36   |   Owner: Eyad   |   URL: /auth/login
-// Email + password, Google, and fingerprint / Face ID (the button is hidden when the browser cannot do it).
+// Email + password, Google, fingerprint / Face ID (passkey) and camera face unlock (convenience only).
+// Biometric buttons are hidden when the browser cannot do them.
 // The page only calls AuthService: it never stores a password or a token.
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -8,30 +9,25 @@ import { AuthService } from '@core/auth/auth.service';
 import { toAuthError } from '@core/auth/auth-error';
 import type { User } from '@data/models/user.model';
 import { FormFieldComponent, PageHeaderComponent } from '@shared/ui';
+import { BiometricOfferComponent } from '../../components/biometric-offer.component';
 import { roleHomeUrl, safeReturnUrl } from '../../services/auth-redirect';
 import { MIN_PASSWORD_LENGTH } from '../../services/password-strength';
 
 const PENDING_APPROVAL_REASON = 'pending-approval';
 const PENDING_APPROVAL_NOTICE = 'An admin has to approve your company first. We will let you in as soon as it is approved.';
 const RESET_EMAIL_SENT_NOTICE = 'If an account exists for this email, we sent a link to reset the password.';
+const LOOK_AT_CAMERA_NOTICE = 'Look straight at the camera...';
 const TYPE_EMAIL_FIRST_MESSAGE = 'Type your email above first, then press "Forgot password?".';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, RouterLink, FormFieldComponent, PageHeaderComponent],
+  imports: [ReactiveFormsModule, RouterLink, FormFieldComponent, PageHeaderComponent, BiometricOfferComponent],
   template: `
     <section class="card">
       <app-page-header title="Log in" subtitle="Welcome back to Smart Event Platform" />
 
       @if (pendingTargetUrl()) {
-        <p role="status">Welcome back! Next time you can log in with your fingerprint or Face ID instead of typing your password.</p>
-        @if (errorMessage()) {
-          <p class="error" role="alert">{{ errorMessage() }}</p>
-        }
-        <button type="button" class="biometric" [disabled]="isBusy()" (click)="onEnablePasskeyClick()">
-          {{ isBusy() ? 'Please wait...' : 'Enable fingerprint / Face ID' }}
-        </button>
-        <button type="button" class="link" [disabled]="isBusy()" (click)="onSkipPasskeyClick()">Not now</button>
+        <app-biometric-offer (finished)="onOfferFinished()" />
       } @else {
         @if (noticeMessage()) {
           <p class="notice" role="status">{{ noticeMessage() }}</p>
@@ -44,12 +40,22 @@ const TYPE_EMAIL_FIRST_MESSAGE = 'Type your email above first, then press "Forgo
           <button type="button" class="biometric" [disabled]="isBusy()" (click)="onPasskeyClick()">
             {{ canUnlockWithPasskey() ? 'Unlock with fingerprint / Face ID' : 'Use fingerprint / Face ID' }}
           </button>
-          @if (passkeyAccountEmail()) {
-            <p class="saved-account">
-              Saved account: {{ passkeyAccountEmail() }}.
-              <button type="button" class="link" [disabled]="isBusy()" (click)="onUseAnotherAccountClick()">Use another account</button>
-            </p>
-          }
+        }
+
+        @if (canUnlockWithFace()) {
+          <button type="button" class="biometric" [disabled]="isBusy()" (click)="onFaceClick()">Unlock with face</button>
+        }
+
+        @if (savedAccountEmail()) {
+          <p class="saved-account">
+            Saved account: {{ savedAccountEmail() }}.
+            <button type="button" class="link" [disabled]="isBusy()" (click)="onUseAnotherAccountClick()">Use another account</button>
+            @if (canUnlockWithFace()) {
+              <button type="button" class="link" [disabled]="isBusy()" (click)="onRemoveFaceClick()">Turn off face unlock</button>
+            }
+          </p>
+        }
+        @if (passkeySupported() || canUnlockWithFace()) {
           <p class="divider">or log in with your email</p>
         }
 
@@ -100,7 +106,8 @@ export class LoginPage {
 
   protected readonly passkeySupported = this.auth.passkeySupported;
   protected readonly canUnlockWithPasskey = this.auth.canUnlockWithPasskey;
-  protected readonly passkeyAccountEmail = this.auth.passkeyAccountEmail;
+  protected readonly canUnlockWithFace = this.auth.canUnlockWithFace;
+  protected readonly savedAccountEmail = this.auth.savedAccountEmail;
 
   protected readonly form = new FormGroup({
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
@@ -120,33 +127,27 @@ export class LoginPage {
       return;
     }
     const { email, password } = this.form.getRawValue();
-    await this.signIn(() => this.auth.login(email, password), { offerPasskey: true });
+    await this.signIn(() => this.auth.login(email, password), { offerBiometrics: true });
   }
 
   protected async onGoogleClick(): Promise<void> {
-    await this.signIn(() => this.auth.loginWithGoogle(), { offerPasskey: true });
+    await this.signIn(() => this.auth.loginWithGoogle(), { offerBiometrics: true });
   }
 
   protected async onPasskeyClick(): Promise<void> {
     await this.signIn(() => this.auth.loginWithPasskey());
   }
 
-  protected async onEnablePasskeyClick(): Promise<void> {
-    this.errorMessage.set('');
-    this.isBusy.set(true);
-    try {
-      await this.auth.enablePasskey();
-      await this.goToPendingTarget();
-    } catch (error) {
-      const authError = toAuthError(error);
-      if (authError.code !== 'cancelled') this.errorMessage.set(authError.message); // closing the prompt is not an error
-    } finally {
-      this.isBusy.set(false);
-    }
+  protected async onOfferFinished(): Promise<void> {
+    await this.goToPendingTarget();
   }
 
-  protected async onSkipPasskeyClick(): Promise<void> {
-    await this.goToPendingTarget();
+  protected async onFaceClick(): Promise<void> {
+    await this.signIn(() => this.auth.unlockWithFace(), { notice: LOOK_AT_CAMERA_NOTICE });
+  }
+
+  protected async onRemoveFaceClick(): Promise<void> {
+    await this.auth.removeFaceUnlock();
   }
 
   protected async onUseAnotherAccountClick(): Promise<void> {
@@ -172,12 +173,13 @@ export class LoginPage {
   }
 
   /** Runs one login request, then sends the person to their returnUrl or to the home page of their role. */
-  private async signIn(login: () => Promise<User>, options: { offerPasskey?: boolean } = {}): Promise<void> {
+  private async signIn(login: () => Promise<User>, options: { offerBiometrics?: boolean; notice?: string } = {}): Promise<void> {
     this.startRequest();
+    if (options.notice) this.noticeMessage.set(options.notice);
     try {
       const profile = await login();
       const targetUrl = this.pickTargetUrl(profile);
-      if (options.offerPasskey && this.shouldOfferPasskey()) {
+      if (options.offerBiometrics && this.shouldOfferBiometrics()) {
         this.pendingTargetUrl.set(targetUrl); // the person is logged in already: ask about the sensor before they leave
         return;
       }
@@ -189,9 +191,11 @@ export class LoginPage {
     }
   }
 
-  /** Only offer it when this browser can do it and the sensor is not enabled for this account here yet. */
-  private shouldOfferPasskey(): boolean {
-    return this.auth.passkeySupported() && !this.auth.canUnlockWithPasskey();
+  /** Only offer what this browser can do and what is not enabled for this account here yet. */
+  private shouldOfferBiometrics(): boolean {
+    const canOfferPasskey = this.auth.passkeySupported() && !this.auth.canUnlockWithPasskey();
+    const canOfferFace = this.auth.faceSupported() && !this.auth.canUnlockWithFace();
+    return canOfferPasskey || canOfferFace;
   }
 
   private async goToPendingTarget(): Promise<void> {

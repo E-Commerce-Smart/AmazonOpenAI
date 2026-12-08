@@ -19,6 +19,7 @@ import {
 import { AuthError, toAuthError } from './auth-error';
 import { BiometricDeviceStore, type BiometricDevice } from './biometric-device-store';
 import { FirebaseAuthApi, type FirebaseUser } from './firebase-auth.api';
+import { FaceUnlockService } from './face-unlock.service';
 import { buildAuthenticationOptions, buildPasskeyRecord, buildRegistrationOptions, describeDevice } from './passkey-records';
 import { WebAuthnApi } from './webauthn.api';
 
@@ -32,12 +33,13 @@ export class AuthService {
   private readonly webAuthn = inject(WebAuthnApi);
   private readonly database = inject(RealtimeDbService);
   private readonly deviceStore = inject(BiometricDeviceStore);
+  private readonly faceUnlock = inject(FaceUnlockService);
 
   private readonly firebaseUser = signal<FirebaseUser | null>(null);
   private readonly currentProfile = signal<User | null>(null);
   private readonly isReady = signal(false);
-  /** The account that has a fingerprint / Face ID passkey on THIS browser (null = none). */
-  private readonly passkeyDevice = signal<BiometricDevice | null>(this.deviceStore.read());
+  /** The account that has a passkey and / or face unlock on THIS browser (null = none). */
+  private readonly deviceRecord = signal<BiometricDevice | null>(this.deviceStore.read());
 
   /** The `users` record (role, status, companyId...) or null when nobody is logged in. */
   readonly profile = this.currentProfile.asReadonly();
@@ -49,13 +51,20 @@ export class AuthService {
 
   /** False when the browser cannot do fingerprint / Face ID (or the page is not https / localhost): hide the buttons then. */
   readonly passkeySupported = signal(this.webAuthn.isSupported()).asReadonly();
-  /** True when the saved Firebase session of this browser can be unlocked with the sensor (shown on the login page). */
-  readonly canUnlockWithPasskey = computed(() => {
-    const device = this.passkeyDevice();
-    return this.passkeySupported() && device !== null && device.uid === this.firebaseUser()?.uid;
+  /** False when the browser has no camera API: hide the face buttons then. */
+  readonly faceSupported = signal(this.faceUnlock.isSupported()).asReadonly();
+  /** True when the saved Firebase session of this browser can be unlocked with the passkey (shown on the login page). */
+  readonly canUnlockWithPasskey = computed(() => this.passkeySupported() && this.savedDevice()?.credentialId != null);
+  /** True when the saved Firebase session of this browser can be unlocked with the face. */
+  readonly canUnlockWithFace = computed(() => this.faceSupported() && this.savedDevice()?.hasFace === true);
+  /** The email of the account that the passkey or the face would unlock, or null. */
+  readonly savedAccountEmail = computed(() => (this.savedDevice() ? (this.firebaseUser()?.email ?? null) : null));
+
+  /** The device record, but only while the saved Firebase session belongs to the same account. */
+  private readonly savedDevice = computed(() => {
+    const device = this.deviceRecord();
+    return device !== null && device.uid === this.firebaseUser()?.uid ? device : null;
   });
-  /** The email of the account the sensor would unlock, or null. */
-  readonly passkeyAccountEmail = computed(() => (this.canUnlockWithPasskey() ? (this.firebaseUser()?.email ?? null) : null));
 
   /**
    * While register / login is running it loads the profile itself.
@@ -78,6 +87,7 @@ export class AuthService {
 
   private async handleFirebaseChange(firebaseUser: FirebaseUser | null): Promise<void> {
     this.firebaseUser.set(firebaseUser);
+    this.forgetDeviceOfOtherAccount(firebaseUser?.uid ?? null);
     if (!firebaseUser) {
       this.currentProfile.set(null);
       return;
@@ -208,7 +218,7 @@ export class AuthService {
    * kept (locked) so the sensor can unlock it later. Use signOutCompletely() to really end the session.
    */
   async logout(): Promise<void> {
-    const device = this.passkeyDevice();
+    const device = this.deviceRecord();
     if (!device || device.uid !== this.firebaseUser()?.uid) {
       await this.firebaseAuth.signOut();
       return;
@@ -217,10 +227,9 @@ export class AuthService {
     this.currentProfile.set(null);
   }
 
-  /** Ends the Firebase session and forgets the passkey of this browser ("Use another account"). */
+  /** Ends the Firebase session and forgets the passkey and the face template of this browser ("Use another account"). */
   async signOutCompletely(): Promise<void> {
-    this.deviceStore.clear();
-    this.passkeyDevice.set(null);
+    this.forgetDevice();
     await this.firebaseAuth.signOut();
   }
 
@@ -251,7 +260,7 @@ export class AuthService {
       await this.database.write(databasePaths.passkey(firebaseUser.uid, record.credentialId), record);
       const updatedProfile = await firstValueFrom(this.users.update(profile.id, { biometric: { ...profile.biometric, passkeyEnabled: true } }));
       this.currentProfile.set(updatedProfile);
-      this.saveDevice({ uid: firebaseUser.uid, credentialId: record.credentialId, isLocked: false });
+      this.saveDevice({ uid: firebaseUser.uid, credentialId: record.credentialId, hasFace: this.savedDevice()?.hasFace ?? false, isLocked: false });
     } catch (error) {
       throw toAuthError(error);
     }
@@ -261,9 +270,9 @@ export class AuthService {
   async loginWithPasskey(): Promise<User> {
     return this.runSignIn(async () => {
       if (!this.passkeySupported()) throw new AuthError('passkey-unavailable');
-      const device = this.passkeyDevice();
+      const device = this.savedDevice();
       const firebaseUser = this.firebaseUser();
-      if (!device || !firebaseUser || device.uid !== firebaseUser.uid) throw new AuthError('passkey-not-set-up');
+      if (!device || device.credentialId === null || !firebaseUser) throw new AuthError('passkey-not-set-up');
 
       const passkeyPath = databasePaths.passkey(device.uid, device.credentialId);
       const savedPasskey = await this.database.read<PasskeyRecord>(passkeyPath);
@@ -275,18 +284,97 @@ export class AuthService {
     });
   }
 
+  // ------------------------------------------------------- face unlock
+
+  /**
+   * Camera face unlock: a convenience lock for the session already saved on this device (passkeys are the secure option).
+   * Must be called while logged in. The template stays on this device; only the yes/no is written to the user record.
+   */
+  async enableFaceUnlock(): Promise<void> {
+    const firebaseUser = this.firebaseUser();
+    const profile = this.currentProfile();
+    if (!firebaseUser || !profile) throw new AuthError('face-not-set-up');
+    if (!this.faceSupported()) throw new AuthError('face-unavailable');
+
+    const hadFaceBefore = this.savedDevice()?.hasFace === true;
+    try {
+      await this.faceUnlock.enable(firebaseUser.uid);
+      const updatedProfile = await firstValueFrom(this.users.update(profile.id, { biometric: { ...profile.biometric, faceEnabled: true } }));
+      this.currentProfile.set(updatedProfile);
+      this.saveDevice({ uid: firebaseUser.uid, credentialId: this.savedDevice()?.credentialId ?? null, hasFace: true, isLocked: false });
+    } catch (error) {
+      if (!hadFaceBefore) this.faceUnlock.remove(firebaseUser.uid); // do not keep a template when the rest did not work
+      throw toAuthError(error);
+    }
+  }
+
+  /** The camera checks the face; a match unlocks the Firebase session that this browser kept. */
+  async unlockWithFace(): Promise<User> {
+    return this.runSignIn(async () => {
+      if (!this.faceSupported()) throw new AuthError('face-unavailable');
+      const device = this.savedDevice();
+      const firebaseUser = this.firebaseUser();
+      if (!device || !device.hasFace || !firebaseUser) throw new AuthError('face-not-set-up');
+
+      await this.faceUnlock.unlock(device.uid);
+      return this.finishSignIn(firebaseUser);
+    });
+  }
+
+  /** "Turn off face unlock": deletes the template from this device. Works while the app is locked too. */
+  async removeFaceUnlock(): Promise<void> {
+    const device = this.savedDevice();
+    if (!device) return;
+    this.faceUnlock.remove(device.uid);
+    await this.markFaceDisabled(device.uid);
+
+    if (device.credentialId !== null) {
+      this.saveDevice({ ...device, hasFace: false });
+      return;
+    }
+    // Nothing is left to unlock a locked session with, so end it. Otherwise the next page reload would let anybody in.
+    this.forgetDevice();
+    if (device.isLocked) await this.firebaseAuth.signOut();
+  }
+
+  /** Only a yes/no for the screens. If it cannot be saved, the template is gone anyway, which is what matters. */
+  private async markFaceDisabled(uid: string): Promise<void> {
+    try {
+      const profile = this.currentProfile() ?? (await this.loadProfile(uid));
+      if (!profile) return;
+      const updatedProfile = await firstValueFrom(this.users.update(profile.id, { biometric: { ...profile.biometric, faceEnabled: false } }));
+      if (this.currentProfile()) this.currentProfile.set(updatedProfile);
+    } catch {
+      // Ignored on purpose, see above.
+    }
+  }
+
+  /** Forgets the passkey marker and the face template of this browser. */
+  private forgetDevice(): void {
+    const device = this.deviceRecord();
+    if (device) this.faceUnlock.remove(device.uid);
+    this.deviceStore.clear();
+    this.deviceRecord.set(null);
+  }
+
+  /** When a different account (or nobody) is signed in, the saved passkey and face of the old account are useless: delete them. */
+  private forgetDeviceOfOtherAccount(currentUid: string | null): void {
+    const device = this.deviceRecord();
+    if (device && device.uid !== currentUid) this.forgetDevice();
+  }
+
   private isLockedOnThisDevice(uid: string): boolean {
-    const device = this.passkeyDevice();
+    const device = this.deviceRecord();
     return device !== null && device.uid === uid && device.isLocked;
   }
 
   private unlockThisDevice(uid: string): void {
-    const device = this.passkeyDevice();
+    const device = this.deviceRecord();
     if (device && device.uid === uid && device.isLocked) this.saveDevice({ ...device, isLocked: false });
   }
 
   private saveDevice(device: BiometricDevice): void {
     this.deviceStore.save(device);
-    this.passkeyDevice.set(device);
+    this.deviceRecord.set(device);
   }
 }
