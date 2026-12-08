@@ -2,20 +2,7 @@
 // Everybody READS this service; nobody else writes auth logic. Names that other code relies on and must stay stable:
 // profile(), role(), isAuthenticated(), isActive(), whenReady(), logout().
 import { Injectable, computed, inject, signal } from '@angular/core';
-import {
-  GoogleAuthProvider,
-  createUserWithEmailAndPassword,
-  deleteUser,
-  onAuthStateChanged,
-  sendPasswordResetEmail,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  signOut,
-  updateProfile,
-  type User as FirebaseUser,
-} from 'firebase/auth';
 import { firstValueFrom } from 'rxjs';
-import { FirebaseService } from '@core/firebase';
 import type { User } from '@data/models/user.model';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { UsersRepository } from '@data/repositories/users.repository';
@@ -29,12 +16,13 @@ import {
   type RegisterInput,
 } from './account-records';
 import { AuthError, toAuthError } from './auth-error';
+import { FirebaseAuthApi, type FirebaseUser } from './firebase-auth.api';
 
 export type { CompanyDetails, RegisterInput, SelfServiceRole } from './account-records';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly firebase = inject(FirebaseService);
+  private readonly firebaseAuth = inject(FirebaseAuthApi);
   private readonly users = inject(UsersRepository);
   private readonly companies = inject(CompaniesRepository);
 
@@ -57,7 +45,7 @@ export class AuthService {
   private isSignInRunning = false;
 
   private readonly readyPromise = new Promise<void>((resolve) => {
-    onAuthStateChanged(this.firebase.auth, async (firebaseUser) => {
+    this.firebaseAuth.onChange(async (firebaseUser) => {
       await this.handleFirebaseChange(firebaseUser);
       this.isReady.set(true);
       resolve();
@@ -110,19 +98,19 @@ export class AuthService {
     if (needsAdminApproval(input.role) && !input.company) throw new Error('Company details are required for this role.');
 
     return this.runSignIn(async () => {
-      const credential = await createUserWithEmailAndPassword(this.firebase.auth, input.email, input.password);
+      const firebaseUser = await this.firebaseAuth.createAccount(input.email, input.password);
       try {
-        await updateProfile(credential.user, { displayName: input.displayName });
-        const profile = await this.saveNewAccount(credential.user.uid, input);
+        await this.firebaseAuth.setDisplayName(firebaseUser, input.displayName);
+        const profile = await this.saveNewAccount(firebaseUser.uid, input);
         if (needsAdminApproval(input.role)) {
-          await signOut(this.firebase.auth);
+          await this.firebaseAuth.signOut();
           return profile;
         }
         this.currentProfile.set(profile);
         return profile;
       } catch (error) {
         // Remove the half-made Firebase account so the person can simply try again with the same email.
-        await deleteUser(credential.user).catch(() => undefined);
+        await this.firebaseAuth.deleteAccount(firebaseUser).catch(() => undefined);
         throw error;
       }
     });
@@ -149,15 +137,15 @@ export class AuthService {
 
   async login(email: string, password: string): Promise<User> {
     return this.runSignIn(async () => {
-      const credential = await signInWithEmailAndPassword(this.firebase.auth, email, password);
-      return this.finishSignIn(credential.user);
+      const firebaseUser = await this.firebaseAuth.signInWithPassword(email, password);
+      return this.finishSignIn(firebaseUser);
     });
   }
 
   async loginWithGoogle(): Promise<User> {
     return this.runSignIn(async () => {
-      const credential = await signInWithPopup(this.firebase.auth, new GoogleAuthProvider());
-      return this.finishSignIn(credential.user);
+      const firebaseUser = await this.firebaseAuth.signInWithGoogle();
+      return this.finishSignIn(firebaseUser);
     });
   }
 
@@ -166,7 +154,7 @@ export class AuthService {
     const profile = (await this.loadProfile(firebaseUser.uid)) ?? (await this.createCustomerProfile(firebaseUser));
     const blockedReason = blockedReasonFor(profile.status);
     if (blockedReason) {
-      await signOut(this.firebase.auth);
+      await this.firebaseAuth.signOut();
       throw new AuthError(blockedReason);
     }
     this.currentProfile.set(profile);
@@ -184,7 +172,7 @@ export class AuthService {
   /** Sends the reset email. If the email is unknown we say nothing, so nobody can find out who has an account. */
   async resetPassword(email: string): Promise<void> {
     try {
-      await sendPasswordResetEmail(this.firebase.auth, email);
+      await this.firebaseAuth.sendPasswordReset(email);
     } catch (error) {
       const authError = toAuthError(error);
       if (authError.code !== 'wrong-credentials') throw authError;
@@ -192,6 +180,6 @@ export class AuthService {
   }
 
   async logout(): Promise<void> {
-    await signOut(this.firebase.auth);
+    await this.firebaseAuth.signOut();
   }
 }

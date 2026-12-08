@@ -1,38 +1,25 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { FirebaseService } from '@core/firebase';
 import type { User } from '@data/models/user.model';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { UsersRepository } from '@data/repositories/users.repository';
 import { AuthError } from './auth-error';
 import { AuthService, type RegisterInput } from './auth.service';
+import { FirebaseAuthApi } from './firebase-auth.api';
 
-// Fake Firebase: no network. `authListener` is the function the service gave to onAuthStateChanged.
-const firebase = vi.hoisted(() => ({
+// A fake Firebase: no network, no module mocking. `authListener` is the function AuthService gave to onChange.
+const firebase = {
   authListener: null as null | ((user: unknown) => Promise<void>),
-  createUserWithEmailAndPassword: vi.fn(),
-  signInWithEmailAndPassword: vi.fn(),
-  signInWithPopup: vi.fn(),
-  sendPasswordResetEmail: vi.fn(),
+  onChange: vi.fn(),
+  createAccount: vi.fn(),
+  signInWithPassword: vi.fn(),
+  signInWithGoogle: vi.fn(),
+  sendPasswordReset: vi.fn(),
   signOut: vi.fn(),
-  deleteUser: vi.fn(),
-  updateProfile: vi.fn(),
-}));
-
-vi.mock('firebase/auth', () => ({
-  GoogleAuthProvider: class {},
-  onAuthStateChanged: (_auth: unknown, listener: (user: unknown) => Promise<void>) => {
-    firebase.authListener = listener;
-  },
-  createUserWithEmailAndPassword: firebase.createUserWithEmailAndPassword,
-  signInWithEmailAndPassword: firebase.signInWithEmailAndPassword,
-  signInWithPopup: firebase.signInWithPopup,
-  sendPasswordResetEmail: firebase.sendPasswordResetEmail,
-  signOut: firebase.signOut,
-  deleteUser: firebase.deleteUser,
-  updateProfile: firebase.updateProfile,
-}));
+  deleteAccount: vi.fn(),
+  setDisplayName: vi.fn(),
+};
 
 const FIREBASE_USER = { uid: 'uid-1', email: 'lina@example.com', displayName: 'Lina' };
 
@@ -74,19 +61,23 @@ describe('AuthService', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    firebase.createUserWithEmailAndPassword.mockResolvedValue({ user: FIREBASE_USER });
-    firebase.signInWithEmailAndPassword.mockResolvedValue({ user: FIREBASE_USER });
-    firebase.signInWithPopup.mockResolvedValue({ user: FIREBASE_USER });
+    firebase.authListener = null;
+    firebase.onChange.mockImplementation((listener: (user: unknown) => Promise<void>) => {
+      firebase.authListener = listener;
+    });
+    firebase.createAccount.mockResolvedValue(FIREBASE_USER);
+    firebase.signInWithPassword.mockResolvedValue(FIREBASE_USER);
+    firebase.signInWithGoogle.mockResolvedValue(FIREBASE_USER);
     firebase.signOut.mockResolvedValue(undefined);
-    firebase.deleteUser.mockResolvedValue(undefined);
-    firebase.updateProfile.mockResolvedValue(undefined);
+    firebase.deleteAccount.mockResolvedValue(undefined);
+    firebase.setDisplayName.mockResolvedValue(undefined);
     users.list.mockReturnValue(of([]));
     users.delete.mockReturnValue(of({}));
     companies.delete.mockReturnValue(of({}));
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: FirebaseService, useValue: { auth: {} } },
+        { provide: FirebaseAuthApi, useValue: firebase },
         { provide: UsersRepository, useValue: users },
         { provide: CompaniesRepository, useValue: companies },
       ],
@@ -163,14 +154,14 @@ describe('AuthService', () => {
 
       await expect(auth.register(sneakyInput)).rejects.toThrow('cannot be chosen');
 
-      expect(firebase.createUserWithEmailAndPassword).not.toHaveBeenCalled();
+      expect(firebase.createAccount).not.toHaveBeenCalled();
       expect(users.create).not.toHaveBeenCalled();
     });
 
     it('refuses a company without company details', async () => {
       await expect(auth.register({ ...companyInput(), company: undefined })).rejects.toThrow();
 
-      expect(firebase.createUserWithEmailAndPassword).not.toHaveBeenCalled();
+      expect(firebase.createAccount).not.toHaveBeenCalled();
     });
 
     it('removes the Firebase account when MockAPI fails, so the person can try again', async () => {
@@ -178,7 +169,7 @@ describe('AuthService', () => {
 
       await expect(auth.register(customerInput())).rejects.toMatchObject({ code: 'unknown' });
 
-      expect(firebase.deleteUser).toHaveBeenCalledWith(FIREBASE_USER);
+      expect(firebase.deleteAccount).toHaveBeenCalledWith(FIREBASE_USER);
     });
 
     it('removes the saved user and the Firebase account when the company cannot be saved', async () => {
@@ -188,11 +179,11 @@ describe('AuthService', () => {
       await expect(auth.register(companyInput())).rejects.toMatchObject({ code: 'network' });
 
       expect(users.delete).toHaveBeenCalledWith('user-1');
-      expect(firebase.deleteUser).toHaveBeenCalledWith(FIREBASE_USER);
+      expect(firebase.deleteAccount).toHaveBeenCalledWith(FIREBASE_USER);
     });
 
     it('says the email is already registered', async () => {
-      firebase.createUserWithEmailAndPassword.mockRejectedValue({ code: 'auth/email-already-in-use' });
+      firebase.createAccount.mockRejectedValue({ code: 'auth/email-already-in-use' });
 
       await expect(auth.register(customerInput())).rejects.toMatchObject({ code: 'email-in-use' });
 
@@ -212,7 +203,7 @@ describe('AuthService', () => {
 
     it('gives ONE generic error for a wrong password or an unknown email', async () => {
       for (const firebaseCode of ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found']) {
-        firebase.signInWithEmailAndPassword.mockRejectedValue({ code: firebaseCode });
+        firebase.signInWithPassword.mockRejectedValue({ code: firebaseCode });
         await expect(auth.login('a@b.com', 'whatever1')).rejects.toMatchObject({ code: 'wrong-credentials' });
       }
     });
@@ -235,7 +226,7 @@ describe('AuthService', () => {
     });
 
     it('reports a network problem', async () => {
-      firebase.signInWithEmailAndPassword.mockRejectedValue({ code: 'auth/network-request-failed' });
+      firebase.signInWithPassword.mockRejectedValue({ code: 'auth/network-request-failed' });
 
       const error = await auth.login('a@b.com', 'secret123').catch((caught: unknown) => caught);
 
@@ -262,7 +253,7 @@ describe('AuthService', () => {
     });
 
     it('stays quiet-friendly when the person closes the Google window', async () => {
-      firebase.signInWithPopup.mockRejectedValue({ code: 'auth/popup-closed-by-user' });
+      firebase.signInWithGoogle.mockRejectedValue({ code: 'auth/popup-closed-by-user' });
 
       await expect(auth.loginWithGoogle()).rejects.toMatchObject({ code: 'cancelled' });
     });
@@ -270,21 +261,21 @@ describe('AuthService', () => {
 
   describe('resetPassword', () => {
     it('sends the reset email', async () => {
-      firebase.sendPasswordResetEmail.mockResolvedValue(undefined);
+      firebase.sendPasswordReset.mockResolvedValue(undefined);
 
       await auth.resetPassword('lina@example.com');
 
-      expect(firebase.sendPasswordResetEmail).toHaveBeenCalledWith({}, 'lina@example.com');
+      expect(firebase.sendPasswordReset).toHaveBeenCalledWith('lina@example.com');
     });
 
     it('says nothing special for an unknown email (nobody can find out who has an account)', async () => {
-      firebase.sendPasswordResetEmail.mockRejectedValue({ code: 'auth/user-not-found' });
+      firebase.sendPasswordReset.mockRejectedValue({ code: 'auth/user-not-found' });
 
       await expect(auth.resetPassword('nobody@example.com')).resolves.toBeUndefined();
     });
 
     it('still reports a network problem', async () => {
-      firebase.sendPasswordResetEmail.mockRejectedValue({ code: 'auth/network-request-failed' });
+      firebase.sendPasswordReset.mockRejectedValue({ code: 'auth/network-request-failed' });
 
       await expect(auth.resetPassword('lina@example.com')).rejects.toMatchObject({ code: 'network' });
     });
