@@ -55,9 +55,10 @@ export const SUCCESS_PAUSE_MS = 900;
     .backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: var(--space-3); background: rgb(0 0 0 / 0.6); animation: fade-in var(--speed) var(--ease) backwards; }
     .dialog { inline-size: min(100%, 22rem); padding: var(--space-4); text-align: center; background: var(--c-surface); color: var(--c-text); border: 1px solid var(--c-border); border-radius: var(--radius); box-shadow: var(--shadow); }
     h2 { margin: 0 0 var(--space-3); font-size: 1.25rem; }
-    .frame { position: relative; inline-size: 15rem; max-inline-size: 100%; aspect-ratio: 1; margin: 0 auto var(--space-3); border-radius: 50%; overflow: hidden; background: #000; }
+    .frame { position: relative; inline-size: 15rem; max-inline-size: 100%; aspect-ratio: 1; margin: 0 auto var(--space-3); }
+    /* Only the video is round and clipped, so the result badge can sit on the edge of the circle. */
     /* Mirrored on purpose, so the picture moves like a mirror does. */
-    .video { inline-size: 100%; block-size: 100%; object-fit: cover; transform: scaleX(-1); }
+    .video { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; transform: scaleX(-1); border-radius: 50%; background: #000; }
     .ring { position: absolute; inset: 0; border: 4px solid transparent; border-top-color: var(--c-accent); border-radius: 50%; animation: spin 1.1s linear infinite; }
     .frame[data-state='success'] .ring { border-color: var(--c-success); animation: none; }
     .frame[data-state='failed'] .ring { border-color: var(--c-danger); animation: none; }
