@@ -254,7 +254,7 @@ Owns the repository (GitHub, branch protection, CODEOWNERS), the platform core (
 **Responsibilities**
 - GitHub: repo, branch protection (require PR, CODEOWNERS review AND 'branch up to date'), CODEOWNERS, PR template, releases.
 - Only person allowed to edit package.json / lockfile, and frozen files: app.routes.ts, app.config.ts, app.ts, angular.json, tsconfig*, styles, environments, scripts/, team/*.json, rules files.
-- Core data layer: MockApiRepository base, environment config, shared form validators, shared UI kit and layouts, design tokens.
+- Core data layer: MockAPI base repository and project, environment config (pastes the Firebase config that Eyad sends), shared form validators, shared UI kit and layouts, design tokens.
 - AI FOUNDATION (src/app/core/ai): AiGateway contract, providers (MockAiProvider + a real one), the AiPrompt type (each feature keeps its own prompt in its own folder), structured-output helper, image input, catalog-search tool, rate limits, aiRuns logging, shared AI result card, and the guide HOW-TO-BUILD-AN-AI-FEATURE.md. Eyad and Alaa build their AI features on top of it.
 - Rental engine (availability, overlap, cost, late fees), cart, checkout, mock payment, orders (pages 11-15, 30-35).
 - Notifications (module 28) and four AI features: Shopping Assistant (6), Rental Advisor (7), Availability Assistant (8), Dynamic Pricing Advisor (19).
@@ -266,7 +266,7 @@ Owns the repository (GitHub, branch protection, CODEOWNERS), the platform core (
 
 **Tasks of Wadea** — every task has a FULL ready prompt (what it is, minimum result, how to test, connections, what to build, finish checklist) in [docs/tasks/wadea.md](docs/tasks/wadea.md); print one with the command shown:
 - GitHub: repository, protection, CODEOWNERS — `—` — `npm run task -- github-setup`
-- Firebase (Auth + Realtime Database) + MockAPI + environments — `—` — `npm run task -- project-setup`
+- MockAPI + environments (the Firebase project is created by Eyad) — `—` — `npm run task -- project-setup`
 - AI foundation (the base every AI feature uses) — `—` — `npm run task -- ai-foundation`
 - Shared UI kit (first version built — review and extend) — `—` — `npm run task -- shared-ui-kit`
 - Page #11 Rental Details — `/rentals/details/:productId` — `npm run task -- 11`
@@ -333,13 +333,14 @@ Owns authentication end to end: Firebase Auth, session, roles, guards, the appro
 - Protecting a route or a role rule requested by another member: they send a request file, you add the guard in the shared guards and tell Wadea if app.routes.ts needs a change.
 - AI features (use AiGateway from Wadea; never call a model directly): Event Designer (1), Room Scanner (2), Budget Planner (5), Seller Assistant (9), Condition Checker (11), Package Builder (12), Schedule Generator (13), Layout Optimizer (17).
 - Each AI feature lives in src/app/features/ai/<slug>/ and only reads/writes data through repositories, with real catalog ids; keep the /ai/<slug> URLs stable (other pages link to them with <app-ai-slot>).
+- CREATES the Firebase project (console: web app, Email + Google sign-in, Realtime Database, published rules from database.rules.json), adds Wadea as Owner and sends him the config values for src/environments/environment.ts. Guide: docs/FIREBASE-SETUP.md.
 
 **Owns folders:** `src/app/features/auth`, 8 module folders
 
 **Owns pages:** #36, #37 · **modules:** #1, #2, #5, #9, #11, #12, #13, #17 · **entities:** users
 
 **Tasks of Eyad** — every task has a FULL ready prompt (what it is, minimum result, how to test, connections, what to build, finish checklist) in [docs/tasks/eyad.md](docs/tasks/eyad.md); print one with the command shown:
-- Authentication foundation (Firebase, session, guards, fingerprint / Face ID) — `—` — `npm run task -- auth-foundation`
+- Authentication foundation (Firebase project, session, guards, fingerprint / Face ID) — `—` — `npm run task -- auth-foundation`
 - Page #36 Login — `/auth/login` — `npm run task -- 36`
 - Page #37 Register — `/auth/register` — `npm run task -- 37`
 - AI feature #1 AI Event Designer — `/ai/event-designer` — `npm run task -- event-designer`

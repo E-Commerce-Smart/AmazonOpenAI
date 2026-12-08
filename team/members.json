@@ -8,7 +8,7 @@
     "responsibilities": [
       "GitHub: repo, branch protection (require PR, CODEOWNERS review AND 'branch up to date'), CODEOWNERS, PR template, releases.",
       "Only person allowed to edit package.json / lockfile, and frozen files: app.routes.ts, app.config.ts, app.ts, angular.json, tsconfig*, styles, environments, scripts/, team/*.json, rules files.",
-      "Core data layer: MockApiRepository base, environment config, shared form validators, shared UI kit and layouts, design tokens.",
+      "Core data layer: MockAPI base repository and project, environment config (pastes the Firebase config that Eyad sends), shared form validators, shared UI kit and layouts, design tokens.",
       "AI FOUNDATION (src/app/core/ai): AiGateway contract, providers (MockAiProvider + a real one), the AiPrompt type (each feature keeps its own prompt in its own folder), structured-output helper, image input, catalog-search tool, rate limits, aiRuns logging, shared AI result card, and the guide HOW-TO-BUILD-AN-AI-FEATURE.md. Eyad and Alaa build their AI features on top of it.",
       "Rental engine (availability, overlap, cost, late fees), cart, checkout, mock payment, orders (pages 11-15, 30-35).",
       "Notifications (module 28) and four AI features: Shopping Assistant (6), Rental Advisor (7), Availability Assistant (8), Dynamic Pricing Advisor (19).",
@@ -62,7 +62,8 @@
       "Keep AuthService names stable (profile(), role(), isAuthenticated(), isActive(), whenReady()); everyone reads them, nobody writes auth logic.",
       "Protecting a route or a role rule requested by another member: they send a request file, you add the guard in the shared guards and tell Wadea if app.routes.ts needs a change.",
       "AI features (use AiGateway from Wadea; never call a model directly): Event Designer (1), Room Scanner (2), Budget Planner (5), Seller Assistant (9), Condition Checker (11), Package Builder (12), Schedule Generator (13), Layout Optimizer (17).",
-      "Each AI feature lives in src/app/features/ai/<slug>/ and only reads/writes data through repositories, with real catalog ids; keep the /ai/<slug> URLs stable (other pages link to them with <app-ai-slot>)."
+      "Each AI feature lives in src/app/features/ai/<slug>/ and only reads/writes data through repositories, with real catalog ids; keep the /ai/<slug> URLs stable (other pages link to them with <app-ai-slot>).",
+      "CREATES the Firebase project (console: web app, Email + Google sign-in, Realtime Database, published rules from database.rules.json), adds Wadea as Owner and sends him the config values for src/environments/environment.ts. Guide: docs/FIREBASE-SETUP.md."
     ],
     "askAbout": [
       "login / register / logout / password reset",

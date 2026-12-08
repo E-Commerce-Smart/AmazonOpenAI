@@ -1057,16 +1057,16 @@
       ]
     },
     "project-setup": {
-      "minimum": "Firebase (Authentication + Realtime Database with published rules) and MockAPI resources are live; the config is in environment.ts; one repository call returns data in the running app.",
+      "minimum": "MockAPI resources are live and environment.ts holds the MockAPI URL and Eyad's Firebase config; one repository call returns data in the running app.",
       "test": [
         "npm start shows categories from MockAPI.",
-        "Firebase sign-in method list shows Email and Google enabled.",
-        "Realtime Database Rules playground: a signed-in user can write passkeys/<own uid>/x with the right fields, cannot write another uid, cannot read passkeyChallenges."
+        "You can open the Firebase project in the console (you are Owner).",
+        "environment.ts has projectId and databaseURL that are not REPLACE_ME."
       ],
       "connects": [
-        "Unblocks Eyad's auth-foundation (uses src/app/core/firebase) and every data page",
-        "emailApiUrl placeholder is for Alaa's smtp-email",
-        "docs/FIREBASE-SETUP.md is the step-by-step guide"
+        "Needs Eyad's Firebase config (his auth-foundation task, guide docs/FIREBASE-SETUP.md)",
+        "Unblocks every data page",
+        "emailApiUrl placeholder is for Alaa's smtp-email"
       ]
     },
     "ai-foundation": {
@@ -1095,8 +1095,9 @@
       ]
     },
     "auth-foundation": {
-      "minimum": "Register, login, logout, reset password and Google work; roles and the pending-approval block work; the fingerprint / Face ID button saves a passkey in Realtime Database and unlocks the session where supported.",
+      "minimum": "The Firebase project exists with published rules and Wadea has the config; then register, login, logout, reset password and Google work, roles and the pending-approval block work, and the fingerprint / Face ID button saves a passkey in Realtime Database and unlocks the session where supported.",
       "test": [
+        "Firebase console shows Email and Google enabled and the Realtime Database rules published; the Rules playground blocks another uid and passkeyChallenges.",
         "Create a company account: it is pending and /seller is blocked.",
         "Change its status to active in MockAPI: /seller opens.",
         "Open /admin as a customer: redirected.",
@@ -1108,7 +1109,8 @@
         "Firebase Realtime Database `passkeys/<uid>` (through Wadea's @core/firebase) — only passkeys, nothing else",
         "AuthService is read by every page",
         "Guards are used in the frozen app.routes.ts (Wadea)",
-        "Alaa's admin approval pages change `status`; Alaa's EmailService sends 'welcome'"
+        "Alaa's admin approval pages change `status`; Alaa's EmailService sends 'welcome'",
+        "Wadea pastes your Firebase config into environment.ts (frozen file) and must be Owner of the project"
       ]
     },
     "security-review": {
