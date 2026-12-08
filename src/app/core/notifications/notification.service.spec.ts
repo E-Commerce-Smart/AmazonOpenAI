@@ -1,0 +1,98 @@
+// OWNER: Wadea (wadea) — tests of the notification service (notify, unread, mark read, polling).
+import { TestBed } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
+import { AuthService } from '@core/auth/auth.service';
+import type { AppNotification } from '@data/models/app-notification.model';
+import { NotificationsRepository } from '@data/repositories/notifications.repository';
+import { NotificationService } from './notification.service';
+import { POLL_INTERVAL_MS } from './notifications.logic';
+
+function row(id: string, createdAt: string, read = false): AppNotification {
+  return { id, createdAt, updatedAt: createdAt, userId: 'u1', type: 'order', title: id, body: '', read };
+}
+
+function setup(rows: AppNotification[] = [row('a', '2026-12-01T00:00:00Z'), row('b', '2026-12-02T00:00:00Z')], userId: string | null = 'u1') {
+  const repository = {
+    list: vi.fn().mockImplementation(() => of(rows)),
+    create: vi.fn().mockImplementation((data: object) => of({ id: 'new', ...data })),
+    update: vi.fn().mockImplementation(() => of({})),
+    delete: vi.fn().mockImplementation(() => of(undefined)),
+  };
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: NotificationsRepository, useValue: repository },
+      { provide: AuthService, useValue: { profile: () => (userId ? { id: userId } : null) } },
+    ],
+  });
+  return { service: TestBed.inject(NotificationService), repository };
+}
+
+describe('NotificationService', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('loads the notifications of the user, newest first, and counts the unread ones', async () => {
+    const { service, repository } = setup();
+    await service.refresh();
+    expect(repository.list).toHaveBeenCalledWith({ userId: 'u1' });
+    expect(service.items().map((item) => item.id)).toEqual(['b', 'a']);
+    expect(service.unread()).toBe(2);
+  });
+
+  it('shows nothing when nobody is signed in', async () => {
+    const { service, repository } = setup([], null);
+    await service.refresh();
+    expect(repository.list).not.toHaveBeenCalled();
+    expect(service.items()).toEqual([]);
+  });
+
+  it('notify() creates an unread record', async () => {
+    const { service, repository } = setup();
+    const isSaved = await service.notify('u2', 'quote', 'New quote', 'You got a quote.', '/rfq/1');
+    expect(isSaved).toBe(true);
+    expect(repository.create).toHaveBeenCalledWith({ userId: 'u2', type: 'quote', title: 'New quote', body: 'You got a quote.', link: '/rfq/1', read: false });
+  });
+
+  it('notify() does not throw when saving fails', async () => {
+    const { service, repository } = setup();
+    repository.create.mockReturnValue(throwError(() => new Error('offline')));
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    expect(await service.notify('u2', 'system', 'Hi', 'Hello')).toBe(false);
+  });
+
+  it('marks one notification as read', async () => {
+    const { service, repository } = setup();
+    await service.refresh();
+    await service.markRead('a');
+    expect(repository.update).toHaveBeenCalledTimes(1);
+    expect(service.unread()).toBe(1);
+  });
+
+  it('marks all notifications as read, and skips the ones already read', async () => {
+    const { service, repository } = setup([row('a', '2026-12-01T00:00:00Z', true), row('b', '2026-12-02T00:00:00Z'), row('c', '2026-12-03T00:00:00Z')]);
+    await service.refresh();
+    await service.markAllRead();
+    expect(repository.update).toHaveBeenCalledTimes(2);
+    expect(service.unread()).toBe(0);
+  });
+
+  it('deletes a notification', async () => {
+    const { service, repository } = setup();
+    await service.refresh();
+    await service.remove('a');
+    expect(repository.delete).toHaveBeenCalledWith('a');
+    expect(service.items().map((item) => item.id)).toEqual(['b']);
+  });
+
+  it('checks again every 30 seconds and stops when told to', async () => {
+    vi.useFakeTimers();
+    const { service, repository } = setup();
+    service.startPolling();
+    service.startPolling(); // a second start must not add a second timer
+    await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS * 2);
+    expect(repository.list).toHaveBeenCalledTimes(3);
+    service.stopPolling();
+    await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS * 2);
+    expect(repository.list).toHaveBeenCalledTimes(3);
+    expect(service.items()).toEqual([]);
+  });
+});

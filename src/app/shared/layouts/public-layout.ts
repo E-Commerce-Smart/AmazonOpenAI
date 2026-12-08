@@ -2,11 +2,12 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
+import { NotificationBellComponent } from '@core/notifications';
 import { PUBLIC_NAV } from './nav.generated';
 
 @Component({
   selector: 'app-public-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NotificationBellComponent],
   template: `
     <header class="top">
       <a class="brand" routerLink="/">Smart Event Platform</a>
@@ -15,6 +16,7 @@ import { PUBLIC_NAV } from './nav.generated';
       </nav>
       <div class="actions">
         @if (auth.isAuthenticated()) {
+          <app-notification-bell />
           <a routerLink="/account/profile">{{ auth.profile()?.displayName ?? 'Account' }}</a>
           <button type="button" (click)="auth.logout()">Log out</button>
         } @else {

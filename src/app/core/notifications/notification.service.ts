@@ -1,0 +1,85 @@
+// OWNER: Wadea (wadea) — the notification centre of one user: notify(), unread count, 30-second polling.
+// Other features call notify(); they never write the `notifications` collection by hand (see README.md).
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { AuthService } from '@core/auth/auth.service';
+import type { AppNotification } from '@data/models/app-notification.model';
+import { NotificationsRepository } from '@data/repositories/notifications.repository';
+import { POLL_INTERVAL_MS, buildNotification, newestFirst, unreadCount, type NotificationType } from './notifications.logic';
+
+@Injectable({ providedIn: 'root' })
+export class NotificationService {
+  private readonly repository = inject(NotificationsRepository);
+  private readonly auth = inject(AuthService);
+  private timerId: ReturnType<typeof setInterval> | null = null;
+
+  /** The notifications of the signed-in user, newest first. */
+  readonly items = signal<AppNotification[]>([]);
+  readonly unread = computed(() => unreadCount(this.items()));
+
+  /**
+   * Creates a notification for a user. It never throws: a missing notification must not break the
+   * order, payment or booking that called it. Returns false when it could not be saved.
+   */
+  async notify(userId: string, type: NotificationType, title: string, body: string, link?: string): Promise<boolean> {
+    try {
+      await firstValueFrom(this.repository.create(buildNotification(userId, type, title, body, link)));
+      if (userId === this.auth.profile()?.id) await this.refresh();
+      return true;
+    } catch {
+      console.warn('Notification could not be saved.');
+      return false;
+    }
+  }
+
+  /** Loads the notifications of the signed-in user. Throws when the database cannot be read. */
+  async refresh(): Promise<void> {
+    const userId = this.auth.profile()?.id;
+    if (!userId) {
+      this.items.set([]);
+      return;
+    }
+    const rows = (await firstValueFrom(this.repository.list({ userId }))) ?? [];
+    this.items.set(newestFirst(rows));
+  }
+
+  /** The bell calls this when it appears. A failed check is ignored: the next check tries again. */
+  startPolling(): void {
+    if (this.timerId !== null) return;
+    void this.refreshQuietly();
+    this.timerId = setInterval(() => void this.refreshQuietly(), POLL_INTERVAL_MS);
+  }
+
+  stopPolling(): void {
+    if (this.timerId === null) return;
+    clearInterval(this.timerId);
+    this.timerId = null;
+    this.items.set([]);
+  }
+
+  async markRead(id: string): Promise<void> {
+    const item = this.items().find((notification) => notification.id === id);
+    if (!item || item.read) return;
+    const changes = { read: true, readAt: new Date().toISOString() };
+    await firstValueFrom(this.repository.update(id, changes));
+    this.items.update((all) => all.map((notification) => (notification.id === id ? { ...notification, ...changes } : notification)));
+  }
+
+  async markAllRead(): Promise<void> {
+    const unreadItems = this.items().filter((notification) => !notification.read);
+    await Promise.all(unreadItems.map((notification) => this.markRead(notification.id)));
+  }
+
+  async remove(id: string): Promise<void> {
+    await firstValueFrom(this.repository.delete(id));
+    this.items.update((all) => all.filter((notification) => notification.id !== id));
+  }
+
+  private async refreshQuietly(): Promise<void> {
+    try {
+      await this.refresh();
+    } catch {
+      console.warn('Could not check for new notifications.');
+    }
+  }
+}
