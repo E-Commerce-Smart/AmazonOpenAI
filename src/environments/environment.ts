@@ -3,10 +3,10 @@
 export const environment = {
   // Firebase project settings (Firebase console -> Project settings -> Your apps -> Web app)
   firebase: {
-    apiKey: 'REPLACE_ME',
+    apiKey: 'AIzaSyDJZEW2kRWhr3odyvDO2ECVrcinI9-TXmo',
     authDomain: 'openai-68166.firebaseapp.com',
     projectId: 'openai-68166',
-    appId: 'REPLACE_ME',
+    appId: '1:580013646401:web:74d0bc040ad50912ca9cc0',
     // Realtime Database address (Firebase console -> Build -> Realtime Database).
     // It stores ALL our data (data/<collection>/<id>) and the fingerprint / Face ID passkeys.
     databaseURL: 'https://openai-68166-default-rtdb.europe-west1.firebasedatabase.app',
