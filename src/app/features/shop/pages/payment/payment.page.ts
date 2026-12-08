@@ -1,19 +1,166 @@
-// Page #32   |   Owner: Wadea   |   URL: /shop/payment
-// Choose method, run MOCK payment (no real gateway).
-// Data used: payments, orders, rentals
-// YOUR PROMPT: run  npm run task -- 32  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
-// TODO: replace the placeholder below with the real page.
-import { Component } from '@angular/core';
+// Page #32   |   Owner: Wadea   |   URL: /shop/payment?order=<id>[,<id>]
+// MOCK payment: choose a method and pay. There is no real gateway and no card number field anywhere.
+import { DecimalPipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AuthService } from '@core/auth/auth.service';
+import { EmailService } from '@core/email/email.service';
+import type { Order } from '@data/models/order.model';
+import { DataStateComponent, PageHeaderComponent } from '@shared/ui';
+import { PaymentFailedError } from '../../services/mock-payment-gateway';
+import {
+  PAYMENT_METHODS,
+  currencyOf,
+  parseOrderIds,
+  paymentProblem,
+  totalToPay,
+  type PaymentMethod,
+} from '../../services/payment.logic';
+import { ShopPaymentService } from '../../services/shop-payment.service';
+
+const LOAD_ERROR = 'We could not load your order. Please try again.';
+const PAY_ERROR = 'We could not complete the payment. Please try again.';
 
 @Component({
   selector: 'app-payment-page',
+  imports: [DecimalPipe, RouterLink, DataStateComponent, PageHeaderComponent],
   template: `
-    <section style="max-width: 50rem; margin: 2rem auto">
-      <h1>Payment</h1>
-      <p>Choose method, run MOCK payment (no real gateway).</p>
-      <p><i>Placeholder page — owner: Wadea.</i></p>
+    <section class="page">
+      <app-page-header title="Payment" subtitle="Choose how you want to pay." />
 
+      <app-data-state
+        [loading]="isLoading()"
+        [error]="loadError()"
+        [empty]="orders().length === 0"
+        emptyTitle="No order to pay"
+        emptyMessage="Start from your cart to create an order."
+        (retry)="load()"
+      >
+        @if (problem()) {
+          <p class="problem" role="alert">{{ problem() }}</p>
+          <a routerLink="/shop/orders">Go to My orders</a>
+        } @else {
+          <h2>Your order</h2>
+          @for (order of orders(); track order.id) {
+            <p class="order">
+              <span>{{ order.orderNo }} · {{ order.items.length }} item(s)</span>
+              <strong>{{ order.totals.total | number: '1.2-3' }} {{ currency() }}</strong>
+            </p>
+          }
+          <p class="total">Total to pay: <strong>{{ total() | number: '1.2-3' }} {{ currency() }}</strong></p>
+
+          <fieldset [disabled]="isPaying()">
+            <legend>Payment method</legend>
+            @for (option of methods; track option.value) {
+              <label class="method">
+                <input type="radio" name="method" [value]="option.value" [checked]="method() === option.value" (change)="method.set(option.value)" />
+                <span><strong>{{ option.label }}</strong><br /><span class="small">{{ option.hint }}</span></span>
+              </label>
+            }
+          </fieldset>
+          <p class="small">This is a demo shop. No real money moves and no card number is ever asked for or saved.</p>
+
+          @if (payError()) {
+            <p class="problem" role="alert">{{ payError() }}</p>
+          }
+          @if (isPaying()) {
+            <p role="status">Processing your payment…</p>
+          }
+          <button type="button" (click)="pay()" [disabled]="isPaying()">{{ buttonLabel() }}</button>
+          <a routerLink="/shop/cart">Back to cart</a>
+        }
+      </app-data-state>
     </section>
   `,
+  styles: `
+    .page { max-width: 40rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    h2 { margin-block: var(--space-4) var(--space-2); }
+    .order { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-1); }
+    .total { font-size: 1.15rem; }
+    fieldset { border: 1px solid var(--c-border); border-radius: var(--radius); margin-block: var(--space-3); padding: var(--space-2) var(--space-3); display: grid; gap: var(--space-2); }
+    .method { display: flex; gap: var(--space-2); align-items: flex-start; }
+    .small { color: var(--c-muted); font-size: 0.9rem; }
+    .problem { color: var(--c-danger); }
+  `,
 })
-export class PaymentPage {}
+export class PaymentPage {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  private readonly email = inject(EmailService);
+  private readonly paymentService = inject(ShopPaymentService);
+
+  readonly methods = PAYMENT_METHODS;
+
+  readonly orders = signal<Order[]>([]);
+  readonly method = signal<PaymentMethod>('card');
+  readonly isLoading = signal(true);
+  readonly isPaying = signal(false);
+  readonly loadError = signal<string | null>(null);
+  readonly payError = signal<string | null>(null);
+  readonly problem = signal<string | null>(null);
+
+  readonly total = computed(() => totalToPay(this.orders()));
+  readonly currency = computed(() => currencyOf(this.orders()));
+  readonly buttonLabel = computed(() => {
+    if (this.isPaying()) return 'Paying…';
+    const prefix = this.payError() ? 'Try again: ' : '';
+    return this.method() === 'cash-on-delivery' ? `${prefix}Place order` : `${prefix}Pay ${this.total().toFixed(3)} ${this.currency()}`;
+  });
+
+  // Demo switch: opening the page with `?fail=1` makes the FIRST payment fail, to see the "try again" path.
+  private forceNextFailure = this.route.snapshot.queryParamMap.get('fail') === '1';
+
+  constructor() {
+    void this.load();
+  }
+
+  async load(): Promise<void> {
+    this.isLoading.set(true);
+    this.loadError.set(null);
+    this.problem.set(null);
+    try {
+      await this.auth.whenReady();
+      const userId = this.auth.profile()?.id ?? '';
+      const orderIds = parseOrderIds(this.route.snapshot.queryParamMap.get('order'));
+      const orders = orderIds.length === 0 ? [] : await this.paymentService.loadOrders(orderIds);
+      this.orders.set(orders);
+      this.problem.set(orders.length === 0 ? null : paymentProblem(orders, userId));
+    } catch {
+      this.loadError.set(LOAD_ERROR);
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  async pay(): Promise<void> {
+    const userId = this.auth.profile()?.id;
+    if (!userId || this.isPaying() || this.problem() || this.orders().length === 0) return;
+
+    this.isPaying.set(true);
+    this.payError.set(null);
+    const forceFail = this.forceNextFailure;
+    this.forceNextFailure = false; // a retry can succeed
+    try {
+      const result = await this.paymentService.pay({ orders: this.orders(), userId, method: this.method(), forceFail });
+      this.sendEmails(result.orders);
+      const orderIds = result.orders.map((order) => order.id).join(',');
+      await this.router.navigate(['/shop/confirmation', result.orders[0].id], { queryParams: { order: orderIds } });
+    } catch (error) {
+      this.payError.set(error instanceof PaymentFailedError ? error.message : PAY_ERROR);
+    } finally {
+      this.isPaying.set(false);
+    }
+  }
+
+  /** The emails never block the page: if one fails we only log it. */
+  private sendEmails(paidOrders: Order[]): void {
+    for (const order of paidOrders) {
+      const to = order.contactEmail ?? this.auth.profile()?.email;
+      if (!to) continue;
+      this.email
+        .send({ to, template: 'order-confirmation', data: { orderNo: order.orderNo, total: order.totals.total } })
+        .catch(() => console.warn('The order email could not be sent.'));
+    }
+  }
+}
