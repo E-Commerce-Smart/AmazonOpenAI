@@ -126,12 +126,12 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 
 > Owner: **Wadea**. Read RULES.md first.
 
-**Why:** You build this FIRST so that Alaa, Eyad and you can build AI features without waiting and without conflicts.
+**Why:** You build this FIRST so that Alaa, Eyad and you can build AI features without waiting and without conflicts. STATUS: the mock-first foundation is built (gateway pipeline, runJson, catalog search, image helper, rate limit, logging, UI widgets, how-to guide). What is left: connect ONE real provider and verify it.
 
 Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 #### What this task is
-You build this FIRST so that Alaa, Eyad and you can build AI features without waiting and without conflicts.
+You build this FIRST so that Alaa, Eyad and you can build AI features without waiting and without conflicts. STATUS: the mock-first foundation is built (gateway pipeline, runJson, catalog search, image helper, rate limit, logging, UI widgets, how-to guide). What is left: connect ONE real provider and verify it.
 
 #### Minimum result (what counts as "done enough")
 An example AI page works end to end with MockAiProvider and the how-to guide exists.
@@ -146,9 +146,9 @@ An example AI page works end to end with MockAiProvider and the how-to guide exi
 - aiRuns written only by the gateway
 
 #### Steps
-1. Keep the contract in src/app/core/ai/ai.contract.ts stable: AiRequest { feature, prompt, context, images? } and AiResponse { text, data?, items[] (real catalog ids), usage }. Additive changes only.
+1. Keep the contract in src/app/core/ai/ai.contract.ts stable: AiRequest { feature, system?, prompt?, images?, params?, history?, mockData? } and AiResponse { text?, data, suggestedItems[] (real catalog ids), model, usage? }. Additive changes only. (Already done.)
 2. MockAiProvider (exists): make it return believable fixed answers per `feature` so every AI page can be built and demoed with no key.
-3. Real provider: pick one (recommended: Gemini through Firebase AI Logic, so the key is not in the browser) and implement `AiProvider` in core/ai/providers/. Switch with one line in AI_PROVIDER. AI keys must NEVER be in client code.
+3. Real provider (the ONE open step): recommended = Gemini (a current Flash model) through Firebase AI Logic with the Gemini Developer API, so no key is in the browser and the Firebase Spark plan is enough (needs the Firebase project from Eyad; check the Firebase AI Logic models page for the current model names and that billing is not required). Implement `AiProvider` in core/ai/providers/, parse the JSON into `data` with extractJson, fill `usage`, and switch it with the one factory line of AI_PROVIDER. Alternative later: Claude through a Cloud Function (Blaze plan, Alaa's functions/). AI keys must NEVER be in client code.
 4. Prompts live with their feature: every AI feature keeps its own prompt + JSON shape in its own folder (`<slug>.prompt.ts`) and passes it to the gateway. You provide the `AiPrompt<TInput, TOutput>` type and an example in the guide. This is what keeps AI work conflict-free: nobody edits a shared prompt file.
 5. Structured output helper: `gateway.runJson<T>(feature, input, schema)` that validates the model's JSON and retries once.
 6. Image input helper: accepts File/Blob -> resized base64 (max 1024 px) so features just pass images.

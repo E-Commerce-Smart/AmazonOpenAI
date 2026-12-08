@@ -161,7 +161,7 @@ const NOTICE_DIRS = [];
 for (const f of features) NOTICE_DIRS.push([featureDir(f), f.owner, `${f.title} (feature)`]);
 for (const x of modules) NOTICE_DIRS.push([moduleDir(x), x.owner, `Module #${x.no} ${x.name}`]);
 NOTICE_DIRS.push(
-  ['src/app/core/ai', 'wadea', 'AI Service (foundation)', 'Built by Wadea. Alaa and Eyad build AI features ON TOP of it; they never edit it — they send Wadea a request file.'],
+  ['src/app/core/ai', 'wadea', 'AI Service (foundation)', 'Built by Wadea. Alaa, Eyad and Taimaa build AI features ON TOP of it; they never edit it — they send Wadea a request file.'],
   ['src/app/core/auth', 'eyad', 'Authentication (Firebase, passkeys, guards)'],
   ['src/app/core/firebase', 'wadea', 'Firebase foundation (app, auth, Realtime Database)', 'Built by Wadea. Eyad builds login and passkeys ON TOP of it; he never edits it — he sends Wadea a request file.'],
   ['src/app/core/email', 'alaa', 'Email service (client side)', 'The SMTP password never lives here: it stays in the server function in `functions/`.'],

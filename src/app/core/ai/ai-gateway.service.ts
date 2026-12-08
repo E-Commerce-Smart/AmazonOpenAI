@@ -1,44 +1,142 @@
-// OWNER: Wadea (wadea) — the ONLY entry point features use for AI:
-//   private ai = inject(AiGateway);
-//   const answer = await this.ai.run({ feature: 'event-designer', prompt: '...' });
-// STARTING POINT: Wadea adds the real provider (e.g. Gemini), prompts, rate limits and the catalog search.
+// OWNER: Wadea (wadea) — the ONLY entry point features use for AI. Read HOW-TO-BUILD-AN-AI-FEATURE.md first.
+//
+//   private readonly ai = inject(AiGateway);
+//   const result = await this.ai.runJson(myPrompt, formValues);   // validated JSON, real catalog ids only
+//
+// Every call goes through the same steps: size check → rate limit → provider (with timeout) → drop unknown
+// catalog ids → log in `aiRuns`. A page only has to show error.message when something fails.
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { AuthService } from '@core/auth/auth.service';
 import { AiRunsRepository } from '@data/repositories/ai-runs.repository';
-import type { AiProvider, AiRequest, AiResponse } from './ai.contract';
+import { AI_LIMITS, AiError } from './ai-errors';
+import { extractJson } from './ai-json';
+import type { AiPrompt, AiProvider, AiRequest, AiResponse, AiSuggestedItem } from './ai.contract';
+import { CatalogSearch } from './catalog-search.service';
 import { MockAiProvider } from './mock-ai.provider';
+import { RateLimiter } from './rate-limiter';
 
-/** Which provider is used. Wadea swaps MockAiProvider for the real one (see app.config.ts). */
+/** Which provider is used. To switch to a real model, change this ONE line (the factory). */
 export const AI_PROVIDER = new InjectionToken<AiProvider>('AI_PROVIDER', {
   providedIn: 'root',
-  factory: () => new MockAiProvider(),
+  factory: () => inject(MockAiProvider),
 });
+
+export interface AiJsonResult<TOutput> {
+  data: TOutput;
+  suggestedItems: AiSuggestedItem[];
+  text?: string;
+}
+
+/** Rejects with a timeout error when the promise takes longer than the given time. */
+function withTimeout<T>(promise: Promise<T>, milliseconds: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new AiError('timeout')), milliseconds);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
 
 @Injectable({ providedIn: 'root' })
 export class AiGateway {
   private readonly provider = inject(AI_PROVIDER);
   private readonly runs = inject(AiRunsRepository);
+  private readonly catalog = inject(CatalogSearch);
+  private readonly auth = inject(AuthService);
+  private readonly rateLimiter = new RateLimiter(AI_LIMITS.callsPerMinute, 60_000);
 
+  /** One AI call. Throws an AiError with a friendly message (error.message) when something goes wrong. */
   async run<TData = Record<string, unknown>>(request: AiRequest): Promise<AiResponse<TData>> {
-    const response = await this.provider.run<TData>(request);
-    this.saveLog(request, response as AiResponse);
-    return response;
+    const userId = this.auth.profile()?.id;
+    const startedAt = Date.now();
+    try {
+      this.checkRequest(request, userId ?? 'anonymous');
+      const answer = await withTimeout(this.provider.run<TData>(request), AI_LIMITS.timeoutMs);
+      const suggestedItems = await this.catalog.keepRealItems(answer.suggestedItems ?? []);
+      const response: AiResponse<TData> = { ...answer, suggestedItems };
+      void this.saveLog(request, userId, startedAt, 'success', response as AiResponse);
+      return response;
+    } catch (error) {
+      const aiError = error instanceof AiError ? error : new AiError('failed');
+      const blocked = aiError.code === 'rate-limited' || aiError.code === 'too-long';
+      void this.saveLog(request, userId, startedAt, blocked ? 'blocked' : 'error', undefined, aiError.code);
+      throw aiError;
+    }
   }
 
-  /** Keep a history of every AI call. A logging problem must never break a feature. */
-  private async saveLog(request: AiRequest, response: AiResponse) {
+  /**
+   * One AI call that must answer with JSON in the shape of the feature's prompt.
+   * If the answer cannot be read it asks once more, then fails with the friendly 'bad-answer' error.
+   */
+  async runJson<TInput, TOutput>(
+    prompt: AiPrompt<TInput, TOutput>,
+    input: TInput,
+    images?: Array<File | string>,
+  ): Promise<AiJsonResult<TOutput>> {
+    const request: AiRequest = {
+      feature: prompt.feature,
+      system: prompt.system,
+      prompt: prompt.buildPrompt(input),
+      images,
+      params: input as Record<string, unknown>,
+      mockData: prompt.mockAnswer?.(input),
+    };
+
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const response = await this.run(request);
+      try {
+        const raw = Object.keys(response.data ?? {}).length > 0 ? response.data : extractJson(response.text);
+        return { data: prompt.parse(raw), suggestedItems: response.suggestedItems, text: response.text };
+      } catch {
+        request.prompt = `${request.prompt}\n\nYour last answer could not be read. Answer again with ONLY the JSON object.`;
+      }
+    }
+    throw new AiError('bad-answer');
+  }
+
+  private checkRequest(request: AiRequest, userKey: string): void {
+    const promptSize = (request.prompt?.length ?? 0) + (request.system?.length ?? 0);
+    if (promptSize > AI_LIMITS.maxPromptCharacters) throw new AiError('too-long');
+    if (!this.rateLimiter.tryTake(userKey)) throw new AiError('rate-limited');
+  }
+
+  /** Keeps a history of every AI call. A logging problem must never break a feature. */
+  private async saveLog(
+    request: AiRequest,
+    userId: string | undefined,
+    startedAt: number,
+    status: 'success' | 'error' | 'blocked',
+    response?: AiResponse,
+    errorCode?: string,
+  ): Promise<void> {
     try {
-      await firstValueFrom(this.runs.create({
-        feature: request.feature,
-        model: response.model,
-        input: { prompt: request.prompt, params: request.params ?? {} },
-        output: { text: response.text, data: response.data, suggestedItems: response.suggestedItems },
-        tokens: { input: 0, output: 0 },
-        latencyMs: 0,
-        status: 'success',
-      }));
+      await firstValueFrom(
+        this.runs.create({
+          userId,
+          feature: request.feature,
+          model: response?.model ?? this.provider.name,
+          input: { prompt: request.prompt, params: request.params ?? {} },
+          output: {
+            text: response?.text,
+            data: (response?.data ?? {}) as Record<string, unknown>,
+            suggestedItems: (response?.suggestedItems ?? []).map(({ type, id, reason }) => ({ type, id, reason })),
+          },
+          tokens: { input: response?.usage?.inputTokens ?? 0, output: response?.usage?.outputTokens ?? 0 },
+          latencyMs: Date.now() - startedAt,
+          status,
+          error: errorCode,
+        }),
+      );
     } catch {
-      // ignore
+      // ignore: the log is only for history
     }
   }
 }
