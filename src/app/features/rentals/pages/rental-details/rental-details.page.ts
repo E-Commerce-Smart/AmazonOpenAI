@@ -15,6 +15,7 @@ import { AiSlot } from '@shared/ai-slot/ai-slot';
 import { DataStateComponent, FormFieldComponent, PageHeaderComponent } from '@shared/ui';
 import { RentalCostBoxComponent } from '../../components/rental-cost-box.component';
 import { buildRentalLine, RentalCartService } from '../../services/rental-cart.service';
+import { choiceFromQuery } from '../../services/rental-query';
 
 const LOAD_ERROR = 'We could not load this product. Please try again.';
 const CART_ERROR = 'We could not add the rental to your cart. Please try again.';
@@ -161,6 +162,8 @@ export class RentalDetailsPage {
 
   constructor() {
     this.form.valueChanges.subscribe(() => this.formValue.set(this.form.getRawValue()));
+    // A link may bring the dates and the quantity (for example from the AI Availability Assistant).
+    this.form.patchValue(choiceFromQuery(this.route.snapshot.queryParamMap));
     void this.load();
   }
 

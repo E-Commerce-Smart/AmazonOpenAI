@@ -28,12 +28,13 @@ const product = {
   availability: { from: today, to: addDays(today, 200), blockedDates: [] },
 };
 
-async function createPage(options: { productResult?: unknown; rentals?: unknown[] } = {}) {
+async function createPage(options: { productResult?: unknown; rentals?: unknown[]; query?: Record<string, string> } = {}) {
+  const query = options.query ?? {};
   const addToCart = vi.fn().mockResolvedValue({});
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
-      { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'p1' } } } },
+      { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'p1' }, queryParamMap: { get: (name: string) => query[name] ?? null } } } },
       { provide: AuthService, useValue: { profile: () => ({ id: 'u1' }) } },
       { provide: ProductsRepository, useValue: { get: () => options.productResult ?? of(product) } },
       { provide: RentalsRepository, useValue: { list: () => of(options.rentals ?? []) } },
@@ -53,6 +54,18 @@ async function createPage(options: { productResult?: unknown; rentals?: unknown[
 }
 
 describe('RentalDetailsPage', () => {
+  it('starts with the dates and quantity of the link (AI Availability Assistant)', async () => {
+    const { page, text } = await createPage({ query: { start, end, quantity: '3' } });
+    expect(page.form.getRawValue()).toEqual({ startDate: start, endDate: end, quantity: 3 });
+    expect(page.check().canRent).toBe(true);
+    expect(text()).toContain('Total');
+  });
+
+  it('ignores wrong values in the link', async () => {
+    const { page } = await createPage({ query: { start: 'soon', quantity: '-1' } });
+    expect(page.form.getRawValue()).toEqual({ startDate: '', endDate: '', quantity: 1 });
+  });
+
   it('shows the product, the terms and asks for dates before showing a price', async () => {
     const { text, page } = await createPage();
     expect(text()).toContain('Gold chair');
