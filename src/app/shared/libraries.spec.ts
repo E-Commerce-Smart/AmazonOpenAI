@@ -13,6 +13,12 @@ describe('installed libraries', () => {
     expect(typeof webauthn.startAuthentication).toBe('function');
   });
 
+  it('@vladmandic/human (camera face unlock) loads', async () => {
+    // The browser build is loaded on purpose: the default (node) build needs a native TensorFlow package.
+    const humanLibrary = await import('../../../node_modules/@vladmandic/human/dist/human.esm.js');
+    expect(typeof humanLibrary.Human).toBe('function');
+  });
+
   it('qrcode (QR codes for inventory) makes a QR image', async () => {
     const qr = await import('qrcode');
     const dataUrl = await qr.toDataURL('ITEM-001');
