@@ -3,7 +3,7 @@
 **Owner: Wadea** (`wadea`) — Tech Lead — GitHub, Platform Core, AI Foundation, Rentals & Checkout
 **Zone:** `src/app/core/ai/**`
 
-Built by Wadea. Alaa and Eyad build AI features ON TOP of it; they never edit it — they send Wadea a request file.
+Built by Wadea. Alaa, Eyad and Taimaa build AI features ON TOP of it; they never edit it — they send Wadea a request file.
 
 ## STOP — read before touching anything in this folder
 

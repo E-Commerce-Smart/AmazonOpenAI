@@ -37,11 +37,11 @@
     {
       "id": "ai-foundation",
       "title": "AI foundation (the base every AI feature uses)",
-      "summary": "You build this FIRST so that Alaa, Eyad and you can build AI features without waiting and without conflicts.",
+      "summary": "You build this FIRST so that Alaa, Eyad and you can build AI features without waiting and without conflicts. STATUS: the mock-first foundation is built (gateway pipeline, runJson, catalog search, image helper, rate limit, logging, UI widgets, how-to guide). What is left: connect ONE real provider and verify it.",
       "steps": [
-        "Keep the contract in src/app/core/ai/ai.contract.ts stable: AiRequest { feature, prompt, context, images? } and AiResponse { text, data?, items[] (real catalog ids), usage }. Additive changes only.",
+        "Keep the contract in src/app/core/ai/ai.contract.ts stable: AiRequest { feature, system?, prompt?, images?, params?, history?, mockData? } and AiResponse { text?, data, suggestedItems[] (real catalog ids), model, usage? }. Additive changes only. (Already done.)",
         "MockAiProvider (exists): make it return believable fixed answers per `feature` so every AI page can be built and demoed with no key.",
-        "Real provider: pick one (recommended: Gemini through Firebase AI Logic, so the key is not in the browser) and implement `AiProvider` in core/ai/providers/. Switch with one line in AI_PROVIDER. AI keys must NEVER be in client code.",
+        "Real provider (the ONE open step): recommended = Gemini (a current Flash model) through Firebase AI Logic with the Gemini Developer API, so no key is in the browser and the Firebase Spark plan is enough (needs the Firebase project from Eyad; check the Firebase AI Logic models page for the current model names and that billing is not required). Implement `AiProvider` in core/ai/providers/, parse the JSON into `data` with extractJson, fill `usage`, and switch it with the one factory line of AI_PROVIDER. Alternative later: Claude through a Cloud Function (Blaze plan, Alaa's functions/). AI keys must NEVER be in client code.",
         "Prompts live with their feature: every AI feature keeps its own prompt + JSON shape in its own folder (`<slug>.prompt.ts`) and passes it to the gateway. You provide the `AiPrompt<TInput, TOutput>` type and an example in the guide. This is what keeps AI work conflict-free: nobody edits a shared prompt file.",
         "Structured output helper: `gateway.runJson<T>(feature, input, schema)` that validates the model's JSON and retries once.",
         "Image input helper: accepts File/Blob -> resized base64 (max 1024 px) so features just pass images.",

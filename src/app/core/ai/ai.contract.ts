@@ -16,6 +16,8 @@ export interface AiSuggestedItem {
 export interface AiRequest {
   /** module slug, e.g. 'event-designer' — used for prompt lookup, logging and rate limiting */
   feature: string;
+  /** the instructions for the model (who it is, what to answer, the JSON shape). Set by runJson from AiPrompt.system. */
+  system?: string;
   prompt?: string;
   /** images/video frames the user uploaded (object URLs, data URLs or File objects) */
   images?: Array<File | string>;
@@ -23,6 +25,8 @@ export interface AiRequest {
   params?: Record<string, unknown>;
   /** conversation so far, for chat-like features */
   history?: Array<{ role: 'user' | 'assistant'; text: string }>;
+  /** ONLY the mock provider reads this: the demo answer the feature wants to show. Real providers ignore it. */
+  mockData?: unknown;
 }
 
 export interface AiResponse<TData = Record<string, unknown>> {
@@ -31,6 +35,8 @@ export interface AiResponse<TData = Record<string, unknown>> {
   data: TData;
   suggestedItems: AiSuggestedItem[];
   model: string;
+  /** how many tokens the call used (for the aiRuns log), if the provider knows it */
+  usage?: { inputTokens: number; outputTokens: number };
   /** id of the logged `aiRuns` row */
   runId?: string;
 }
@@ -39,4 +45,21 @@ export interface AiResponse<TData = Record<string, unknown>> {
 export interface AiProvider {
   readonly name: string;
   run<TData = Record<string, unknown>>(req: AiRequest): Promise<AiResponse<TData>>;
+}
+
+/**
+ * A prompt that belongs to ONE feature and lives in that feature's own folder (<slug>.prompt.ts).
+ * Nobody edits a shared prompt file, so AI work never conflicts.
+ */
+export interface AiPrompt<TInput, TOutput> {
+  /** the module slug, e.g. 'event-designer' */
+  feature: string;
+  /** instructions for the model: who it is, what to answer, and the exact JSON shape to return */
+  system: string;
+  /** turns the form values into the text sent to the model */
+  buildPrompt(input: TInput): string;
+  /** checks the model's JSON: return the clean data, or throw an Error if it does not have the right shape */
+  parse(raw: unknown): TOutput;
+  /** the demo answer shown while the mock provider is used (so the page works before a real model is connected) */
+  mockAnswer?(input: TInput): TOutput;
 }
