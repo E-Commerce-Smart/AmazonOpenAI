@@ -28,8 +28,8 @@ Cart lines (buy and rent) with quantity stepper, remove, totals and checkout but
 - Quantity can't go below 1 or above stock.
 - Reload keeps the cart.
 - Remove the last line: empty state.
-- Run `npm start`, open the URL and use the page with the real MockAPI sample data.
-- Check the three states: loading (slow network), empty (no records) and error (wrong `mockApiUrl`).
+- Run `npm start`, open the URL and use the page with the sample data from the database.
+- Check the three states: loading (slow network), empty (no records) and error (wrong `databaseURL` in environment.ts).
 - Try every form with invalid input: nothing is sent and each field shows its error.
 
 ## Connects with
@@ -58,7 +58,7 @@ That is ALL you do for AI. The tag only shows a button that opens /ai/<feature>;
 
 ## Standard requirements (every page)
 - Standalone component, `inject()`, `@if` / `@for`, signals for state; no `any`; one class per file.
-- Get data ONLY through the repositories listed above (never HttpClient, never a MockAPI URL). Remember: Firebase is for login only, every other piece of data comes from MockAPI.
+- Get data ONLY through the repositories listed above (never HttpClient, never a database URL). All data (including users) lives in Firebase Realtime Database under `data/<collection>`; the repositories hide that. An empty list is not stored, so read list fields with `?? []`.
 - Every screen has a loading state, an empty state and an error state: wrap your content in `<app-data-state [loading] [error] [empty] (retry)>` from the shared UI kit (`@shared/ui`, see `src/app/shared/README.md`).
 - Use the rest of the shared UI kit instead of rebuilding it: `app-page-header`, `app-confirm-dialog` (before every delete/cancel), `app-status-badge`, `app-rating-stars`, `app-pagination` + `pageSlice()`, `app-data-table`, `app-form-field`. Build page-specific pieces (product card, calendar…) in your own `components/` folder.
 - Every form is a typed reactive form with validation on EVERYTHING (required, lengths, email/phone, dates not in the past, quantity ≥ 1 and ≤ available); reuse validators from `@core/validation` and show the messages with `<app-form-field>`.
@@ -75,7 +75,7 @@ That is ALL you do for AI. The tag only shows a button that opens /ai/<feature>;
 - Never commit or push to main or dev, never `--no-verify`.
 
 ## Done when
-- The page works at its URL with real data (or the MockAPI sample), all three states and all validations behave.
+- The page works at its URL with real data (or the the database sample), all three states and all validations behave.
 - The "Minimum result" above is met and every line of "How to test it" passes.
 
 ## After you finish — MANDATORY before you push
@@ -110,8 +110,8 @@ Customer/address form that creates an order 'pending' and opens payment.
 ## How to test it
 - Invalid phone/email: errors.
 - Valid submit: orders record with line snapshots, redirect to /shop/payment?order=<id>.
-- Run `npm start`, open the URL and use the page with the real MockAPI sample data.
-- Check the three states: loading (slow network), empty (no records) and error (wrong `mockApiUrl`).
+- Run `npm start`, open the URL and use the page with the sample data from the database.
+- Check the three states: loading (slow network), empty (no records) and error (wrong `databaseURL` in environment.ts).
 - Try every form with invalid input: nothing is sent and each field shows its error.
 
 ## Connects with
@@ -138,7 +138,7 @@ This page has no AI part. Do not add one.
 
 ## Standard requirements (every page)
 - Standalone component, `inject()`, `@if` / `@for`, signals for state; no `any`; one class per file.
-- Get data ONLY through the repositories listed above (never HttpClient, never a MockAPI URL). Remember: Firebase is for login only, every other piece of data comes from MockAPI.
+- Get data ONLY through the repositories listed above (never HttpClient, never a database URL). All data (including users) lives in Firebase Realtime Database under `data/<collection>`; the repositories hide that. An empty list is not stored, so read list fields with `?? []`.
 - Every screen has a loading state, an empty state and an error state: wrap your content in `<app-data-state [loading] [error] [empty] (retry)>` from the shared UI kit (`@shared/ui`, see `src/app/shared/README.md`).
 - Use the rest of the shared UI kit instead of rebuilding it: `app-page-header`, `app-confirm-dialog` (before every delete/cancel), `app-status-badge`, `app-rating-stars`, `app-pagination` + `pageSlice()`, `app-data-table`, `app-form-field`. Build page-specific pieces (product card, calendar…) in your own `components/` folder.
 - Every form is a typed reactive form with validation on EVERYTHING (required, lengths, email/phone, dates not in the past, quantity ≥ 1 and ≤ available); reuse validators from `@core/validation` and show the messages with `<app-form-field>`.
@@ -155,7 +155,7 @@ This page has no AI part. Do not add one.
 - Never commit or push to main or dev, never `--no-verify`.
 
 ## Done when
-- The page works at its URL with real data (or the MockAPI sample), all three states and all validations behave.
+- The page works at its URL with real data (or the the database sample), all three states and all validations behave.
 - The "Minimum result" above is met and every line of "How to test it" passes.
 
 ## After you finish — MANDATORY before you push
@@ -191,8 +191,8 @@ Mock payment: choose method, wait 1.5 s, create paid payment record and mark the
 - Success: payment status paid and order paid.
 - Forced failure: error + Retry, order stays pending.
 - No card number field exists anywhere.
-- Run `npm start`, open the URL and use the page with the real MockAPI sample data.
-- Check the three states: loading (slow network), empty (no records) and error (wrong `mockApiUrl`).
+- Run `npm start`, open the URL and use the page with the sample data from the database.
+- Check the three states: loading (slow network), empty (no records) and error (wrong `databaseURL` in environment.ts).
 - Try every form with invalid input: nothing is sent and each field shows its error.
 
 ## Connects with
@@ -221,7 +221,7 @@ This page has no AI part. Do not add one.
 
 ## Standard requirements (every page)
 - Standalone component, `inject()`, `@if` / `@for`, signals for state; no `any`; one class per file.
-- Get data ONLY through the repositories listed above (never HttpClient, never a MockAPI URL). Remember: Firebase is for login only, every other piece of data comes from MockAPI.
+- Get data ONLY through the repositories listed above (never HttpClient, never a database URL). All data (including users) lives in Firebase Realtime Database under `data/<collection>`; the repositories hide that. An empty list is not stored, so read list fields with `?? []`.
 - Every screen has a loading state, an empty state and an error state: wrap your content in `<app-data-state [loading] [error] [empty] (retry)>` from the shared UI kit (`@shared/ui`, see `src/app/shared/README.md`).
 - Use the rest of the shared UI kit instead of rebuilding it: `app-page-header`, `app-confirm-dialog` (before every delete/cancel), `app-status-badge`, `app-rating-stars`, `app-pagination` + `pageSlice()`, `app-data-table`, `app-form-field`. Build page-specific pieces (product card, calendar…) in your own `components/` folder.
 - Every form is a typed reactive form with validation on EVERYTHING (required, lengths, email/phone, dates not in the past, quantity ≥ 1 and ≤ available); reuse validators from `@core/validation` and show the messages with `<app-form-field>`.
@@ -238,7 +238,7 @@ This page has no AI part. Do not add one.
 - Never commit or push to main or dev, never `--no-verify`.
 
 ## Done when
-- The page works at its URL with real data (or the MockAPI sample), all three states and all validations behave.
+- The page works at its URL with real data (or the the database sample), all three states and all validations behave.
 - The "Minimum result" above is met and every line of "How to test it" passes.
 
 ## After you finish — MANDATORY before you push
@@ -272,8 +272,8 @@ Success page with order number, items, total, address (owner only).
 
 ## How to test it
 - Owner sees the order; others get not-found.
-- Run `npm start`, open the URL and use the page with the real MockAPI sample data.
-- Check the three states: loading (slow network), empty (no records) and error (wrong `mockApiUrl`).
+- Run `npm start`, open the URL and use the page with the sample data from the database.
+- Check the three states: loading (slow network), empty (no records) and error (wrong `databaseURL` in environment.ts).
 - Try every form with invalid input: nothing is sent and each field shows its error.
 
 ## Connects with
@@ -297,7 +297,7 @@ This page has no AI part. Do not add one.
 
 ## Standard requirements (every page)
 - Standalone component, `inject()`, `@if` / `@for`, signals for state; no `any`; one class per file.
-- Get data ONLY through the repositories listed above (never HttpClient, never a MockAPI URL). Remember: Firebase is for login only, every other piece of data comes from MockAPI.
+- Get data ONLY through the repositories listed above (never HttpClient, never a database URL). All data (including users) lives in Firebase Realtime Database under `data/<collection>`; the repositories hide that. An empty list is not stored, so read list fields with `?? []`.
 - Every screen has a loading state, an empty state and an error state: wrap your content in `<app-data-state [loading] [error] [empty] (retry)>` from the shared UI kit (`@shared/ui`, see `src/app/shared/README.md`).
 - Use the rest of the shared UI kit instead of rebuilding it: `app-page-header`, `app-confirm-dialog` (before every delete/cancel), `app-status-badge`, `app-rating-stars`, `app-pagination` + `pageSlice()`, `app-data-table`, `app-form-field`. Build page-specific pieces (product card, calendar…) in your own `components/` folder.
 - Every form is a typed reactive form with validation on EVERYTHING (required, lengths, email/phone, dates not in the past, quantity ≥ 1 and ≤ available); reuse validators from `@core/validation` and show the messages with `<app-form-field>`.
@@ -314,7 +314,7 @@ This page has no AI part. Do not add one.
 - Never commit or push to main or dev, never `--no-verify`.
 
 ## Done when
-- The page works at its URL with real data (or the MockAPI sample), all three states and all validations behave.
+- The page works at its URL with real data (or the the database sample), all three states and all validations behave.
 - The "Minimum result" above is met and every line of "How to test it" passes.
 
 ## After you finish — MANDATORY before you push
@@ -349,8 +349,8 @@ Paginated order history with status filter linking to details.
 ## How to test it
 - Only your orders show.
 - Status filter works.
-- Run `npm start`, open the URL and use the page with the real MockAPI sample data.
-- Check the three states: loading (slow network), empty (no records) and error (wrong `mockApiUrl`).
+- Run `npm start`, open the URL and use the page with the sample data from the database.
+- Check the three states: loading (slow network), empty (no records) and error (wrong `databaseURL` in environment.ts).
 - Try every form with invalid input: nothing is sent and each field shows its error.
 
 ## Connects with
@@ -374,7 +374,7 @@ This page has no AI part. Do not add one.
 
 ## Standard requirements (every page)
 - Standalone component, `inject()`, `@if` / `@for`, signals for state; no `any`; one class per file.
-- Get data ONLY through the repositories listed above (never HttpClient, never a MockAPI URL). Remember: Firebase is for login only, every other piece of data comes from MockAPI.
+- Get data ONLY through the repositories listed above (never HttpClient, never a database URL). All data (including users) lives in Firebase Realtime Database under `data/<collection>`; the repositories hide that. An empty list is not stored, so read list fields with `?? []`.
 - Every screen has a loading state, an empty state and an error state: wrap your content in `<app-data-state [loading] [error] [empty] (retry)>` from the shared UI kit (`@shared/ui`, see `src/app/shared/README.md`).
 - Use the rest of the shared UI kit instead of rebuilding it: `app-page-header`, `app-confirm-dialog` (before every delete/cancel), `app-status-badge`, `app-rating-stars`, `app-pagination` + `pageSlice()`, `app-data-table`, `app-form-field`. Build page-specific pieces (product card, calendar…) in your own `components/` folder.
 - Every form is a typed reactive form with validation on EVERYTHING (required, lengths, email/phone, dates not in the past, quantity ≥ 1 and ≤ available); reuse validators from `@core/validation` and show the messages with `<app-form-field>`.
@@ -391,7 +391,7 @@ This page has no AI part. Do not add one.
 - Never commit or push to main or dev, never `--no-verify`.
 
 ## Done when
-- The page works at its URL with real data (or the MockAPI sample), all three states and all validations behave.
+- The page works at its URL with real data (or the the database sample), all three states and all validations behave.
 - The "Minimum result" above is met and every line of "How to test it" passes.
 
 ## After you finish — MANDATORY before you push
@@ -426,8 +426,8 @@ One order in detail with timeline and cancel while pending.
 ## How to test it
 - Cancel pending order: status cancelled.
 - Delivered order has no cancel button.
-- Run `npm start`, open the URL and use the page with the real MockAPI sample data.
-- Check the three states: loading (slow network), empty (no records) and error (wrong `mockApiUrl`).
+- Run `npm start`, open the URL and use the page with the sample data from the database.
+- Check the three states: loading (slow network), empty (no records) and error (wrong `databaseURL` in environment.ts).
 - Try every form with invalid input: nothing is sent and each field shows its error.
 
 ## Connects with
@@ -452,7 +452,7 @@ This page has no AI part. Do not add one.
 
 ## Standard requirements (every page)
 - Standalone component, `inject()`, `@if` / `@for`, signals for state; no `any`; one class per file.
-- Get data ONLY through the repositories listed above (never HttpClient, never a MockAPI URL). Remember: Firebase is for login only, every other piece of data comes from MockAPI.
+- Get data ONLY through the repositories listed above (never HttpClient, never a database URL). All data (including users) lives in Firebase Realtime Database under `data/<collection>`; the repositories hide that. An empty list is not stored, so read list fields with `?? []`.
 - Every screen has a loading state, an empty state and an error state: wrap your content in `<app-data-state [loading] [error] [empty] (retry)>` from the shared UI kit (`@shared/ui`, see `src/app/shared/README.md`).
 - Use the rest of the shared UI kit instead of rebuilding it: `app-page-header`, `app-confirm-dialog` (before every delete/cancel), `app-status-badge`, `app-rating-stars`, `app-pagination` + `pageSlice()`, `app-data-table`, `app-form-field`. Build page-specific pieces (product card, calendar…) in your own `components/` folder.
 - Every form is a typed reactive form with validation on EVERYTHING (required, lengths, email/phone, dates not in the past, quantity ≥ 1 and ≤ available); reuse validators from `@core/validation` and show the messages with `<app-form-field>`.
@@ -469,7 +469,7 @@ This page has no AI part. Do not add one.
 - Never commit or push to main or dev, never `--no-verify`.
 
 ## Done when
-- The page works at its URL with real data (or the MockAPI sample), all three states and all validations behave.
+- The page works at its URL with real data (or the the database sample), all three states and all validations behave.
 - The "Minimum result" above is met and every line of "How to test it" passes.
 
 ## After you finish — MANDATORY before you push

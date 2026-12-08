@@ -17,6 +17,7 @@
     "sync": "node scripts/team.mjs sync",
     "branch": "node scripts/team.mjs branch",
     "begin": "node scripts/team.mjs begin",
+    "seed": "node scripts/seed-database.mjs",
     "verify": "node scripts/team.mjs verify",
     "onboard": "node scripts/team.mjs onboard",
     "task": "node scripts/team.mjs task",

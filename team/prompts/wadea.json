@@ -18,19 +18,20 @@
     },
     {
       "id": "project-setup",
-      "title": "MockAPI + environments (the Firebase project is created by Eyad)",
-      "summary": "Create the MockAPI project and put ALL public config in src/environments/environment.ts (a frozen file, so only you edit it). Eyad creates the Firebase project and sends you its config values; you paste them. The Firebase code foundation (src/app/core/firebase, database.rules.json, firebase.json) already exists.",
+      "title": "Database (Firebase Realtime Database) + environments",
+      "summary": "ALL data lives in Firebase Realtime Database under data/<collection>/<id> (the repositories already read and write it). You put the public config in src/environments/environment.ts (a frozen file, so only you edit it), fill the database with the sample collections and publish database.rules.json. Eyad creates the login side of the Firebase project; if you already created the project and database, share it with him.",
       "steps": [
-        "Create the MockAPI project and one resource per file in mock-data/ (28). The free plan allows very few resources: check the plan, upgrade if needed. Import the sample JSON of each file.",
-        "Put the MockAPI base URL in src/environments/environment.ts (`mockApiUrl`). Never commit AI keys.",
+        "Fill the database with the 28 sample collections of mock-data/: `npm run seed -- <databaseURL>` (see mock-data/README.md). The database must be empty and its rules open for this one step.",
+        "Publish database.rules.json (Firebase console -> Realtime Database -> Rules). From then on only the catalog is public to read and every write needs a logged-in user, so publish it once login works.",
+        "Put the databaseURL, projectId and authDomain in src/environments/environment.ts. Never commit AI keys.",
         "Eyad creates the Firebase project (his auth-foundation task, guide docs/FIREBASE-SETUP.md) and adds your Google account as Owner. When he sends you the config (apiKey, authDomain, projectId, appId, databaseURL), paste it into environment.ts and put the project id in .firebaserc. Check you can open the project in the Firebase console.",
         "Run `npm start` and check that a repository call works (e.g. CategoriesRepository.list()) and that the console shows no Firebase error.",
         "Decide the Firebase plan with Eyad: Spark (free) is enough for login and passkeys stored by the browser (mode A); a server-verified passkey login and the SMTP function (Alaa) need Blaze.",
         "Tell everyone that the data exists, and tell Alaa the email URL placeholder in environment.ts is hers to fill (smtp-email task)."
       ],
       "doneWhen": [
-        "`npm start` shows data from MockAPI in at least one page.",
-        "MockAPI URL and Eyad's Firebase config (with databaseURL) are in environment.ts and nothing secret is committed.",
+        "`npm start` shows data from the database in at least one page.",
+        "Eyad's Firebase config (with databaseURL) is in environment.ts and nothing secret is committed.",
         "You are Owner of the Firebase project."
       ]
     },
@@ -297,7 +298,7 @@
       "output": "A notification centre (bell + page) per user.",
       "build": [
         "NotificationService (in your module folder) with `notify(userId, type, title, body, link)` which creates a `notifications` record, and signals `unread`.",
-        "Polling every 30 s with setInterval for logged-in users (MockAPI has no push).",
+        "Polling every 30 s with setInterval for logged-in users (the database has no push).",
         "Notification page: list, mark read, mark all read, delete, link to the related page.",
         "Document `notify()` in the module README for other owners (they call it, they never write the collection by hand).",
         "Email channel (optional): for important types (payment deadline, delivery/return reminder) also call `EmailService.send(...)` from `@core/email/email.service` if it exists; the in-app notification stays the main channel."

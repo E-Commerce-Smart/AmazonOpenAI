@@ -5,10 +5,10 @@ Firebase gives us two things:
 | Part | What we use it for | Who writes the code |
 |---|---|---|
 | **Authentication** | Email + password and Google login, password reset | Eyad (`src/app/core/auth`) |
-| **Realtime Database** | Auth-only data: the **fingerprint / Face ID passkeys** of each user | Eyad, on top of Wadea's `src/app/core/firebase` |
+| **Realtime Database** | ALL our data: every collection (`data/<collection>/<id>`) and the **fingerprint / Face ID passkeys** (`passkeys/<uid>`) | Wadea (`src/app/core/firebase`, repositories); Eyad for the passkeys |
 
-Everything else (users' role / status / company, products, orders, ...) stays in **MockAPI**.
-Only `core/auth` talks to Firebase. Pages read the user through `AuthService`.
+The repositories read and write `data/<collection>` for everyone; the rules are in `database.rules.json`.
+Only `core/` (auth and the repositories) talks to Firebase. Pages read the user through `AuthService`.
 
 ## 1. Create the project (Eyad, about 10 minutes, Firebase console)
 

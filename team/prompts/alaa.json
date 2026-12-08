@@ -22,7 +22,7 @@
     {
       "id": "security-review",
       "title": "Security review of the whole app",
-      "summary": "A checklist you run before every release. Browser role checks are UX only; remember MockAPI has no server rules.",
+      "summary": "A checklist you run before every release. Browser role checks are UX only; remember the database has no server rules.",
       "steps": [
         "Search the repo for secrets (keys, tokens): none may be committed; AI keys must not reach the browser.",
         "Check that no page writes `role`, `status` or `companyId` of users except the auth pages (Eyad) and the admin approval pages (yours).",

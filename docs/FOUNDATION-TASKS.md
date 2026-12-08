@@ -45,22 +45,22 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 
 ---
 
-# READY PROMPT — Foundation task: MockAPI + environments (the Firebase project is created by Eyad)
+# READY PROMPT — Foundation task: Database (Firebase Realtime Database) + environments
 
 > Owner: **Wadea**. Read RULES.md first.
 
-**Why:** Create the MockAPI project and put ALL public config in src/environments/environment.ts (a frozen file, so only you edit it). Eyad creates the Firebase project and sends you its config values; you paste them. The Firebase code foundation (src/app/core/firebase, database.rules.json, firebase.json) already exists.
+**Why:** ALL data lives in Firebase Realtime Database under data/<collection>/<id> (the repositories already read and write it). You put the public config in src/environments/environment.ts (a frozen file, so only you edit it), fill the database with the sample collections and publish database.rules.json. Eyad creates the login side of the Firebase project; if you already created the project and database, share it with him.
 
 Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 ## What this task is
-Create the MockAPI project and put ALL public config in src/environments/environment.ts (a frozen file, so only you edit it). Eyad creates the Firebase project and sends you its config values; you paste them. The Firebase code foundation (src/app/core/firebase, database.rules.json, firebase.json) already exists.
+ALL data lives in Firebase Realtime Database under data/<collection>/<id> (the repositories already read and write it). You put the public config in src/environments/environment.ts (a frozen file, so only you edit it), fill the database with the sample collections and publish database.rules.json. Eyad creates the login side of the Firebase project; if you already created the project and database, share it with him.
 
 ## Minimum result (what counts as "done enough")
-MockAPI resources are live and environment.ts holds the MockAPI URL and Eyad's Firebase config; one repository call returns data in the running app.
+The database holds the sample collections and environment.ts holds the Firebase config; one repository call returns data in the running app.
 
 ## How to test it
-- npm start shows categories from MockAPI.
+- npm start shows categories from the database.
 - You can open the Firebase project in the console (you are Owner).
 - environment.ts has projectId and databaseURL that are not REPLACE_ME.
 
@@ -70,16 +70,17 @@ MockAPI resources are live and environment.ts holds the MockAPI URL and Eyad's F
 - emailApiUrl placeholder is for Alaa's smtp-email
 
 ## Steps
-1. Create the MockAPI project and one resource per file in mock-data/ (28). The free plan allows very few resources: check the plan, upgrade if needed. Import the sample JSON of each file.
-2. Put the MockAPI base URL in src/environments/environment.ts (`mockApiUrl`). Never commit AI keys.
-3. Eyad creates the Firebase project (his auth-foundation task, guide docs/FIREBASE-SETUP.md) and adds your Google account as Owner. When he sends you the config (apiKey, authDomain, projectId, appId, databaseURL), paste it into environment.ts and put the project id in .firebaserc. Check you can open the project in the Firebase console.
-4. Run `npm start` and check that a repository call works (e.g. CategoriesRepository.list()) and that the console shows no Firebase error.
-5. Decide the Firebase plan with Eyad: Spark (free) is enough for login and passkeys stored by the browser (mode A); a server-verified passkey login and the SMTP function (Alaa) need Blaze.
-6. Tell everyone that the data exists, and tell Alaa the email URL placeholder in environment.ts is hers to fill (smtp-email task).
+1. Fill the database with the 28 sample collections of mock-data/: `npm run seed -- <databaseURL>` (see mock-data/README.md). The database must be empty and its rules open for this one step.
+2. Publish database.rules.json (Firebase console -> Realtime Database -> Rules). From then on only the catalog is public to read and every write needs a logged-in user, so publish it once login works.
+3. Put the databaseURL, projectId and authDomain in src/environments/environment.ts. Never commit AI keys.
+4. Eyad creates the Firebase project (his auth-foundation task, guide docs/FIREBASE-SETUP.md) and adds your Google account as Owner. When he sends you the config (apiKey, authDomain, projectId, appId, databaseURL), paste it into environment.ts and put the project id in .firebaserc. Check you can open the project in the Firebase console.
+5. Run `npm start` and check that a repository call works (e.g. CategoriesRepository.list()) and that the console shows no Firebase error.
+6. Decide the Firebase plan with Eyad: Spark (free) is enough for login and passkeys stored by the browser (mode A); a server-verified passkey login and the SMTP function (Alaa) need Blaze.
+7. Tell everyone that the data exists, and tell Alaa the email URL placeholder in environment.ts is hers to fill (smtp-email task).
 
 ## Done when
-- `npm start` shows data from MockAPI in at least one page.
-- MockAPI URL and Eyad's Firebase config (with databaseURL) are in environment.ts and nothing secret is committed.
+- `npm start` shows data from the database in at least one page.
+- Eyad's Firebase config (with databaseURL) is in environment.ts and nothing secret is committed.
 - You are Owner of the Firebase project.
 
 ## After you finish — MANDATORY before you push
@@ -246,12 +247,12 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 
 > Owner: **Alaa**. Read RULES.md first.
 
-**Why:** A checklist you run before every release. Browser role checks are UX only; remember MockAPI has no server rules.
+**Why:** A checklist you run before every release. Browser role checks are UX only; remember the database has no server rules.
 
 Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 ## What this task is
-A checklist you run before every release. Browser role checks are UX only; remember MockAPI has no server rules.
+A checklist you run before every release. Browser role checks are UX only; remember the database has no server rules.
 
 ## Minimum result (what counts as "done enough")
 A written checklist with findings, each assigned to an owner through a request file.
@@ -289,12 +290,12 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 
 > Owner: **Eyad**. Read RULES.md first.
 
-**Why:** Everything that tells the app who the user is, starting with creating the Firebase project. Firebase Authentication proves the login; Firebase Realtime Database stores ONLY the fingerprint / Face ID passkeys; every other fact about the user (role, status, company) comes from MockAPI. Other people only READ the result through AuthService.
+**Why:** Everything that tells the app who the user is, starting with creating the Firebase project. Firebase Authentication proves the login; Firebase Realtime Database stores ONLY the fingerprint / Face ID passkeys; every other fact about the user (role, status, company) comes from the database. Other people only READ the result through AuthService.
 
 Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 ## What this task is
-Everything that tells the app who the user is, starting with creating the Firebase project. Firebase Authentication proves the login; Firebase Realtime Database stores ONLY the fingerprint / Face ID passkeys; every other fact about the user (role, status, company) comes from MockAPI. Other people only READ the result through AuthService.
+Everything that tells the app who the user is, starting with creating the Firebase project. Firebase Authentication proves the login; Firebase Realtime Database stores ONLY the fingerprint / Face ID passkeys; every other fact about the user (role, status, company) comes from the database. Other people only READ the result through AuthService.
 
 ## Minimum result (what counts as "done enough")
 The Firebase project exists with published rules and Wadea has the config; then register, login, logout, reset password and Google work, roles and the pending-approval block work, and the fingerprint / Face ID button saves a passkey in Realtime Database and unlocks the session where supported.
@@ -302,13 +303,13 @@ The Firebase project exists with published rules and Wadea has the config; then 
 ## How to test it
 - Firebase console shows Email and Google enabled and the Realtime Database rules published; the Rules playground blocks another uid and passkeyChallenges.
 - Create a company account: it is pending and /seller is blocked.
-- Change its status to active in MockAPI: /seller opens.
+- Change its status to active in the database: /seller opens.
 - Open /admin as a customer: redirected.
 - Log in with fingerprint / Face ID on a supported device.
 - After enabling fingerprint / Face ID, Firebase console > Realtime Database > Data shows passkeys/<your uid>/<credentialId>.
 
 ## Connects with
-- MockAPI `users` (by uid) — all profile data stays there
+- The `users` record (by uid) — all profile data stays there
 - Firebase Realtime Database `passkeys/<uid>` (through Wadea's @core/firebase) — only passkeys, nothing else
 - AuthService is read by every page
 - Guards are used in the frozen app.routes.ts (Wadea)
@@ -318,11 +319,11 @@ The Firebase project exists with published rules and Wadea has the config; then 
 ## Steps
 1. CREATE THE FIREBASE PROJECT yourself, following docs/FIREBASE-SETUP.md: add the web app, enable Email/Password and Google sign-in, create the Realtime Database in locked mode, and publish the rules from database.rules.json (paste them in Realtime Database > Rules, or `npx firebase-tools deploy --only database`; check with the Rules playground). Then add Wadea's Google account as Owner of the project (Project settings > Users and permissions) and send Wadea the config values (apiKey, authDomain, projectId, appId, databaseURL) in a message: he pastes them into src/environments/environment.ts, because that file is frozen (Wadea only). Do NOT put them in any other file and never send a service-account key.
 2. Use Wadea's `@core/firebase` (FirebaseService for auth and database, RealtimeDbService, databasePaths, PasskeyRecord) instead of calling initializeApp yourself: switch AuthService to FirebaseService.auth. Until Wadea has pasted your config into environment.ts, code against the placeholders there.
-3. Implement Firebase Auth in src/app/core/auth/auth.service.ts: email+password sign-up and sign-in, Google sign-in, sign-out, password reset email, and an email verification step if time allows. Passwords never touch MockAPI.
-4. MockAPI link: after every login load the `users` record whose `uid` equals the Firebase uid (UsersRepository.list({ uid })). If none exists (first login) create it: role from the register form (customer / company / provider), status 'active' for customers and 'pending' for company/provider. NEVER let the client choose role 'admin' (admins are set directly in MockAPI by Wadea).
-5. Expose signals on AuthService and keep the names stable because everybody uses them: `profile()` (the MockAPI user), `role()`, `isAuthenticated()`, `isActive()`, `whenReady()`.
+3. Implement Firebase Auth in src/app/core/auth/auth.service.ts: email+password sign-up and sign-in, Google sign-in, sign-out, password reset email, and an email verification step if time allows. Passwords never touch the database.
+4. Profile link: after every login load the `users` record whose `uid` equals the Firebase uid (UsersRepository.list({ uid })). If none exists (first login) create it: role from the register form (customer / company / provider), status 'active' for customers and 'pending' for company/provider. NEVER let the client choose role 'admin' (admins are set directly in the database by Wadea).
+5. Expose signals on AuthService and keep the names stable because everybody uses them: `profile()` (the the database user), `role()`, `isAuthenticated()`, `isActive()`, `whenReady()`.
 6. Guards in guards.ts: authGuard (login required, returnUrl), roleGuard(...roles) (role + pending-approval redirect). Check that every page with access other than 'public' in team/pages.json is protected by app.routes.ts or its feature routes; if one is not, send Wadea a request file (app.routes.ts is frozen).
-7. Fingerprint / Face ID = WebAuthn passkeys (library @simplewebauthn/browser): the browser asks the device (Touch ID, Face ID, Windows Hello, Android fingerprint) to verify the user. STORAGE: every registered credential is a PasskeyRecord saved with RealtimeDbService at databasePaths.passkey(uid, credentialId) (rules in database.rules.json: a user can only read/write their own uid). Also set biometric.passkeyEnabled on the MockAPI `users` record so pages can show the state. DECISION to confirm with Wadea first: (A, recommended first) after a normal login the user can press 'Enable fingerprint / Face ID'; we save the passkey record and later the device biometric unlocks the saved Firebase session (a convenience gate, no password typing). (B) a fully server-verified passkey login needs a Cloud Function (Blaze plan, Alaa's functions/ folder, @simplewebauthn/server) that checks the signature, stores the challenge in passkeyChallenges and returns a Firebase custom token; then the passkeys .write rule becomes false. Implement A first, document B in core/auth/README.md. Browsers only allow WebAuthn on https or localhost; hide the button when PublicKeyCredential is not available.
+7. Fingerprint / Face ID = WebAuthn passkeys (library @simplewebauthn/browser): the browser asks the device (Touch ID, Face ID, Windows Hello, Android fingerprint) to verify the user. STORAGE: every registered credential is a PasskeyRecord saved with RealtimeDbService at databasePaths.passkey(uid, credentialId) (rules in database.rules.json: a user can only read/write their own uid). Also set biometric.passkeyEnabled on the the database `users` record so pages can show the state. DECISION to confirm with Wadea first: (A, recommended first) after a normal login the user can press 'Enable fingerprint / Face ID'; we save the passkey record and later the device biometric unlocks the saved Firebase session (a convenience gate, no password typing). (B) a fully server-verified passkey login needs a Cloud Function (Blaze plan, Alaa's functions/ folder, @simplewebauthn/server) that checks the signature, stores the challenge in passkeyChallenges and returns a Firebase custom token; then the passkeys .write rule becomes false. Implement A first, document B in core/auth/README.md. Browsers only allow WebAuthn on https or localhost; hide the button when PublicKeyCredential is not available.
 8. Optional only if time remains: a camera 'face recognition' login is NOT the same as Face ID and is easy to spoof in a browser; do not build it. Explain this in the README and use device biometrics (passkeys) instead.
 9. Write core/auth/README.md (10-15 lines): how to read the current user, what never to do in a page (no role logic, no writing users), how to request a guard.
 10. Tell Alaa (admin approval pages and EmailService 'welcome' / 'account-approved' emails) and Wadea (the shared guards used in app.routes.ts) when AuthService is usable.

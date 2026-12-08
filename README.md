@@ -1,6 +1,6 @@
 # Smart Event Planning & E-Commerce Marketplace
 
-Angular 22 (standalone components) · Firebase (login + fingerprint / Face ID passkeys in Realtime Database) · MockAPI (all other JSON data) · AI through one gateway.
+Angular 22 (standalone components) · Firebase (login + fingerprint / Face ID passkeys in Realtime Database) · Realtime Database holds all the data · AI through one gateway.
 
 > **Everyone — humans and AI agents — read [`RULES.md`](RULES.md) first.** Every file has exactly one owner; the rules, the git hooks and CODEOWNERS keep us at zero merge conflicts.
 
@@ -58,13 +58,13 @@ npm start              # http://localhost:4200
 src/app/
   app.routes.ts        FROZEN – every page/module is pre-wired and lazy-loaded
   core/                ai (Wadea, foundation) · auth (Eyad) · email (Alaa) · i18n (Taimaa) · rental-engine, data-access, validation (Wadea)
-  data/                GENERATED typed models + repositories (one pair per MockAPI collection)
+  data/                GENERATED typed models + repositories (one pair per collection)
   shared/              layouts, shared UI kit (`@shared/ui`, see shared/README.md), ai-slot (Wadea)
   features/<feature>/  one owner per folder: pages/, components/, services/, <feature>.routes.ts
   features/ai/<slug>/  21 AI features (Wadea, Alaa, Eyad), each with TASK.md
   features/advanced/   10 platform modules (RFQ, contracts, notifications, ...)
 team/                  members, features, pages, modules, zones, flows + entities/*.json (data shapes) + prompts/*.json (ready prompts) + profiles/*.json (onboarding)
-mock-data/             sample JSON per collection (import into MockAPI)
+mock-data/             sample JSON per collection (`npm run seed` puts it into the database)
 docs/blueprint/        the visual website: flows, architecture, data shapes, pages, team
 scripts/               ownership checker, generator, scaffold
 ```
@@ -73,6 +73,6 @@ scripts/               ownership checker, generator, scaffold
 
 1. (The repository is already on GitHub.) Make `dev` the default branch, enable branch protection on `dev` and `main` (require PR + CODEOWNERS review + up-to-date branch).
 2. Each member runs `npm run onboard` and commits their profile (their GitHub username goes into `.github/CODEOWNERS` on the next `npm run gen`). Branch protection must include "require branches to be up to date before merging".
-3. Eyad creates the Firebase project (`docs/FIREBASE-SETUP.md`) and sends you its config; you create the MockAPI project and put both sets of values in `src/environments/environment.ts` (MockAPI's free plan allows very few resources — you may need the paid plan).
-4. Create one MockAPI resource per file in `mock-data/`.
+3. Eyad creates the Firebase project (`docs/FIREBASE-SETUP.md`) and sends you its config; you put the values in `src/environments/environment.ts`.
+4. Fill the database with the sample collections: `npm run seed -- <databaseURL>` (once), then publish `database.rules.json`.
 5. Do the foundation tasks first (`docs/FOUNDATION-TASKS.md`): github-setup, project-setup, ai-foundation, shared-ui-kit. Eyad: auth-foundation. Alaa: smtp-email, security-review.

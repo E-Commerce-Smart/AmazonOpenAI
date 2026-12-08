@@ -3,6 +3,39 @@
     ".read": false,
     ".write": false,
 
+    "data": {
+      "categories":   { ".read": true, ".write": "auth != null" },
+      "companies":    { ".read": true, ".write": "auth != null" },
+      "products":     { ".read": true, ".write": "auth != null" },
+      "services":     { ".read": true, ".write": "auth != null" },
+      "venues":       { ".read": true, ".write": "auth != null" },
+      "catering":     { ".read": true, ".write": "auth != null" },
+      "packages":     { ".read": true, ".write": "auth != null" },
+      "reviews":      { ".read": true, ".write": "auth != null" },
+      "comments":     { ".read": true, ".write": "auth != null" },
+      "reactions":    { ".read": true, ".write": "auth != null" },
+      "siteContent":  { ".read": true, ".write": "auth != null" },
+
+      "contactMessages": { ".read": "auth != null", ".write": "!data.exists() || auth != null" },
+
+      "users":             { ".read": "auth != null", ".write": "auth != null" },
+      "addresses":         { ".read": "auth != null", ".write": "auth != null" },
+      "carts":             { ".read": "auth != null", ".write": "auth != null" },
+      "orders":            { ".read": "auth != null", ".write": "auth != null" },
+      "payments":          { ".read": "auth != null", ".write": "auth != null" },
+      "rentals":           { ".read": "auth != null", ".write": "auth != null" },
+      "bookings":          { ".read": "auth != null", ".write": "auth != null" },
+      "events":            { ".read": "auth != null", ".write": "auth != null" },
+      "eventRequirements": { ".read": "auth != null", ".write": "auth != null" },
+      "favorites":         { ".read": "auth != null", ".write": "auth != null" },
+      "inventoryItems":    { ".read": "auth != null", ".write": "auth != null" },
+      "contracts":         { ".read": "auth != null", ".write": "auth != null" },
+      "notifications":     { ".read": "auth != null", ".write": "auth != null" },
+      "quotes":            { ".read": "auth != null", ".write": "auth != null" },
+      "rfqs":              { ".read": "auth != null", ".write": "auth != null" },
+      "aiRuns":            { ".read": "auth != null", ".write": "auth != null" }
+    },
+
     "passkeys": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",

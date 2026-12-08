@@ -4,16 +4,13 @@ export const environment = {
   // Firebase project settings (Firebase console -> Project settings -> Your apps -> Web app)
   firebase: {
     apiKey: 'REPLACE_ME',
-    authDomain: 'REPLACE_ME.firebaseapp.com',
-    projectId: 'REPLACE_ME',
+    authDomain: 'openai-68166.firebaseapp.com',
+    projectId: 'openai-68166',
     appId: 'REPLACE_ME',
-    // Realtime Database address (Firebase console -> Build -> Realtime Database). It stores fingerprint / Face ID passkeys.
-    databaseURL: 'https://REPLACE_ME-default-rtdb.firebaseio.com',
+    // Realtime Database address (Firebase console -> Build -> Realtime Database).
+    // It stores ALL our data (data/<collection>/<id>) and the fingerprint / Face ID passkeys.
+    databaseURL: 'https://openai-68166-default-rtdb.europe-west1.firebasedatabase.app',
   },
-
-  // Base URL of our MockAPI project, e.g. https://64abc123.mockapi.io/api/v1
-  // (one MockAPI resource per file in mock-data/ — the free plan has very few resources)
-  mockApiUrl: 'https://REPLACE_ME.mockapi.io/api/v1',
 
   // URL of the server-side email function (Alaa's `functions/`). The SMTP password lives ONLY on that server.
   emailApiUrl: 'https://REPLACE_ME/sendEmail',
