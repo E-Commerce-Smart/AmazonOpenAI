@@ -18,18 +18,22 @@
     },
     {
       "id": "project-setup",
-      "title": "Firebase + MockAPI + environments",
-      "summary": "Create the external services and put their public config in the project.",
+      "title": "Firebase (Auth + Realtime Database) + MockAPI + environments",
+      "summary": "Create the external services and put their public config in the project. Firebase = login + the Realtime Database that stores fingerprint / Face ID passkeys. The code foundation (src/app/core/firebase, database.rules.json, firebase.json) already exists; the guide is docs/FIREBASE-SETUP.md.",
       "steps": [
-        "Create the Firebase project, enable Email/Password and Google sign-in, copy the web config into src/environments/environment.ts (the Firebase web config is public by design).",
+        "Follow docs/FIREBASE-SETUP.md: create the Firebase project, register the web app, enable Email/Password and Google sign-in, and create the Realtime Database in locked mode.",
+        "Copy the web config AND the databaseURL into src/environments/environment.ts, and the project id into .firebaserc (the Firebase web config is public by design; never put a secret there).",
+        "Publish database.rules.json (paste it in Realtime Database > Rules, or `npx firebase-tools deploy --only database`). Try the Rules playground: a signed-in user can write passkeys/<own uid>/..., not another uid, and cannot touch passkeyChallenges.",
         "Create the MockAPI project and one resource per file in mock-data/ (28). The free plan allows very few resources: check the plan, upgrade if needed. Import the sample JSON of each file.",
         "Put the MockAPI base URL in environment.ts (`mockApiUrl`). Never commit AI keys.",
-        "Run `npm start` and check that a repository call works (e.g. CategoriesRepository.list()).",
+        "Run `npm start` and check that a repository call works (e.g. CategoriesRepository.list()) and that the console shows no Firebase error.",
+        "Decide the Firebase plan: Spark (free) is enough for login and passkeys stored by the browser (mode A); a server-verified passkey login and the SMTP function (Alaa) need Blaze.",
         "Tell Eyad that Firebase is ready (auth-foundation task) and tell Alaa the email URL placeholder in environment.ts is hers to fill (smtp-email task) and tell everyone that the data exists."
       ],
       "doneWhen": [
         "`npm start` shows data from MockAPI in at least one page.",
-        "Firebase config is in environment.ts and nothing secret is committed."
+        "Firebase config (with databaseURL) is in environment.ts and nothing secret is committed.",
+        "The rules are published and the Rules playground behaves as described."
       ]
     },
     {

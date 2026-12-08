@@ -58,7 +58,7 @@
     "summary": "Owns authentication end to end: Firebase Auth, session, roles, guards, the approval status check, passkeys (fingerprint / Face ID) and the Login and Register pages. Also builds eight AI features on top of Wadea's AI foundation (he does not own the foundation).",
     "responsibilities": [
       "AUTHENTICATION (src/app/core/auth + pages 36-37): Firebase Auth (email+password, Google, logout, password reset), passkeys / WebAuthn for fingerprint and Face ID (device biometrics), AuthService (profile, role, status), authGuard, roleGuard and the pending-approval redirect.",
-      "Firebase is for LOGIN ONLY: role, status and companyId live in the MockAPI `users` collection (looked up by Firebase uid). Users repository shape is yours (team/entities/users.json).",
+      "Firebase = Authentication + Realtime Database for passkeys only (use Wadea's `@core/firebase`: FirebaseService, RealtimeDbService, databasePaths; rules in database.rules.json). Role, status and companyId live in the MockAPI `users` collection (looked up by Firebase uid). Users repository shape is yours (team/entities/users.json).",
       "Keep AuthService names stable (profile(), role(), isAuthenticated(), isActive(), whenReady()); everyone reads them, nobody writes auth logic.",
       "Protecting a route or a role rule requested by another member: they send a request file, you add the guard in the shared guards and tell Wadea if app.routes.ts needs a change.",
       "AI features (use AiGateway from Wadea; never call a model directly): Event Designer (1), Room Scanner (2), Budget Planner (5), Seller Assistant (9), Condition Checker (11), Package Builder (12), Schedule Generator (13), Layout Optimizer (17).",

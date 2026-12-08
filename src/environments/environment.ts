@@ -7,6 +7,8 @@ export const environment = {
     authDomain: 'REPLACE_ME.firebaseapp.com',
     projectId: 'REPLACE_ME',
     appId: 'REPLACE_ME',
+    // Realtime Database address (Firebase console -> Build -> Realtime Database). It stores fingerprint / Face ID passkeys.
+    databaseURL: 'https://REPLACE_ME-default-rtdb.firebaseio.com',
   },
 
   // Base URL of our MockAPI project, e.g. https://64abc123.mockapi.io/api/v1
