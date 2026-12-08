@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -7,7 +8,19 @@ import { AuthService } from '@core/auth/auth.service';
 import type { User } from '@data/models/user.model';
 import { LoginPage } from './login.page';
 
-const authFake = { login: vi.fn(), loginWithGoogle: vi.fn(), resetPassword: vi.fn() };
+const passkeySupported = signal(false);
+const canUnlockWithPasskey = signal(false);
+const passkeyAccountEmail = signal<string | null>(null);
+const authFake = {
+  login: vi.fn(),
+  loginWithGoogle: vi.fn(),
+  loginWithPasskey: vi.fn(),
+  signOutCompletely: vi.fn(),
+  resetPassword: vi.fn(),
+  passkeySupported,
+  canUnlockWithPasskey,
+  passkeyAccountEmail,
+};
 
 function profileWithRole(role: User['role']): User {
   return { id: 'user-1', role, status: 'active' } as User;
@@ -53,6 +66,9 @@ describe('LoginPage', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
+    passkeySupported.set(false);
+    canUnlockWithPasskey.set(false);
+    passkeyAccountEmail.set(null);
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: 'auth/login', component: LoginPage }]), { provide: AuthService, useValue: authFake }],
     });
@@ -65,6 +81,75 @@ describe('LoginPage', () => {
     expect(passwordInput()).toBeTruthy();
     expect(buttonWithText('Continue with Google')).toBeTruthy();
     expect(page.querySelector('a[href="/auth/register"]')).toBeTruthy();
+  });
+
+  describe('fingerprint / Face ID', () => {
+    it('hides the button when the browser cannot do it', async () => {
+      await openLogin();
+
+      expect(buttonWithText('fingerprint / Face ID')).toBeUndefined();
+    });
+
+    it('shows the button when the browser can do it', async () => {
+      passkeySupported.set(true);
+      await openLogin();
+
+      expect(buttonWithText('Use fingerprint / Face ID')).toBeTruthy();
+    });
+
+    it('logs in with the sensor and goes to the role home', async () => {
+      passkeySupported.set(true);
+      authFake.loginWithPasskey.mockResolvedValue(profileWithRole('company'));
+      await openLogin();
+
+      await click(buttonWithText('fingerprint / Face ID'));
+
+      expect(authFake.loginWithPasskey).toHaveBeenCalled();
+      expect(navigateSpy).toHaveBeenCalledWith('/seller');
+    });
+
+    it('says "Unlock" and shows the saved account when the session can be unlocked', async () => {
+      passkeySupported.set(true);
+      canUnlockWithPasskey.set(true);
+      passkeyAccountEmail.set('lina@example.com');
+      await openLogin();
+
+      expect(buttonWithText('Unlock with fingerprint / Face ID')).toBeTruthy();
+      expect(page.textContent).toContain('lina@example.com');
+    });
+
+    it('"Use another account" ends the saved session', async () => {
+      passkeySupported.set(true);
+      canUnlockWithPasskey.set(true);
+      passkeyAccountEmail.set('lina@example.com');
+      authFake.signOutCompletely.mockResolvedValue(undefined);
+      await openLogin();
+
+      await click(buttonWithText('Use another account'));
+
+      expect(authFake.signOutCompletely).toHaveBeenCalled();
+    });
+
+    it('shows the friendly message when this device has no passkey yet', async () => {
+      passkeySupported.set(true);
+      authFake.loginWithPasskey.mockRejectedValue(new AuthError('passkey-not-set-up'));
+      await openLogin();
+
+      await click(buttonWithText('fingerprint / Face ID'));
+
+      expect(page.querySelector('[role="alert"]')?.textContent).toContain('not set up on this device');
+      expect(navigateSpy).not.toHaveBeenCalled();
+    });
+
+    it('says nothing when the person closes the sensor prompt', async () => {
+      passkeySupported.set(true);
+      authFake.loginWithPasskey.mockRejectedValue(new AuthError('cancelled'));
+      await openLogin();
+
+      await click(buttonWithText('fingerprint / Face ID'));
+
+      expect(page.querySelector('[role="alert"]')).toBeNull();
+    });
   });
 
   describe('validation: nothing is sent when the input is wrong', () => {

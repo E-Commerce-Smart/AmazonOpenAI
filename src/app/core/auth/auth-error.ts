@@ -11,6 +11,9 @@ export type AuthErrorCode =
   | 'suspended'
   | 'rejected'
   | 'cancelled'
+  | 'passkey-unavailable'
+  | 'passkey-not-set-up'
+  | 'passkey-failed'
   | 'unknown';
 
 const MESSAGES: Record<AuthErrorCode, string> = {
@@ -24,6 +27,9 @@ const MESSAGES: Record<AuthErrorCode, string> = {
   suspended: 'This account is suspended. Please contact support.',
   rejected: 'This account was not approved. Please contact support.',
   cancelled: 'The sign-in was cancelled.',
+  'passkey-unavailable': 'Fingerprint / Face ID is not available in this browser. Use your email and password instead.',
+  'passkey-not-set-up': 'Fingerprint / Face ID is not set up on this device yet. Log in with your email and password, then enable it.',
+  'passkey-failed': 'We could not verify your fingerprint or Face ID. Please try again.',
   unknown: 'Something went wrong. Please try again.',
 };
 
@@ -54,7 +60,12 @@ function readCode(error: unknown): string | null {
   return typeof error.code === 'string' ? error.code : null;
 }
 
-/** MockAPI (HttpClient) errors with status 0 mean the request never reached the server. */
+/** Errors from the data layer with status 0 mean the request never reached the server. */
+function readName(error: unknown): string | null {
+  if (typeof error !== 'object' || error === null || !('name' in error)) return null;
+  return typeof error.name === 'string' ? error.name : null;
+}
+
 function isNetworkStatus(error: unknown): boolean {
   return typeof error === 'object' && error !== null && 'status' in error && error.status === 0;
 }
@@ -63,6 +74,10 @@ export function toAuthError(error: unknown): AuthError {
   if (error instanceof AuthError) return error;
   const firebaseCode = readCode(error);
   if (firebaseCode && FIREBASE_CODES[firebaseCode]) return new AuthError(FIREBASE_CODES[firebaseCode]);
+  // The browser says NotAllowedError when the person closes the fingerprint / Face ID prompt.
+  if (readName(error) === 'NotAllowedError' || readName(error) === 'AbortError') return new AuthError('cancelled');
+  // The WebAuthn library gives its own errors codes that start with ERROR_.
+  if (firebaseCode?.startsWith('ERROR_')) return new AuthError('passkey-failed');
   if (isNetworkStatus(error)) return new AuthError('network');
   return new AuthError('unknown');
 }

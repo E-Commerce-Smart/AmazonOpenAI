@@ -32,6 +32,17 @@ describe('toAuthError', () => {
     expect(error.message).not.toContain('auth/');
   });
 
+  it('treats closing the fingerprint / Face ID prompt as "cancelled"', () => {
+    expect(toAuthError(Object.assign(new Error('closed'), { name: 'NotAllowedError' })).code).toBe('cancelled');
+  });
+
+  it('turns a WebAuthn library error into a friendly passkey message', () => {
+    const error = toAuthError({ code: 'ERROR_AUTHENTICATOR_GENERAL_ERROR' });
+
+    expect(error.code).toBe('passkey-failed');
+    expect(error.message).not.toContain('ERROR_');
+  });
+
   it('keeps an AuthError as it is', () => {
     const original = new AuthError('pending-approval');
 

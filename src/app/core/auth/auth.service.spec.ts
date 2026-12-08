@@ -1,12 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { RealtimeDbService } from '@core/firebase';
 import type { User } from '@data/models/user.model';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { UsersRepository } from '@data/repositories/users.repository';
 import { AuthError } from './auth-error';
 import { AuthService, type RegisterInput } from './auth.service';
+import { BiometricDeviceStore } from './biometric-device-store';
 import { FirebaseAuthApi } from './firebase-auth.api';
+import { WebAuthnApi } from './webauthn.api';
 
 // A fake Firebase: no network, no module mocking. `authListener` is the function AuthService gave to onChange.
 const firebase = {
@@ -20,6 +23,19 @@ const firebase = {
   deleteAccount: vi.fn(),
   setDisplayName: vi.fn(),
 };
+
+// A fake sensor: no real fingerprint or camera is needed.
+const webAuthn = {
+  isSupported: vi.fn(),
+  relyingPartyId: vi.fn(),
+  createPasskey: vi.fn(),
+  verifyPasskey: vi.fn(),
+};
+
+// A fake Realtime Database for the passkeys.
+const database = { read: vi.fn(), write: vi.fn(), update: vi.fn() };
+
+const PASSKEY_RESPONSE = { id: 'credential-1', rawId: 'credential-1', type: 'public-key', response: { publicKey: 'public-key-text', transports: ['internal'] } };
 
 const FIREBASE_USER = { uid: 'uid-1', email: 'lina@example.com', displayName: 'Lina' };
 
@@ -71,6 +87,12 @@ describe('AuthService', () => {
     firebase.signOut.mockResolvedValue(undefined);
     firebase.deleteAccount.mockResolvedValue(undefined);
     firebase.setDisplayName.mockResolvedValue(undefined);
+    webAuthn.isSupported.mockReturnValue(true);
+    webAuthn.relyingPartyId.mockReturnValue('localhost');
+    database.read.mockResolvedValue(null);
+    database.write.mockResolvedValue(undefined);
+    database.update.mockResolvedValue(undefined);
+    localStorage.clear();
     users.list.mockReturnValue(of([]));
     users.delete.mockReturnValue(of({}));
     companies.delete.mockReturnValue(of({}));
@@ -80,6 +102,8 @@ describe('AuthService', () => {
         { provide: FirebaseAuthApi, useValue: firebase },
         { provide: UsersRepository, useValue: users },
         { provide: CompaniesRepository, useValue: companies },
+        { provide: WebAuthnApi, useValue: webAuthn },
+        { provide: RealtimeDbService, useValue: database },
       ],
     });
     auth = TestBed.inject(AuthService);
@@ -113,7 +137,7 @@ describe('AuthService', () => {
       expect(auth.role()).toBeNull();
     });
 
-    it('does not crash when MockAPI is down: the person simply counts as logged out', async () => {
+    it('does not crash when the database is down: the person simply counts as logged out', async () => {
       users.list.mockReturnValue(throwError(() => ({ status: 500 })));
       await firebase.authListener?.(FIREBASE_USER);
 
@@ -285,5 +309,228 @@ describe('AuthService', () => {
     await auth.logout();
 
     expect(firebase.signOut).toHaveBeenCalled();
+  });
+  describe('fingerprint / Face ID (passkeys)', () => {
+    /** Logs a customer in with the password, so there is a profile and a Firebase user. */
+    async function loginAsCustomer(): Promise<void> {
+      users.list.mockReturnValue(of([makeUser()]));
+      await auth.login('lina@example.com', 'secret123');
+      await firebase.authListener?.(FIREBASE_USER);
+    }
+
+    async function enableOnThisDevice(): Promise<void> {
+      webAuthn.createPasskey.mockResolvedValue(PASSKEY_RESPONSE);
+      users.update.mockReturnValue(of(makeUser({ biometric: { passkeyEnabled: true, faceEnabled: false } })));
+      await auth.enablePasskey();
+    }
+
+    /** A second AuthService, made while the browser says "no WebAuthn". */
+    function createAuthOnBrowserWithoutPasskeys(): AuthService {
+      webAuthn.isSupported.mockReturnValue(false);
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: FirebaseAuthApi, useValue: firebase },
+          { provide: UsersRepository, useValue: users },
+          { provide: CompaniesRepository, useValue: companies },
+          { provide: WebAuthnApi, useValue: webAuthn },
+          { provide: RealtimeDbService, useValue: database },
+        ],
+      });
+      return TestBed.inject(AuthService);
+    }
+
+    it('is supported when the browser says so, and not when it does not', () => {
+      expect(auth.passkeySupported()).toBe(true);
+      expect(createAuthOnBrowserWithoutPasskeys().passkeySupported()).toBe(false);
+    });
+
+    describe('enablePasskey', () => {
+      it('saves the passkey under passkeys/<uid>/<credentialId> and marks the user', async () => {
+        await loginAsCustomer();
+
+        await enableOnThisDevice();
+
+        expect(database.write).toHaveBeenCalledWith(
+          'passkeys/uid-1/credential-1',
+          expect.objectContaining({ credentialId: 'credential-1', publicKey: 'public-key-text', counter: 0, transports: ['internal'], lastUsedAt: null }),
+        );
+        expect(users.update).toHaveBeenCalledWith('user-1', { biometric: { passkeyEnabled: true, faceEnabled: false } });
+        expect(auth.profile()?.biometric.passkeyEnabled).toBe(true);
+        expect(auth.canUnlockWithPasskey()).toBe(true);
+      });
+
+      it('asks the device with a challenge, the user id and the passkeys that already exist', async () => {
+        await loginAsCustomer();
+        database.read.mockResolvedValue({ 'older-credential': {} });
+
+        await enableOnThisDevice();
+
+        const options = webAuthn.createPasskey.mock.calls[0][0];
+        expect(options.rp.id).toBe('localhost');
+        expect(options.challenge.length).toBeGreaterThan(20);
+        expect(options.excludeCredentials).toEqual([{ id: 'older-credential', type: 'public-key' }]);
+        expect(options.authenticatorSelection.userVerification).toBe('required');
+      });
+
+      it('refuses when nobody is logged in', async () => {
+        await expect(auth.enablePasskey()).rejects.toMatchObject({ code: 'passkey-not-set-up' });
+        expect(webAuthn.createPasskey).not.toHaveBeenCalled();
+      });
+
+      it('refuses when the browser cannot do it', async () => {
+        users.list.mockReturnValue(of([makeUser()]));
+        const unsupportedAuth = createAuthOnBrowserWithoutPasskeys();
+        await firebase.authListener?.(FIREBASE_USER);
+
+        await expect(unsupportedAuth.enablePasskey()).rejects.toMatchObject({ code: 'passkey-unavailable' });
+      });
+
+      it('says "cancelled" (and saves nothing) when the person closes the prompt', async () => {
+        await loginAsCustomer();
+        webAuthn.createPasskey.mockRejectedValue(Object.assign(new Error('closed'), { name: 'NotAllowedError' }));
+
+        await expect(auth.enablePasskey()).rejects.toMatchObject({ code: 'cancelled' });
+        expect(database.write).not.toHaveBeenCalled();
+        expect(auth.canUnlockWithPasskey()).toBe(false);
+      });
+
+      it('fails clearly when the device does not hand over a public key', async () => {
+        await loginAsCustomer();
+        webAuthn.createPasskey.mockResolvedValue({ ...PASSKEY_RESPONSE, response: {} });
+
+        await expect(auth.enablePasskey()).rejects.toMatchObject({ code: 'passkey-failed' });
+        expect(database.write).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('logout and unlock', () => {
+      it('keeps the Firebase session locked after logout when a passkey exists, and shows the person as logged out', async () => {
+        await loginAsCustomer();
+        await enableOnThisDevice();
+
+        await auth.logout();
+
+        expect(firebase.signOut).not.toHaveBeenCalled();
+        expect(auth.isAuthenticated()).toBe(false);
+        expect(auth.profile()).toBeNull();
+        expect(auth.canUnlockWithPasskey()).toBe(true);
+        expect(auth.passkeyAccountEmail()).toBe('lina@example.com');
+      });
+
+      it('really signs out when no passkey was enabled', async () => {
+        await loginAsCustomer();
+
+        await auth.logout();
+
+        expect(firebase.signOut).toHaveBeenCalled();
+      });
+
+      it('stays logged out after a page reload while locked, until the sensor unlocks it', async () => {
+        await loginAsCustomer();
+        await enableOnThisDevice();
+        await auth.logout();
+        users.list.mockClear();
+
+        await firebase.authListener?.(FIREBASE_USER); // what Firebase does on reload: the saved session comes back
+
+        expect(users.list).not.toHaveBeenCalled();
+        expect(auth.isAuthenticated()).toBe(false);
+      });
+
+      it('unlocks the saved session after the sensor checked the person', async () => {
+        await loginAsCustomer();
+        await enableOnThisDevice();
+        await auth.logout();
+        database.read.mockResolvedValue({ credentialId: 'credential-1' });
+        webAuthn.verifyPasskey.mockResolvedValue({ id: 'credential-1' });
+
+        const profile = await auth.loginWithPasskey();
+
+        expect(webAuthn.verifyPasskey.mock.calls[0][0].allowCredentials).toEqual([{ id: 'credential-1', type: 'public-key' }]);
+        expect(database.update).toHaveBeenCalledWith('passkeys/uid-1/credential-1', { lastUsedAt: expect.any(String) });
+        expect(profile.uid).toBe('uid-1');
+        expect(auth.isAuthenticated()).toBe(true);
+      });
+
+      it('stays unlocked after a reload once the sensor unlocked it', async () => {
+        await loginAsCustomer();
+        await enableOnThisDevice();
+        await auth.logout();
+        database.read.mockResolvedValue({ credentialId: 'credential-1' });
+        webAuthn.verifyPasskey.mockResolvedValue({ id: 'credential-1' });
+        await auth.loginWithPasskey();
+        users.list.mockClear();
+
+        await firebase.authListener?.(FIREBASE_USER);
+
+        expect(users.list).toHaveBeenCalledWith({ uid: 'uid-1' });
+        expect(auth.isAuthenticated()).toBe(true);
+      });
+
+      it('does not unlock when the sensor check fails or is cancelled', async () => {
+        await loginAsCustomer();
+        await enableOnThisDevice();
+        await auth.logout();
+        database.read.mockResolvedValue({ credentialId: 'credential-1' });
+        webAuthn.verifyPasskey.mockRejectedValue(Object.assign(new Error('closed'), { name: 'NotAllowedError' }));
+
+        await expect(auth.loginWithPasskey()).rejects.toMatchObject({ code: 'cancelled' });
+        expect(auth.isAuthenticated()).toBe(false);
+      });
+
+      it('does not unlock when the passkey was removed from the database', async () => {
+        await loginAsCustomer();
+        await enableOnThisDevice();
+        await auth.logout();
+        database.read.mockResolvedValue(null);
+
+        await expect(auth.loginWithPasskey()).rejects.toMatchObject({ code: 'passkey-not-set-up' });
+        expect(webAuthn.verifyPasskey).not.toHaveBeenCalled();
+        expect(auth.isAuthenticated()).toBe(false);
+      });
+
+      it('does not unlock a suspended account, and signs it out', async () => {
+        await loginAsCustomer();
+        await enableOnThisDevice();
+        await auth.logout();
+        database.read.mockResolvedValue({ credentialId: 'credential-1' });
+        webAuthn.verifyPasskey.mockResolvedValue({ id: 'credential-1' });
+        users.list.mockReturnValue(of([makeUser({ status: 'suspended' })]));
+
+        await expect(auth.loginWithPasskey()).rejects.toMatchObject({ code: 'suspended' });
+        expect(firebase.signOut).toHaveBeenCalled();
+      });
+
+      it('asks the person to enable it first when this browser has no passkey', async () => {
+        await expect(auth.loginWithPasskey()).rejects.toMatchObject({ code: 'passkey-not-set-up' });
+        expect(webAuthn.verifyPasskey).not.toHaveBeenCalled();
+      });
+
+      it('a password login unlocks the app too', async () => {
+        await loginAsCustomer();
+        await enableOnThisDevice();
+        await auth.logout();
+
+        await auth.login('lina@example.com', 'secret123');
+
+        expect(auth.isAuthenticated()).toBe(true);
+        expect(JSON.parse(localStorage.getItem('smart-event.biometric-device') ?? '{}').isLocked).toBe(false);
+      });
+    });
+
+    describe('signOutCompletely ("Use another account")', () => {
+      it('ends the Firebase session and forgets the passkey of this browser', async () => {
+        await loginAsCustomer();
+        await enableOnThisDevice();
+        await auth.logout();
+
+        await auth.signOutCompletely();
+
+        expect(firebase.signOut).toHaveBeenCalled();
+        expect(auth.canUnlockWithPasskey()).toBe(false);
+        expect(localStorage.getItem('smart-event.biometric-device')).toBeNull();
+      });
+    });
   });
 });
