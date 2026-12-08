@@ -1047,9 +1047,9 @@
   },
   "foundation": {
     "github-setup": {
-      "minimum": "Repo on GitHub, protected main, CODEOWNERS and CI working, team invited.",
+      "minimum": "Repo on GitHub, protected main, CODEOWNERS review required, team invited.",
       "test": [
-        "Open a PR touching an out-of-zone file from a teammate account: CI fails.",
+        "Open a PR touching an out-of-zone file from a teammate account: it cannot be merged without the zone owner's approval.",
         "A PR behind main cannot be merged."
       ],
       "connects": [

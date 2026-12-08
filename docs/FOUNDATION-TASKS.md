@@ -2,7 +2,7 @@
 
 These are the big base tasks. Everyone else builds on them, so they come first.
 
-# READY PROMPT — Foundation task: GitHub: repository, protection, CODEOWNERS, CI
+# READY PROMPT — Foundation task: GitHub: repository, protection, CODEOWNERS
 
 > Owner: **Wadea**. Read RULES.md first.
 
@@ -14,10 +14,10 @@ Before you start: run `npm run sync` (pulls the latest main and proves you are u
 Make the repo safe so that nobody can merge a conflict or an out-of-zone change.
 
 ## Minimum result (what counts as "done enough")
-Repo on GitHub, protected main, CODEOWNERS and CI working, team invited.
+Repo on GitHub, protected main, CODEOWNERS review required, team invited.
 
 ## How to test it
-- Open a PR touching an out-of-zone file from a teammate account: CI fails.
+- Open a PR touching an out-of-zone file from a teammate account: it cannot be merged without the zone owner's approval.
 - A PR behind main cannot be merged.
 
 ## Connects with
@@ -26,13 +26,12 @@ Repo on GitHub, protected main, CODEOWNERS and CI working, team invited.
 ## Steps
 1. git init, create the GitHub repository, push the first commit to main.
 2. Fill the `github` username of all 7 members in team/profiles (each member runs `npm run onboard`, or you edit their profile), then `npm run gen` to write .github/CODEOWNERS. Commit.
-3. Branch protection for main: require a pull request, require the `CI` status check, require CODEOWNERS review, require branches to be UP TO DATE before merging, block force pushes and deletions, include administrators.
+3. Branch protection for main: require a pull request, require CODEOWNERS review, require branches to be UP TO DATE before merging, block force pushes and deletions, include administrators.
 4. Invite the 6 teammates with write access (not admin).
-5. Check the CI workflow runs: ownership check, `gen --check`, build, tests.
-6. Send the team: the clone command, `npm install`, `npm run onboard`, and the sentence 'read RULES.md and run npm run sync before every session'.
+5. Send the team: the clone command, `npm install`, `npm run onboard`, and the sentence 'read RULES.md and run npm run sync before every session'.
 
 ## Done when
-- A test PR from another account that touches an out-of-zone file is blocked by CI.
+- A test PR from another account that touches an out-of-zone file cannot be merged without the zone owner's approval.
 - A PR that is behind main cannot be merged until updated.
 
 ## After you finish — MANDATORY before you push
