@@ -44,7 +44,8 @@ export function errorMessage(errors: ValidationErrors | null): string {
     .field { display: grid; gap: var(--space-1); }
     .label { font-weight: 600; }
     .hint { color: var(--c-muted); }
-    .error { color: var(--c-danger); }
+    .error { color: var(--c-danger); animation: error-in var(--speed) var(--ease) backwards; }
+    @keyframes error-in { from { opacity: 0; transform: translateY(-4px); } }
   `,
 })
 export class FormFieldComponent {

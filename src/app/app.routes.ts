@@ -78,6 +78,9 @@ export const routes: Routes = [
       { path: 'modules/post-event-analytics', canActivate: [authGuard], loadChildren: () => import('./features/advanced/post-event-analytics/post-event-analytics.routes').then((m) => m.POST_EVENT_ANALYTICS_ROUTES) },
       { path: 'modules/language-currency', loadChildren: () => import('./features/advanced/language-currency/language-currency.routes').then((m) => m.LANGUAGE_CURRENCY_ROUTES) },
 
+      // Style guide of the shared UI kit (Wadea)
+      { path: 'ui-kit', loadComponent: () => import('@shared/ui-demo/ui-demo.page').then((m) => m.UiDemoPage) },
+
       // Home, About, Contact (must stay last)
       { path: '', loadChildren: () => import('./features/public/public.routes').then((m) => m.PUBLIC_ROUTES) },
       { path: '**', loadComponent: () => import('@shared/not-found/not-found.page').then((m) => m.NotFoundPage) },

@@ -13,8 +13,9 @@ import { Component, input } from '@angular/core';
     </div>
   `,
   styles: `
-    .box { text-align: center; padding: var(--space-5) var(--space-3); border: 1px dashed var(--c-border); border-radius: var(--radius); }
+    .box { text-align: center; padding: var(--space-5) var(--space-3); border: 1px dashed var(--c-border); border-radius: var(--radius); animation: rise var(--speed) var(--ease) backwards; }
     .title { margin: 0; font-weight: 600; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
     .msg { margin: var(--space-2) 0 0; color: var(--c-muted); }
     .actions { margin-block-start: var(--space-3); }
   `,
