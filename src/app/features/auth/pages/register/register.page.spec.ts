@@ -6,7 +6,7 @@ import { AuthError } from '@core/auth/auth-error';
 import { AuthService } from '@core/auth/auth.service';
 import { RegisterPage } from './register.page';
 
-const authFake = { register: vi.fn() };
+const authFake = { register: vi.fn(), enablePasskey: vi.fn(), passkeySupported: vi.fn() };
 
 function setValue(element: Element | null, value: string): void {
   const field = element as HTMLInputElement | HTMLTextAreaElement;
@@ -69,6 +69,7 @@ describe('RegisterPage', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
+    authFake.passkeySupported.mockReturnValue(false);
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: 'auth/register', component: RegisterPage }]), { provide: AuthService, useValue: authFake }],
     });
@@ -175,6 +176,63 @@ describe('RegisterPage', () => {
         role: 'customer',
         company: undefined,
       });
+      expect(navigateSpy).toHaveBeenCalledWith('/');
+    });
+
+    it('offers fingerprint / Face ID after sign-up when the device supports it', async () => {
+      authFake.passkeySupported.mockReturnValue(true);
+      authFake.register.mockResolvedValue({ role: 'customer' });
+      await openRegister();
+      await click('Next');
+      await fillDetails();
+
+      await click('Create account');
+
+      expect(page.textContent).toContain('Enable fingerprint / Face ID');
+      expect(navigateSpy).not.toHaveBeenCalled(); // we wait for the choice
+    });
+
+    it('enables fingerprint / Face ID and then goes home', async () => {
+      authFake.passkeySupported.mockReturnValue(true);
+      authFake.register.mockResolvedValue({ role: 'customer' });
+      authFake.enablePasskey.mockResolvedValue(undefined);
+      await openRegister();
+      await click('Next');
+      await fillDetails();
+      await click('Create account');
+
+      await click('Enable fingerprint / Face ID');
+
+      expect(authFake.enablePasskey).toHaveBeenCalled();
+      expect(navigateSpy).toHaveBeenCalledWith('/');
+    });
+
+    it('stays on the offer and shows the message when enabling fails', async () => {
+      authFake.passkeySupported.mockReturnValue(true);
+      authFake.register.mockResolvedValue({ role: 'customer' });
+      authFake.enablePasskey.mockRejectedValue(new AuthError('passkey-failed'));
+      await openRegister();
+      await click('Next');
+      await fillDetails();
+      await click('Create account');
+
+      await click('Enable fingerprint / Face ID');
+
+      expect(page.querySelector('[role="alert"]')?.textContent).toContain('could not verify');
+      expect(navigateSpy).not.toHaveBeenCalled();
+    });
+
+    it('lets the customer skip fingerprint / Face ID', async () => {
+      authFake.passkeySupported.mockReturnValue(true);
+      authFake.register.mockResolvedValue({ role: 'customer' });
+      await openRegister();
+      await click('Next');
+      await fillDetails();
+      await click('Create account');
+
+      await click('Not now');
+
+      expect(authFake.enablePasskey).not.toHaveBeenCalled();
       expect(navigateSpy).toHaveBeenCalledWith('/');
     });
 

@@ -1,9 +1,9 @@
-// OWNER: Eyad (eyad) — builds the MockAPI records that are created when somebody registers.
+// OWNER: Eyad (eyad) — builds the database records that are created when somebody registers.
 // Kept as plain functions (no Angular) so they are easy to read and to test.
 import type { NewCompany } from '@data/models/company.model';
 import type { NewUser, User } from '@data/models/user.model';
 
-/** The roles a person may choose by themselves. 'admin' is NEVER in this list: admins are set directly in MockAPI. */
+/** The roles a person may choose by themselves. 'admin' is NEVER in this list: admins are set directly in the database. */
 export const SELF_SERVICE_ROLES = ['customer', 'company', 'provider'] as const;
 export type SelfServiceRole = (typeof SELF_SERVICE_ROLES)[number];
 
@@ -58,7 +58,7 @@ export function buildNewUser(uid: string, input: RegisterInput): NewUser {
   };
 }
 
-/** A customer profile for somebody who signed in (for example with Google) and has no MockAPI user yet. */
+/** A customer profile for somebody who signed in (for example with Google) and has no `users` record yet. */
 export function buildCustomerFromLogin(uid: string, email: string, displayName: string): NewUser {
   return buildNewUser(uid, { email, displayName, phone: '', password: '', role: 'customer' });
 }
