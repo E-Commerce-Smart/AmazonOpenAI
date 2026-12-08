@@ -10,6 +10,8 @@ export interface Order {
   userId: string;
   companyId: string;
   eventId?: string;
+  contactEmail?: string; // where the order emails go (set at checkout)
+  notes?: string; // note of the customer for the seller (set at checkout)
   items: Array<{
     productId: string;
     name: string;
