@@ -4,7 +4,7 @@
 
 > GENERATED from team/pages.json + team/prompts/*.json (npm run gen). Do not edit. Print one prompt with `npm run task -- <page number>`.
 
-Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 # READY PROMPT — Page #51: Admin Dashboard Home
 
@@ -16,7 +16,7 @@ Before you start: run `npm run sync` (pulls the latest main and proves you are u
 **Access:** admins — the route guard is ALREADY set; never write role checks yourself.
 **Summary from the brief:** Platform-wide statistics.
 
-Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 ## What this task is
 Platform-wide numbers for the admin. This is page #51 "Admin Dashboard Home" of the brief (Platform-wide statistics.). It lives at /admin, is for admins, works with the data users, companies, products, services, orders, rentals, bookings, and is built by Raghad.
@@ -67,6 +67,7 @@ This page has no AI part. Do not add one.
 - Every form is a typed reactive form with validation on EVERYTHING (required, lengths, email/phone, dates not in the past, quantity ≥ 1 and ≤ available); reuse validators from `@core/validation` and show the messages with `<app-form-field>`.
 - Responsive and accessible (labels on inputs, buttons are real buttons); use logical CSS properties (`margin-inline-start`) so RTL works; styles live in the component; use the design tokens.
 - Ask before destructive actions (delete / cancel) with a confirm step.
+- Use ONLY the libraries that are already installed (list and purpose in RULES §7.2: firebase, @simplewebauthn/browser, qrcode, @zxing/browser, chart.js, signature_pad, jspdf). Never `npm install` anything; ask Wadea with a request file.
 - SIMPLE, CLEAR CODE (RULES §7.1): a beginner must understand it in one read. No advanced tricks (no complex RxJS chains, deep generics, clever one-liners, nested ternaries); small functions that do one thing; clear full-word names (`selectedProduct`, `isLoading`, `loadOrders()`, never `x`/`tmp`/`res`); early `return` instead of deep nesting; named constants instead of magic numbers; short comments that explain WHY; no commented-out code. When unsure, pick the simpler version.
 - Explain what you built in plain words at the level of the teammate, and name the files you changed.
 
@@ -76,7 +77,7 @@ This page has no AI part. Do not add one.
 - Do not add npm packages or change routes/styles/environments (Wadea).
 - NO AI: no prompts, no model calls, no `core/ai` imports, no AI keys. Use the `<app-ai-slot>` tags above and nothing else.
 - NO security or email work: no login/guard/role/permission code, no Firebase, no SMTP, no secrets. Login and roles are Eyad's; sending emails is Alaa's (call `EmailService.send(...)` only if it exists and your prompt says so). Need a protected route or a role rule? Ask Eyad with a request file.
-- Never commit to main, never `--no-verify`.
+- Never commit or push to main or dev, never `--no-verify`.
 
 ## Done when
 - The page works at its URL with real data (or the MockAPI sample), all three states and all validations behave.
@@ -87,9 +88,9 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
 2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
 3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
-4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+4. **Check for conflicts:** run `npm run sync` again (dev may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
 5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
-6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main or dev) and open the PR into dev. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
 
 ---
 
@@ -103,7 +104,7 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 **Access:** admins — the route guard is ALREADY set; never write role checks yourself.
 **Summary from the brief:** Review/moderate products.
 
-Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 ## What this task is
 Moderate products. This is page #54 "Manage Products (Admin)" of the brief (Review/moderate products.). It lives at /admin/products, is for admins, works with the data products, and is built by Raghad.
@@ -147,6 +148,7 @@ This page has no AI part. Do not add one.
 - Every form is a typed reactive form with validation on EVERYTHING (required, lengths, email/phone, dates not in the past, quantity ≥ 1 and ≤ available); reuse validators from `@core/validation` and show the messages with `<app-form-field>`.
 - Responsive and accessible (labels on inputs, buttons are real buttons); use logical CSS properties (`margin-inline-start`) so RTL works; styles live in the component; use the design tokens.
 - Ask before destructive actions (delete / cancel) with a confirm step.
+- Use ONLY the libraries that are already installed (list and purpose in RULES §7.2: firebase, @simplewebauthn/browser, qrcode, @zxing/browser, chart.js, signature_pad, jspdf). Never `npm install` anything; ask Wadea with a request file.
 - SIMPLE, CLEAR CODE (RULES §7.1): a beginner must understand it in one read. No advanced tricks (no complex RxJS chains, deep generics, clever one-liners, nested ternaries); small functions that do one thing; clear full-word names (`selectedProduct`, `isLoading`, `loadOrders()`, never `x`/`tmp`/`res`); early `return` instead of deep nesting; named constants instead of magic numbers; short comments that explain WHY; no commented-out code. When unsure, pick the simpler version.
 - Explain what you built in plain words at the level of the teammate, and name the files you changed.
 
@@ -156,7 +158,7 @@ This page has no AI part. Do not add one.
 - Do not add npm packages or change routes/styles/environments (Wadea).
 - NO AI: no prompts, no model calls, no `core/ai` imports, no AI keys. Use the `<app-ai-slot>` tags above and nothing else.
 - NO security or email work: no login/guard/role/permission code, no Firebase, no SMTP, no secrets. Login and roles are Eyad's; sending emails is Alaa's (call `EmailService.send(...)` only if it exists and your prompt says so). Need a protected route or a role rule? Ask Eyad with a request file.
-- Never commit to main, never `--no-verify`.
+- Never commit or push to main or dev, never `--no-verify`.
 
 ## Done when
 - The page works at its URL with real data (or the MockAPI sample), all three states and all validations behave.
@@ -167,9 +169,9 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
 2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
 3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
-4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+4. **Check for conflicts:** run `npm run sync` again (dev may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
 5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
-6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main or dev) and open the PR into dev. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
 
 ---
 
@@ -183,7 +185,7 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 **Access:** admins — the route guard is ALREADY set; never write role checks yourself.
 **Summary from the brief:** Moderate services and venues.
 
-Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 ## What this task is
 Moderate services, venues and catering offers. This is page #55 "Manage Services & Venues" of the brief (Moderate services and venues.). It lives at /admin/services-venues, is for admins, works with the data services, venues, catering, and is built by Raghad.
@@ -228,6 +230,7 @@ This page has no AI part. Do not add one.
 - Every form is a typed reactive form with validation on EVERYTHING (required, lengths, email/phone, dates not in the past, quantity ≥ 1 and ≤ available); reuse validators from `@core/validation` and show the messages with `<app-form-field>`.
 - Responsive and accessible (labels on inputs, buttons are real buttons); use logical CSS properties (`margin-inline-start`) so RTL works; styles live in the component; use the design tokens.
 - Ask before destructive actions (delete / cancel) with a confirm step.
+- Use ONLY the libraries that are already installed (list and purpose in RULES §7.2: firebase, @simplewebauthn/browser, qrcode, @zxing/browser, chart.js, signature_pad, jspdf). Never `npm install` anything; ask Wadea with a request file.
 - SIMPLE, CLEAR CODE (RULES §7.1): a beginner must understand it in one read. No advanced tricks (no complex RxJS chains, deep generics, clever one-liners, nested ternaries); small functions that do one thing; clear full-word names (`selectedProduct`, `isLoading`, `loadOrders()`, never `x`/`tmp`/`res`); early `return` instead of deep nesting; named constants instead of magic numbers; short comments that explain WHY; no commented-out code. When unsure, pick the simpler version.
 - Explain what you built in plain words at the level of the teammate, and name the files you changed.
 
@@ -237,7 +240,7 @@ This page has no AI part. Do not add one.
 - Do not add npm packages or change routes/styles/environments (Wadea).
 - NO AI: no prompts, no model calls, no `core/ai` imports, no AI keys. Use the `<app-ai-slot>` tags above and nothing else.
 - NO security or email work: no login/guard/role/permission code, no Firebase, no SMTP, no secrets. Login and roles are Eyad's; sending emails is Alaa's (call `EmailService.send(...)` only if it exists and your prompt says so). Need a protected route or a role rule? Ask Eyad with a request file.
-- Never commit to main, never `--no-verify`.
+- Never commit or push to main or dev, never `--no-verify`.
 
 ## Done when
 - The page works at its URL with real data (or the MockAPI sample), all three states and all validations behave.
@@ -248,9 +251,9 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
 2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
 3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
-4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+4. **Check for conflicts:** run `npm run sync` again (dev may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
 5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
-6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main or dev) and open the PR into dev. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
 
 ---
 
@@ -264,7 +267,7 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 **Access:** admins — the route guard is ALREADY set; never write role checks yourself.
 **Summary from the brief:** CRUD categories.
 
-Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 ## What this task is
 CRUD for categories. This is page #56 "Manage Categories" of the brief (CRUD categories.). It lives at /admin/categories, is for admins, works with the data categories, and is built by Raghad.
@@ -309,6 +312,7 @@ This page has no AI part. Do not add one.
 - Every form is a typed reactive form with validation on EVERYTHING (required, lengths, email/phone, dates not in the past, quantity ≥ 1 and ≤ available); reuse validators from `@core/validation` and show the messages with `<app-form-field>`.
 - Responsive and accessible (labels on inputs, buttons are real buttons); use logical CSS properties (`margin-inline-start`) so RTL works; styles live in the component; use the design tokens.
 - Ask before destructive actions (delete / cancel) with a confirm step.
+- Use ONLY the libraries that are already installed (list and purpose in RULES §7.2: firebase, @simplewebauthn/browser, qrcode, @zxing/browser, chart.js, signature_pad, jspdf). Never `npm install` anything; ask Wadea with a request file.
 - SIMPLE, CLEAR CODE (RULES §7.1): a beginner must understand it in one read. No advanced tricks (no complex RxJS chains, deep generics, clever one-liners, nested ternaries); small functions that do one thing; clear full-word names (`selectedProduct`, `isLoading`, `loadOrders()`, never `x`/`tmp`/`res`); early `return` instead of deep nesting; named constants instead of magic numbers; short comments that explain WHY; no commented-out code. When unsure, pick the simpler version.
 - Explain what you built in plain words at the level of the teammate, and name the files you changed.
 
@@ -318,7 +322,7 @@ This page has no AI part. Do not add one.
 - Do not add npm packages or change routes/styles/environments (Wadea).
 - NO AI: no prompts, no model calls, no `core/ai` imports, no AI keys. Use the `<app-ai-slot>` tags above and nothing else.
 - NO security or email work: no login/guard/role/permission code, no Firebase, no SMTP, no secrets. Login and roles are Eyad's; sending emails is Alaa's (call `EmailService.send(...)` only if it exists and your prompt says so). Need a protected route or a role rule? Ask Eyad with a request file.
-- Never commit to main, never `--no-verify`.
+- Never commit or push to main or dev, never `--no-verify`.
 
 ## Done when
 - The page works at its URL with real data (or the MockAPI sample), all three states and all validations behave.
@@ -329,9 +333,9 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
 2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
 3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
-4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+4. **Check for conflicts:** run `npm run sync` again (dev may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
 5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
-6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main or dev) and open the PR into dev. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
 
 ---
 
@@ -345,7 +349,7 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 **Access:** admins — the route guard is ALREADY set; never write role checks yourself.
 **Summary from the brief:** Monitor purchase and rental transactions.
 
-Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 ## What this task is
 Monitor all purchase and rental transactions. This is page #57 "Manage Orders & Rentals" of the brief (Monitor purchase and rental transactions.). It lives at /admin/orders-rentals, is for admins, works with the data orders, rentals, and is built by Raghad.
@@ -391,6 +395,7 @@ This page has no AI part. Do not add one.
 - Every form is a typed reactive form with validation on EVERYTHING (required, lengths, email/phone, dates not in the past, quantity ≥ 1 and ≤ available); reuse validators from `@core/validation` and show the messages with `<app-form-field>`.
 - Responsive and accessible (labels on inputs, buttons are real buttons); use logical CSS properties (`margin-inline-start`) so RTL works; styles live in the component; use the design tokens.
 - Ask before destructive actions (delete / cancel) with a confirm step.
+- Use ONLY the libraries that are already installed (list and purpose in RULES §7.2: firebase, @simplewebauthn/browser, qrcode, @zxing/browser, chart.js, signature_pad, jspdf). Never `npm install` anything; ask Wadea with a request file.
 - SIMPLE, CLEAR CODE (RULES §7.1): a beginner must understand it in one read. No advanced tricks (no complex RxJS chains, deep generics, clever one-liners, nested ternaries); small functions that do one thing; clear full-word names (`selectedProduct`, `isLoading`, `loadOrders()`, never `x`/`tmp`/`res`); early `return` instead of deep nesting; named constants instead of magic numbers; short comments that explain WHY; no commented-out code. When unsure, pick the simpler version.
 - Explain what you built in plain words at the level of the teammate, and name the files you changed.
 
@@ -400,7 +405,7 @@ This page has no AI part. Do not add one.
 - Do not add npm packages or change routes/styles/environments (Wadea).
 - NO AI: no prompts, no model calls, no `core/ai` imports, no AI keys. Use the `<app-ai-slot>` tags above and nothing else.
 - NO security or email work: no login/guard/role/permission code, no Firebase, no SMTP, no secrets. Login and roles are Eyad's; sending emails is Alaa's (call `EmailService.send(...)` only if it exists and your prompt says so). Need a protected route or a role rule? Ask Eyad with a request file.
-- Never commit to main, never `--no-verify`.
+- Never commit or push to main or dev, never `--no-verify`.
 
 ## Done when
 - The page works at its URL with real data (or the MockAPI sample), all three states and all validations behave.
@@ -411,9 +416,9 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
 2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
 3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
-4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+4. **Check for conflicts:** run `npm run sync` again (dev may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
 5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
-6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main or dev) and open the PR into dev. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
 
 ---
 
@@ -427,7 +432,7 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 **Access:** admins — the route guard is ALREADY set; never write role checks yourself.
 **Summary from the brief:** Monitor venue and service bookings.
 
-Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 ## What this task is
 Monitor all venue/service/catering bookings. This is page #58 "Manage Bookings (Admin)" of the brief (Monitor venue and service bookings.). It lives at /admin/bookings, is for admins, works with the data bookings, and is built by Raghad.
@@ -471,6 +476,7 @@ This page has no AI part. Do not add one.
 - Every form is a typed reactive form with validation on EVERYTHING (required, lengths, email/phone, dates not in the past, quantity ≥ 1 and ≤ available); reuse validators from `@core/validation` and show the messages with `<app-form-field>`.
 - Responsive and accessible (labels on inputs, buttons are real buttons); use logical CSS properties (`margin-inline-start`) so RTL works; styles live in the component; use the design tokens.
 - Ask before destructive actions (delete / cancel) with a confirm step.
+- Use ONLY the libraries that are already installed (list and purpose in RULES §7.2: firebase, @simplewebauthn/browser, qrcode, @zxing/browser, chart.js, signature_pad, jspdf). Never `npm install` anything; ask Wadea with a request file.
 - SIMPLE, CLEAR CODE (RULES §7.1): a beginner must understand it in one read. No advanced tricks (no complex RxJS chains, deep generics, clever one-liners, nested ternaries); small functions that do one thing; clear full-word names (`selectedProduct`, `isLoading`, `loadOrders()`, never `x`/`tmp`/`res`); early `return` instead of deep nesting; named constants instead of magic numbers; short comments that explain WHY; no commented-out code. When unsure, pick the simpler version.
 - Explain what you built in plain words at the level of the teammate, and name the files you changed.
 
@@ -480,7 +486,7 @@ This page has no AI part. Do not add one.
 - Do not add npm packages or change routes/styles/environments (Wadea).
 - NO AI: no prompts, no model calls, no `core/ai` imports, no AI keys. Use the `<app-ai-slot>` tags above and nothing else.
 - NO security or email work: no login/guard/role/permission code, no Firebase, no SMTP, no secrets. Login and roles are Eyad's; sending emails is Alaa's (call `EmailService.send(...)` only if it exists and your prompt says so). Need a protected route or a role rule? Ask Eyad with a request file.
-- Never commit to main, never `--no-verify`.
+- Never commit or push to main or dev, never `--no-verify`.
 
 ## Done when
 - The page works at its URL with real data (or the MockAPI sample), all three states and all validations behave.
@@ -491,9 +497,9 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
 2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
 3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
-4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+4. **Check for conflicts:** run `npm run sync` again (dev may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
 5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
-6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main or dev) and open the PR into dev. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
 
 ---
 
@@ -507,7 +513,7 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 **Access:** admins — the route guard is ALREADY set; never write role checks yourself.
 **Summary from the brief:** Platform performance reports (company/provider/admin reports on everything).
 
-Before you start: run `npm run sync` (pulls the latest main and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main. If either fails, stop and fix that first.
+Before you start: run `npm run sync` (pulls the latest dev and proves you are up to date) and create your own branch with `npm run branch -- <feature>-<task>`; never work on main or dev. If either fails, stop and fix that first.
 
 ## What this task is
 Platform performance reports. This is page #59 "Reports & Analytics" of the brief (Platform performance reports (company/provider/admin reports on everything).). It lives at /admin/reports, is for admins, works with the data users, companies, orders, rentals, bookings, products, and is built by Raghad.
@@ -557,6 +563,7 @@ This page has no AI part. Do not add one.
 - Every form is a typed reactive form with validation on EVERYTHING (required, lengths, email/phone, dates not in the past, quantity ≥ 1 and ≤ available); reuse validators from `@core/validation` and show the messages with `<app-form-field>`.
 - Responsive and accessible (labels on inputs, buttons are real buttons); use logical CSS properties (`margin-inline-start`) so RTL works; styles live in the component; use the design tokens.
 - Ask before destructive actions (delete / cancel) with a confirm step.
+- Use ONLY the libraries that are already installed (list and purpose in RULES §7.2: firebase, @simplewebauthn/browser, qrcode, @zxing/browser, chart.js, signature_pad, jspdf). Never `npm install` anything; ask Wadea with a request file.
 - SIMPLE, CLEAR CODE (RULES §7.1): a beginner must understand it in one read. No advanced tricks (no complex RxJS chains, deep generics, clever one-liners, nested ternaries); small functions that do one thing; clear full-word names (`selectedProduct`, `isLoading`, `loadOrders()`, never `x`/`tmp`/`res`); early `return` instead of deep nesting; named constants instead of magic numbers; short comments that explain WHY; no commented-out code. When unsure, pick the simpler version.
 - Explain what you built in plain words at the level of the teammate, and name the files you changed.
 
@@ -566,7 +573,7 @@ This page has no AI part. Do not add one.
 - Do not add npm packages or change routes/styles/environments (Wadea).
 - NO AI: no prompts, no model calls, no `core/ai` imports, no AI keys. Use the `<app-ai-slot>` tags above and nothing else.
 - NO security or email work: no login/guard/role/permission code, no Firebase, no SMTP, no secrets. Login and roles are Eyad's; sending emails is Alaa's (call `EmailService.send(...)` only if it exists and your prompt says so). Need a protected route or a role rule? Ask Eyad with a request file.
-- Never commit to main, never `--no-verify`.
+- Never commit or push to main or dev, never `--no-verify`.
 
 ## Done when
 - The page works at its URL with real data (or the MockAPI sample), all three states and all validations behave.
@@ -577,6 +584,6 @@ Do ALL of this. Do not say "done" until every line is true, and tell the user th
 1. **Write tests.** Add a `*.spec.ts` next to your code (Vitest): test the logic (calculations, validators, status transitions, filters) and that the component renders its loading, empty and error states. A task without tests is not finished.
 2. **Try it by hand.** `npm start`, open the URL, walk through "How to test" above, and also try wrong input and a failing network. Look at the browser console: there must be **no errors or warnings caused by your code**.
 3. **Run everything:** `npm run verify` (freshness, ownership check, generated-files check, conflict-marker scan, build, tests). Fix every failure at its root; never silence a test, never use `--no-verify`.
-4. **Check for conflicts:** run `npm run sync` again (main may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
+4. **Check for conflicts:** run `npm run sync` again (dev may have moved while you worked). Resolve any rebase conflict only in YOUR files; if a conflicted file is not yours, stop and ask its owner. Run `npm run verify` once more after the rebase.
 5. **Read your own diff** (`git diff`): no debug `console.log`, no commented-out code, no secrets, no unrelated edits, only files of your zone.
-6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main) and open the PR. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.
+6. Only then commit (`feat(<feature>): ...`) ON YOUR OWN BRANCH (`<you>/<feature>-<task>`, created with `npm run branch -- <feature>-<task>`), push THAT branch (never main or dev) and open the PR into dev. Never force-push, never `--no-verify`. Report what you built, what you tested, and anything left undone.

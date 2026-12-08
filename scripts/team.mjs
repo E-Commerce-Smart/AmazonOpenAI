@@ -5,10 +5,11 @@
 //   node scripts/team.mjs zone [member]            show a member's zone
 //   node scripts/team.mjs check [--staged|--base <ref>] [--member <key>] [--actor <github-login>]
 //   node scripts/team.mjs hooks                    point git at .githooks (runs on npm install)
-//   node scripts/team.mjs branch <feature>-<task>  create  <you>/<feature>-<task>  from the latest origin/main
-//   node scripts/team.mjs guard-branch             (used by the git hooks) refuse main and wrongly named branches
-//   node scripts/team.mjs sync                     PULL FIRST: fetch + rebase on origin/main and prove you are up to date
-//   node scripts/team.mjs fresh                    (used by the pre-commit hook) fail if you are behind origin/main
+//   node scripts/team.mjs branch <feature>-<task>  create  <you>/<feature>-<task>  from the latest origin/dev
+//   node scripts/team.mjs guard-branch             (used by the git hooks) refuse main/dev and wrongly named branches
+//   node scripts/team.mjs begin                    FIRST COMMAND OF EVERY SESSION: who am I, am I onboarded, what to do next
+//   node scripts/team.mjs sync                     PULL FIRST: fetch + rebase on origin/dev and prove you are up to date
+//   node scripts/team.mjs fresh                    (used by the pre-commit hook) fail if you are behind origin/dev
 //   node scripts/team.mjs onboard <member> [--name N --github G --level beginner|some|comfortable --lang en|ar]
 //   node scripts/team.mjs verify                   the finish checklist: fresh, ownership, generated files, conflict markers, build, tests
 //   node scripts/team.mjs task <page-number|module-slug>   print the ready prompt of a task
@@ -22,6 +23,9 @@ import { pagePrompt, modulePrompt, foundationPrompt, scopeSentence } from './lib
 
 const team = loadTeam();
 const [cmd, ...args] = process.argv.slice(2);
+// The integration branch: everybody branches from it and opens pull requests into it. `main` only receives reviewed releases.
+const BASE_BRANCH = 'dev';
+const PROTECTED_BRANCHES = ['main', 'master', BASE_BRANCH];
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 const tryGit = (...a) => { try { return git(...a); } catch { return ''; } };
 const flag = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -41,7 +45,7 @@ function resolveMember() {
 function changedFiles() {
   let out;
   if (args.includes('--staged')) out = tryGit('diff', '--cached', '--name-status', '-M');
-  else out = tryGit('diff', '--name-status', '-M', `${flag('--base') || 'origin/main'}...HEAD`);
+  else out = tryGit('diff', '--name-status', '-M', `${flag('--base') || `origin/${BASE_BRANCH}`}...HEAD`);
   return out.split('\n').filter(Boolean).map((l) => {
     const [status, ...p] = l.split('\t');
     return { status: status[0], paths: p };
@@ -106,8 +110,38 @@ if (cmd === 'whoami') {
   for (const i of importIssues) console.error(`  ✖ ${i}`);
   console.error('\nWhat to do:\n  1. Revert those files (git restore --staged --worktree <file>).\n  2. Ask the owner to make the change, or add a request file: team/requests/<date>__<you>__to__<owner>__<slug>.md\n  3. Read RULES.md §3. Do NOT bypass this check (no --no-verify).\n');
   process.exit(1);
+} else if (cmd === 'begin') {
+  // The FIRST command of every session, for humans and AI agents. It only reads, it never changes anything.
+  // Every line that starts with ▶ is an instruction: do it, in order, before anything else.
+  console.log('=== SESSION START — do every line marked ▶, in order, before anything else ===\n');
+  const member = resolveMember();
+  if (!member || !team.members[member]) {
+    console.log('▶ 1. I do not know who you are. ASK the user: "Which team member are you?"');
+    console.log(`     Valid keys: ${Object.keys(team.members).join(', ')}`);
+    console.log('     Then run  npm run whoami -- <key>  and run  npm run begin  again.');
+    process.exit(0);
+  }
+  console.log(`✔ 1. You are working for ${fmtMember(member)}`);
+  const profile = team.profiles[member];
+  if (!profile) {
+    console.log('▶ 2. No onboarding profile yet. ASK the user these 4 things in ONE short message:');
+    console.log('       a) the name to call them   b) their GitHub username   c) experience: beginner | some | comfortable   d) explanation language: en | ar');
+    console.log(`     Then RUN:  npm run onboard -- ${member} --name "<name>" --github <github-username> --level <beginner|some|comfortable> --lang <en|ar>`);
+    console.log(`     Then tell them to commit that one file (team/profiles/${member}.json) on their own branch.`);
+  } else {
+    console.log(`✔ 2. Onboarded: ${profile.displayName} (GitHub ${profile.github}, level ${profile.level}, language ${profile.lang}). Greet them by name and explain at that level and in that language.`);
+  }
+  if (!existsSync(join(ROOT, 'node_modules'))) console.log('▶ 3. Dependencies are missing. RUN:  npm install');
+  else console.log('✔ 3. Dependencies are installed.');
+  const current = tryGit('branch', '--show-current');
+  if (!current) console.log('• 4. Not on a branch (or not a git repository).');
+  else if (PROTECTED_BRANCHES.includes(current)) console.log(`▶ 4. You are on "${current}". Never work there. Before editing anything RUN:  npm run branch -- <feature>-<task>`);
+  else console.log(`✔ 4. You are on your branch "${current}".`);
+  console.log('▶ 5. PULL FIRST. RUN:  npm run sync   (it fails safely if something is wrong; then stop and explain, see RULES.md template T2)');
+  console.log(`▶ 6. Read RULES.md (the 12 rules at the top), then confirm in ONE line which member you work for and which zone you will stay inside (npm run zone).`);
+  console.log('   Your tasks: npm run tasks      The ready prompt of one task: npm run task -- <page number | module slug>');
 } else if (cmd === 'branch') {
-  // npm run branch -- products-compare-table   →   creates  taimaa/products-compare-table  from the latest origin/main
+  // npm run branch -- products-compare-table   →   creates  taimaa/products-compare-table  from the latest origin/dev
   const member = resolveMember();
   if (!member || !team.members[member]) { console.error('✖ Run  npm run whoami -- <your key>  first.'); process.exit(2); }
   const topic = (args[0] || '').toLowerCase();
@@ -116,16 +150,16 @@ if (cmd === 'whoami') {
   const branchName = `${member}/${topic}`;
   if (tryGit('rev-parse', '--verify', '--quiet', `refs/heads/${branchName}`)) { console.error(`✖ Branch ${branchName} already exists. Pick another name or run: git switch ${branchName}`); process.exit(1); }
   try {
-    execFileSync('git', ['fetch', 'origin', 'main'], { cwd: ROOT, stdio: 'inherit' });
-    execFileSync('git', ['switch', '-c', branchName, '--no-track', 'origin/main'], { cwd: ROOT, stdio: 'inherit' });
+    execFileSync('git', ['fetch', 'origin', BASE_BRANCH], { cwd: ROOT, stdio: 'inherit' });
+    execFileSync('git', ['switch', '-c', branchName, '--no-track', `origin/${BASE_BRANCH}`], { cwd: ROOT, stdio: 'inherit' });
   } catch { console.error('✖ Could not create the branch (uncommitted changes in the way, or no network). Commit or stash your work, then try again.'); process.exit(1); }
-  console.log(`✔ You are now on ${branchName}, created from the latest main. Work here, then push THIS branch and open a pull request.`);
+  console.log(`✔ You are now on ${branchName}, created from the latest ${BASE_BRANCH}. Work here, then push THIS branch and open a pull request.`);
 } else if (cmd === 'guard-branch') {
-  // used by .githooks/pre-commit and pre-push: never work directly on main, and use your own branch name
+  // used by .githooks/pre-commit and pre-push: never work directly on main/dev, and use your own branch name
   const current = tryGit('branch', '--show-current');
   if (!current) process.exit(0); // detached HEAD (for example in the middle of a rebase): nothing to check
-  if (current === 'main' || current === 'master') {
-    console.error(`\n⛔ You are on "${current}". Rule 6: never commit or push to main.\n   Create your own branch first:  npm run branch -- <feature>-<task>   (then commit again; your changes come with you)\n`);
+  if (PROTECTED_BRANCHES.includes(current)) {
+    console.error(`\n⛔ You are on "${current}". Rule 6: never commit or push to main or dev.\n   Create your own branch first:  npm run branch -- <feature>-<task>   (then commit again; your changes come with you)\n`);
     process.exit(1);
   }
   const member = resolveMember();
@@ -139,22 +173,22 @@ if (cmd === 'whoami') {
   if (!tryGit('remote', 'get-url', 'origin')) { console.error('✖ No remote "origin". Clone the GitHub repository (git clone <url>) and work there.'); process.exit(1); }
   try {
     execFileSync('git', ['fetch', 'origin'], { cwd: ROOT, stdio: 'inherit' });
-    execFileSync('git', ['pull', '--rebase', '--autostash', 'origin', 'main'], { cwd: ROOT, stdio: 'inherit' });
+    execFileSync('git', ['pull', '--rebase', '--autostash', 'origin', BASE_BRANCH], { cwd: ROOT, stdio: 'inherit' });
   } catch {
     console.error('\n✖ Sync failed (conflict or network). Do NOT start working. Run `git status`, read the files listed as conflicted, or ask Wadea. Never use --force.');
     process.exit(1);
   }
-  const behind = Number(tryGit('rev-list', '--count', 'HEAD..origin/main') || '0');
-  if (behind > 0) { console.error(`✖ Still ${behind} commit(s) behind origin/main. Run npm run sync again.`); process.exit(1); }
-  console.log('✔ Up to date with origin/main. You may start working.');
+  const behind = Number(tryGit('rev-list', '--count', `HEAD..origin/${BASE_BRANCH}`) || '0');
+  if (behind > 0) { console.error(`✖ Still ${behind} commit(s) behind origin/${BASE_BRANCH}. Run npm run sync again.`); process.exit(1); }
+  console.log(`✔ Up to date with origin/${BASE_BRANCH}. You may start working.`);
 } else if (cmd === 'fresh') {
   // used by .githooks/pre-commit: warn-only when offline / no remote, hard fail when really behind
   if (!tryGit('remote', 'get-url', 'origin')) { console.log('(freshness check skipped: no remote)'); process.exit(0); }
-  try { execFileSync('git', ['fetch', '--quiet', 'origin', 'main'], { cwd: ROOT, stdio: 'ignore', timeout: 15000 }); }
+  try { execFileSync('git', ['fetch', '--quiet', 'origin', BASE_BRANCH], { cwd: ROOT, stdio: 'ignore', timeout: 15000 }); }
   catch { console.log('(freshness check skipped: cannot reach origin)'); process.exit(0); }
-  const behind = Number(tryGit('rev-list', '--count', 'HEAD..origin/main') || '0');
-  if (behind > 0) { console.error(`\n⛔ You are ${behind} commit(s) behind origin/main. Rule 1.1: pull first.\n   Run:  npm run sync   then commit again.\n`); process.exit(1); }
-  console.log('✔ Up to date with origin/main.');
+  const behind = Number(tryGit('rev-list', '--count', `HEAD..origin/${BASE_BRANCH}`) || '0');
+  if (behind > 0) { console.error(`\n⛔ You are ${behind} commit(s) behind origin/${BASE_BRANCH}. Rule 1.1: pull first.\n   Run:  npm run sync   then commit again.\n`); process.exit(1); }
+  console.log(`✔ Up to date with origin/${BASE_BRANCH}.`);
 } else if (cmd === 'onboard') {
   const key = (args[0] || resolveMember() || '').toLowerCase();
   if (!team.members[key]) { console.error(`Give a member key: ${Object.keys(team.members).join(', ')}`); process.exit(1); }
@@ -208,7 +242,7 @@ if (cmd === 'whoami') {
     if (r.status !== 0) { console.error(`\n✖ FAILED: ${label}. Fix the cause (do not silence it), then run npm run verify again.`); process.exit(1); }
   };
   if (existsSync(join(ROOT, '.git'))) {
-    run('1/6 up to date with origin/main (pull first)', 'node', ['scripts/team.mjs', 'fresh']);
+    run(`1/6 up to date with origin/${BASE_BRANCH} (pull first)`, 'node', ['scripts/team.mjs', 'fresh']);
     run('2/6 ownership check (only your zone, no cross-feature imports)', 'node', ['scripts/team.mjs', 'check', '--staged']);
   } else console.log('(steps 1-2 skipped: not a git repository yet)');
   run('3/6 generated files are up to date', 'node', ['scripts/generate.mjs', '--check']);

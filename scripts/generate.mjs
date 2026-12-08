@@ -104,8 +104,10 @@ const aiList = () => {
   return t.trimEnd();
 };
 const profileList = () => {
-  let t = '| Member | Key | Profile file | Onboarded |\n|---|---|---|---|\n';
-  for (const [k, p] of Object.entries(members)) t += `| ${p.name} | \`${k}\` | \`team/profiles/${k}.json\` | ${team.profiles[k] ? 'yes' : '**not yet**'} |\n`;
+  // No "onboarded yes/no" column here on purpose: when a teammate onboards, RULES.md must not change (it is Wadea's file).
+  // Run `npm run begin` to see who is onboarded.
+  let t = '| Member | Key | Profile file |\n|---|---|---|\n';
+  for (const [k, p] of Object.entries(members)) t += `| ${p.name} | \`${k}\` | \`team/profiles/${k}.json\` |\n`;
   return t.trimEnd();
 };
 const master = read('scripts/templates/RULES.template.md')
@@ -250,6 +252,9 @@ Print a single prompt in the terminal: \`npm run task -- <page number | module s
 const stale = [];
 for (const [p, content] of out) {
   if (CHECK && p === 'docs/blueprint/data.js') continue;
+  // CODEOWNERS contains the GitHub usernames that teammates write into their own profile. It is Wadea's file, so a
+  // teammate's onboarding commit must not fail because of it; Wadea refreshes it with `npm run gen`.
+  if (CHECK && p === '.github/CODEOWNERS') continue;
   const cur = read(p);
   if (cur === content) continue;
   stale.push(p);

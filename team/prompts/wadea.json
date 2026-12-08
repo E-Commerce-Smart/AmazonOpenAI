@@ -5,15 +5,15 @@
       "title": "GitHub: repository, protection, CODEOWNERS",
       "summary": "Make the repo safe so that nobody can merge a conflict or an out-of-zone change.",
       "steps": [
-        "git init, create the GitHub repository, push the first commit to main.",
+        "git init, create the GitHub repository, push the first commit to main, then create the `dev` branch from it and make `dev` the default branch in Settings > Branches.",
         "Fill the `github` username of all 7 members in team/profiles (each member runs `npm run onboard`, or you edit their profile), then `npm run gen` to write .github/CODEOWNERS. Commit.",
-        "Branch protection for main: require a pull request, require CODEOWNERS review, require branches to be UP TO DATE before merging, block force pushes and deletions, include administrators.",
+        "Branch protection for BOTH dev and main (main only changes by a reviewed PR from dev): require a pull request, require CODEOWNERS review, require branches to be UP TO DATE before merging, block force pushes and deletions, include administrators.",
         "Invite the 6 teammates with write access (not admin).",
         "Send the team: the clone command, `npm install`, `npm run onboard`, and the sentence 'read RULES.md and run npm run sync before every session'."
       ],
       "doneWhen": [
         "A test PR from another account that touches an out-of-zone file cannot be merged without the zone owner's approval.",
-        "A PR that is behind main cannot be merged until updated."
+        "A PR that is behind dev cannot be merged until updated."
       ]
     },
     {
