@@ -562,6 +562,7 @@ All libraries are already in `package.json` (Wadea only edits it). **Never run `
 |---|---|---|
 | `firebase` (modular SDK: `firebase/auth`, `firebase/database`) | Login (email + password, Google, logout, password reset) and the Realtime Database that stores passkeys, through `@core/firebase` | Eyad (`core/auth`) |
 | `@simplewebauthn/browser` | Fingerprint / Face ID login (passkeys, WebAuthn) in the browser | Eyad (`core/auth`) |
+| `@vladmandic/human` | Camera face unlock (a convenience lock for a session saved on the device; the face template stays on the device, never in the database). Models are served from `/models/human/` | Eyad (`core/auth`) |
 | `qrcode` (+ `@types/qrcode`) | Draw QR codes (inventory items, tickets, bookings) | Sara Alrjoub (inventory), Wadea |
 | `@zxing/browser` + `@zxing/library` | Scan QR codes with the camera | Sara Alrjoub (inventory tracking) |
 | `chart.js` | Charts in reports and dashboards (no wrapper package: draw on a `<canvas>`) | Sara Alrjoub, Raghad, Sara Aldoulat |

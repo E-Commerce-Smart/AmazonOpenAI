@@ -28,6 +28,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "{blazeface,facemesh,faceres,antispoof,liveness}.{json,bin}",
+                "input": "node_modules/@vladmandic/human/models",
+                "output": "/models/human"
               }
             ],
             "styles": ["src/styles.scss"]
