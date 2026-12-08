@@ -16,20 +16,32 @@ describe('BiometricDeviceStore', () => {
   });
 
   it('saves and reads the device', () => {
-    store.save({ uid: 'uid-1', credentialId: 'credential-1', isLocked: true });
+    store.save({ uid: 'uid-1', credentialId: 'credential-1', hasFace: true, isLocked: true });
 
-    expect(store.read()).toEqual({ uid: 'uid-1', credentialId: 'credential-1', isLocked: true });
+    expect(store.read()).toEqual({ uid: 'uid-1', credentialId: 'credential-1', hasFace: true, isLocked: true });
   });
 
   it('forgets the device', () => {
-    store.save({ uid: 'uid-1', credentialId: 'credential-1', isLocked: false });
+    store.save({ uid: 'uid-1', credentialId: 'credential-1', hasFace: false, isLocked: false });
 
     store.clear();
 
     expect(store.read()).toBeNull();
   });
 
-  it.each([['not json at all'], ['"just text"'], ['{"uid":1}'], ['{"uid":"a","credentialId":"b"}'], ['null']])(
+  it('saves a face-only device (no passkey)', () => {
+    store.save({ uid: 'uid-1', credentialId: null, hasFace: true, isLocked: false });
+
+    expect(store.read()).toEqual({ uid: 'uid-1', credentialId: null, hasFace: true, isLocked: false });
+  });
+
+  it('reads a record saved before face unlock existed as "no face"', () => {
+    localStorage.setItem(KEY, JSON.stringify({ uid: 'uid-1', credentialId: 'credential-1', isLocked: false }));
+
+    expect(store.read()).toEqual({ uid: 'uid-1', credentialId: 'credential-1', hasFace: false, isLocked: false });
+  });
+
+  it.each([['not json at all'], ['"just text"'], ['{"uid":1}'], ['{"uid":"a","credentialId":"b"}'], ['{"uid":"a","credentialId":5,"isLocked":false}'], ['null']])(
     'ignores edited or broken storage: %s',
     (text) => {
       localStorage.setItem(KEY, text);

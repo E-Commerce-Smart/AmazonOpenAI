@@ -8,6 +8,7 @@ import { UsersRepository } from '@data/repositories/users.repository';
 import { AuthError } from './auth-error';
 import { AuthService, type RegisterInput } from './auth.service';
 import { BiometricDeviceStore } from './biometric-device-store';
+import { FaceUnlockService } from './face-unlock.service';
 import { FirebaseAuthApi } from './firebase-auth.api';
 import { WebAuthnApi } from './webauthn.api';
 
@@ -31,6 +32,9 @@ const webAuthn = {
   createPasskey: vi.fn(),
   verifyPasskey: vi.fn(),
 };
+
+// A fake face unlock: no camera and no models are needed.
+const faceUnlock = { isSupported: vi.fn(), enable: vi.fn(), unlock: vi.fn(), remove: vi.fn() };
 
 // A fake Realtime Database for the passkeys.
 const database = { read: vi.fn(), write: vi.fn(), update: vi.fn() };
@@ -89,6 +93,9 @@ describe('AuthService', () => {
     firebase.setDisplayName.mockResolvedValue(undefined);
     webAuthn.isSupported.mockReturnValue(true);
     webAuthn.relyingPartyId.mockReturnValue('localhost');
+    faceUnlock.isSupported.mockReturnValue(true);
+    faceUnlock.enable.mockResolvedValue(undefined);
+    faceUnlock.unlock.mockResolvedValue(undefined);
     database.read.mockResolvedValue(null);
     database.write.mockResolvedValue(undefined);
     database.update.mockResolvedValue(undefined);
@@ -104,6 +111,7 @@ describe('AuthService', () => {
         { provide: CompaniesRepository, useValue: companies },
         { provide: WebAuthnApi, useValue: webAuthn },
         { provide: RealtimeDbService, useValue: database },
+        { provide: FaceUnlockService, useValue: faceUnlock },
       ],
     });
     auth = TestBed.inject(AuthService);
@@ -335,6 +343,7 @@ describe('AuthService', () => {
           { provide: CompaniesRepository, useValue: companies },
           { provide: WebAuthnApi, useValue: webAuthn },
           { provide: RealtimeDbService, useValue: database },
+        { provide: FaceUnlockService, useValue: faceUnlock },
         ],
       });
       return TestBed.inject(AuthService);
@@ -415,7 +424,7 @@ describe('AuthService', () => {
         expect(auth.isAuthenticated()).toBe(false);
         expect(auth.profile()).toBeNull();
         expect(auth.canUnlockWithPasskey()).toBe(true);
-        expect(auth.passkeyAccountEmail()).toBe('lina@example.com');
+        expect(auth.savedAccountEmail()).toBe('lina@example.com');
       });
 
       it('really signs out when no passkey was enabled', async () => {
@@ -530,6 +539,211 @@ describe('AuthService', () => {
         expect(firebase.signOut).toHaveBeenCalled();
         expect(auth.canUnlockWithPasskey()).toBe(false);
         expect(localStorage.getItem('smart-event.biometric-device')).toBeNull();
+      });
+    });
+  });
+  describe('camera face unlock (a convenience lock on this device)', () => {
+    async function loginAsCustomer(): Promise<void> {
+      users.list.mockReturnValue(of([makeUser()]));
+      await auth.login('lina@example.com', 'secret123');
+      await firebase.authListener?.(FIREBASE_USER);
+    }
+
+    async function enableFace(): Promise<void> {
+      users.update.mockReturnValue(of(makeUser({ biometric: { passkeyEnabled: false, faceEnabled: true } })));
+      await auth.enableFaceUnlock();
+    }
+
+    function readSavedDevice(): Record<string, unknown> | null {
+      const text = localStorage.getItem('smart-event.biometric-device');
+      return text ? JSON.parse(text) : null;
+    }
+
+    it('is supported when the engine has a camera', () => {
+      expect(auth.faceSupported()).toBe(true);
+    });
+
+    describe('enableFaceUnlock', () => {
+      it('saves the template through the face service, marks the user and remembers the device', async () => {
+        await loginAsCustomer();
+
+        await enableFace();
+
+        expect(faceUnlock.enable).toHaveBeenCalledWith('uid-1');
+        expect(users.update).toHaveBeenCalledWith('user-1', { biometric: { passkeyEnabled: false, faceEnabled: true } });
+        expect(auth.canUnlockWithFace()).toBe(true);
+        expect(auth.canUnlockWithPasskey()).toBe(false);
+        expect(readSavedDevice()).toEqual({ uid: 'uid-1', credentialId: null, hasFace: true, isLocked: false });
+      });
+
+      it('writes nothing about the face to the database', async () => {
+        await loginAsCustomer();
+
+        await enableFace();
+
+        expect(database.write).not.toHaveBeenCalled();
+        expect(database.update).not.toHaveBeenCalled();
+      });
+
+      it('keeps the passkey when the face is added later', async () => {
+        await loginAsCustomer();
+        webAuthn.createPasskey.mockResolvedValue(PASSKEY_RESPONSE);
+        users.update.mockReturnValue(of(makeUser()));
+        await auth.enablePasskey();
+
+        await enableFace();
+
+        expect(readSavedDevice()).toEqual({ uid: 'uid-1', credentialId: 'credential-1', hasFace: true, isLocked: false });
+        expect(auth.canUnlockWithPasskey()).toBe(true);
+        expect(auth.canUnlockWithFace()).toBe(true);
+      });
+
+      it('refuses when nobody is logged in', async () => {
+        await expect(auth.enableFaceUnlock()).rejects.toMatchObject({ code: 'face-not-set-up' });
+        expect(faceUnlock.enable).not.toHaveBeenCalled();
+      });
+
+      it('shows the face service message and keeps nothing when the face is refused', async () => {
+        await loginAsCustomer();
+        faceUnlock.enable.mockRejectedValue(new AuthError('face-not-live'));
+
+        await expect(auth.enableFaceUnlock()).rejects.toMatchObject({ code: 'face-not-live' });
+        expect(auth.canUnlockWithFace()).toBe(false);
+        expect(faceUnlock.remove).toHaveBeenCalledWith('uid-1');
+      });
+
+      it('deletes the template again when saving the user record fails', async () => {
+        await loginAsCustomer();
+        users.update.mockReturnValue(throwError(() => ({ status: 500 })));
+
+        await expect(auth.enableFaceUnlock()).rejects.toBeTruthy();
+        expect(faceUnlock.remove).toHaveBeenCalledWith('uid-1');
+        expect(auth.canUnlockWithFace()).toBe(false);
+      });
+    });
+
+    describe('lock and unlock', () => {
+      it('logout keeps the Firebase session locked when only the face is enabled', async () => {
+        await loginAsCustomer();
+        await enableFace();
+
+        await auth.logout();
+
+        expect(firebase.signOut).not.toHaveBeenCalled();
+        expect(auth.isAuthenticated()).toBe(false);
+        expect(auth.canUnlockWithFace()).toBe(true);
+        expect(auth.savedAccountEmail()).toBe('lina@example.com');
+      });
+
+      it('a face match unlocks the saved session', async () => {
+        await loginAsCustomer();
+        await enableFace();
+        await auth.logout();
+
+        const profile = await auth.unlockWithFace();
+
+        expect(faceUnlock.unlock).toHaveBeenCalledWith('uid-1');
+        expect(profile.uid).toBe('uid-1');
+        expect(auth.isAuthenticated()).toBe(true);
+        expect(readSavedDevice()?.['isLocked']).toBe(false);
+      });
+
+      it('stays locked when the face does not match', async () => {
+        await loginAsCustomer();
+        await enableFace();
+        await auth.logout();
+        faceUnlock.unlock.mockRejectedValue(new AuthError('face-too-many-tries'));
+
+        await expect(auth.unlockWithFace()).rejects.toMatchObject({ code: 'face-too-many-tries' });
+        expect(auth.isAuthenticated()).toBe(false);
+      });
+
+      it('never signs anybody in alone: without a saved Firebase session there is nothing to unlock', async () => {
+        await expect(auth.unlockWithFace()).rejects.toMatchObject({ code: 'face-not-set-up' });
+        expect(faceUnlock.unlock).not.toHaveBeenCalled();
+        expect(firebase.signInWithPassword).not.toHaveBeenCalled();
+      });
+
+      it('does not unlock a suspended account', async () => {
+        await loginAsCustomer();
+        await enableFace();
+        await auth.logout();
+        users.list.mockReturnValue(of([makeUser({ status: 'suspended' })]));
+
+        await expect(auth.unlockWithFace()).rejects.toMatchObject({ code: 'suspended' });
+        expect(firebase.signOut).toHaveBeenCalled();
+      });
+    });
+
+    describe('turning it off and forgetting it', () => {
+      it('removeFaceUnlock deletes the template and the lock when the face was the only way', async () => {
+        await loginAsCustomer();
+        await enableFace();
+
+        await auth.removeFaceUnlock();
+
+        expect(faceUnlock.remove).toHaveBeenCalledWith('uid-1');
+        expect(auth.canUnlockWithFace()).toBe(false);
+        expect(readSavedDevice()).toBeNull();
+        expect(firebase.signOut).not.toHaveBeenCalled(); // still logged in
+      });
+
+      it('removeFaceUnlock on a LOCKED device also ends the session, so a reload cannot let anybody in', async () => {
+        await loginAsCustomer();
+        await enableFace();
+        await auth.logout();
+
+        await auth.removeFaceUnlock();
+
+        expect(firebase.signOut).toHaveBeenCalled();
+        expect(readSavedDevice()).toBeNull();
+      });
+
+      it('removeFaceUnlock keeps the passkey when there is one', async () => {
+        await loginAsCustomer();
+        webAuthn.createPasskey.mockResolvedValue(PASSKEY_RESPONSE);
+        users.update.mockReturnValue(of(makeUser()));
+        await auth.enablePasskey();
+        await enableFace();
+
+        await auth.removeFaceUnlock();
+
+        expect(auth.canUnlockWithFace()).toBe(false);
+        expect(auth.canUnlockWithPasskey()).toBe(true);
+        expect(readSavedDevice()).toEqual({ uid: 'uid-1', credentialId: 'credential-1', hasFace: false, isLocked: false });
+      });
+
+      it('signOutCompletely deletes the face template of this device', async () => {
+        await loginAsCustomer();
+        await enableFace();
+
+        await auth.signOutCompletely();
+
+        expect(faceUnlock.remove).toHaveBeenCalledWith('uid-1');
+        expect(readSavedDevice()).toBeNull();
+        expect(firebase.signOut).toHaveBeenCalled();
+      });
+
+      it('deletes the face template when the Firebase session of that account ends', async () => {
+        await loginAsCustomer();
+        await enableFace();
+        faceUnlock.remove.mockClear();
+
+        await firebase.authListener?.(null); // for example the session expired
+
+        expect(faceUnlock.remove).toHaveBeenCalledWith('uid-1');
+        expect(readSavedDevice()).toBeNull();
+      });
+
+      it('deletes the face template when somebody else logs in on this browser', async () => {
+        await loginAsCustomer();
+        await enableFace();
+        faceUnlock.remove.mockClear();
+
+        await firebase.authListener?.({ uid: 'uid-2', email: 'omar@example.com', displayName: 'Omar' });
+
+        expect(faceUnlock.remove).toHaveBeenCalledWith('uid-1');
+        expect(auth.canUnlockWithFace()).toBe(false);
       });
     });
   });

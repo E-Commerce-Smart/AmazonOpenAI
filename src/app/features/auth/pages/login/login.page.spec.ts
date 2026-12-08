@@ -10,17 +10,24 @@ import { LoginPage } from './login.page';
 
 const passkeySupported = signal(false);
 const canUnlockWithPasskey = signal(false);
-const passkeyAccountEmail = signal<string | null>(null);
+const faceSupported = signal(false);
+const canUnlockWithFace = signal(false);
+const savedAccountEmail = signal<string | null>(null);
 const authFake = {
   login: vi.fn(),
   loginWithGoogle: vi.fn(),
   loginWithPasskey: vi.fn(),
+  unlockWithFace: vi.fn(),
+  enableFaceUnlock: vi.fn(),
+  removeFaceUnlock: vi.fn(),
   enablePasskey: vi.fn(),
   signOutCompletely: vi.fn(),
   resetPassword: vi.fn(),
   passkeySupported,
   canUnlockWithPasskey,
-  passkeyAccountEmail,
+  faceSupported,
+  canUnlockWithFace,
+  savedAccountEmail,
 };
 
 function profileWithRole(role: User['role']): User {
@@ -69,7 +76,9 @@ describe('LoginPage', () => {
     vi.resetAllMocks();
     passkeySupported.set(false);
     canUnlockWithPasskey.set(false);
-    passkeyAccountEmail.set(null);
+    faceSupported.set(false);
+    canUnlockWithFace.set(false);
+    savedAccountEmail.set(null);
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: 'auth/login', component: LoginPage }]), { provide: AuthService, useValue: authFake }],
     });
@@ -112,7 +121,7 @@ describe('LoginPage', () => {
     it('says "Unlock" and shows the saved account when the session can be unlocked', async () => {
       passkeySupported.set(true);
       canUnlockWithPasskey.set(true);
-      passkeyAccountEmail.set('lina@example.com');
+      savedAccountEmail.set('lina@example.com');
       await openLogin();
 
       expect(buttonWithText('Unlock with fingerprint / Face ID')).toBeTruthy();
@@ -122,7 +131,7 @@ describe('LoginPage', () => {
     it('"Use another account" ends the saved session', async () => {
       passkeySupported.set(true);
       canUnlockWithPasskey.set(true);
-      passkeyAccountEmail.set('lina@example.com');
+      savedAccountEmail.set('lina@example.com');
       authFake.signOutCompletely.mockResolvedValue(undefined);
       await openLogin();
 
@@ -150,6 +159,72 @@ describe('LoginPage', () => {
       await click(buttonWithText('fingerprint / Face ID'));
 
       expect(page.querySelector('[role="alert"]')).toBeNull();
+    });
+  });
+
+  describe('camera face unlock', () => {
+    it('hides the face button when face unlock is not enabled on this device', async () => {
+      faceSupported.set(true);
+      await openLogin();
+
+      expect(buttonWithText('Unlock with face')).toBeUndefined();
+    });
+
+    it('shows the face button when it is enabled, and a way to turn it off', async () => {
+      faceSupported.set(true);
+      canUnlockWithFace.set(true);
+      savedAccountEmail.set('lina@example.com');
+      await openLogin();
+
+      expect(buttonWithText('Unlock with face')).toBeTruthy();
+      expect(buttonWithText('Turn off face unlock')).toBeTruthy();
+    });
+
+    it('unlocks with the face and goes to the role home', async () => {
+      faceSupported.set(true);
+      canUnlockWithFace.set(true);
+      authFake.unlockWithFace.mockResolvedValue(profileWithRole('customer'));
+      await openLogin();
+
+      await click(buttonWithText('Unlock with face'));
+
+      expect(authFake.unlockWithFace).toHaveBeenCalled();
+      expect(navigateSpy).toHaveBeenCalledWith('/');
+    });
+
+    it('shows the friendly message when the face does not match', async () => {
+      faceSupported.set(true);
+      canUnlockWithFace.set(true);
+      authFake.unlockWithFace.mockRejectedValue(new AuthError('face-too-many-tries'));
+      await openLogin();
+
+      await click(buttonWithText('Unlock with face'));
+
+      expect(page.querySelector('[role="alert"]')?.textContent).toContain('password or passkey');
+      expect(navigateSpy).not.toHaveBeenCalled();
+    });
+
+    it('"Turn off face unlock" removes the face from this device', async () => {
+      faceSupported.set(true);
+      canUnlockWithFace.set(true);
+      savedAccountEmail.set('lina@example.com');
+      authFake.removeFaceUnlock.mockResolvedValue(undefined);
+      await openLogin();
+
+      await click(buttonWithText('Turn off face unlock'));
+
+      expect(authFake.removeFaceUnlock).toHaveBeenCalled();
+    });
+
+    it('offers face unlock after a password login when the camera is available', async () => {
+      faceSupported.set(true);
+      authFake.login.mockResolvedValue(profileWithRole('customer'));
+      await openLogin();
+
+      await submitWith('lina@example.com', 'secret123');
+
+      expect(page.textContent).toContain('Enable face unlock');
+      expect(navigateSpy).not.toHaveBeenCalled();
     });
   });
 

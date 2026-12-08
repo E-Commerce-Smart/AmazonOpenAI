@@ -8,6 +8,7 @@ import { AuthService, type SelfServiceRole } from '@core/auth/auth.service';
 import { toAuthError } from '@core/auth/auth-error';
 import { phone } from '@core/validation/validators';
 import { FormFieldComponent, PageHeaderComponent } from '@shared/ui';
+import { BiometricOfferComponent } from '../../components/biometric-offer.component';
 import { OPTIONAL_WEB_URL, passwordsMatch } from '../../services/auth-validators';
 import { PASSWORD_RULE, passwordStrength, type PasswordStrength } from '../../services/password-strength';
 
@@ -30,25 +31,16 @@ const STRENGTH_LABELS: Record<PasswordStrength, string> = { weak: 'Weak', medium
 
 @Component({
   selector: 'app-register-page',
-  imports: [ReactiveFormsModule, RouterLink, FormFieldComponent, PageHeaderComponent],
+  imports: [ReactiveFormsModule, RouterLink, FormFieldComponent, PageHeaderComponent, BiometricOfferComponent],
   template: `
     <section class="card">
       @if (registeredCompany()) {
         <app-page-header title="Thanks!" />
         <p role="status">An admin will review your account. You can log in as soon as it is approved.</p>
         <a routerLink="/auth/login">Go to log in</a>
-      } @else if (isOfferingPasskey()) {
+      } @else if (isOfferingBiometrics()) {
         <app-page-header title="Account created" />
-        <p role="status">Welcome! Next time you can log in with your fingerprint or Face ID instead of typing your password.</p>
-        @if (errorMessage()) {
-          <p class="error" role="alert">{{ errorMessage() }}</p>
-        }
-        <div class="buttons">
-          <button type="button" class="secondary" [disabled]="isBusy()" (click)="onSkipPasskeyClick()">Not now</button>
-          <button type="button" class="primary" [disabled]="isBusy()" (click)="onEnablePasskeyClick()">
-            {{ isBusy() ? 'Please wait...' : 'Enable fingerprint / Face ID' }}
-          </button>
-        </div>
+        <app-biometric-offer (finished)="onOfferFinished()" />
       } @else {
         <app-page-header title="Create your account" [subtitle]="'Step ' + step() + ' of ' + totalSteps()" />
 
@@ -183,8 +175,8 @@ export class RegisterPage {
   protected readonly errorMessage = signal('');
   /** True after a company / provider signed up: they see the "an admin will review" message. */
   protected readonly registeredCompany = signal(false);
-  /** True after a customer signed up on a device that can do fingerprint / Face ID: we offer to enable it. */
-  protected readonly isOfferingPasskey = signal(false);
+  /** True after a customer signed up on a device that can do fingerprint / Face ID or face unlock: we offer to enable it. */
+  protected readonly isOfferingBiometrics = signal(false);
 
   protected readonly needsCompany = computed(() => this.accountType() !== 'customer');
   protected readonly totalSteps = computed(() => (this.needsCompany() ? STEP_COMPANY : STEP_DETAILS));
@@ -254,28 +246,14 @@ export class RegisterPage {
       this.registeredCompany.set(true); // they are signed out until an admin approves them
       return;
     }
-    if (this.auth.passkeySupported()) {
-      this.isOfferingPasskey.set(true); // customers are already logged in: offer the sensor before they leave
+    if (this.auth.passkeySupported() || this.auth.faceSupported()) {
+      this.isOfferingBiometrics.set(true); // customers are already logged in: offer the sensor / camera before they leave
       return;
     }
     await this.router.navigateByUrl('/');
   }
 
-  protected async onEnablePasskeyClick(): Promise<void> {
-    this.errorMessage.set('');
-    this.isBusy.set(true);
-    try {
-      await this.auth.enablePasskey();
-      await this.router.navigateByUrl('/');
-    } catch (error) {
-      const authError = toAuthError(error);
-      if (authError.code !== 'cancelled') this.errorMessage.set(authError.message); // closing the prompt is not an error
-    } finally {
-      this.isBusy.set(false);
-    }
-  }
-
-  protected async onSkipPasskeyClick(): Promise<void> {
+  protected async onOfferFinished(): Promise<void> {
     await this.router.navigateByUrl('/');
   }
 }

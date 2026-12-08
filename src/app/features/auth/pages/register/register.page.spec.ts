@@ -6,7 +6,15 @@ import { AuthError } from '@core/auth/auth-error';
 import { AuthService } from '@core/auth/auth.service';
 import { RegisterPage } from './register.page';
 
-const authFake = { register: vi.fn(), enablePasskey: vi.fn(), passkeySupported: vi.fn() };
+const authFake = {
+  register: vi.fn(),
+  enablePasskey: vi.fn(),
+  enableFaceUnlock: vi.fn(),
+  passkeySupported: vi.fn(),
+  faceSupported: vi.fn(),
+  canUnlockWithPasskey: vi.fn(),
+  canUnlockWithFace: vi.fn(),
+};
 
 function setValue(element: Element | null, value: string): void {
   const field = element as HTMLInputElement | HTMLTextAreaElement;
@@ -70,6 +78,9 @@ describe('RegisterPage', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     authFake.passkeySupported.mockReturnValue(false);
+    authFake.faceSupported.mockReturnValue(false);
+    authFake.canUnlockWithPasskey.mockReturnValue(false);
+    authFake.canUnlockWithFace.mockReturnValue(false);
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: 'auth/register', component: RegisterPage }]), { provide: AuthService, useValue: authFake }],
     });
@@ -220,6 +231,19 @@ describe('RegisterPage', () => {
 
       expect(page.querySelector('[role="alert"]')?.textContent).toContain('could not verify');
       expect(navigateSpy).not.toHaveBeenCalled();
+    });
+
+    it('offers camera face unlock after sign-up when only the camera is available', async () => {
+      authFake.faceSupported.mockReturnValue(true);
+      authFake.register.mockResolvedValue({ role: 'customer' });
+      await openRegister();
+      await click('Next');
+      await fillDetails();
+
+      await click('Create account');
+
+      expect(page.textContent).toContain('Enable face unlock');
+      expect(page.textContent).toContain('never in our database');
     });
 
     it('lets the customer skip fingerprint / Face ID', async () => {
