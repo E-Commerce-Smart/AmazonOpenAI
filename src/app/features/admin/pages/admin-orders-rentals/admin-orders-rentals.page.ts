@@ -2,18 +2,128 @@
 // Monitor purchase and rental transactions.
 // Data used: orders, rentals
 // YOUR PROMPT: run  npm run task -- 57  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
-// TODO: replace the placeholder below with the real page.
-import { Component } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AuthService } from '@core/auth/auth.service';
+import { firstValueFrom } from 'rxjs';
+import type { Order } from '@data/models/order.model';
+import type { Rental } from '@data/models/rental.model';
+import { OrdersRepository } from '@data/repositories/orders.repository';
+import { RentalsRepository } from '@data/repositories/rentals.repository';
+import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent } from '@shared/ui';
+
+interface TransactionRow { id: string; number: string; userId: string; companyId: string; date: string; total: number; currency: string; status: string; }
 
 @Component({
   selector: 'app-admin-orders-rentals-page',
+  imports: [RouterLink, ReactiveFormsModule, ConfirmDialogComponent, FormFieldComponent, DataStateComponent, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <section style="max-width: 50rem; margin: 2rem auto">
-      <h1>Manage Orders & Rentals</h1>
-      <p>Monitor purchase and rental transactions.</p>
-      <p><i>Placeholder page — owner: Raghad.</i></p>
+      <app-page-header title="Orders and rentals" />
+      <label>Type <select #kindInput (change)="kind.set(kindInput.value)"><option value="order">Orders</option><option value="rental">Rentals</option></select></label>
+      <label>Search number <input #searchInput (input)="search.set(searchInput.value)" /></label>
+      <label>Company id <input #companyInput (input)="company.set(companyInput.value)" /></label>
+      <label>Status <input #statusInput (input)="status.set(statusInput.value)" /></label>
+      <label>From <input type="date" #fromInput (change)="from.set(fromInput.value)" /></label>
+      <label>To <input type="date" #toInput (change)="to.set(toInput.value)" /></label>
+      @if (from() && to() && from() > to()) { <p role="alert">End date must not precede start date.</p> }
+      <app-data-state [loading]="isLoading()" [error]="error()" [empty]="filtered().length === 0" emptyTitle="No transactions found" (retry)="load()">
+        @for (item of filtered(); track item.id) {
+          <article><h2>{{ item.number }}</h2><p>Customer {{ item.userId }} · Company {{ item.companyId }} · {{ item.date }}</p>
+            <p>{{ item.total }} {{ item.currency }}</p><app-status-badge [status]="item.status" />
+            <a [routerLink]="kind() === 'order' ? ['/shop/orders', item.id] : ['/rentals', item.id]">Open details</a>
+            <button type="button" (click)="selected.set(item)">View transaction</button>
+            @if (kind() === 'order' && item.status === 'pending') {
+              <button type="button" (click)="requestCancellation(item.id)" [disabled]="isSaving()">Cancel order</button>
+            }
+          </article>
+        }
+        @for (total of totals(); track total.currency) { <p>Total {{ total.amount }} {{ total.currency }}</p> }
+      </app-data-state>
+      @if (selected(); as item) {
+        <section aria-label="Transaction details"><h2>{{ item.number }}</h2><p>Customer {{ item.userId }} · Company {{ item.companyId }}</p>
+          <p>{{ item.date }} · {{ item.status }} · {{ item.total }} {{ item.currency }}</p>
+          <button type="button" (click)="selected.set(null)">Close details</button>
+        </section>
+      }
+      @if (cancellingOrder()) {
+        <section aria-label="Cancel order">
+          <app-form-field label="Cancellation reason" [control]="reason"><textarea [formControl]="reason"></textarea></app-form-field>
+          <button type="button" (click)="confirmCancellation()" [disabled]="isSaving()">Continue cancellation</button>
+          <button type="button" (click)="cancellingOrder.set(null)" [disabled]="isSaving()">Keep order</button>
+        </section>
+      }
+      @if (actionError()) { <p role="alert">{{ actionError() }}</p> }
+      <app-confirm-dialog [open]="askConfirmation()" title="Cancel pending order?" confirmLabel="Cancel order" [danger]="true" (confirmed)="cancelOrder()" (cancelled)="askConfirmation.set(false)" />
 
     </section>
   `,
 })
-export class AdminOrdersRentalsPage {}
+export class AdminOrdersRentalsPage {
+  private readonly ordersRepository = inject(OrdersRepository);
+  private readonly rentalsRepository = inject(RentalsRepository);
+  private readonly auth = inject(AuthService);
+  readonly selected = signal<TransactionRow | null>(null);
+  readonly cancellingOrder = signal<Order | null>(null);
+  readonly isSaving = signal(false);
+  readonly askConfirmation = signal(false);
+  readonly actionError = signal('');
+  readonly reason = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(3), Validators.maxLength(500), Validators.pattern(/\S/)] });
+  readonly orders = signal<Order[]>([]);
+  readonly rentals = signal<Rental[]>([]);
+  readonly kind = signal('order');
+  readonly search = signal('');
+  readonly company = signal('');
+  readonly status = signal('');
+  readonly from = signal('');
+  readonly to = signal('');
+  readonly isLoading = signal(true);
+  readonly error = signal('');
+  readonly rows = computed<TransactionRow[]>(() => {
+    if (this.kind() === 'order') return this.orders().map(item => ({ id: item.id, number: item.orderNo, userId: item.userId, companyId: item.companyId, date: item.createdAt.slice(0, 10), total: item.totals.total, currency: item.totals.currency, status: item.status }));
+    return this.rentals().map(item => ({ id: item.id, number: item.rentalNo, userId: item.userId, companyId: item.companyId, date: item.createdAt.slice(0, 10), total: item.totalDue, currency: item.currency, status: item.status }));
+  });
+  readonly filtered = computed(() => {
+    if (this.from() && this.to() && this.from() > this.to()) return [];
+    return this.rows().filter(item => item.number.toLowerCase().includes(this.search().trim().toLowerCase()) &&
+      (!this.company() || item.companyId === this.company()) && (!this.status() || item.status === this.status()) &&
+      (!this.from() || item.date >= this.from()) && (!this.to() || item.date <= this.to()));
+  });
+  readonly totals = computed(() => Array.from(new Set(this.filtered().map(item => item.currency))).map(currency => ({ currency, amount: this.filtered().filter(item => item.currency === currency).reduce((sum, item) => sum + item.total, 0) })));
+  constructor() { void this.load(); }
+  requestCancellation(id: string): void {
+    const order = this.orders().find(item => item.id === id && item.status === 'pending');
+    if (!order || this.isSaving()) return;
+    this.cancellingOrder.set(order); this.reason.reset(); this.actionError.set('');
+  }
+  confirmCancellation(): void {
+    this.reason.markAsTouched();
+    if (this.reason.valid && this.cancellingOrder()) this.askConfirmation.set(true);
+  }
+  async cancelOrder(): Promise<void> {
+    const order = this.cancellingOrder();
+    const userId = this.auth.profile()?.id;
+    if (!order || !userId || !this.askConfirmation() || this.reason.invalid || this.isSaving()) return;
+    this.askConfirmation.set(false); this.isSaving.set(true); this.actionError.set('');
+    try {
+      const latest = await firstValueFrom(this.ordersRepository.get(order.id));
+      if (latest.status !== 'pending') { this.actionError.set('Only pending orders can be cancelled here. Reload the latest status.'); return; }
+      const updated = await firstValueFrom(this.ordersRepository.update(order.id, {
+        status: 'cancelled', notes: [latest.notes, 'Admin cancellation: ' + this.reason.value.trim()].filter(Boolean).join('\n'),
+        statusHistory: [...(latest.statusHistory ?? []), { status: 'cancelled', byUserId: userId, at: new Date().toISOString() }],
+      }));
+      this.orders.update(items => items.map(item => item.id === updated.id ? updated : item));
+      this.selected.set(null); this.cancellingOrder.set(null);
+    } catch { this.actionError.set('Could not cancel order. Please retry.'); }
+    finally { this.isSaving.set(false); }
+  }
+  async load(): Promise<void> {
+    this.isLoading.set(true); this.error.set('');
+    try {
+      const [orders, rentals] = await Promise.all([firstValueFrom(this.ordersRepository.list()), firstValueFrom(this.rentalsRepository.list())]);
+      this.orders.set(orders); this.rentals.set(rentals);
+    } catch { this.error.set('Could not load transactions. Please retry.'); }
+    finally { this.isLoading.set(false); }
+  }
+}

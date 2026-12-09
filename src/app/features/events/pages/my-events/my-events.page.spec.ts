@@ -1,0 +1,82 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { of, Subject, throwError } from 'rxjs';
+import { vi } from 'vitest';
+import { AuthService } from '@core/auth/auth.service';
+import { EventsRepository } from '@data/repositories/events.repository';
+import type { EventPlan } from '@data/models/event-plan.model';
+import { MyEventsPage } from './my-events.page';
+import { createEventPayload } from '../create-event/create-event.logic';
+
+function sampleEvent(): EventPlan {
+  return {
+    ...createEventPayload({ name: 'Conference', type: 'conference', date: '2027-01-20', venueName: 'Hall', address: 'Street', city: 'Amman', attendees: 10, budget: 100, description: 'Team conference', venuePhotoUrl: '' }, { id: 'owner', email: 'owner@example.com' }),
+    id: 'event', createdAt: '', updatedAt: '',
+  };
+}
+
+describe('MyEventsPage', () => {
+  const repository = { list: vi.fn(), update: vi.fn(), delete: vi.fn() };
+  beforeEach(() => {
+    vi.resetAllMocks();
+    repository.list.mockReturnValue(of([]));
+    TestBed.configureTestingModule({ providers: [
+      provideRouter([]),
+      { provide: AuthService, useValue: { profile: () => ({ id: 'owner' }) } },
+      { provide: EventsRepository, useValue: repository },
+    ] });
+  });
+
+  it('loads only the current user events and renders the empty create action', async () => {
+    const fixture = TestBed.createComponent(MyEventsPage);
+    await fixture.whenStable();
+    expect(repository.list).toHaveBeenCalledWith({ userId: 'owner' });
+    expect(fixture.nativeElement.textContent).toContain('Create your first event');
+  });
+
+  it('renders loading and errors, and retries', async () => {
+    const pending = new Subject<EventPlan[]>();
+    repository.list.mockReturnValue(pending);
+    const fixture = TestBed.createComponent(MyEventsPage);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-loading-skeleton')).not.toBeNull();
+    pending.error(new Error('offline'));
+    await Promise.resolve();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain('Could not load');
+    repository.list.mockReturnValue(of([]));
+    await fixture.componentInstance.load();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('app-empty-state')).not.toBeNull();
+  });
+
+  it('validates edits and preserves existing location and budget data', async () => {
+    const event = sampleEvent();
+    repository.list.mockReturnValue(of([event]));
+    repository.update.mockReturnValue(of(event));
+    const fixture = TestBed.createComponent(MyEventsPage);
+    await fixture.whenStable();
+    const page = fixture.componentInstance;
+    page.edit(event);
+    page.form.controls.attendees.setValue(0);
+    await page.save();
+    expect(repository.update).not.toHaveBeenCalled();
+    page.form.controls.attendees.setValue(20);
+    await page.save();
+    expect(repository.update).toHaveBeenCalledWith('event', expect.objectContaining({ attendees: 20, location: event.location, budget: event.budget }));
+  });
+
+  it('does not delete until confirmation and retains records when deletion fails', async () => {
+    const event = sampleEvent();
+    repository.list.mockReturnValue(of([event]));
+    repository.delete.mockReturnValue(throwError(() => new Error('offline')));
+    const fixture = TestBed.createComponent(MyEventsPage);
+    await fixture.whenStable();
+    fixture.componentInstance.pendingDelete.set(event);
+    expect(repository.delete).not.toHaveBeenCalled();
+    await fixture.componentInstance.remove();
+    expect(fixture.componentInstance.events()).toHaveLength(1);
+    expect(fixture.componentInstance.actionError()).toContain('Could not delete');
+  });
+});
