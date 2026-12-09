@@ -17,7 +17,7 @@ const FACE_CONSENT_TEXT =
   selector: 'app-biometric-offer',
   imports: [FaceScanDialogComponent],
   template: `
-    <p role="status">Welcome! You can unlock this account faster on this device.</p>
+    <p role="status" class="welcome">Welcome! You can unlock this account faster on this device.</p>
 
     @if (errorMessage()) {
       <p class="error" role="alert">{{ errorMessage() }}</p>
@@ -25,6 +25,9 @@ const FACE_CONSENT_TEXT =
 
     @if (canOfferPasskey()) {
       <section class="offer">
+        <span class="offer-icon" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" /><path d="M14 13.12c0 2.38 0 6.38-1 8.88" /><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" /><path d="M2 12a10 10 0 0 1 18-6" /><path d="M2 16h.01" /><path d="M21.8 16c.2-2 .131-5.354 0-6" /><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" /><path d="M8.65 22c.21-.66.45-1.32.57-2" /><path d="M9 6.8a6 6 0 0 1 9 5.2v2" /></svg>
+        </span>
         <p>Use your fingerprint or Face ID instead of typing your password.</p>
         <button type="button" class="primary" [disabled]="isBusy()" (click)="onEnablePasskeyClick()">
           {{ isBusy() ? 'Please wait...' : 'Enable fingerprint / Face ID' }}
@@ -34,6 +37,9 @@ const FACE_CONSENT_TEXT =
 
     @if (canOfferFace()) {
       <section class="offer">
+        <span class="offer-icon" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M8 14s1.5 2 4 2 4-2 4-2" /><path d="M9 9h.01" /><path d="M15 9h.01" /></svg>
+        </span>
         <p class="consent">{{ consentText }}</p>
         <button type="button" class="primary" [disabled]="isBusy() || isFaceScanOpen()" (click)="onEnableFaceClick()">Enable face unlock</button>
       </section>
@@ -45,14 +51,13 @@ const FACE_CONSENT_TEXT =
       <app-face-scan-dialog mode="enable" (succeeded)="onFaceEnabled()" (closed)="isFaceScanOpen.set(false)" />
     }
   `,
+  styleUrl: '../auth-shared.scss',
   styles: `
-    .offer { margin-block-end: var(--space-3); }
-    .consent { color: var(--c-muted); font-size: 0.9em; }
-    button { font: inherit; cursor: pointer; border-radius: var(--radius); padding: var(--space-2) var(--space-3); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .primary { inline-size: 100%; background: var(--c-accent); color: #fff; border: 0; }
-    .link { background: none; border: 0; color: var(--c-accent); padding: var(--space-2) 0; }
-    .error { color: var(--c-danger); }
+    .welcome { margin: 0 0 var(--space-3); text-align: center; color: var(--c-muted); }
+    .offer { display: grid; justify-items: center; gap: var(--space-2); margin-block-end: var(--space-3); padding: var(--space-3); text-align: center; background: var(--c-bg); border: 1px solid var(--c-border); border-radius: 0.9rem; }
+    .offer p { margin: 0; }
+    .offer-icon { display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; border-radius: 0.9rem; color: var(--c-accent); background: var(--c-accent-soft); }
+    .consent { color: var(--c-muted); font-size: 0.9em; line-height: 1.5; }
   `,
 })
 export class BiometricOfferComponent {

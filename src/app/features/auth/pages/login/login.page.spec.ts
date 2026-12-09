@@ -135,6 +135,15 @@ describe('LoginPage', () => {
       expect(page.textContent).toContain('lina@example.com');
     });
 
+    it('shows the first letter of the saved email in the round avatar', async () => {
+      passkeySupported.set(true);
+      canUnlockWithPasskey.set(true);
+      savedAccountEmail.set('lina@example.com');
+      await openLogin();
+
+      expect(page.querySelector('.avatar')?.textContent?.trim()).toBe('l');
+    });
+
     it('"Use another account" ends the saved session', async () => {
       passkeySupported.set(true);
       canUnlockWithPasskey.set(true);

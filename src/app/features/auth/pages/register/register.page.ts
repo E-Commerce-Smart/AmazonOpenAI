@@ -7,7 +7,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService, type SelfServiceRole } from '@core/auth/auth.service';
 import { toAuthError } from '@core/auth/auth-error';
 import { phone } from '@core/validation/validators';
-import { FormFieldComponent, PageHeaderComponent } from '@shared/ui';
+import { FormFieldComponent } from '@shared/ui';
 import { BiometricOfferComponent } from '../../components/biometric-offer.component';
 import { OPTIONAL_WEB_URL, passwordsMatch } from '../../services/auth-validators';
 import { PASSWORD_RULE, passwordStrength, type PasswordStrength } from '../../services/password-strength';
@@ -31,18 +31,36 @@ const STRENGTH_LABELS: Record<PasswordStrength, string> = { weak: 'Weak', medium
 
 @Component({
   selector: 'app-register-page',
-  imports: [ReactiveFormsModule, RouterLink, FormFieldComponent, PageHeaderComponent, BiometricOfferComponent],
+  imports: [ReactiveFormsModule, RouterLink, FormFieldComponent, BiometricOfferComponent],
   template: `
-    <section class="card">
+    <div class="auth-page">
+    <section class="auth-card" [class.wide]="step() > 1">
       @if (registeredCompany()) {
-        <app-page-header title="Thanks!" />
-        <p role="status">An admin will review your account. You can log in as soon as it is approved.</p>
-        <a routerLink="/auth/login">Go to log in</a>
+        <header class="auth-header">
+          <span class="auth-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg></span>
+          <h1>Thanks!</h1>
+        </header>
+        <p role="status" class="message">An admin will review your account. You can log in as soon as it is approved.</p>
+        <a routerLink="/auth/login" class="button-link">Go to log in</a>
       } @else if (isOfferingBiometrics()) {
-        <app-page-header title="Account created" />
+        <header class="auth-header">
+          <span class="auth-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg></span>
+          <h1>Account created</h1>
+        </header>
         <app-biometric-offer (finished)="onOfferFinished()" />
       } @else {
-        <app-page-header title="Create your account" [subtitle]="'Step ' + step() + ' of ' + totalSteps()" />
+        <header class="auth-header">
+          <span class="auth-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="19" x2="19" y1="8" y2="14" /><line x1="22" x2="16" y1="11" y2="11" /></svg>
+          </span>
+          <h1>Create your account</h1>
+          <p class="auth-sub">Step {{ step() }} of {{ totalSteps() }}</p>
+        </header>
+        <ol class="steps" aria-hidden="true">
+          @for (number of stepNumbers(); track number) {
+            <li [class.done]="number < step()" [class.current]="number === step()"></li>
+          }
+        </ol>
 
         @if (errorMessage()) {
           <p class="error" role="alert">{{ errorMessage() }}</p>
@@ -54,7 +72,17 @@ const STRENGTH_LABELS: Record<PasswordStrength, string> = { weak: 'Weak', medium
             @for (option of accountTypes; track option.value) {
               <label class="type" [class.selected]="accountType() === option.value">
                 <input type="radio" name="accountType" [value]="option.value" [checked]="accountType() === option.value" (change)="onAccountTypeChange(option.value)" />
-                <span><strong>{{ option.title }}</strong><br /><small>{{ option.description }}</small></span>
+                <span class="type-icon" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24">
+                    @switch (option.value) {
+                      @case ('customer') { <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /> }
+                      @case ('company') { <rect width="16" height="20" x="4" y="2" rx="2" /><path d="M9 22v-4h6v4" /><path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01" /> }
+                      @default { <rect width="20" height="14" x="2" y="7" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /> }
+                    }
+                  </svg>
+                </span>
+                <span class="type-text"><strong>{{ option.title }}</strong><small>{{ option.description }}</small></span>
+                <span class="type-check" aria-hidden="true"><svg class="icon small" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></svg></span>
               </label>
             }
           </fieldset>
@@ -78,6 +106,7 @@ const STRENGTH_LABELS: Record<PasswordStrength, string> = { weak: 'Weak', medium
               <input type="password" autocomplete="new-password" [formControl]="accountForm.controls.password" />
             </app-form-field>
             @if (accountForm.controls.password.value) {
+              <div class="meter" [attr.data-strength]="strength()" aria-hidden="true"><span></span><span></span><span></span></div>
               <p class="strength" [attr.data-strength]="strength()">Password strength: {{ strengthLabel() }}</p>
             }
 
@@ -112,7 +141,7 @@ const STRENGTH_LABELS: Record<PasswordStrength, string> = { weak: 'Weak', medium
 
         <div class="buttons">
           @if (step() > 1) {
-            <button type="button" class="secondary" [disabled]="isBusy()" (click)="goBack()">Back</button>
+            <button type="button" class="secondary back" [disabled]="isBusy()" (click)="goBack()">Back</button>
           }
           @if (isLastStep()) {
             <button type="button" class="primary" [disabled]="isBusy()" (click)="onSubmitClick()">
@@ -126,23 +155,45 @@ const STRENGTH_LABELS: Record<PasswordStrength, string> = { weak: 'Weak', medium
         <p class="switch">Already have an account? <a routerLink="/auth/login">Log in</a></p>
       }
     </section>
+    </div>
   `,
+  styleUrl: '../../auth-shared.scss',
   styles: `
-    .card { max-inline-size: 32rem; margin: var(--space-5) auto; padding: var(--space-4); background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); }
-    input[type='text'], input[type='email'], input[type='tel'], input[type='password'], input[type='url'], textarea { inline-size: 100%; padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-bg); color: var(--c-text); font: inherit; box-sizing: border-box; }
-    fieldset { border: 0; padding: 0; margin: 0 0 var(--space-3); display: grid; gap: var(--space-2); }
-    .type { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); cursor: pointer; }
-    .type.selected { border-color: var(--c-accent); }
-    .buttons { display: flex; gap: var(--space-2); justify-content: flex-end; margin-block-start: var(--space-3); }
-    button { font: inherit; cursor: pointer; border-radius: var(--radius); padding: var(--space-2) var(--space-4); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .primary { background: var(--c-accent); color: #fff; border: 0; }
-    .secondary { background: transparent; color: var(--c-text); border: 1px solid var(--c-border); }
-    .strength { margin: 0 0 var(--space-3); color: var(--c-muted); }
+    .steps { display: flex; gap: var(--space-2); margin: 0 0 var(--space-4); padding: 0; list-style: none; }
+    .steps li { flex: 1; block-size: 0.35rem; border-radius: 999px; background: var(--c-border); transition: background var(--speed) var(--ease); }
+    .steps li.done, .steps li.current { background: var(--c-accent); }
+    .steps li.current { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-accent) 25%, transparent); }
+
+    fieldset { border: 0; padding: 0; margin: 0 0 var(--space-3); display: grid; gap: var(--space-2); min-inline-size: 0; }
+    legend { padding: 0; margin-block-end: var(--space-2); font-weight: 600; }
+    .type { position: relative; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--c-border); border-radius: 0.9rem; cursor: pointer; background: var(--c-surface); transition: border-color var(--speed) var(--ease), background var(--speed) var(--ease), box-shadow var(--speed) var(--ease); }
+    .type:hover { border-color: color-mix(in srgb, var(--c-accent) 55%, var(--c-border)); }
+    .type.selected { border-color: var(--c-accent); background: var(--c-accent-soft); box-shadow: 0 0 0 1px var(--c-accent); }
+    .type:has(input:focus-visible) { outline: 3px solid color-mix(in srgb, var(--c-accent) 55%, transparent); outline-offset: 2px; }
+    /* The real radio button stays for keyboards and screen readers; the card shows the selection instead. */
+    .type input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; }
+    .type-icon { display: grid; place-items: center; flex: none; inline-size: 2.75rem; block-size: 2.75rem; border-radius: 0.75rem; color: var(--c-accent); background: var(--c-accent-soft); }
+    .type.selected .type-icon { color: var(--c-on-accent); background: var(--c-accent); }
+    .type-text { display: grid; gap: 0.15rem; flex: 1; min-inline-size: 0; }
+    .type-text small { color: var(--c-muted); line-height: 1.4; }
+    .type-check { display: grid; place-items: center; flex: none; inline-size: 1.5rem; block-size: 1.5rem; border: 1px solid var(--c-border); border-radius: 50%; color: transparent; }
+    .type.selected .type-check { color: var(--c-on-accent); background: var(--c-accent); border-color: var(--c-accent); }
+
+    .buttons { display: flex; gap: var(--space-2); margin-block-start: var(--space-4); }
+    .buttons button { flex: 1; }
+    .buttons .back { flex: 0 0 auto; inline-size: auto; }
+
+    .meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-1); margin: 0 0 var(--space-1); }
+    .meter span { block-size: 0.3rem; border-radius: 999px; background: var(--c-border); }
+    .meter[data-strength='weak'] span:nth-child(1) { background: var(--c-danger); }
+    .meter[data-strength='medium'] span:nth-child(-n + 2) { background: var(--c-warning); }
+    .meter[data-strength='strong'] span { background: var(--c-success); }
+    .strength { margin: 0 0 var(--space-3); color: var(--c-muted); font-size: 0.9rem; }
     .strength[data-strength='weak'] { color: var(--c-danger); }
     .strength[data-strength='strong'] { color: var(--c-success); }
-    .error { color: var(--c-danger); }
-    .switch { text-align: center; color: var(--c-muted); }
+
+    .message { text-align: center; color: var(--c-muted); }
+    .button-link { display: flex; align-items: center; justify-content: center; min-block-size: 2.9rem; margin-block-start: var(--space-3); border-radius: 0.75rem; color: var(--c-on-accent); font-weight: 600; text-decoration: none; background: linear-gradient(135deg, var(--c-accent), color-mix(in srgb, var(--c-accent) 60%, #9b6bff)); }
   `,
 })
 export class RegisterPage {
@@ -181,6 +232,8 @@ export class RegisterPage {
   protected readonly needsCompany = computed(() => this.accountType() !== 'customer');
   protected readonly totalSteps = computed(() => (this.needsCompany() ? STEP_COMPANY : STEP_DETAILS));
   protected readonly isLastStep = computed(() => this.step() === this.totalSteps());
+  /** 1, 2 (and 3 for a company): one bar of the progress line for each step. */
+  protected readonly stepNumbers = computed(() => Array.from({ length: this.totalSteps() }, (_, index) => index + 1));
 
   protected strength(): PasswordStrength {
     return passwordStrength(this.accountForm.controls.password.value);

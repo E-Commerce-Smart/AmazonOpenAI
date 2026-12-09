@@ -105,6 +105,15 @@ describe('RegisterPage', () => {
       await chooseType('Customer');
       expect(page.textContent).toContain('Step 1 of 2');
     });
+
+    it('draws one progress bar for each step and marks the current one', async () => {
+      await openRegister();
+      expect(page.querySelectorAll('.steps li')).toHaveLength(2);
+      expect(page.querySelectorAll('.steps li.current')).toHaveLength(1);
+
+      await chooseType('Company');
+      expect(page.querySelectorAll('.steps li')).toHaveLength(3);
+    });
   });
 
   describe('step 2: your details (nothing is sent when the input is wrong)', () => {
