@@ -24,7 +24,10 @@ import {
 export const NVIDIA_MODEL = 'nvidia/nemotron-3.5-super-vl-120b-a12b';
 
 const ITEM_TYPES: AiItemType[] = ['product', 'service', 'venue', 'catering'];
-const MAX_ANSWER_TOKENS = 2000;
+// The model can "think" before it answers, and the thinking counts as tokens: with 2000 it often used all of them and the
+// real answer came back EMPTY (every feature then failed with "answer we could not read"). We switch thinking off
+// (3 s instead of 20 s, valid JSON) and keep a roomy limit for long answers.
+const MAX_ANSWER_TOKENS = 4000;
 const CREATIVITY = 0.2; // low = steady answers
 
 type ImagePart = { type: 'image_url'; image_url: { url: string } };
@@ -130,6 +133,7 @@ export class NvidiaAiProvider implements AiProvider {
           messages,
           max_tokens: MAX_ANSWER_TOKENS,
           temperature: CREATIVITY,
+          chat_template_kwargs: { enable_thinking: false },
         }),
       );
     } catch (error) {
