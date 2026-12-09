@@ -1,0 +1,66 @@
+<header><p class="kicker">Help centre</p>
+  <h1>Contact us</h1>
+  <p>Questions about the marketplace? Send the team a message.</p>
+</header>
+<div class="split">
+  <article>
+    <h2>Send a message</h2>
+    <form [formGroup]="form" (ngSubmit)="send()">
+      <label
+        >Name<input formControlName="name" autocomplete="name" required maxlength="80"
+      /></label>
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <small class="error">Enter your name.</small>
+      }
+      <label
+        >Email<input
+          formControlName="email"
+          type="email"
+          autocomplete="email"
+          required
+          maxlength="254"
+      /></label>
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <small class="error">Enter a valid email address.</small>
+      }
+      <label>Subject<input formControlName="subject" required maxlength="120" /></label>
+      @if (form.controls.subject.touched && form.controls.subject.invalid) {
+        <small class="error">Enter a subject.</small>
+      }
+      <label
+        >Message<textarea
+          formControlName="message"
+          rows="5"
+          required
+          minlength="10"
+          maxlength="2000"
+        ></textarea>
+      </label>
+      <button [disabled]="pending()">{{ pending() ? 'Sending…' : 'Send message' }}</button>
+      <p role="status" [class.error]="failed()">{{ status() }}</p>
+    </form>
+  </article>
+  <article>
+    <h2>Frequently asked questions</h2>
+    <details><summary>How do I check rental availability?</summary><p>Open a rental listing and enter your event dates and quantity.</p></details>
+    <details><summary>Can I compare equipment from different suppliers?</summary><p>Choose Compare on up to four catalog listings to see their prices, ratings and specifications side by side.</p></details>
+    <details><summary>Where can I save equipment for later?</summary><p>Sign in and select Save on a listing. Your saved equipment and services appear in your wishlist.</p></details>
+    @if (faqs().length || contentState().loading || contentState().error) { <app-data-state
+      [loading]="contentState().loading"
+      [error]="contentState().error"
+      [empty]="faqs().length === 0"
+      (retry)="refreshcontent()"
+    >
+      @for (item of faqs(); track item.id) {
+        <details>
+          <summary>{{ item.title }}</summary>
+          <p>{{ item.body }}</p>
+        </details>
+      }
+    </app-data-state> }
+    @for (item of contacts(); track item.id) {
+      <h3>{{ item.title }}</h3>
+      <p>{{ item.body }}</p>
+    }
+  </article>
+</div>

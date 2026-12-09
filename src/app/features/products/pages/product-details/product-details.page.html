@@ -1,0 +1,229 @@
+<a routerLink="/products">← Equipment marketplace</a>
+<app-data-state
+  [loading]="loading()"
+  [error]="error()"
+  [empty]="!product()"
+  emptyTitle="Product not found"
+  (retry)="load()"
+>
+  @if (product(); as p) {
+    <div class="split">
+      <section aria-label="Product photos">
+        @if (p.images[photo()]; as image) {
+          <img class="main-photo" [src]="image" [alt]="p.name" />
+        } @else {
+          <p>No product photos available.</p>
+        }
+        <div class="row">
+          @for (image of p.images; track $index) {
+            <button
+              class="thumb"
+              [attr.aria-label]="'View photo ' + ($index + 1)"
+              [attr.aria-pressed]="photo() === $index"
+              (click)="photo.set($index)"
+            >
+              <img [src]="image" alt="" />
+            </button>
+          }
+        </div>
+      </section>
+      <section>
+        <span class="badge">{{ p.offerType }} · {{ p.condition }}</span>
+        <h1>{{ p.name }}</h1>
+        <p>
+          <a [routerLink]="['/companies', p.companyId]">{{ p.company.name }}</a> ·
+          {{ p.location.city }} · ★ {{ p.rating.average }}/5
+        </p>
+        <p>{{ p.description }}</p>
+        <p>{{ stock() }} units in stock</p>
+        @if (p.salePrice != null) {
+          <article>
+            <h2>Buy · {{ i18n.formatMoney(p.salePrice, p.currency) }}</h2>
+            <label
+              >Quantity<input
+                #quantityBox
+                type="number"
+                min="1"
+                [max]="stock()"
+                [value]="quantity()"
+                (input)="quantity.set(+quantityBox.value)" /></label
+            ><button [disabled]="busy() || quantity() < 1 || quantity() > stock()" (click)="buy(p)">
+              Add to cart
+            </button>
+          </article>
+        }
+        @if (p.rentPriceDaily != null) {
+          <article>
+            <h2>Rent · {{ i18n.formatMoney(p.rentPriceDaily, p.currency) }} / day</h2>
+            @if (p.rentPriceWeekly != null) {
+              <p>{{ i18n.formatMoney(p.rentPriceWeekly, p.currency) }} / week</p>
+            }
+            <div class="grid">
+              <label
+                >Start date<input
+                  #from
+                  type="date"
+                  [min]="today"
+                  [value]="start()"
+                  (input)="start.set(from.value)" /></label
+              ><label
+                >Return date<input
+                  #to
+                  type="date"
+                  [min]="start() || today"
+                  [value]="end()"
+                  (input)="end.set(to.value)"
+              /></label>
+            </div>
+            <label
+              >Rental quantity<input
+                #qty
+                type="number"
+                min="1"
+                [max]="stock()"
+                [value]="rentQuantity()"
+                (input)="rentQuantity.set(+qty.value)"
+            /></label>
+            @if (dateQuote(); as quote) {
+              <p>
+                {{ quote.days }} days · {{ quote.available }} available ·
+                {{ i18n.formatMoney(quote.totalDue, p.currency) }} due
+              </p>
+              @if (quote.available >= rentQuantity()) {
+                <a
+                  class="button"
+                  [routerLink]="['/rentals/details', p.id]"
+                  [queryParams]="{ startDate: start(), endDate: end(), quantity: rentQuantity() }"
+                  >Rent now</a
+                >
+              }
+            } @else if (start() && end()) {
+              <p>Choose an available date range and a valid quantity.</p>
+            }
+            @if (p.rentalTerms; as terms) {
+              <p>
+                {{ terms.minDays }}–{{ terms.maxDays }} days · Deposit
+                {{ i18n.formatMoney(terms.depositAmount, p.currency) }}
+              </p>
+              <p>{{ terms.cancellationPolicy }}</p>
+            }
+          </article>
+        }
+      </section>
+    </div>
+    @if (relatedError()) {
+      <p class="error">
+        {{ relatedError() }} <button class="secondary" (click)="load()">Retry</button>
+      </p>
+    }
+    <p role="status">{{ feedback() }}</p>
+    <section>
+      <h2>Specifications</h2>
+      @if (p.specifications.length) {
+        <div class="table">
+          <table>
+            <tbody>
+              @for (spec of p.specifications; track $index) {
+                <tr>
+                  <th scope="row">{{ spec.label }}</th>
+                  <td>{{ spec.value }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p>No additional specifications.</p>
+      }
+    </section>
+    <section>
+      <h2>Customer reviews</h2>
+      @for (row of reviews(); track row.id) {
+        <article>
+          <strong>{{ row.user.displayName }} · ★ {{ row.rating }}/5</strong>
+          <p>{{ row.body }}</p>
+        </article>
+      } @empty {
+        <p>No reviews yet.</p>
+      }
+      @if (auth.profile()) {
+        <form [formGroup]="review" (ngSubmit)="postReview(p)">
+          <label
+            >Rating<select formControlName="rating">
+              @for (rating of [5, 4, 3, 2, 1]; track rating) {
+                <option [ngValue]="rating">{{ rating }}</option>
+              }
+            </select></label
+          ><label
+            >Your review<textarea
+              formControlName="body"
+              minlength="10"
+              maxlength="1200"
+              required
+            ></textarea></label
+          ><button [disabled]="busy() || review.invalid">Post review</button>
+        </form>
+      } @else {
+        <a routerLink="/auth/login">Sign in to leave a review</a>
+      }
+    </section>
+    <section>
+      <h2>Discussion</h2>
+      @for (row of comments(); track row.id) {
+        <article [class.nested]="row.parentId">
+          <strong>{{ row.user.displayName }}</strong>
+          <p>{{ row.body }}</p>
+          @if (auth.profile() && row.status === 'visible') {
+            <div class="row">
+              <button class="secondary" [disabled]="busy()" (click)="like(row)">
+                Like · {{ row.likeCount }}</button
+              ><button class="secondary" (click)="reply.set(row.id)">Reply</button>
+              @if (row.userId === auth.profile()?.id) {
+                <button class="secondary" (click)="deleting.set(row)">Remove</button>
+              }
+            </div>
+          }
+        </article>
+      } @empty {
+        <p>Start the conversation.</p>
+      }
+      @if (deleting()) {
+        <article>
+          <p>Remove your comment?</p>
+          <div class="row">
+            <button [disabled]="busy()" (click)="removeComment()">Remove comment</button
+            ><button class="secondary" (click)="deleting.set(null)">Cancel</button>
+          </div>
+        </article>
+      }
+      @if (auth.profile()) {
+        <form (submit)="$event.preventDefault(); postComment(p)">
+          <label
+            >{{ reply() ? 'Write a reply' : 'Write a comment'
+            }}<textarea [formControl]="comment" rows="3" maxlength="1200" required></textarea>
+          </label>
+          <div class="row">
+            <button [disabled]="busy() || comment.invalid">Post</button>
+            @if (reply()) {
+              <button type="button" class="secondary" (click)="reply.set(null)">
+                Cancel reply
+              </button>
+            }
+          </div>
+        </form>
+      } @else {
+        <a routerLink="/auth/login">Sign in to join the discussion</a>
+      }
+    </section>
+    <section>
+      <h2>Similar products</h2>
+      <div class="grid">
+        @for (item of similar(); track item.id) {
+          <app-product-card [product]="item" [actions]="false" />
+        } @empty {
+          <p>No similar products found.</p>
+        }
+      </div>
+    </section>
+  }
+</app-data-state>

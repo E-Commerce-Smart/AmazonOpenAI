@@ -1,0 +1,40 @@
+<header><p class="kicker">About this platform</p>
+  <h1>About the marketplace</h1>
+  <p>Find equipment, venues and event services in one place.</p>
+</header>
+<section class="split">
+  <img class="about-photo" src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Tables set for an event" loading="lazy">
+  <article class="about-panel"><h2>From first idea to event day</h2><p>Find local suppliers, shortlist what fits your space and budget, then compare equipment for buying or renting.</p><div class="row"><a class="button" routerLink="/products">Browse equipment</a><a routerLink="/companies">Find a supplier</a></div></article>
+</section>
+<section class="grid">
+  <article>
+    <h2>For organizers</h2>
+    <p>Compare suppliers, buy or rent equipment, and coordinate services around your event.</p>
+  </article>
+  <article>
+    <h2>For suppliers</h2>
+    <p>Showcase your equipment, services, venues and packages to people planning events.</p>
+  </article>
+  <article>
+    <h2>Planning tools</h2>
+    <p>Get equipment suggestions or upload a reference photo to start your search.</p>
+    <a routerLink="/ai/equipment-recommendation">Explore equipment recommendations</a>
+  </article>
+</section>
+@if (localized().length || contentState().loading || contentState().error) {
+  <app-data-state
+    [loading]="contentState().loading"
+    [error]="contentState().error"
+    [empty]="localized().length === 0"
+    (retry)="refreshcontent()"
+    ><section>
+      @for (item of localized(); track item.id) {
+        <article>
+          <h2>{{ item.title }}</h2>
+          <p>{{ item.body }}</p>
+        </article>
+      }
+    </section></app-data-state
+  >
+}
+<a class="button" routerLink="/products">Explore equipment</a>

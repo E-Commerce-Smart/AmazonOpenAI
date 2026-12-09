@@ -1,0 +1,81 @@
+<header><p class="kicker">Marketplace discovery</p>
+  <h1>Advanced search</h1>
+  <form (submit)="$event.preventDefault(); submit()">
+    <label
+      >Search marketplace<input
+        [formControl]="search"
+        type="search"
+        placeholder="Product, venue or service"
+    /></label>
+    <div class="row">
+      <button>Search</button><app-ai-slot feature="visual-search" label="Search by image" />
+    </div>
+  </form>
+</header>
+<div class="row search-options" aria-label="Search categories">
+  @for (type of groups; track type) {
+    <label class="row"
+      ><input
+        #choice
+        type="checkbox"
+        [checked]="types().includes(type)"
+        (change)="toggle(type, choice.checked)"
+      />
+      {{ type }}</label
+    >
+  }
+</div>
+<div class="grid">
+  <label
+    >City<select #place (change)="city.set(place.value)">
+      <option value="">All cities</option>
+      @for (option of cities(); track option) {
+        <option>{{ option }}</option>
+      }
+    </select></label
+  ><label
+    >Minimum price (JOD)<input
+      #minimum
+      type="number"
+      min="0"
+      (input)="min.set(minimum.value)" /></label
+  ><label
+    >Maximum price (JOD)<input
+      #maximum
+      type="number"
+      min="0"
+      (input)="max.set(maximum.value)" /></label
+  ><label
+    >Sort by<select #order (change)="sort.set(order.value)">
+      <option value="name">Name</option>
+      <option value="price">Lowest price</option>
+    </select></label
+  >
+</div>
+<app-data-state
+  [loading]="loading()"
+  [error]="error()"
+  [empty]="!results().length"
+  emptyTitle="No results match these filters"
+  (retry)="load()"
+>
+  @for (group of results(); track group.type) {
+    <section>
+      <h2>{{ group.type }} ({{ group.items.length }})</h2>
+      <div class="grid">
+        @for (item of group.items; track item.id) {
+          <article>
+            <h3>
+              <a [routerLink]="[item.path, item.id]">{{ item.name }}</a>
+            </h3>
+            <small>{{ item.city }}</small>
+            <p>{{ item.description }}</p>
+            @if (item.price != null) {
+              <strong>{{ i18n.formatMoney(item.price) }}</strong>
+            }
+          </article>
+        }
+      </div>
+    </section>
+  }
+</app-data-state>

@@ -1,0 +1,3 @@
+@use '../../marketplace-design';
+.catalog>section:first-child{padding:1.2rem;border:1px solid var(--line);border-radius:1.1rem;background:var(--surface)}.catalog>section{margin-block-start:0}.catalog>section:nth-child(2)>.row:first-child{justify-content:space-between;padding:.85rem 1rem;border:1px solid var(--line);background:var(--panel);border-radius:1rem}@media(min-width:53rem){.catalog{grid-template-columns:15.5rem minmax(0,1fr)}.catalog>section:first-child{position:sticky;top:1rem}}
+.modes{margin-block:1rem 1.6rem}.modes button{border-radius:5rem}.catalog app-product-card{--card-text:var(--ink);--card-muted:var(--muted);--card-surface:var(--surface);--card-line:var(--line);--card-link:var(--accent)}

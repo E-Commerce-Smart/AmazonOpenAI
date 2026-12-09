@@ -1,0 +1,110 @@
+<a routerLink="/companies">← Companies</a>
+<app-data-state
+  [loading]="loading()"
+  [error]="error()"
+  [empty]="!company()"
+  emptyTitle="Company not found"
+  (retry)="load()"
+>
+  @if (company(); as item) {
+    <header><p class="kicker">Supplier profile</p>
+      @if (item.coverUrl) {
+        <img class="cover" [src]="item.coverUrl" [alt]="item.name" />
+      }
+      <div class="row">
+        @if (item.logoUrl) {
+          <img class="logo" [src]="item.logoUrl" alt="" />
+        }
+        <h1>{{ item.name }}</h1>
+      </div>
+      <p>{{ item.description }}</p>
+      <p>{{ item.location.city }} · {{ item.location.address }}</p><div class="stats"><span><strong>{{ item.rating.average }}/5</strong> Customer rating</span><span><strong>{{ item.stats.productCount }}</strong> Products</span><span><strong>{{ item.stats.serviceCount }}</strong> Services</span></div>
+      <div class="row">
+        <a [href]="'mailto:' + item.contact.email">{{ item.contact.email }}</a><a
+          [href]="'tel:' + item.contact.phone"
+          >{{ item.contact.phone }}</a
+        >
+        @if (item.contact.website) {
+          <a [href]="item.contact.website">Website</a>
+        }
+      </div>
+    </header>
+    <div class="row" aria-label="Company profile sections">
+      @for (option of tabs; track option) {
+        <button
+          (click)="tab.set(option)"
+          [class.secondary]="tab() !== option"
+          [attr.aria-pressed]="tab() === option"
+        >
+          {{ option }}
+        </button>
+      }
+    </div>
+    <section>
+      <h2>{{ tab() }}</h2>
+      @if (tab() === 'Gallery') {
+        <div class="grid">
+          @for (photo of item.gallery; track photo.url) {
+            <article>
+              <img [src]="photo.url" [alt]="photo.caption || item.name" loading="lazy" />
+              <p>{{ photo.caption }}</p>
+            </article>
+          } @empty {
+            <p>No past work has been published.</p>
+          }
+        </div>
+      } @else {
+        <app-data-state [loading]="catalogLoading()" [error]="catalogError()" (retry)="load()">
+          @if (catalog(); as data) {
+            <div class="grid">
+              @switch (tab()) {
+                @case ('Products') {
+                  @for (product of data.products; track product.id) {
+                    <article>
+                      @if (product.images[0]; as image) { <img [src]="image" [alt]="product.name" loading="lazy"> }<h3><a [routerLink]="['/products', product.id]">{{ product.name }}</a></h3>@if (product.salePrice != null) {<strong>{{ i18n.formatMoney(product.salePrice, product.currency) }}</strong>} @if (product.rentPriceDaily != null) { <p>{{ i18n.formatMoney(product.rentPriceDaily,product.currency) }} / day</p> }<span
+                        class="badge"
+                        >{{ product.offerType }}</span
+                      >
+                    </article>
+                  } @empty {
+                    <p>No products listed.</p>
+                  }
+                }
+                @case ('Services') {
+                  @for (service of data.services; track service.id) {
+                    <article>
+                      <a [routerLink]="['/services', service.id]">{{ service.name }}</a>
+                      <p>{{ service.description }}</p>
+                    </article>
+                  } @empty {
+                    <p>No services listed.</p>
+                  }
+                }
+                @case ('Packages') {
+                  @for (pack of data.packages; track pack.id) {
+                    <article>
+                      <h3>{{ pack.name }}</h3>
+                      <p>{{ pack.description }}</p>
+                    </article>
+                  } @empty {
+                    <p>No packages listed.</p>
+                  }
+                }
+                @case ('Reviews') {
+                  @for (review of data.reviews; track review.id) {
+                    <article>
+                      <strong>{{ review.user.displayName }} · ★ {{ review.rating }}/5</strong>
+                      <p>{{ review.body }}</p>
+                    </article>
+                  } @empty {
+                    <p>No reviews yet.</p>
+                  }
+                }
+              }
+            </div>
+          }
+        </app-data-state>
+      }
+    </section>
+  }
+</app-data-state>

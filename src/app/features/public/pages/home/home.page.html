@@ -1,0 +1,236 @@
+<div class="home">
+  <header class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Event equipment &amp; venues</p>
+      @if (hero()?.title; as title) {
+        <h1 id="home-title">{{ title }}</h1>
+      } @else if (i18n.language() === 'ar') {
+        <h1 id="home-title">{{ i18n.t('hero.title') }}</h1>
+      } @else {
+        <h1 id="home-title">Set the scene.<br /><em>Make it yours.</em></h1>
+      }
+      <p class="intro">{{ hero()?.body || i18n.t('hero.description') }}</p>
+
+      <form class="search" role="search" (submit)="$event.preventDefault(); submit()">
+        <label class="visually-hidden" for="home-search">{{ i18n.t('search.label') }}</label>
+        <input
+          id="home-search"
+          type="search"
+          [formControl]="search"
+          placeholder="Chairs, lighting, venues…"
+        />
+        <button type="submit">
+          {{ i18n.t('search.action') }} <span aria-hidden="true">↗</span>
+        </button>
+      </form>
+
+      <nav class="hero-actions" aria-label="Equipment and event planning">
+        <a routerLink="/products">Shop equipment</a>
+        <a routerLink="/products" [queryParams]="{ offer: 'rent' }">Rent equipment</a>
+        <a routerLink="/events/create">Plan an event <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+
+    <div class="hero-visual">
+      <img
+        src="home/olive-grove-reception.webp"
+        alt="An evening reception among olive trees, with long tables and warm string lights"
+        fetchpriority="high"
+      />
+      <a class="photo-link" routerLink="/venues">
+        <span><small>Find your setting</small><strong>Explore venues</strong></span>
+        <span class="photo-arrow" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="browse-title">
+    <div class="section-head">
+      <h2 id="browse-title">Explore the marketplace</h2>
+      <a class="text-link" routerLink="/companies"
+        >Find suppliers <span aria-hidden="true">↗</span></a
+      >
+    </div>
+    <nav class="market-grid" aria-label="Marketplace sections">
+      <a class="market-tile equipment" routerLink="/products">
+        <span class="tile-icon" aria-hidden="true">▤</span
+        ><span><strong>Equipment</strong><small>Shop or rent</small></span
+        ><span class="tile-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="market-tile venues" routerLink="/venues">
+        <span class="tile-icon" aria-hidden="true">⌂</span
+        ><span><strong>Venues</strong><small>Find a space</small></span
+        ><span class="tile-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="market-tile services" routerLink="/services">
+        <span class="tile-icon" aria-hidden="true">✳</span
+        ><span><strong>Services</strong><small>Book event professionals</small></span
+        ><span class="tile-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="market-tile catering" routerLink="/catering">
+        <span class="tile-icon" aria-hidden="true">◉</span
+        ><span><strong>Catering</strong><small>Explore food and menus</small></span
+        ><span class="tile-arrow" aria-hidden="true">↗</span>
+      </a>
+    </nav>
+    @if (categories().length) {
+      <nav class="chips" aria-label="Equipment categories">
+        @for (category of categories(); track category.id) {
+          <a routerLink="/products" [queryParams]="{ category: category.id }">{{
+            category.name
+          }}</a>
+        }
+      </nav>
+    }
+  </section>
+
+  <section class="section" aria-labelledby="equipment-title">
+    <div class="section-head">
+      <h2 id="equipment-title">Featured equipment</h2>
+      <a class="text-link" routerLink="/products">View catalog <span aria-hidden="true">↗</span></a>
+    </div>
+    <app-data-state
+      [loading]="productsState().loading"
+      [error]="productsState().error"
+      [empty]="!products().length"
+      emptyTitle="No equipment to feature yet"
+      (retry)="refreshproducts()"
+    >
+      <div class="cards equipment-cards">
+        @for (product of products(); track product.id) {
+          <article class="product-card">
+            <a
+              class="product-photo"
+              [routerLink]="['/products', product.id]"
+              [attr.aria-label]="product.name"
+            >
+              @if (product.images[0]; as photo) {
+                <img [src]="photo" alt="" loading="lazy" />
+              }
+              <span class="badge">{{
+                product.offerType === 'both'
+                  ? 'Buy or rent'
+                  : product.offerType === 'rent'
+                    ? 'Rental'
+                    : 'For sale'
+              }}</span>
+            </a>
+            <div class="card-content">
+              <div class="card-heading">
+                <h3>
+                  <a [routerLink]="['/products', product.id]">{{ product.name }}</a>
+                </h3>
+                <small
+                  class="rating"
+                  [attr.aria-label]="'Rating ' + product.rating.average + ' out of 5'"
+                  >★ {{ product.rating.average }}</small
+                >
+              </div>
+              <p>{{ product.company.name }}</p>
+              <div class="prices">
+                @if (product.salePrice != null) {
+                  <strong>{{ i18n.formatMoney(product.salePrice, product.currency) }}</strong>
+                }
+                @if (product.rentPriceDaily != null) {
+                  <span
+                    >{{ i18n.formatMoney(product.rentPriceDaily, product.currency) }} / day</span
+                  >
+                }
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </app-data-state>
+  </section>
+
+  <section class="planning" aria-labelledby="planning-title">
+    <div>
+      <p class="eyebrow">AI planning tools</p>
+      <h2 id="planning-title">A little help getting started.</h2>
+      <p>Describe what you’re planning, or search for equipment using a reference photo.</p>
+    </div>
+    <nav aria-label="AI planning tools" class="planning-actions">
+      <app-ai-slot feature="equipment-recommendation" label="Recommend equipment" />
+      <app-ai-slot feature="visual-search" label="Search with a photo" />
+      <app-ai-slot feature="shopping-assistant" label="Find what you need" />
+    </nav>
+  </section>
+
+  <section class="section" aria-labelledby="suppliers-title">
+    <div class="section-head">
+      <h2 id="suppliers-title">Featured companies</h2>
+      <a class="text-link" routerLink="/companies"
+        >Browse companies <span aria-hidden="true">↗</span></a
+      >
+    </div>
+    <app-data-state
+      [loading]="companiesState().loading"
+      [error]="companiesState().error"
+      [empty]="!companies().length"
+      emptyTitle="No companies to feature yet"
+      (retry)="refreshcompanies()"
+    >
+      <div class="cards">
+        @for (company of companies(); track company.id) {
+          <article class="info-card supplier">
+            @if (company.logoUrl) {
+              <img [src]="company.logoUrl" alt="" loading="lazy" />
+            }
+            <div>
+              <h3>
+                <a [routerLink]="['/companies', company.id]">{{ company.name }}</a>
+              </h3>
+              <p>{{ company.location.city }} · ★ {{ company.rating.average }}</p>
+            </div>
+          </article>
+        }
+      </div>
+    </app-data-state>
+  </section>
+
+  @if (packages().length || packagesState().loading || packagesState().error) {
+    <section class="section" aria-labelledby="offers-title">
+      <div class="section-head"><h2 id="offers-title">Offers and event packages</h2></div>
+      <app-data-state
+        [loading]="packagesState().loading"
+        [error]="packagesState().error"
+        (retry)="refreshpackages()"
+      >
+        <div class="cards">
+          @for (pack of packages(); track pack.id) {
+            <article class="info-card">
+              <h3>{{ pack.name }}</h3>
+              <p>{{ pack.description }}</p>
+              <strong>{{ i18n.formatMoney(pack.totalPrice, pack.currency) }}</strong>
+              <a [routerLink]="['/companies', pack.companyId]"
+                >View provider <span aria-hidden="true">↗</span></a
+              >
+            </article>
+          }
+        </div>
+      </app-data-state>
+    </section>
+  }
+
+  @if (reviews().length || reviewsState().loading || reviewsState().error) {
+    <section class="section" aria-labelledby="reviews-title">
+      <div class="section-head"><h2 id="reviews-title">Customer reviews</h2></div>
+      <app-data-state
+        [loading]="reviewsState().loading"
+        [error]="reviewsState().error"
+        (retry)="refreshreviews()"
+      >
+        <div class="cards">
+          @for (review of reviews(); track review.id) {
+            <article class="info-card">
+              <small class="rating">★ {{ review.rating }}/5</small>
+              <blockquote>{{ review.body }}</blockquote>
+              <strong>{{ review.user.displayName }}</strong>
+            </article>
+          }
+        </div>
+      </app-data-state>
+    </section>
+  }
+</div>

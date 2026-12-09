@@ -1,0 +1,96 @@
+<a class="skip-link" href="#page-content">Skip to content</a>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" routerLink="/" aria-label="Smart Event Platform home">
+      <span class="brand-mark" aria-hidden="true">✦</span>
+      <span>Smart Event<span class="brand-caption">Platform</span></span>
+    </a>
+
+    <button
+      #menuToggle
+      class="menu-toggle"
+      type="button"
+      aria-controls="public-navigation"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="menuOpen.update((open) => !open)"
+    >
+      <span class="menu-icon" aria-hidden="true"></span>
+      {{ menuOpen() ? 'Close' : 'Menu' }}
+    </button>
+
+    <div id="public-navigation" class="header-links" [class.is-open]="menuOpen()">
+      <nav class="main-nav" aria-label="Main navigation">
+        @for (item of nav; track item.path) {
+          <a
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{
+              paths: item.path === '/' ? 'exact' : 'subset',
+              queryParams: 'ignored',
+              matrixParams: 'ignored',
+              fragment: 'ignored',
+            }"
+            >{{ item.label }}</a
+          >
+        }
+      </nav>
+
+      <div class="header-actions">
+        <a class="search-link" routerLink="/products/search" aria-label="Search marketplace">
+          <span class="search-icon" aria-hidden="true"></span>
+        </a>
+        @if (auth.isAuthenticated()) {
+          <a class="account" routerLink="/account/profile"
+            ><span>{{ auth.profile()?.displayName ?? 'Account' }}</span></a
+          >
+          <button class="signup" type="button" (click)="auth.logout(); menuOpen.set(false)">
+            Log out
+          </button>
+        } @else {
+          <a class="account" routerLink="/auth/login">Log in</a>
+          <a class="signup" routerLink="/auth/register"
+            >Sign up <span aria-hidden="true">↗</span></a
+          >
+        }
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="page-content" tabindex="-1"><router-outlet /></main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-intro">
+      <a class="brand" routerLink="/" aria-label="Smart Event Platform home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>Smart Event<span class="brand-caption">Platform</span></span>
+      </a>
+      <p>Buy or rent event equipment and find venues, caterers and local event services.</p>
+    </div>
+
+    <nav class="footer-group" aria-labelledby="footer-marketplace">
+      <h2 id="footer-marketplace">Marketplace</h2>
+      @for (item of marketplaceLinks; track item.path) {
+        <a [routerLink]="item.path">{{ item.label }}</a>
+      }
+    </nav>
+
+    <nav class="footer-group" aria-labelledby="footer-planning">
+      <h2 id="footer-planning">Planning</h2>
+      <a routerLink="/events">Plan an event</a>
+      <a routerLink="/products/search">Advanced search</a>
+      <a routerLink="/products/compare">Compare products</a>
+      <a routerLink="/products/wishlist">Wishlist</a>
+    </nav>
+
+    <nav class="footer-group" aria-labelledby="footer-support">
+      <h2 id="footer-support">Support</h2>
+      <a routerLink="/about">About us</a>
+      <a routerLink="/contact">Contact and FAQs</a>
+      <a routerLink="/modules/language-currency">Language and currency</a>
+    </nav>
+  </div>
+</footer>

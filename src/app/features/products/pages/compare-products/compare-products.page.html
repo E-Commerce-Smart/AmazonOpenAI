@@ -1,0 +1,97 @@
+<header><p class="kicker">Side-by-side comparison</p>
+  <h1>Compare products</h1>
+  <p>Compare up to four products side by side.</p>
+  <div class="row">
+    <a routerLink="/products">Browse equipment</a>
+    @if (comparison.ids().length) {
+      <button class="secondary" (click)="comparison.clear()">Clear all</button>
+    }
+  </div>
+</header>
+<p role="status">{{ feedback() }}</p>
+<app-data-state
+  [loading]="productsState().loading"
+  [error]="productsState().error"
+  [empty]="selected().length === 0" emptyTitle="Choose products to compare" emptyMessage="Use Compare on any equipment card to build your shortlist."
+  (retry)="refreshproducts()"
+  ><div class="table">
+    <table aria-label="Product attributes and prices">
+      <thead>
+        <tr>
+          <th scope="col">Attribute</th>
+          @for (item of selected(); track item.id) {
+            <th scope="col">
+              @if (item.images[0]; as image) { <img class="compare-image" [src]="image" [alt]="item.name" loading="lazy"> }<a [routerLink]="['/products', item.id]">{{ item.name }}</a>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Company</th>
+          @for (item of selected(); track item.id) {
+            <td>{{ item.company.name }}</td>
+          }
+        </tr>
+        <tr>
+          <th scope="row">Sale price</th>
+          @for (item of selected(); track item.id) {
+            <td
+              [class.best]="
+                item.salePrice != null &&
+                i18n.convert(item.salePrice, item.currency) === bestPrice()
+              "
+            >
+              {{ item.salePrice == null ? '—' : i18n.formatMoney(item.salePrice, item.currency) }}
+            </td>
+          }
+        </tr>
+        <tr>
+          <th scope="row">Rent per day</th>
+          @for (item of selected(); track item.id) {
+            <td>
+              {{
+                item.rentPriceDaily == null
+                  ? '—'
+                  : i18n.formatMoney(item.rentPriceDaily, item.currency)
+              }}
+            </td>
+          }
+        </tr>
+        <tr>
+          <th scope="row">Rating</th>
+          @for (item of selected(); track item.id) {
+            <td [class.best]="item.rating.average === bestRating()">
+              ★ {{ item.rating.average }}/5
+            </td>
+          }
+        </tr>
+        <tr>
+          <th scope="row">Available units</th>
+          @for (item of selected(); track item.id) {
+            <td>{{ item.quantity.total - item.quantity.sold }}</td>
+          }
+        </tr>
+        @for (label of specs(); track label) {
+          <tr>
+            <th scope="row">{{ label }}</th>
+            @for (item of selected(); track item.id) {
+              <td>{{ item.specifications.find((spec) => spec.label === label)?.value || '—' }}</td>
+            }
+          </tr>
+        }
+        <tr>
+          <th scope="row">Actions</th>
+          @for (item of selected(); track item.id) {
+            <td>
+              <div class="row">
+                <a [routerLink]="['/products', item.id]">View or buy</a
+                ><button class="secondary" (click)="comparison.toggle(item.id)">Remove</button>
+              </div>
+            </td>
+          }
+        </tr>
+      </tbody>
+    </table>
+  </div></app-data-state
+>

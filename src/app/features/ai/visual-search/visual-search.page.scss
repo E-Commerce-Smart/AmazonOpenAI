@@ -1,0 +1,201 @@
+:host {
+  display: block;
+  color: #19272a;
+  font-family: inherit;
+  --accent: #145c51;
+  --paper: #f3f8f5;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(2rem, 5vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+h2 {
+  font-size: clamp(1.35rem, 3vw, 2rem);
+}
+p {
+  line-height: 1.6;
+}
+header,
+section,
+article,
+form {
+  display: grid;
+  gap: 1rem;
+}
+header {
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border-radius: 1.5rem;
+  background: var(--paper);
+  margin-block-end: 1.5rem;
+}
+section {
+  margin-block: 2rem;
+}
+article {
+  align-content: start;
+  padding: 1rem;
+  border: 1px solid #cfe0d9;
+  border-radius: 1rem;
+  background: #fff;
+}
+img {
+  max-width: 100%;
+  display: block;
+  object-fit: cover;
+  border-radius: 0.75rem;
+}
+article img {
+  width: 100%;
+  aspect-ratio: 16/10;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+.split {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+button,
+.button {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: white;
+  text-decoration: none;
+  border-radius: 0.65rem;
+  padding: 0.6rem 0.9rem;
+  font: inherit;
+  cursor: pointer;
+}
+button.secondary,
+.secondary {
+  background: white;
+  color: var(--accent);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+a {
+  color: var(--accent);
+}
+label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+input:not([type='checkbox']),
+select,
+textarea {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #939f9a;
+  border-radius: 0.55rem;
+  background: white;
+  padding: 0.6rem;
+  color: #172d29;
+  font: inherit;
+  box-sizing: border-box;
+}
+input[type='checkbox'] {
+  width: 1rem;
+  height: 1rem;
+}
+small,
+.muted {
+  color: #49645b;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 28rem;
+}
+th,
+td {
+  text-align: start;
+  border-bottom: 1px solid #cfe0d9;
+  padding: 0.75rem;
+  vertical-align: top;
+}
+.table {
+  overflow: auto;
+}
+details {
+  border-bottom: 1px solid #cfe0d9;
+  padding: 1rem;
+}
+summary {
+  cursor: pointer;
+}
+.error {
+  color: #9e231b;
+}
+.hero {
+  background:
+    linear-gradient(105deg, #103a33 8%, #103a33e8 48%, #103a3344),
+    url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1600&q=85')
+      center/cover;
+  color: white;
+  min-height: 24rem;
+  align-content: center;
+}
+.hero p {
+  max-width: 40rem;
+}
+.hero a:not(.secondary) {
+  color: white;
+}
+.hero input {
+  max-width: 34rem;
+}
+.hero form {
+  max-width: 44rem;
+}
+.badge {
+  padding: 0.18rem 0.55rem;
+  border-radius: 1rem;
+  background: var(--paper);
+  color: var(--accent);
+  width: fit-content;
+}
+.thumb {
+  padding: 0.18rem;
+  background: white;
+}
+.thumb img {
+  width: 4rem;
+  height: 3rem;
+}
+.best {
+  background: #dcf4df;
+}
+.nested {
+  margin-inline-start: 1.2rem;
+}
+.preview {
+  position: relative;
+  max-width: 40rem;
+}
+.preview img {
+  width: 100%;
+}
+.preview img + img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}

@@ -1,0 +1,102 @@
+<header>
+  <h1>Equipment recommendations</h1>
+  <p>Describe your event, guest count and budget to find equipment in the catalog.</p>
+  @if (eventId) {
+    <small>Event {{ eventId }}</small>
+  }
+</header>
+<form (submit)="$event.preventDefault(); run()">
+  <label
+    >What are you planning?<textarea
+      [formControl]="prompt"
+      rows="4"
+      maxlength="1000"
+      minlength="10"
+      required
+    ></textarea>
+  </label>
+  <div class="row">
+    @for (example of examples; track example) {
+      <button class="secondary" type="button" (click)="prompt.setValue(example)">
+        {{ example }}
+      </button>
+    }
+  </div>
+  <div class="row">
+    <button [disabled]="loading() || prompt.invalid">Recommend equipment</button>
+  </div>
+</form>
+<div class="grid">
+  <label
+    >Event start date<input #startDate type="date" (input)="start.set(startDate.value)" /></label
+  ><label>Event end date<input #endDate type="date" (input)="end.set(endDate.value)" /></label>
+</div>
+<p role="status">{{ feedback() }}</p>
+<app-confirm-dialog
+  [open]="!!pendingItem()"
+  title="Add equipment to this event?"
+  confirmLabel="Add to requirements"
+  (confirmed)="saveRequirement()"
+  (cancelled)="pendingItem.set(null)"
+/>
+
+@if (attempted()) {
+  <section>
+    <app-data-state
+      [loading]="loading()"
+      [error]="error()"
+      [empty]="!results().length"
+      emptyTitle="No matching catalog items"
+      (retry)="run()"
+    >
+      @if (mock()) {
+        <p>Sample recommendations from the demo provider.</p>
+      }
+      <div class="grid">
+        @for (result of results(); track result.product.id) {
+          <article>
+            <h2>
+              <a [routerLink]="['/products', result.product.id]">{{ result.product.name }}</a>
+            </h2>
+            <p>{{ result.product.company.name }} · {{ result.quantity }} suggested</p>
+            <p>{{ result.reason }}</p>
+            @if (result.product.salePrice != null) {
+              <p>
+                {{
+                  i18n.formatMoney(
+                    result.product.salePrice * result.quantity,
+                    result.product.currency
+                  )
+                }}
+                for {{ result.quantity }}
+              </p>
+            }
+            @if (result.product.rentPriceDaily != null) {
+              <p>
+                {{
+                  i18n.formatMoney(
+                    result.product.rentPriceDaily * result.quantity,
+                    result.product.currency
+                  )
+                }}
+                / day for {{ result.quantity }}
+              </p>
+            }
+            <p>{{ result.product.quantity.total - result.product.quantity.sold }} units in stock</p>
+            <a [routerLink]="['/products', result.product.id]">View purchase and rental options</a>
+            @if (start() && end()) {
+              <small>{{
+                checkDates(result.product)
+                  ? 'Within the listing’s rental dates. Check live stock on the product page.'
+                  : 'Outside the listing’s available dates.'
+              }}</small>
+            }
+            @if (eventId && !saving()) {
+              <button (click)="pendingItem.set(result)">Add to event requirements</button>
+            }
+          </article>
+        }
+      </div></app-data-state
+    >
+  </section>
+}

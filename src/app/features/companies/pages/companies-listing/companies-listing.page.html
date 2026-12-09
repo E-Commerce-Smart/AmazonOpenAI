@@ -1,0 +1,71 @@
+<header>
+  <h1>Companies</h1>
+  <p>Find equipment suppliers, venues, event services and caterers.</p>
+</header>
+<div class="grid">
+  <label>Search companies<input #query (input)="this.query.set(query.value); page.set(1)" /></label>
+  <label
+    >City<select #city (change)="this.city.set(city.value); page.set(1)">
+      <option value="">All cities</option>
+      @for (value of cities(); track value) {
+        <option>{{ value }}</option>
+      }
+    </select></label
+  >
+  <label
+    >Business type<select #kind (change)="this.kind.set(kind.value); page.set(1)">
+      <option value="">All types</option>
+      <option value="equipment">Equipment</option>
+      <option value="service">Services</option>
+      <option value="venue">Venues</option>
+      <option value="catering">Catering</option>
+    </select></label
+  >
+  <label
+    >Minimum rating<select #rating (change)="minRating.set(+rating.value); page.set(1)">
+      <option value="0">Any rating</option>
+      <option value="3">3 stars</option>
+      <option value="4">4 stars</option>
+      <option value="5">5 stars</option>
+    </select></label
+  >
+</div>
+<section>
+  <app-data-state
+    [loading]="companiesState().loading"
+    [error]="companiesState().error"
+    [empty]="filtered().length === 0"
+    (retry)="refreshcompanies()"
+    ><p>{{ filtered().length }} companies</p>
+    <div class="grid">
+      @for (company of visible(); track company.id) {
+        <article>
+          @if (company.coverUrl) {
+            <img [src]="company.coverUrl" [alt]="company.name" loading="lazy" />
+          }
+          <div class="row">
+            @if (company.logoUrl) {
+              <img class="logo" [src]="company.logoUrl" alt="" />
+            }
+            <h2>{{ company.name }}</h2>
+          </div>
+          <small
+            >{{ company.location.city }} · {{ company.businessType }} · ★
+            {{ company.rating.average }}</small
+          >
+          <p>{{ company.description }}</p>
+          <p>
+            {{ company.stats.productCount }} products · {{ company.stats.serviceCount }} services
+          </p>
+          <a [routerLink]="['/companies', company.id]">View profile</a>
+        </article>
+      }
+    </div>
+    <div class="row">
+      <button [disabled]="page() === 1" (click)="page.update((n) => n - 1)">Previous</button
+      ><button [disabled]="page() * 12 >= filtered().length" (click)="page.update((n) => n + 1)">
+        Next
+      </button>
+    </div></app-data-state
+  >
+</section>

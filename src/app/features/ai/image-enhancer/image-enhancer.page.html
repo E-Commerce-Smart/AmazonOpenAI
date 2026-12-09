@@ -1,0 +1,63 @@
+<header>
+  <h1>Product image enhancer</h1>
+  <p>Preview adjustments to your equipment photos before adding them to a listing.</p>
+</header>
+<div class="split">
+  <article>
+    <label
+      >Product photo<input
+        #file
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        [disabled]="loading()"
+        (change)="choose(file.files?.[0])" /></label
+    ><label
+      >Adjustments<select
+        #adjust
+        [value]="mode()"
+        [disabled]="loading()"
+        (change)="mode.set(adjust.value)"
+      >
+        <option value="both">Remove background and enhance lighting</option>
+        <option value="background">Remove background</option>
+        <option value="lighting">Enhance lighting</option>
+      </select></label
+    ><button [disabled]="!original() || loading()" (click)="run()">
+      {{ loading() ? 'Processing…' : 'Enhance image' }}
+    </button>
+    <p class="error" role="alert">{{ error() }}</p>
+  </article>
+  <article>
+    @if (original()) {
+      <div class="preview">
+        <img [src]="original()" alt="Original product photo" />
+        @if (enhanced()) {
+          <img
+            [src]="enhanced()"
+            alt="Enhanced comparison preview"
+            [class.demo]="mock()"
+            [style.clip-path]="'inset(0 ' + (100 - position()) + '% 0 0)'"
+          />
+        }
+      </div>
+    } @else {
+      <p>Upload a photo to start the preview.</p>
+    }
+    @if (enhanced()) {
+      <label
+        >Before and after<input
+          #slider
+          type="range"
+          min="0"
+          max="100"
+          [value]="position()"
+          (input)="position.set(+slider.value)"
+      /></label>
+      @if (mock()) {
+        <p>Demo lighting preview. Background removal requires the live provider.</p>
+      }
+      <button (click)="copy()">Use this image</button>
+    }
+    <p role="status">{{ feedback() }}</p>
+  </article>
+</div>

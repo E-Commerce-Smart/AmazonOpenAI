@@ -1,0 +1,67 @@
+<header>
+  <h1>Visual product search</h1>
+  <p>Upload or paste a photo to look for similar equipment in the marketplace.</p>
+</header>
+<div class="split">
+  <article>
+    <label
+      >Upload a reference photo<input
+        #file
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        [disabled]="loading()"
+        (change)="choose(file.files?.[0])" /></label
+    ><label
+      >Or paste an image<textarea
+        rows="2"
+        readonly
+        (paste)="paste($event)"
+        placeholder="Focus here and paste a copied image"
+      ></textarea>
+    </label>
+    <p class="error" role="alert">{{ uploadError() }}</p>
+    <button [disabled]="!preview() || loading()" (click)="run()">Find matching products</button>
+  </article>
+  @if (preview()) {
+    <article><img [src]="preview()" alt="Your reference image" /></article>
+  }
+</div>
+@if (attempted()) {
+  <section>
+    <app-data-state
+      [loading]="loading()"
+      [error]="error()"
+      [empty]="!matches().length"
+      emptyTitle="No matching catalog items"
+      (retry)="run()"
+    >
+      @if (mock()) {
+        <p>Sample matches from the demo provider.</p>
+      }
+      @if (title()) {
+        <h2>{{ title() }}</h2>
+      }
+      <div class="row">
+        @for (attribute of attributes(); track $index) {
+          <span class="badge">{{ attribute }}</span>
+        }
+      </div>
+      <div class="grid">
+        @for (item of matches(); track item.id) {
+          <article>
+            @if (item.images[0]; as image) {
+              <img [src]="image" [alt]="item.name" loading="lazy" />
+            }
+            <h3>
+              <a [routerLink]="['/products', item.id]">{{ item.name }}</a>
+            </h3>
+            <p>{{ item.company.name }}</p>
+            @if (item.salePrice != null) {
+              <p>{{ i18n.formatMoney(item.salePrice, item.currency) }}</p>
+            }
+          </article>
+        }
+      </div></app-data-state
+    >
+  </section>
+}
