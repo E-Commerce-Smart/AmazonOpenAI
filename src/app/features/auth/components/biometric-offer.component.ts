@@ -17,7 +17,7 @@ const FACE_CONSENT_TEXT =
   selector: 'app-biometric-offer',
   imports: [FaceScanDialogComponent],
   template: `
-    <p role="status">Welcome! You can unlock this account faster on this device.</p>
+    <p role="status">Choose a faster way to log in on this device. Both are optional: your email and password always work.</p>
 
     @if (errorMessage()) {
       <p class="error" role="alert">{{ errorMessage() }}</p>
@@ -45,14 +45,12 @@ const FACE_CONSENT_TEXT =
       <app-face-scan-dialog mode="enable" (succeeded)="onFaceEnabled()" (closed)="isFaceScanOpen.set(false)" />
     }
   `,
+  styleUrl: '../auth-shared.scss',
   styles: `
-    .offer { margin-block-end: var(--space-3); }
-    .consent { color: var(--c-muted); font-size: 0.9em; }
-    button { font: inherit; cursor: pointer; border-radius: var(--radius); padding: var(--space-2) var(--space-3); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .primary { inline-size: 100%; background: var(--c-accent); color: #fff; border: 0; }
-    .link { background: none; border: 0; color: var(--c-accent); padding: var(--space-2) 0; }
-    .error { color: var(--c-danger); }
+    .offer { display: grid; gap: var(--space-2); margin-block-end: var(--space-3); padding: var(--space-3); background: var(--auth-paper); border: 1px solid var(--auth-line); border-radius: 0.9rem; }
+    .offer p { margin: 0; }
+    .consent { color: var(--auth-muted); font-size: 0.9em; line-height: 1.5; }
+    .link { display: block; margin-inline: auto; }
   `,
 })
 export class BiometricOfferComponent {

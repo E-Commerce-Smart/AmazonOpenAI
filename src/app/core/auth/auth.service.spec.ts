@@ -166,7 +166,7 @@ describe('AuthService', () => {
       expect(auth.profile()).toEqual(profile);
     });
 
-    it('creates a pending user AND a pending company, links them, and signs the company out', async () => {
+    it('creates a pending user AND a pending company, links them, and keeps the sign-up session open for the passkey / face step', async () => {
       users.create.mockReturnValue(of(makeUser({ role: 'company', status: 'pending' })));
       companies.create.mockReturnValue(of({ id: 'company-1' }));
       users.update.mockReturnValue(of(makeUser({ role: 'company', status: 'pending', companyId: 'company-1' })));
@@ -176,8 +176,58 @@ describe('AuthService', () => {
       expect(users.create).toHaveBeenCalledWith(expect.objectContaining({ role: 'company', status: 'pending', phone: '0791234567' }));
       expect(companies.create).toHaveBeenCalledWith(expect.objectContaining({ ownerUserId: 'user-1', name: 'Royal Events', status: 'pending' }));
       expect(users.update).toHaveBeenCalledWith('user-1', { companyId: 'company-1' });
-      expect(firebase.signOut).toHaveBeenCalled();
+      expect(firebase.signOut).not.toHaveBeenCalled();
+      expect(auth.isAuthenticated()).toBe(false); // pending: the app does not treat it as logged in
       expect(profile.companyId).toBe('company-1');
+    });
+
+    describe('finishSetup (the last step of a company sign-up)', () => {
+      async function registerCompany(): Promise<void> {
+        users.create.mockReturnValue(of(makeUser({ role: 'company', status: 'pending' })));
+        companies.create.mockReturnValue(of({ id: 'company-1' }));
+        users.update.mockReturnValue(of(makeUser({ role: 'company', status: 'pending', companyId: 'company-1' })));
+        await auth.register(companyInput());
+        await firebase.authListener?.(FIREBASE_USER);
+      }
+
+      it('signs the company out when it skipped the passkey and the face', async () => {
+        await registerCompany();
+
+        await auth.finishSetup();
+
+        expect(firebase.signOut).toHaveBeenCalled();
+      });
+
+      it('lets the company turn on a passkey before it is approved, then locks the session instead of ending it', async () => {
+        await registerCompany();
+        webAuthn.createPasskey.mockResolvedValue(PASSKEY_RESPONSE);
+        users.update.mockReturnValue(of(makeUser({ role: 'company', status: 'pending', biometric: { passkeyEnabled: true, faceEnabled: false } })));
+
+        await auth.enablePasskey();
+
+        expect(database.write).toHaveBeenCalledWith('passkeys/uid-1/credential-1', expect.anything());
+        expect(auth.isAuthenticated()).toBe(false); // still not logged in for the app
+        await auth.finishSetup();
+        expect(firebase.signOut).not.toHaveBeenCalled(); // kept (locked) so the passkey can unlock it once approved
+        expect(auth.canUnlockWithPasskey()).toBe(true);
+      });
+
+      it('lets the company turn on the face before it is approved', async () => {
+        await registerCompany();
+        users.update.mockReturnValue(of(makeUser({ role: 'company', status: 'pending', biometric: { passkeyEnabled: false, faceEnabled: true } })));
+
+        await auth.enableFaceUnlock();
+
+        expect(faceUnlock.enable).toHaveBeenCalledWith('uid-1', {});
+        expect(auth.isAuthenticated()).toBe(false);
+        expect(auth.canUnlockWithFace()).toBe(true);
+      });
+
+      it('does nothing when no sign-up is waiting for its last step', async () => {
+        await auth.finishSetup();
+
+        expect(firebase.signOut).not.toHaveBeenCalled();
+      });
     });
 
     it('never accepts the role admin, and does not even touch Firebase', async () => {
@@ -318,6 +368,25 @@ describe('AuthService', () => {
 
     expect(firebase.signOut).toHaveBeenCalled();
   });
+  describe('isSavedAccount (does the passkey / face on this browser belong to this email?)', () => {
+    it('is true for the same email, whatever the letter case or spaces', async () => {
+      users.list.mockReturnValue(of([makeUser()]));
+      await auth.login('lina@example.com', 'secret123');
+      await firebase.authListener?.(FIREBASE_USER);
+      webAuthn.createPasskey.mockResolvedValue(PASSKEY_RESPONSE);
+      users.update.mockReturnValue(of(makeUser({ biometric: { passkeyEnabled: true, faceEnabled: false } })));
+      await auth.enablePasskey();
+
+      expect(auth.isSavedAccount('lina@example.com')).toBe(true);
+      expect(auth.isSavedAccount('  Lina@Example.com ')).toBe(true);
+      expect(auth.isSavedAccount('someone@else.com')).toBe(false);
+    });
+
+    it('is false when this browser saved nothing', () => {
+      expect(auth.isSavedAccount('lina@example.com')).toBe(false);
+    });
+  });
+
   describe('fingerprint / Face ID (passkeys)', () => {
     /** Logs a customer in with the password, so there is a profile and a Firebase user. */
     async function loginAsCustomer(): Promise<void> {

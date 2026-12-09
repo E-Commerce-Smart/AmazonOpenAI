@@ -8,6 +8,7 @@ import { RegisterPage } from './register.page';
 
 const authFake = {
   register: vi.fn(),
+  finishSetup: vi.fn(),
   enablePasskey: vi.fn(),
   enableFaceUnlock: vi.fn(),
   passkeySupported: vi.fn(),
@@ -81,6 +82,7 @@ describe('RegisterPage', () => {
     authFake.faceSupported.mockReturnValue(false);
     authFake.canUnlockWithPasskey.mockReturnValue(false);
     authFake.canUnlockWithFace.mockReturnValue(false);
+    authFake.finishSetup.mockResolvedValue(undefined);
     TestBed.configureTestingModule({
       providers: [provideRouter([{ path: 'auth/register', component: RegisterPage }]), { provide: AuthService, useValue: authFake }],
     });
@@ -93,6 +95,14 @@ describe('RegisterPage', () => {
       const values = Array.from(page.querySelectorAll<HTMLInputElement>('input[type="radio"]')).map((radio) => radio.value);
 
       expect(values).toEqual(['customer', 'company', 'provider']);
+    });
+
+    it('draws one progress bar for each step', async () => {
+      await openRegister();
+      expect(page.querySelectorAll('.steps li').length).toBe(2);
+
+      await chooseType('Company');
+      expect(page.querySelectorAll('.steps li').length).toBe(3);
     });
 
     it('has 2 steps for a customer and 3 for a company or provider', async () => {
@@ -350,8 +360,68 @@ describe('RegisterPage', () => {
         role: 'company',
         company: { name: 'Royal Events', city: 'Amman', description: 'Chairs, tables and stages for events', logoUrl: 'https://example.com/logo.png' },
       });
+      expect(authFake.finishSetup).toHaveBeenCalled(); // nothing to offer on this browser: the sign-up session ends right away
       expect(page.textContent).toContain('An admin will review your account');
       expect(navigateSpy).not.toHaveBeenCalled();
+    });
+
+    describe('the passkey and face offer (every role, before the sign-up ends)', () => {
+      beforeEach(() => {
+        authFake.passkeySupported.mockReturnValue(true);
+        authFake.faceSupported.mockReturnValue(true);
+        authFake.register.mockResolvedValue({ role: 'company', status: 'pending' });
+      });
+
+      it('offers both to a company right after sign-up and keeps its session open meanwhile', async () => {
+        await reachCompanyStep();
+        await fillCompany();
+
+        await click('Create account');
+
+        expect(page.textContent).toContain('Enable fingerprint / Face ID');
+        expect(page.textContent).toContain('Enable face unlock');
+        expect(page.textContent).toContain('An admin will review your account first');
+        expect(authFake.finishSetup).not.toHaveBeenCalled();
+        expect(page.textContent).not.toContain('Thanks!');
+      });
+
+      it('ends the sign-up and shows the thank-you message when the company skips it', async () => {
+        await reachCompanyStep();
+        await fillCompany();
+        await click('Create account');
+
+        await click('Not now');
+
+        expect(authFake.finishSetup).toHaveBeenCalled();
+        expect(page.textContent).toContain('Thanks!');
+        expect(navigateSpy).not.toHaveBeenCalled();
+      });
+
+      it('lets the company enable the passkey first, then shows the thank-you message', async () => {
+        authFake.passkeySupported.mockReturnValue(true);
+        authFake.faceSupported.mockReturnValue(false);
+        authFake.enablePasskey.mockResolvedValue(undefined);
+        await reachCompanyStep();
+        await fillCompany();
+        await click('Create account');
+
+        await click('Enable fingerprint / Face ID');
+
+        expect(authFake.enablePasskey).toHaveBeenCalled();
+        expect(authFake.finishSetup).toHaveBeenCalled();
+        expect(page.textContent).toContain('Thanks!');
+      });
+
+      it('still shows the thank-you message when ending the session fails', async () => {
+        authFake.finishSetup.mockRejectedValue(new Error('sign-out failed'));
+        await reachCompanyStep();
+        await fillCompany();
+        await click('Create account');
+
+        await click('Not now');
+
+        expect(page.textContent).toContain('Thanks!');
+      });
     });
 
     it('sends the role "provider" for a service provider', async () => {
