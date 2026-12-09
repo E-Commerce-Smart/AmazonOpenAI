@@ -5,7 +5,7 @@
 - **Files you need changed:** `docs/security-checklist.md` (new, docs/ is your zone), `database.rules.json`
 - **Date:** 2026-12-09
 - **Blocking?** No for development. YES before a real release: with the current rules anybody who has an account can make themselves admin.
-- **Status:** open
+- **Status:** partly done (2026-12-09, Wadea): `docs/security-checklist.md` added; `users` and `companies` rules protect role, status and ownership (admins are the uids in `admins/<uid>`); `.indexOn: ["uid"]` added. Still open: `orders`, `rentals`, `payments`, `contracts`, reading `users`. They wait for Eyad's decision to key `users` by uid; this file stays until then.
 
 ## What and why
 I ran the security review of the whole app (`npm run task -- security-review`). Below is the checklist to save as
