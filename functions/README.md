@@ -14,7 +14,12 @@ The body is never logged.
 ## Files
 `src/index.ts` (the function, secrets, SMTP) · `src/send-email.ts` (the rules) · `src/templates.ts` (8 templates, EN and AR) · `src/validation.ts` · `src/rate-limit.ts` · `src/*.spec.ts` (tests)
 
-## First setup (once)
+## Local development (no deploy, no Blaze plan)
+`npm start` also starts `scripts/mail-server.mjs` (Wadea). It imports the files of `src/` here and sends the e-mails through SMTP with `SMTP_USER` / `SMTP_PASS` from the local `.env`. See `docs/LOCAL-EMAIL.md`.
+Because of that, keep these files free of `firebase-admin`, `firebase-functions` and `nodemailer` (only `index.ts` may use them), and do not rename them or the exports `handleSendEmail` and `RateLimiter`: `send-email.ts`, `rate-limit.ts`, `templates.ts`, `validation.ts`, `permissions.ts`, `email-types.ts`.
+The local server does not check the Firebase login; the real function (below) does.
+
+## First setup of the real function (only if the site goes online)
 1. `cd functions` then `npm install`, `npm test`, `npm run build`.
 2. Wadea must put the project on the Firebase **Blaze** plan and add `functions` to `firebase.json` (see the request file in `team/requests/`).
 3. Set the secrets (the CLI asks for the value; never write a password in a chat or a file):
