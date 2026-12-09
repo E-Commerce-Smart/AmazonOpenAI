@@ -122,6 +122,7 @@ main:focus {
 .account,
 .signup,
 .search-link,
+.space-toggle,
 .menu-toggle {
   display: inline-flex;
   min-height: 2.55rem;
@@ -140,7 +141,7 @@ main:focus {
     background-color 0.18s;
 }
 
-:is(.main-nav a, .account, .search-link, .menu-toggle):hover,
+:is(.main-nav a, .account, .search-link, .space-toggle, .menu-toggle):hover,
 .main-nav a.active {
   color: var(--shell-ink);
   background: var(--shell-active);
@@ -229,7 +230,39 @@ button {
   text-underline-offset: 0.22em;
 }
 
+.my-space {
+  position: relative;
+}
+.space-menu {
+  position: absolute;
+  inset-block-start: calc(100% + 0.3rem);
+  inset-inline-end: 0;
+  z-index: 30;
+  display: grid;
+  min-inline-size: 12rem;
+  padding: 0.35rem;
+  border: 1px solid var(--shell-line);
+  border-radius: 0.7rem;
+  background: var(--shell-bg);
+  box-shadow: 0 0.8rem 1.4rem #200e2426;
+}
+.space-menu a {
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.5rem;
+  color: var(--shell-ink);
+  font-size: 0.89rem;
+  font-weight: 600;
+}
+.space-menu a:hover {
+  background: var(--shell-active);
+}
+
 @media (max-width: 68rem) {
+  .space-menu {
+    position: static;
+    margin-block-start: 0.3rem;
+    box-shadow: none;
+  }
   .header-inner {
     justify-content: space-between;
     min-height: 4rem;

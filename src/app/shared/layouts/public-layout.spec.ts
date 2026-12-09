@@ -1,0 +1,47 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { describe, expect, it } from 'vitest';
+import { AuthService } from '@core/auth/auth.service';
+import { PublicLayout } from './public-layout';
+
+function createLayout(profile: { role: string; displayName: string } | null) {
+  TestBed.configureTestingModule({
+    providers: [provideRouter([]), { provide: AuthService, useValue: { isAuthenticated: () => profile !== null, profile: () => profile, logout: () => undefined } }],
+  });
+  const fixture = TestBed.createComponent(PublicLayout);
+  fixture.detectChanges();
+  return fixture;
+}
+
+function openMySpace(fixture: ReturnType<typeof createLayout>): string[] {
+  const toggle = fixture.nativeElement.querySelector('.space-toggle') as HTMLButtonElement;
+  toggle.click();
+  fixture.detectChanges();
+  return [...fixture.nativeElement.querySelectorAll('.space-menu a')].map((link) => (link as HTMLAnchorElement).textContent?.trim() ?? '');
+}
+
+describe('PublicLayout "My space" menu', () => {
+  it('is not shown to a visitor who is not logged in', () => {
+    const fixture = createLayout(null);
+    expect(fixture.nativeElement.querySelector('.space-toggle')).toBeNull();
+  });
+
+  it('gives a customer the cart, orders, rentals, bookings, events and wishlist', () => {
+    const labels = openMySpace(createLayout({ role: 'customer', displayName: 'Lina' }));
+    expect(labels).toEqual(['Cart', 'My orders', 'My rentals', 'My bookings', 'My events', 'Wishlist', 'My profile']);
+  });
+
+  it('adds the seller dashboard for a company and the admin dashboard for an admin', () => {
+    expect(openMySpace(createLayout({ role: 'company', displayName: 'Rami' }))[0]).toBe('Seller dashboard');
+    TestBed.resetTestingModule();
+    expect(openMySpace(createLayout({ role: 'admin', displayName: 'Omar' }))[0]).toBe('Admin dashboard');
+  });
+
+  it('closes the menu on Escape', () => {
+    const fixture = createLayout({ role: 'customer', displayName: 'Lina' });
+    openMySpace(fixture);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.space-menu')).toBeNull();
+  });
+});

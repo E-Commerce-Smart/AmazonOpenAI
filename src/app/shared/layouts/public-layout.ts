@@ -1,5 +1,5 @@
 // OWNER: Wadea (wadea) — shell for all public/customer pages. Nav items come from nav.generated.ts.
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   NavigationEnd,
@@ -12,6 +12,22 @@ import {
 import { AuthService } from '@core/auth/auth.service';
 import { NotificationBellComponent } from '@core/notifications';
 import { PUBLIC_NAV } from './nav.generated';
+
+interface SpaceLink {
+  label: string;
+  path: string;
+}
+
+/** Where a logged-in person finds their own pages (cart, orders...). Without this menu those pages had no link at all. */
+const BUYER_LINKS: SpaceLink[] = [
+  { label: 'Cart', path: '/shop/cart' },
+  { label: 'My orders', path: '/shop/orders' },
+  { label: 'My rentals', path: '/rentals' },
+  { label: 'My bookings', path: '/bookings' },
+  { label: 'My events', path: '/events' },
+  { label: 'Wishlist', path: '/products/wishlist' },
+  { label: 'My profile', path: '/account/profile' },
+];
 
 @Component({
   selector: 'app-public-layout',
@@ -29,6 +45,14 @@ export class PublicLayout {
     (item) => item.path !== '/' && item.path !== '/events',
   );
   protected readonly menuOpen = signal(false);
+  protected readonly isSpaceOpen = signal(false);
+  /** The role decides the first link: sellers and admins also get their dashboard. */
+  protected readonly spaceLinks = computed<SpaceLink[]>(() => {
+    const role = this.auth.profile()?.role;
+    if (role === 'admin') return [{ label: 'Admin dashboard', path: '/admin' }, ...BUYER_LINKS];
+    if (role === 'company' || role === 'provider') return [{ label: 'Seller dashboard', path: '/seller' }, ...BUYER_LINKS];
+    return BUYER_LINKS;
+  });
   private readonly menuToggle = viewChild<ElementRef<HTMLButtonElement>>('menuToggle');
 
   constructor() {
@@ -37,11 +61,13 @@ export class PublicLayout {
       .subscribe((event) => {
         if (event instanceof NavigationEnd || event instanceof NavigationSkipped) {
           this.menuOpen.set(false);
+          this.isSpaceOpen.set(false);
         }
       });
   }
 
   protected closeMenuFromKeyboard(): void {
+    this.isSpaceOpen.set(false);
     if (!this.menuOpen()) return;
     this.menuOpen.set(false);
     this.menuToggle()?.nativeElement.focus();

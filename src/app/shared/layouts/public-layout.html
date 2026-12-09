@@ -42,6 +42,24 @@
           <span class="search-icon" aria-hidden="true"></span>
         </a>
         @if (auth.isAuthenticated()) {
+          <div class="my-space">
+            <button
+              class="space-toggle"
+              type="button"
+              aria-haspopup="true"
+              [attr.aria-expanded]="isSpaceOpen()"
+              (click)="isSpaceOpen.update((open) => !open)"
+            >
+              My space <span aria-hidden="true">▾</span>
+            </button>
+            @if (isSpaceOpen()) {
+              <nav class="space-menu" aria-label="My space">
+                @for (link of spaceLinks(); track link.path) {
+                  <a [routerLink]="link.path">{{ link.label }}</a>
+                }
+              </nav>
+            }
+          </div>
           <a class="account" routerLink="/account/profile"
             ><span>{{ auth.profile()?.displayName ?? 'Account' }}</span></a
           >
