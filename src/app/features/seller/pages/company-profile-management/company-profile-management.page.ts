@@ -1,19 +1,60 @@
 // Page #50   |   Owner: Sara Alrjoub   |   URL: /seller/profile
-// Edit name, logo, description, contact, location, gallery.
-// Data used: companies
-// YOUR PROMPT: run  npm run task -- 50  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
-// TODO: replace the placeholder below with the real page.
-import { Component } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
+import { AuthService } from '@core/auth/auth.service';
+import { phone } from '@core/validation/validators';
+import type { Company } from '@data/models/company.model';
+import { CompaniesRepository } from '@data/repositories/companies.repository';
+import { DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent } from '@shared/ui';
+
+const URL_PATTERN = /^https:\/\/.+/i;
 
 @Component({
   selector: 'app-company-profile-management-page',
+  imports: [ReactiveFormsModule, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
   template: `
-    <section style="max-width: 50rem; margin: 2rem auto">
-      <h1>Company Profile Management</h1>
-      <p>Edit name, logo, description, contact, location, gallery.</p>
-      <p><i>Placeholder page — owner: Sara Alrjoub.</i></p>
-
+    <section class="page">
+      <app-page-header title="Company profile" subtitle="Keep your public business information clear and trustworthy." />
+      <app-data-state [loading]="isLoading()" [error]="loadError()" [empty]="company() === null" emptyTitle="Company profile not found" emptyMessage="This account is not linked to a company profile." (retry)="load()">
+        @if (company(); as currentCompany) {
+          <div class="layout">
+            <form class="panel form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+              <div class="section-head"><div><p class="eyebrow">Public information</p><h2>Business details</h2></div><app-status-badge [status]="currentCompany.status" /></div>
+              <p class="locked">Approval status is managed by the administrator and cannot be edited here.</p>
+              <div class="two"><app-form-field label="Company name" [control]="form.controls.name" [required]="true"><input type="text" [formControl]="form.controls.name" /></app-form-field><app-form-field label="Business type" [control]="form.controls.businessType" [required]="true"><input type="text" [formControl]="form.controls.businessType" /></app-form-field></div>
+              <app-form-field label="Description" [control]="form.controls.description" [required]="true"><textarea rows="5" [formControl]="form.controls.description"></textarea></app-form-field>
+              <div class="two"><app-form-field label="Logo URL" [control]="form.controls.logoUrl"><input type="url" [formControl]="form.controls.logoUrl" /></app-form-field><app-form-field label="Cover URL" [control]="form.controls.coverUrl"><input type="url" [formControl]="form.controls.coverUrl" /></app-form-field></div>
+              <h3>Contact and location</h3><div class="two"><app-form-field label="Email" [control]="form.controls.email" [required]="true"><input type="email" [formControl]="form.controls.email" /></app-form-field><app-form-field label="Phone" [control]="form.controls.phone" [required]="true"><input type="tel" [formControl]="form.controls.phone" /></app-form-field><app-form-field label="City" [control]="form.controls.city" [required]="true"><input type="text" [formControl]="form.controls.city" /></app-form-field><app-form-field label="Address" [control]="form.controls.address" [required]="true"><input type="text" [formControl]="form.controls.address" /></app-form-field></div>
+              <app-form-field label="Website or social profile" [control]="form.controls.website" hint="A public https:// link"><input type="url" [formControl]="form.controls.website" /></app-form-field>
+              <div class="section-head"><div><p class="eyebrow">Portfolio</p><h3>Gallery</h3></div><button type="button" (click)="addGalleryItem()">Add image</button></div>
+              <div formArrayName="gallery">@for (group of gallery.controls; track $index) { <div class="gallery-row" [formGroupName]="$index"><app-form-field label="Image URL" [control]="group.controls.url" [required]="true"><input type="url" formControlName="url" /></app-form-field><app-form-field label="Caption" [control]="group.controls.caption"><input type="text" formControlName="caption" /></app-form-field><button class="remove" type="button" (click)="removeGalleryItem($index)" aria-label="Remove gallery image">Remove</button></div> }</div>
+              @if (saveMessage()) { <p class="success" role="status">{{ saveMessage() }}</p> } @if (saveError()) { <p class="error" role="alert">{{ saveError() }}</p> }
+              <button class="primary" type="submit" [disabled]="isSaving()">{{ isSaving() ? 'Saving…' : 'Save public profile' }}</button>
+            </form>
+            <aside class="preview-wrap"><p class="eyebrow">Live preview</p><article class="preview">@if (form.controls.coverUrl.value) { <img class="cover" [src]="form.controls.coverUrl.value" alt="Company cover preview" /> } @else { <div class="cover placeholder"></div> }<div class="preview-body">@if (form.controls.logoUrl.value) { <img class="logo" [src]="form.controls.logoUrl.value" alt="Company logo preview" /> } @else { <div class="logo logo-placeholder">{{ initials() }}</div> }<h2>{{ form.controls.name.value || 'Company name' }}</h2><p class="type">{{ form.controls.businessType.value || 'Business type' }} · {{ form.controls.city.value || 'City' }}</p><p>{{ form.controls.description.value || 'Your company description will appear here.' }}</p><dl><div><dt>Email</dt><dd>{{ form.controls.email.value || '—' }}</dd></div><div><dt>Phone</dt><dd>{{ form.controls.phone.value || '—' }}</dd></div></dl><div class="gallery-preview">@for (group of gallery.controls; track $index) { @if (group.controls.url.value) { <img [src]="group.controls.url.value" [alt]="group.controls.caption.value || 'Gallery image'" /> } }</div></div></article></aside>
+          </div>
+        }
+      </app-data-state>
     </section>
   `,
+  styles: `
+    .page { max-width: 78rem; margin: var(--space-4) auto; padding-inline: var(--space-3); } .layout { display: grid; grid-template-columns: 1.35fr .85fr; gap: var(--space-3); align-items: start; } .panel, .preview { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); box-shadow: var(--shadow); } .form { padding: var(--space-4); } .section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); } h2, h3, .eyebrow { margin: 0; } h3 { margin-block: var(--space-3) var(--space-2); } .eyebrow { color: var(--c-muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; } .locked { padding: var(--space-2); color: var(--c-muted); background: var(--c-bg); border-radius: var(--radius); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--space-3); } textarea, input { width: 100%; box-sizing: border-box; } .gallery-row { display: grid; grid-template-columns: 1fr 1fr auto; align-items: end; gap: var(--space-2); padding: var(--space-2); margin-block-end: var(--space-2); border: 1px solid var(--c-border); border-radius: var(--radius); } .gallery-row app-form-field { margin: 0; } .remove, .error { color: var(--c-danger); } .success { color: var(--c-success); } .primary { width: 100%; padding: .7rem; color: var(--c-on-accent); background: var(--c-accent); border-color: transparent; font-weight: 700; }
+    .preview-wrap { position: sticky; top: var(--space-3); } .preview-wrap > .eyebrow { margin-block-end: var(--space-2); } .preview { overflow: hidden; } .cover { display: block; width: 100%; height: 11rem; object-fit: cover; } .placeholder { background: linear-gradient(135deg, var(--c-accent-soft), var(--c-bg)); } .preview-body { position: relative; padding: 3.5rem var(--space-4) var(--space-4); } .logo { position: absolute; inset-block-start: -3rem; inset-inline-start: var(--space-4); width: 6rem; height: 6rem; object-fit: cover; border: .35rem solid var(--c-surface); border-radius: 1.2rem; background: var(--c-surface); } .logo-placeholder { display: grid; place-items: center; color: var(--c-on-accent); background: var(--c-accent); font-size: 1.4rem; font-weight: 800; } .type { color: var(--c-muted); } dl { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); } dt { color: var(--c-muted); font-size: .75rem; } dd { margin: .2rem 0 0; overflow-wrap: anywhere; } .gallery-preview { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-1); margin-block-start: var(--space-3); } .gallery-preview img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .35rem; }
+    @media (max-width: 58rem) { .layout { grid-template-columns: 1fr; } .preview-wrap { position: static; } } @media (max-width: 38rem) { .two, .gallery-row { grid-template-columns: 1fr; } }
+  `,
 })
-export class CompanyProfileManagementPage {}
+export class CompanyProfileManagementPage {
+  private readonly auth = inject(AuthService); private readonly companiesRepository = inject(CompaniesRepository);
+  readonly company = signal<Company | null>(null); readonly isLoading = signal(true); readonly loadError = signal<string | null>(null); readonly isSaving = signal(false); readonly saveMessage = signal<string | null>(null); readonly saveError = signal<string | null>(null);
+  readonly form = new FormGroup({ name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2), Validators.maxLength(100)] }), businessType: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(100)] }), description: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(20), Validators.maxLength(1500)] }), logoUrl: new FormControl('', { nonNullable: true, validators: [Validators.pattern(URL_PATTERN)] }), coverUrl: new FormControl('', { nonNullable: true, validators: [Validators.pattern(URL_PATTERN)] }), email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }), phone: new FormControl('', { nonNullable: true, validators: [Validators.required, phone] }), city: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(80)] }), address: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(200)] }), website: new FormControl('', { nonNullable: true, validators: [Validators.pattern(URL_PATTERN)] }), gallery: new FormArray<FormGroup<{ url: FormControl<string>; caption: FormControl<string> }>>([]) });
+  get gallery(): FormArray<FormGroup<{ url: FormControl<string>; caption: FormControl<string> }>> { return this.form.controls.gallery; }
+  readonly initials = computed(() => this.form.controls.name.value.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase() || 'CO');
+  constructor() { void this.load(); }
+  async load(): Promise<void> { this.isLoading.set(true); this.loadError.set(null); try { await this.auth.whenReady(); const companyId = this.auth.profile()?.companyId; if (!companyId) throw new Error('Missing company'); const company = await firstValueFrom(this.companiesRepository.get(companyId)); this.company.set(company); this.fillForm(company); } catch { this.loadError.set('We could not load the company profile. Please try again.'); } finally { this.isLoading.set(false); } }
+  addGalleryItem(url = '', caption = ''): void { this.gallery.push(new FormGroup({ url: new FormControl(url, { nonNullable: true, validators: [Validators.required, Validators.pattern(URL_PATTERN)] }), caption: new FormControl(caption, { nonNullable: true, validators: [Validators.maxLength(120)] }) })); }
+  removeGalleryItem(index: number): void { this.gallery.removeAt(index); }
+  async save(): Promise<void> { const company = this.company(); if (!company) return; if (this.form.invalid) { this.form.markAllAsTouched(); return; } this.isSaving.set(true); this.saveMessage.set(null); this.saveError.set(null); try { const value = this.form.getRawValue(); const updated = await firstValueFrom(this.companiesRepository.update(company.id, { name: value.name.trim(), businessType: value.businessType.trim(), description: value.description.trim(), logoUrl: value.logoUrl.trim(), coverUrl: value.coverUrl.trim(), contact: { ...company.contact, email: value.email.trim(), phone: value.phone.trim(), website: value.website.trim() || undefined }, location: { ...company.location, city: value.city.trim(), address: value.address.trim() }, gallery: value.gallery.map((item) => ({ url: item.url.trim(), caption: item.caption.trim() || undefined })) })); this.company.set(updated); this.saveMessage.set('Your public company profile was saved.'); } catch { this.saveError.set('The company profile could not be saved. Please try again.'); } finally { this.isSaving.set(false); } }
+  private fillForm(company: Company): void { this.form.patchValue({ name: company.name, businessType: company.businessType, description: company.description, logoUrl: company.logoUrl, coverUrl: company.coverUrl, email: company.contact.email, phone: company.contact.phone, city: company.location.city, address: company.location.address, website: company.contact.website ?? '' }); this.gallery.clear(); for (const item of company.gallery ?? []) this.addGalleryItem(item.url, item.caption ?? ''); }
+}
