@@ -1,5 +1,6 @@
 // Page #37   |   Owner: Eyad   |   URL: /auth/register
 // 3 steps: account type -> your details -> company details (company / provider only).
+// Every role then gets the offer to turn on a passkey (fingerprint / Face ID) and the face login, before the sign-up ends.
 // The page only calls AuthService.register(): it never stores the password anywhere.
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -39,7 +40,10 @@ const STRENGTH_LABELS: Record<PasswordStrength, string> = { weak: 'Weak', medium
         <p role="status">An admin will review your account. You can log in as soon as it is approved.</p>
         <a routerLink="/auth/login">Go to log in</a>
       } @else if (isOfferingBiometrics()) {
-        <app-page-header title="Account created" />
+        <app-page-header title="Account created" subtitle="One last step: secure your account" />
+        @if (needsCompany()) {
+          <p role="status">An admin will review your account first. You can already set up your passkey and face login now.</p>
+        }
         <app-biometric-offer (finished)="onOfferFinished()" />
       } @else {
         <app-page-header title="Create your account" [subtitle]="'Step ' + step() + ' of ' + totalSteps()" />
@@ -173,9 +177,9 @@ export class RegisterPage {
   protected readonly accountType = signal<SelfServiceRole>('customer');
   protected readonly isBusy = signal(false);
   protected readonly errorMessage = signal('');
-  /** True after a company / provider signed up: they see the "an admin will review" message. */
+  /** True when the whole sign-up is over for a company / provider: they see the "an admin will review" message. */
   protected readonly registeredCompany = signal(false);
-  /** True after a customer signed up on a device that can do fingerprint / Face ID or face unlock: we offer to enable it. */
+  /** True after ANY account type signed up on a device that can do a passkey or face login: we offer to turn them on. */
   protected readonly isOfferingBiometrics = signal(false);
 
   protected readonly needsCompany = computed(() => this.accountType() !== 'customer');
@@ -242,18 +246,29 @@ export class RegisterPage {
       company: this.needsCompany() ? { name: company.companyName, city: company.city, description: company.description, logoUrl: company.logoUrl } : undefined,
     });
 
-    if (this.needsCompany()) {
-      this.registeredCompany.set(true); // they are signed out until an admin approves them
-      return;
-    }
     if (this.auth.passkeySupported() || this.auth.faceSupported()) {
-      this.isOfferingBiometrics.set(true); // customers are already logged in: offer the sensor / camera before they leave
+      this.isOfferingBiometrics.set(true); // every role: the sign-up session is still open, so offer the passkey and the face before they leave
       return;
     }
-    await this.router.navigateByUrl('/');
+    await this.finishSignUp();
   }
 
   protected async onOfferFinished(): Promise<void> {
-    await this.router.navigateByUrl('/');
+    this.isOfferingBiometrics.set(false);
+    await this.finishSignUp();
+  }
+
+  /** Customers are already logged in and go home. Companies and providers are logged out until an admin approves them. */
+  private async finishSignUp(): Promise<void> {
+    if (!this.needsCompany()) {
+      await this.router.navigateByUrl('/');
+      return;
+    }
+    try {
+      await this.auth.finishSetup();
+    } catch {
+      // The account exists already: a failed sign-out must not hide the thank-you message.
+    }
+    this.registeredCompany.set(true);
   }
 }

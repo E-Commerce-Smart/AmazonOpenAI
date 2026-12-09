@@ -22,9 +22,13 @@ Pages are protected in the (frozen) `app.routes.ts` with `authGuard` or `roleGua
 Need a guard on a route? Send Wadea a request file in `team/requests/` (he owns `app.routes.ts`) and tell Eyad.
 
 ## What AuthService does
-- `register(...)`: Firebase account + `users` record + (company / provider) a `companies` record with status `pending`. Companies are signed out until an admin approves them. If a step fails, what was already saved is removed.
+- `register(...)`: Firebase account + `users` record + (company / provider) a `companies` record with status `pending`. Companies and providers are not logged in for the app until an admin approves them: their Firebase session stays open only until the sign-up screen calls `finishSetup()` (after the passkey / face offer), which then logs them out (or locks the session when they turned on a passkey or face). If a step fails, what was already saved is removed.
 - `login`, `loginWithGoogle`, `resetPassword`: errors are `AuthError` with a friendly message (`toAuthError`), never raw Firebase codes. Wrong email and wrong password give the same message.
 - First Google login creates an active `customer` profile. Pending / suspended / rejected accounts are signed out with a clear reason.
+
+## The three ways to log in (login page) and the offer after sign-up
+- **Sign-up (every role):** after the account is created the page offers the passkey and the face (both optional, "Not now" skips). `enablePasskey()` and `enableFaceUnlock()` also work for a company that is still `pending`, because `AuthService` keeps it as the account "in setup" until `finishSetup()`.
+- **Login:** the person types the email first, then picks (1) **password**, (2) **face** (camera scan) or (3) **passkey** (fingerprint / Face ID). `isSavedAccount(email)` tells the page whether the passkey / face kept on THIS browser belongs to that email. The face and the passkey only unlock the session this browser keeps (see below), so on a new device the person logs in with the password once and turns them on there.
 
 ## Fingerprint / Face ID (passkeys, Mode A — no server)
 - `passkeySupported()`: false when the browser has no WebAuthn or the page is not https / localhost. The login page hides its button then.

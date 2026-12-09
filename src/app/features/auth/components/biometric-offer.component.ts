@@ -17,7 +17,7 @@ const FACE_CONSENT_TEXT =
   selector: 'app-biometric-offer',
   imports: [FaceScanDialogComponent],
   template: `
-    <p role="status">Welcome! You can unlock this account faster on this device.</p>
+    <p role="status">Choose a faster way to log in on this device. Both are optional: your email and password always work.</p>
 
     @if (errorMessage()) {
       <p class="error" role="alert">{{ errorMessage() }}</p>
