@@ -2,7 +2,7 @@
 // catering offers and reviews, so every listing page has something to show.
 //
 //   npm run seed:demo -- https://<project>-default-rtdb.<region>.firebasedatabase.app   (adds the demo records)
-//   npm run seed:demo -- --file                                                         (only writes demo-data/database.json)
+//   npm run seed:demo -- --file                                                         (only writes demo-data/database.json, for "Import JSON")
 //
 // Safe to run: demo ids start with "demo-", the records are ADDED next to the existing ones (nothing is deleted)
 // and running it twice just writes the same records again. Writing without a login only works while the
@@ -300,6 +300,81 @@ function buildReviews(targets) {
   return reviews;
 }
 
+// ---------------------------------------------------------------- site content (home, about, contact pages)
+// [kind, key, locale, title, body, link]
+const SITE_CONTENT_ROWS = [
+  ['page', 'home-hero', 'en', 'Plan your event in one place', 'Rent equipment, book venues, catering and services from trusted companies in Jordan.', '/products'],
+  ['page', 'home-hero', 'ar', 'خطط لمناسبتك في مكان واحد', 'استأجر المعدات واحجز القاعات والضيافة والخدمات من شركات موثوقة في الأردن.', '/products'],
+  ['page', 'about-story', 'en', 'Our story', 'We started in Amman to make event planning simple: one website for equipment, venues, catering and services.', ''],
+  ['page', 'about-story', 'ar', 'قصتنا', 'بدأنا في عمّان لنجعل تنظيم المناسبات سهلا: موقع واحد للمعدات والقاعات والضيافة والخدمات.', ''],
+  ['page', 'about-mission', 'en', 'Our mission', 'Help every host find reliable suppliers, clear prices and on-time delivery.', ''],
+  ['page', 'about-mission', 'ar', 'رسالتنا', 'نساعد كل مضيف على إيجاد موردين موثوقين وأسعار واضحة وتسليم في الوقت.', ''],
+  ['page', 'contact-info', 'en', 'Contact us', 'Email: support@smart-event.example.com. Phone: +962 6 000 0000. Sunday to Thursday, 9:00 to 17:00.', ''],
+  ['page', 'contact-info', 'ar', 'تواصل معنا', 'البريد: support@smart-event.example.com. الهاتف: 0000 000 6 962+. من الأحد إلى الخميس، 9:00 إلى 17:00.', ''],
+  ['faq', 'faq-rent', 'en', 'How do I rent equipment?', 'Open a product, choose your dates and quantity, and send the request. The company confirms it.', ''],
+  ['faq', 'faq-rent', 'ar', 'كيف أستأجر المعدات؟', 'افتح المنتج، اختر التواريخ والكمية، وأرسل الطلب. تؤكد الشركة الطلب.', ''],
+  ['faq', 'faq-pay', 'en', 'How do I pay?', 'Payment is a demo: choose card, wallet or cash on delivery. No real money is taken.', ''],
+  ['faq', 'faq-pay', 'ar', 'كيف أدفع؟', 'الدفع تجريبي: اختر البطاقة أو المحفظة أو الدفع عند الاستلام. لا يتم سحب أي مبلغ حقيقي.', ''],
+  ['faq', 'faq-cancel', 'en', 'Can I cancel?', 'Yes. You can cancel an order while it is pending and unpaid. Rentals follow the cancellation policy of the product.', ''],
+  ['faq', 'faq-cancel', 'ar', 'هل يمكنني الإلغاء؟', 'نعم. يمكنك إلغاء الطلب وهو قيد الانتظار وغير مدفوع. الإيجار يتبع سياسة الإلغاء الخاصة بالمنتج.', ''],
+  ['faq', 'faq-company', 'en', 'How can my company sell here?', 'Register as a company. After an admin approves your account you can add products and services.', ''],
+  ['faq', 'faq-company', 'ar', 'كيف يمكن لشركتي البيع هنا؟', 'سجّل كشركة. بعد موافقة المشرف على حسابك يمكنك إضافة المنتجات والخدمات.', ''],
+  ['banner', 'banner-winter', 'en', 'Winter events', 'Heaters, tents and warm lighting for your winter event.', '/products'],
+  ['offer', 'offer-wedding', 'en', 'Wedding season offer', 'Book a hall and catering together and save on delivery.', '/venues'],
+];
+
+const siteContent = SITE_CONTENT_ROWS.map(([kind, key, locale, title, body, link], index) => ({
+  ...baseOf(`demo-content-${index + 1}`, 35),
+  kind,
+  key,
+  title,
+  body,
+  ...(kind === 'banner' || kind === 'offer' ? { imageUrl: picture(key) } : {}),
+  ...(link ? { link } : {}),
+  locale,
+  sortOrder: index + 1,
+  isActive: true,
+}));
+
+// ---------------------------------------------------------------- event packages (the home page shows them)
+// [name, company key, event type, min guests, max guests, items: [type, demo number, quantity]]
+const PACKAGE_ROWS = [
+  ['Small Wedding Package', 'amman-rentals', 'wedding', 50, 120, [['product', 1, 100], ['product', 2, 12], ['product', 11, 4], ['catering', 1, 100]]],
+  ['Conference Day Package', 'petra-sound', 'conference', 30, 150, [['product', 7, 2], ['product', 9, 4], ['product', 5, 1], ['service', 4, 1]]],
+  ['Birthday Party Package', 'cedar-planners', 'birthday', 15, 50, [['product', 10, 2], ['product', 21, 1], ['service', 6, 1], ['catering', 3, 30]]],
+  ['Garden Engagement Package', 'jerash-gardens', 'engagement', 40, 150, [['venue', 2, 1], ['product', 1, 80], ['service', 1, 1], ['catering', 4, 80]]],
+];
+
+function buildPackages(products, services, venues, catering) {
+  const sources = { product: products, service: services, venue: venues, catering };
+  const unitPriceOf = {
+    product: (row) => row.rentPriceDaily ?? row.salePrice,
+    service: (row) => row.pricing.basePrice,
+    venue: (row) => row.pricing.price,
+    catering: (row) => row.pricePerPerson,
+  };
+  return PACKAGE_ROWS.map(([name, key, eventType, min, max, itemRows], index) => {
+    const items = itemRows.map(([itemType, number, quantity]) => {
+      const source = sources[itemType][number - 1];
+      return { itemType, itemId: source.id, name: source.name, quantity, unitPrice: unitPriceOf[itemType](source) };
+    });
+    return {
+      ...baseOf(`demo-package-${index + 1}`, 12 - index),
+      companyId: companyId(key),
+      company: companySnapshot(key),
+      name,
+      description: `${name}: everything for a ${eventType} in one order.`,
+      eventType,
+      guestRange: { min, max },
+      items,
+      totalPrice: items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0),
+      currency: 'JOD',
+      isAiGenerated: false,
+      status: 'published',
+    };
+  });
+}
+
 // ---------------------------------------------------------------- put it all together
 function buildDemoData() {
   const products = PRODUCT_ROWS.map(buildProduct);
@@ -346,7 +421,9 @@ function buildDemoData() {
     };
   });
 
-  return { categories, companies, products, services, venues, catering, reviews };
+  const packages = buildPackages(products, services, venues, catering);
+
+  return { categories, companies, products, services, venues, catering, reviews, packages, siteContent };
 }
 
 // The database collection of each list. (The sample file names differ from the collection names for none of these.)
@@ -369,8 +446,9 @@ const database = toDatabase(buildDemoData());
 
 if (argument === '--file') {
   mkdirSync('demo-data', { recursive: true });
-  writeFileSync('demo-data/database.json', JSON.stringify({ data: database }, null, 2));
-  console.log('✔ Wrote demo-data/database.json (Firebase console: Realtime Database, three dots, Import JSON).');
+  // One file with every demo collection. It is the content of the `data` node, so import it ON the `data` node.
+  writeFileSync('demo-data/database.json', JSON.stringify(database, null, 2));
+  console.log('✔ Wrote demo-data/database.json (Firebase console: open the data node, three dots, Import JSON).');
 } else if (argument && argument.startsWith('https://')) {
   writeToDatabase(argument, database).catch((error) => {
     console.error(`✖ ${error.message}`);
