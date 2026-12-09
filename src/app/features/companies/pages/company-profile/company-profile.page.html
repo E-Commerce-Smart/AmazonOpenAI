@@ -1,4 +1,5 @@
-<a routerLink="/companies">← Companies</a>
+<a class="back-link" routerLink="/companies"><span aria-hidden="true">←</span> All companies</a>
+
 <app-data-state
   [loading]="loading()"
   [error]="error()"
@@ -7,97 +8,175 @@
   (retry)="load()"
 >
   @if (company(); as item) {
-    <header><p class="kicker">Supplier profile</p>
-      @if (item.coverUrl) {
-        <img class="cover" [src]="item.coverUrl" [alt]="item.name" />
-      }
-      <div class="row">
-        @if (item.logoUrl) {
-          <img class="logo" [src]="item.logoUrl" alt="" />
+    <header class="profile-hero">
+      <div class="cover-wrap">
+        @if (item.coverUrl) {
+          <img class="cover" [src]="item.coverUrl" alt="" fetchpriority="high" />
+        } @else {
+          <div class="cover-placeholder" aria-hidden="true"><span>✳</span></div>
         }
-        <h1>{{ item.name }}</h1>
+        <div class="cover-shade"></div>
+        <p class="kicker">VENUEKIT · SUPPLIER PROFILE</p>
       </div>
-      <p>{{ item.description }}</p>
-      <p>{{ item.location.city }} · {{ item.location.address }}</p><div class="stats"><span><strong>{{ item.rating.average }}/5</strong> Customer rating</span><span><strong>{{ item.stats.productCount }}</strong> Products</span><span><strong>{{ item.stats.serviceCount }}</strong> Services</span></div>
-      <div class="row">
-        <a [href]="'mailto:' + item.contact.email">{{ item.contact.email }}</a><a
-          [href]="'tel:' + item.contact.phone"
-          >{{ item.contact.phone }}</a
-        >
-        @if (item.contact.website) {
-          <a [href]="item.contact.website">Website</a>
-        }
+
+      <div class="profile-content">
+        <div class="identity-row">
+          @if (item.logoUrl) {
+            <img class="logo" [src]="item.logoUrl" alt="" />
+          } @else {
+            <span class="logo logo-placeholder" aria-hidden="true">{{ item.name.charAt(0) }}</span>
+          }
+          <div class="identity-copy">
+            <p class="provider-type">{{ item.businessType }} <span aria-hidden="true">·</span> {{ item.location.city }}</p>
+            <h1>{{ item.name }}</h1>
+          </div>
+          <div class="rating-summary" [attr.aria-label]="'Customer rating ' + item.rating.average + ' out of 5'">
+            <span aria-hidden="true">★</span>
+            <strong>{{ item.rating.average }}/5</strong>
+            <small>Customer rating</small>
+          </div>
+        </div>
+
+        <p class="description">{{ item.description }}</p>
+        <p class="address"><span aria-hidden="true">⌖</span> {{ item.location.city }}<span aria-hidden="true">·</span>{{ item.location.address }}</p>
+
+        <div class="profile-bottom-row">
+          <div class="stats" aria-label="Provider offerings">
+            <div class="stat"><strong>{{ item.stats.productCount }}</strong><span>Products</span></div>
+            <div class="stat"><strong>{{ item.stats.serviceCount }}</strong><span>Services</span></div>
+          </div>
+
+          <nav class="contact-actions" aria-label="Contact company">
+            <a class="contact-button primary-contact" [href]="'mailto:' + item.contact.email">
+              <span aria-hidden="true">✉</span> Email provider
+            </a>
+            <a class="contact-button" [href]="'tel:' + item.contact.phone">
+              <span aria-hidden="true">☎</span> Call provider
+            </a>
+            @if (item.contact.website) {
+              <a class="contact-button" [href]="item.contact.website" target="_blank" rel="noopener noreferrer">
+                <span aria-hidden="true">↗</span> Website
+              </a>
+            }
+          </nav>
+        </div>
       </div>
     </header>
-    <div class="row" aria-label="Company profile sections">
+
+    <nav class="profile-tabs" aria-label="Company profile sections" role="tablist">
       @for (option of tabs; track option) {
         <button
+          type="button"
+          role="tab"
+          [id]="'tab-' + option.toLowerCase()"
+          [attr.aria-controls]="'panel-' + option.toLowerCase()"
+          [attr.aria-selected]="tab() === option"
+          [class.active]="tab() === option"
           (click)="tab.set(option)"
-          [class.secondary]="tab() !== option"
-          [attr.aria-pressed]="tab() === option"
         >
           {{ option }}
         </button>
       }
-    </div>
-    <section>
-      <h2>{{ tab() }}</h2>
+    </nav>
+
+    <section class="tab-panel" role="tabpanel" [id]="'panel-' + tab().toLowerCase()" [attr.aria-labelledby]="'tab-' + tab().toLowerCase()">
+      <div class="section-heading">
+        <div>
+          <p class="kicker">FROM {{ item.name.toUpperCase() }}</p>
+          <h2>{{ tab() }}</h2>
+        </div>
+        @if (tab() === 'Products') {
+          <p>Equipment available from this provider.</p>
+        } @else if (tab() === 'Services') {
+          <p>Event professionals and services offered by this company.</p>
+        } @else if (tab() === 'Packages') {
+          <p>Thoughtful bundles for your event.</p>
+        } @else if (tab() === 'Gallery') {
+          <p>A look at the company’s past work.</p>
+        } @else {
+          <p>Experiences shared by customers.</p>
+        }
+      </div>
+
       @if (tab() === 'Gallery') {
-        <div class="grid">
+        <div class="catalog-grid gallery-grid">
           @for (photo of item.gallery; track photo.url) {
-            <article>
+            <article class="catalog-card gallery-card">
               <img [src]="photo.url" [alt]="photo.caption || item.name" loading="lazy" />
-              <p>{{ photo.caption }}</p>
+              @if (photo.caption) { <p>{{ photo.caption }}</p> }
             </article>
           } @empty {
-            <p>No past work has been published.</p>
+            <div class="empty-message"><span aria-hidden="true">✳</span><p>No past work has been published yet.</p></div>
           }
         </div>
       } @else {
         <app-data-state [loading]="catalogLoading()" [error]="catalogError()" (retry)="load()">
           @if (catalog(); as data) {
-            <div class="grid">
+            <div class="catalog-grid">
               @switch (tab()) {
                 @case ('Products') {
                   @for (product of data.products; track product.id) {
-                    <article>
-                      @if (product.images[0]; as image) { <img [src]="image" [alt]="product.name" loading="lazy"> }<h3><a [routerLink]="['/products', product.id]">{{ product.name }}</a></h3>@if (product.salePrice != null) {<strong>{{ i18n.formatMoney(product.salePrice, product.currency) }}</strong>} @if (product.rentPriceDaily != null) { <p>{{ i18n.formatMoney(product.rentPriceDaily,product.currency) }} / day</p> }<span
-                        class="badge"
-                        >{{ product.offerType }}</span
-                      >
+                    <article class="catalog-card product-card">
+                      <a class="catalog-photo" [routerLink]="['/products', product.id]" [attr.aria-label]="'View ' + product.name">
+                        @if (product.images[0]; as image) {
+                          <img [src]="image" [alt]="product.name" loading="lazy" />
+                        } @else {
+                          <span class="photo-placeholder" aria-hidden="true">✳</span>
+                        }
+                        <span class="badge">{{ product.offerType }}</span>
+                      </a>
+                      <div class="catalog-card-content">
+                        <h3><a [routerLink]="['/products', product.id]">{{ product.name }}</a></h3>
+                        @if (product.salePrice != null) {
+                          <strong>{{ i18n.formatMoney(product.salePrice, product.currency) }}</strong>
+                        }
+                        @if (product.rentPriceDaily != null) {
+                          <p>{{ i18n.formatMoney(product.rentPriceDaily, product.currency) }} / day</p>
+                        }
+                      </div>
                     </article>
                   } @empty {
-                    <p>No products listed.</p>
+                    <div class="empty-message"><span aria-hidden="true">✳</span><p>No products listed yet.</p></div>
                   }
                 }
                 @case ('Services') {
                   @for (service of data.services; track service.id) {
-                    <article>
-                      <a [routerLink]="['/services', service.id]">{{ service.name }}</a>
+                    <article class="catalog-card service-card">
+                      <span class="service-icon" aria-hidden="true">✳</span>
+                      <p class="kicker">EVENT SERVICE</p>
+                      <h3><a [routerLink]="['/services', service.id]">{{ service.name }}</a></h3>
                       <p>{{ service.description }}</p>
+                      <a class="card-link" [routerLink]="['/services', service.id]">Explore service <span aria-hidden="true">↗</span></a>
                     </article>
                   } @empty {
-                    <p>No services listed.</p>
+                    <div class="empty-message"><span aria-hidden="true">✳</span><p>No services listed yet.</p></div>
                   }
                 }
                 @case ('Packages') {
                   @for (pack of data.packages; track pack.id) {
-                    <article>
+                    <article class="catalog-card package-card">
+                      <p class="kicker">EVENT PACKAGE</p>
                       <h3>{{ pack.name }}</h3>
                       <p>{{ pack.description }}</p>
+                      <strong>{{ i18n.formatMoney(pack.totalPrice, pack.currency) }}</strong>
                     </article>
                   } @empty {
-                    <p>No packages listed.</p>
+                    <div class="empty-message"><span aria-hidden="true">✳</span><p>No packages listed yet.</p></div>
                   }
                 }
                 @case ('Reviews') {
                   @for (review of data.reviews; track review.id) {
-                    <article>
-                      <strong>{{ review.user.displayName }} · ★ {{ review.rating }}/5</strong>
-                      <p>{{ review.body }}</p>
+                    <article class="catalog-card review-card">
+                      <div class="review-rating" [attr.aria-label]="'Rated ' + review.rating + ' out of 5 stars'">
+                        @for (star of [1, 2, 3, 4, 5]; track star) {
+                          <span [class.filled]="star <= review.rating" aria-hidden="true">★</span>
+                        }
+                      </div>
+                      <blockquote>{{ review.body }}</blockquote>
+                      <strong>{{ review.user.displayName }}</strong>
                     </article>
                   } @empty {
-                    <p>No reviews yet.</p>
+                    <div class="empty-message"><span aria-hidden="true">✳</span><p>No reviews yet. Be the first to share your experience.</p></div>
                   }
                 }
               }
