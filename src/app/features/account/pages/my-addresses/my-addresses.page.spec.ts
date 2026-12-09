@@ -1,5 +1,6 @@
 // Tests of page #39 My Addresses.
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
@@ -66,6 +67,7 @@ async function createPage(start: Address[], failList = false) {
   const repository = makeRepository(start, failList);
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       { provide: AuthService, useValue: { whenReady: () => Promise.resolve(), profile: () => ({ id: 'u1' }) } },
       { provide: AddressesRepository, useValue: repository },
     ],
