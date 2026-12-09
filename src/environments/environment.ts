@@ -16,6 +16,8 @@ export const environment = {
   // The secret key is NOT here: the proxy (proxy.conf.mjs, reads .env) adds it. NEVER put an AI key in this file.
   aiProvider: 'nvidia' as 'mock' | 'nvidia',
   aiApiUrl: '/api/ai',
+  // Pictures (the product image enhancer): the proxy adds the same key and forwards to NVIDIA's image model.
+  aiImageApiUrl: '/api/image',
 
   // URL of the server-side email function (Alaa's `functions/`). The SMTP password lives ONLY on that server.
   emailApiUrl: 'https://REPLACE_ME/sendEmail',

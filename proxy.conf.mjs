@@ -1,6 +1,8 @@
 // OWNER: Wadea (wadea) — used by `npm start` only. The website calls /api/ai and /api/email; this file forwards them.
 //  - /api/ai    : the proxy adds the secret AI key and forwards the call to NVIDIA.
+//  - /api/image : the same for pictures (NVIDIA image model flux.2-klein-4b).
 //  - /api/email : forwards to the local mail server (scripts/mail-server.mjs, started below) which sends the e-mail through SMTP.
+// (Each address must NOT start with another one: /api/ai would also catch /api/ai-image.)
 // The keys and passwords come from the local .env file, so they are never in the code or in the browser.
 // (On a real site a server function must do this same job — a key in Angular code would be public.)
 import { spawn } from 'node:child_process';
@@ -25,6 +27,13 @@ export default {
     secure: true,
     pathRewrite: { '^/api/ai': '/v1/chat/completions' },
     headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+  },
+  '/api/image': {
+    target: 'https://ai.api.nvidia.com',
+    changeOrigin: true,
+    secure: true,
+    pathRewrite: { '^/api/image': '/v1/genai/black-forest-labs/flux.2-klein-4b' },
+    headers: apiKey ? { Authorization: `Bearer ${apiKey}`, Accept: 'application/json' } : {},
   },
   '/api/email': {
     target: `http://127.0.0.1:${MAIL_SERVER_PORT}`,

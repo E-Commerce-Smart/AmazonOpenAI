@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { environment } from '@env/environment';
 import { AiError } from './ai-errors';
 import { NVIDIA_MODEL, NvidiaAiProvider } from './nvidia-ai.provider';
+import { NVIDIA_IMAGE_MODEL } from './nvidia-image';
 
 function chatAnswer(content: string | null) {
   return { choices: [{ message: { content } }], usage: { prompt_tokens: 11, completion_tokens: 22 } };
@@ -103,5 +104,70 @@ describe('NvidiaAiProvider', () => {
     const limited = provider.run({ feature: 'test', prompt: 'Plan' });
     (await nextRequest()).flush('slow down', { status: 429, statusText: 'Too Many Requests' });
     await expect(limited).rejects.toMatchObject({ code: 'rate-limited' });
+  });
+});
+
+describe('NvidiaAiProvider - product image enhancer', () => {
+  let provider: NvidiaAiProvider;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    provider = TestBed.inject(NvidiaAiProvider);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  async function nextRequestTo(url: string) {
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const matches = http.match(url);
+      if (matches.length > 0) return matches[0];
+      await new Promise((resolve) => setTimeout(resolve));
+    }
+    throw new Error(`no request to ${url}`);
+  }
+
+  const request = { feature: 'image-enhancer', images: ['data:image/jpeg;base64,PHOTO'], params: { mode: 'both' } };
+
+  it('describes the photo, then draws a new picture from the description', async () => {
+    const pending = provider.run<{ imageUrl: string; isGenerated: boolean; notice: string }>(request);
+
+    const describe = await nextRequestTo(environment.aiApiUrl);
+    expect(describe.request.body.messages[1].content[1]).toEqual({ type: 'image_url', image_url: { url: 'data:image/jpeg;base64,PHOTO' } });
+    describe.flush(chatAnswer('A gold chiavari chair with a cushion.'));
+
+    const draw = await nextRequestTo(environment.aiImageApiUrl);
+    expect(draw.request.body.prompt).toContain('A gold chiavari chair with a cushion.');
+    expect(draw.request.body.prompt).toContain('plain white background');
+    expect(draw.request.body).toMatchObject({ width: 1024, height: 1024, steps: 4 });
+    draw.flush({ artifacts: [{ base64: 'NEWPICTURE', finishReason: 'SUCCESS' }] });
+
+    const answer = await pending;
+    expect(answer.model).toBe(NVIDIA_IMAGE_MODEL);
+    expect(answer.data.imageUrl).toBe('data:image/jpeg;base64,NEWPICTURE');
+    expect(answer.data.isGenerated).toBe(true);
+    expect(answer.data.notice).toContain('not your real photo');
+  });
+
+  it('fails with bad-answer when there is no photo', async () => {
+    await expect(provider.run({ feature: 'image-enhancer' })).rejects.toMatchObject({ code: 'bad-answer' });
+  });
+
+  it('fails with bad-answer when the picture was filtered', async () => {
+    const pending = provider.run(request);
+    (await nextRequestTo(environment.aiApiUrl)).flush(chatAnswer('A chair.'));
+    (await nextRequestTo(environment.aiImageApiUrl)).flush({ artifacts: [{ base64: 'X', finishReason: 'CONTENT_FILTERED' }] });
+    await expect(pending).rejects.toMatchObject({ code: 'bad-answer' });
+  });
+
+  it('maps a 429 of the image model to rate-limited and other errors to failed', async () => {
+    const limited = provider.run(request);
+    (await nextRequestTo(environment.aiApiUrl)).flush(chatAnswer('A chair.'));
+    (await nextRequestTo(environment.aiImageApiUrl)).flush('slow', { status: 429, statusText: 'Too Many Requests' });
+    await expect(limited).rejects.toMatchObject({ code: 'rate-limited' });
+
+    const failing = provider.run(request);
+    (await nextRequestTo(environment.aiApiUrl)).flush(chatAnswer('A chair.'));
+    (await nextRequestTo(environment.aiImageApiUrl)).flush('boom', { status: 500, statusText: 'Server Error' });
+    await expect(failing).rejects.toMatchObject({ code: 'failed' });
   });
 });
