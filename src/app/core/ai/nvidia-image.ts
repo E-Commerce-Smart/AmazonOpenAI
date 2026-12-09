@@ -9,7 +9,7 @@ import { AiError } from './ai-errors';
  * Tested against flux.2-klein-4b (it allows at most 4 steps): flux-3-image-klein draws the product much more accurately.
  * The address that is really called is the pathRewrite of /api/image in proxy.conf.mjs: change both together.
  */
-export const NVIDIA_IMAGE_MODEL = 'genai/black-forest-labs/flux.1-dev';
+export const NVIDIA_IMAGE_MODEL = 'black-forest-labs/flux-3-image-klein';
 
 /** The one feature that makes a picture instead of text. */
 export const IMAGE_FEATURE = 'image-enhancer';

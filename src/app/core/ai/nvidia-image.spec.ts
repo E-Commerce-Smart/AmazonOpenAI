@@ -1,6 +1,6 @@
 // OWNER: Wadea (wadea) — tests of the picture helpers and of the log shortening.
 import { shortenForLog, timeoutFor } from './ai-gateway.service';
-import { buildImageBody, buildImagePrompt, readImageUrl } from './nvidia-image';
+import { NVIDIA_IMAGE_MODEL, buildImageBody, buildImagePrompt, readImageUrl } from './nvidia-image';
 
 describe('buildImagePrompt', () => {
   it('asks for a white background and studio light in the default mode', () => {
@@ -51,5 +51,11 @@ describe('timeoutFor', () => {
   it('gives the picture feature more time than the text features', () => {
     expect(timeoutFor('image-enhancer')).toBeGreaterThan(timeoutFor('event-designer'));
     expect(timeoutFor('event-designer')).toBe(30_000);
+  });
+});
+
+describe('NVIDIA_IMAGE_MODEL', () => {
+  it('is written as owner/model (no genai/ prefix) like the x-upstream-model header of the proxy', () => {
+    expect(NVIDIA_IMAGE_MODEL).toMatch(/^black-forest-labs\/[a-z0-9.-]+$/);
   });
 });
