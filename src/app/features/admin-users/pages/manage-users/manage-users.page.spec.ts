@@ -1,0 +1,135 @@
+// Tests of page #52 Manage Users.
+import { TestBed } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
+import { AuthService } from '@core/auth/auth.service';
+import type { User } from '@data/models/user.model';
+import { NotificationsRepository } from '@data/repositories/notifications.repository';
+import { UsersRepository } from '@data/repositories/users.repository';
+import { availableAction, buildStatusNotification, filterUsers } from '../../services/manage-users.logic';
+import { ManageUsersPage } from './manage-users.page';
+
+function makeUser(changes: Partial<User> = {}): User {
+  return {
+    id: 'u1',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+    uid: 'firebase-1',
+    email: 'sara@example.com',
+    displayName: 'Sara Ali',
+    role: 'customer',
+    status: 'active',
+    preferences: { language: 'en', currency: 'JOD' },
+    biometric: { passkeyEnabled: false, faceEnabled: false },
+    ...changes,
+  };
+}
+
+const NO_FILTERS = { search: '', role: '' as const, status: '' as const };
+
+async function createPage(options: { users?: User[]; listResult?: unknown } = {}) {
+  const update = vi.fn().mockReturnValue(of({}));
+  const createNotification = vi.fn().mockReturnValue(of({}));
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: AuthService, useValue: { whenReady: () => Promise.resolve(), profile: () => ({ id: 'admin' }) } },
+      { provide: UsersRepository, useValue: { list: () => options.listResult ?? of(options.users ?? []), update } },
+      { provide: NotificationsRepository, useValue: { create: createNotification } },
+    ],
+  });
+  const fixture = TestBed.createComponent(ManageUsersPage);
+  await fixture.whenStable();
+  fixture.detectChanges();
+  return { fixture, page: fixture.componentInstance, update, createNotification, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
+}
+
+describe('manage-users logic', () => {
+  const users = [
+    makeUser({ id: 'a', displayName: 'Sara Ali', role: 'customer', createdAt: '2026-01-01T00:00:00.000Z' }),
+    makeUser({ id: 'b', displayName: 'Omar Shop', email: 'omar@shop.com', role: 'company', status: 'suspended', createdAt: '2026-02-01T00:00:00.000Z' }),
+  ];
+
+  it('searches in name and e-mail', () => {
+    expect(filterUsers(users, { ...NO_FILTERS, search: 'omar' }).map((user) => user.id)).toEqual(['b']);
+    expect(filterUsers(users, { ...NO_FILTERS, search: 'sara example' }).map((user) => user.id)).toEqual(['a']);
+  });
+
+  it('filters by role and status and shows the newest first', () => {
+    expect(filterUsers(users, { ...NO_FILTERS, role: 'company' }).map((user) => user.id)).toEqual(['b']);
+    expect(filterUsers(users, { ...NO_FILTERS, status: 'active' }).map((user) => user.id)).toEqual(['a']);
+    expect(filterUsers(users, NO_FILTERS).map((user) => user.id)).toEqual(['b', 'a']);
+  });
+
+  it('gives suspend to active users, reactivate to suspended users and nothing to pending users', () => {
+    expect(availableAction(makeUser(), 'admin')).toBe('suspend');
+    expect(availableAction(makeUser({ status: 'suspended' }), 'admin')).toBe('reactivate');
+    expect(availableAction(makeUser({ status: 'pending' }), 'admin')).toBeNull();
+  });
+
+  it('never lets an admin suspend themselves', () => {
+    expect(availableAction(makeUser({ id: 'admin', role: 'admin' }), 'admin')).toBeNull();
+  });
+
+  it('puts the reason in the notification of a suspended user', () => {
+    const notification = buildStatusNotification(makeUser(), 'suspend', ' Spam messages ');
+    expect(notification.userId).toBe('u1');
+    expect(notification.body).toContain('Reason: Spam messages');
+  });
+});
+
+describe('ManageUsersPage', () => {
+  it('lists the users in a table', async () => {
+    const { text } = await createPage({ users: [makeUser()] });
+    expect(text()).toContain('Sara Ali');
+    expect(text()).toContain('sara@example.com');
+  });
+
+  it('shows the empty state when the search finds nobody', async () => {
+    const { page, fixture, text } = await createPage({ users: [makeUser()] });
+    page.setSearch('nobody');
+    fixture.detectChanges();
+    expect(text()).toContain('No users found');
+  });
+
+  it('shows the error state when loading fails', async () => {
+    const { text } = await createPage({ listResult: throwError(() => new Error('offline')) });
+    expect(text()).toContain('We could not load the users.');
+  });
+
+  it('suspends a user with a reason and only changes the status', async () => {
+    const { page, update, createNotification } = await createPage({ users: [makeUser()] });
+    page.startSuspend(makeUser());
+    page.reasonControl.setValue('Sent spam to other users');
+    await page.confirmSuspend();
+    expect(update).toHaveBeenCalledWith('u1', { status: 'suspended' });
+    expect(createNotification).toHaveBeenCalledTimes(1);
+    expect(page.users()[0].status).toBe('suspended');
+    expect(page.suspendTarget()).toBeNull();
+  });
+
+  it('does not suspend without a reason', async () => {
+    const { page, update } = await createPage({ users: [makeUser()] });
+    page.startSuspend(makeUser());
+    page.reasonControl.setValue('no');
+    await page.confirmSuspend();
+    expect(update).not.toHaveBeenCalled();
+    expect(page.reasonControl.touched).toBe(true);
+  });
+
+  it('does not suspend the admin who is logged in', async () => {
+    const admin = makeUser({ id: 'admin', role: 'admin' });
+    const { page, update } = await createPage({ users: [admin] });
+    page.startSuspend(admin);
+    page.reasonControl.setValue('A good enough reason');
+    await page.confirmSuspend();
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('reactivates a suspended user after the confirmation', async () => {
+    const suspended = makeUser({ status: 'suspended' });
+    const { page, update } = await createPage({ users: [suspended] });
+    page.reactivateTarget.set(suspended);
+    await page.confirmReactivate();
+    expect(update).toHaveBeenCalledWith('u1', { status: 'active' });
+  });
+});
