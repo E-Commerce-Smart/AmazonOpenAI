@@ -107,6 +107,21 @@ describe('ManageUsersPage', () => {
     expect(page.suspendTarget()).toBeNull();
   });
 
+  it('submits the suspend form from the screen without reloading the page', async () => {
+    const { page, fixture, update } = await createPage({ users: [makeUser()] });
+    page.startSuspend(makeUser());
+    fixture.detectChanges();
+    page.reasonControl.setValue('Sent spam to other users');
+
+    const form = (fixture.nativeElement as HTMLElement).querySelector('form') as HTMLFormElement;
+    const submit = new Event('submit', { cancelable: true });
+    form.dispatchEvent(submit);
+    await fixture.whenStable();
+
+    expect(submit.defaultPrevented).toBe(true); // otherwise the browser reloads the page
+    expect(update).toHaveBeenCalledWith('u1', { status: 'suspended' });
+  });
+
   it('does not suspend without a reason', async () => {
     const { page, update } = await createPage({ users: [makeUser()] });
     page.startSuspend(makeUser());

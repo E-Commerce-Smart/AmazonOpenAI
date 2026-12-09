@@ -55,7 +55,7 @@ interface PendingDecision {
       @if (actionError()) { <p class="problem" role="alert">{{ actionError() }}</p> }
 
       @if (reasonDecision(); as decision) {
-        <form class="panel" (ngSubmit)="confirmWithReason()" novalidate>
+        <form class="panel" (submit)="$event.preventDefault(); confirmWithReason()" novalidate>
           <h2>{{ label(decision.action) }} {{ decision.company.name }}?</h2>
           <app-form-field label="Reason" [control]="reasonControl" [required]="true" hint="The owner gets this reason by e-mail.">
             <textarea rows="3" [formControl]="reasonControl"></textarea>

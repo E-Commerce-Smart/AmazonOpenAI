@@ -70,7 +70,7 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
       @if (actionError()) { <p class="problem" role="alert">{{ actionError() }}</p> }
 
       @if (suspendTarget(); as target) {
-        <form class="panel" (ngSubmit)="confirmSuspend()" novalidate>
+        <form class="panel" (submit)="$event.preventDefault(); confirmSuspend()" novalidate>
           <h2>Suspend {{ target.displayName }}?</h2>
           <app-form-field label="Reason" [control]="reasonControl" [required]="true" hint="The user will see this reason.">
             <textarea rows="3" [formControl]="reasonControl"></textarea>
