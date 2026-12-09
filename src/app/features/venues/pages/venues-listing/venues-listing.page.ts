@@ -1,22 +1,198 @@
-// Page #20   |   Owner: Sara Aldoulat   |   URL: /venues
-// Filters: location, price, capacity, event type, amenities, dates.
-// Data used: venues
-// YOUR PROMPT: run  npm run task -- 20  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
-// TODO: replace the placeholder below with the real page.
-import { Component } from '@angular/core';
-import { AiSlot } from '@shared/ai-slot/ai-slot';
+import { Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { VenuesRepository } from '@data/repositories/venues.repository';
+import type { Venue } from '@data/models/venue.model';
+import { DataStateComponent } from '@shared/ui/data-state.component';
+import { PageHeaderComponent } from '@shared/ui/page-header.component';
+
+const PAGE_SIZE = 12;
 
 @Component({
   selector: 'app-venues-listing-page',
-  imports: [AiSlot],
+  imports: [RouterLink, DataStateComponent, PageHeaderComponent],
   template: `
-    <section style="max-width: 50rem; margin: 2rem auto">
-      <h1>Venues Listing</h1>
-      <p>Filters: location, price, capacity, event type, amenities, dates.</p>
-      <p><i>Placeholder page — owner: Sara Aldoulat.</i></p>
-      <!-- AI SLOT: A small link near the capacity filter. Keep this tag; the AI owner builds /ai/layout-optimizer. -->
-      <app-ai-slot feature="layout-optimizer" label="Plan my seating layout" />
-    </section>
+    <main class="venues-page">
+      <app-page-header title="Event venues" subtitle="Find a space that fits your event and guests." />
+      <section class="filters" aria-label="Filter venues">
+        <label>City
+          <select [value]="city()" (change)="updateCity($event)">
+            <option value="">All cities</option>
+            @for (venueCity of cities(); track venueCity) { <option [value]="venueCity">{{ venueCity }}</option> }
+          </select>
+        </label>
+        <label>Minimum capacity
+          <input type="number" min="1" [value]="capacity()" (change)="updateCapacity($event)" placeholder="Any capacity" />
+        </label>
+        <label>Maximum price
+          <input type="number" min="0" [value]="maxPrice()" (change)="updateMaxPrice($event)" placeholder="Any price" />
+        </label>
+        <label>Event type
+          <select [value]="eventType()" (change)="updateEventType($event)">
+            <option value="">All event types</option>
+            @for (venueEventType of eventTypes(); track venueEventType) { <option [value]="venueEventType">{{ venueEventType }}</option> }
+          </select>
+        </label>
+        <label>Amenity
+          <select [value]="amenity()" (change)="updateAmenity($event)">
+            <option value="">All amenities</option>
+            @for (venueAmenity of amenities(); track venueAmenity) { <option [value]="venueAmenity">{{ venueAmenity }}</option> }
+          </select>
+        </label>
+        <label>Event date
+          <input type="date" [value]="date()" (change)="updateDate($event)" [min]="today" />
+        </label>
+        <label>Sort by
+          <select [value]="sortBy()" (change)="updateSort($event)">
+            <option value="price">Price</option><option value="rating">Rating</option>
+          </select>
+        </label>
+      </section>
+
+      <app-data-state [loading]="loading()" [error]="error()" [empty]="filteredVenues().length === 0" emptyTitle="No venues found" emptyMessage="Try changing your filters." (retry)="loadVenues()">
+        <section class="venue-grid" aria-label="Available venues">
+          @for (venue of pagedVenues(); track venue.id) {
+            <article class="venue-card">
+              @if (venue.images[0]) { <img [src]="venue.images[0]" [alt]="venue.name" loading="lazy" /> }
+              @else { <div class="image-placeholder" aria-hidden="true">Venue</div> }
+              <div class="card-content">
+                <p class="eyebrow">{{ venue.location.city }} · Capacity {{ venue.capacity.min }}–{{ venue.capacity.max }}</p>
+                <h2>{{ venue.name }}</h2>
+                <p>{{ venue.company.name }}</p>
+                <p class="price">{{ venue.pricing.price }} {{ venue.pricing.currency }} / {{ venue.pricing.model }}</p>
+                <p>★ {{ venue.rating.average }} ({{ venue.rating.count }})</p>
+                <ul class="amenity-list">@for (item of venue.amenities.slice(0, 4); track item) { <li>{{ item }}</li> }</ul>
+                <a [routerLink]="['/venues', venue.id]">View venue</a>
+              </div>
+            </article>
+          }
+        </section>
+        @if (filteredVenues().length > pageSize) {
+          <nav class="pagination" aria-label="Venue pages">
+            <button type="button" [disabled]="page() === 1" (click)="changePage(page() - 1)">Previous</button>
+            <span>Page {{ page() }} of {{ pageCount() }}</span>
+            <button type="button" [disabled]="page() >= pageCount()" (click)="changePage(page() + 1)">Next</button>
+          </nav>
+        }
+      </app-data-state>
+    </main>
+  `,
+  styles: `
+    :host { display: block; }
+    .venues-page { width: min(100% - 2rem, 76rem); margin-inline: auto; padding-block: var(--space-5); }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); margin-block: var(--space-4); padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
+    label { display: grid; gap: var(--space-1); font-weight: 600; }
+    input, select { min-width: 0; padding: var(--space-2); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; }
+    .venue-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4); }
+    .venue-card { overflow: hidden; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
+    .venue-card img, .image-placeholder { width: 100%; height: 12rem; object-fit: cover; background: var(--c-bg); }
+    .image-placeholder { display: grid; place-items: center; color: var(--c-muted); }
+    .card-content { display: grid; gap: var(--space-2); padding: var(--space-3); }
+    .card-content h2, .card-content p { margin: 0; }
+    .eyebrow { color: var(--c-muted); }
+    .price { font-weight: 700; }
+    .amenity-list { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+    .amenity-list li { padding: var(--space-1) var(--space-2); border-radius: var(--radius); background: var(--c-bg); }
+    a { color: var(--c-accent); font-weight: 700; }
+    .pagination { display: flex; justify-content: center; align-items: center; gap: var(--space-3); margin-block-start: var(--space-5); }
+    .pagination button { padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; cursor: pointer; }
+    .pagination button:disabled { opacity: .55; cursor: not-allowed; }
   `,
 })
-export class VenuesListingPage {}
+export class VenuesListingPage {
+  private readonly venueRepository = inject(VenuesRepository);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
+  readonly pageSize = PAGE_SIZE;
+  readonly venues = signal<Venue[]>([]);
+  readonly loading = signal(true);
+  readonly error = signal<string | null>('');
+  readonly city = signal('');
+  readonly capacity = signal('');
+  readonly maxPrice = signal('');
+  readonly eventType = signal('');
+  readonly amenity = signal('');
+  readonly date = signal('');
+  readonly sortBy = signal<'price' | 'rating'>('price');
+  readonly page = signal(1);
+  readonly today = this.formatDate(new Date());
+
+  readonly cities = computed(() => [...new Set(this.venues().map((venue) => venue.location.city))].sort());
+  readonly eventTypes = computed(() => [...new Set(this.venues().flatMap((venue) => venue.eventTypes))].sort());
+  readonly amenities = computed(() => [...new Set(this.venues().flatMap((venue) => venue.amenities))].sort());
+  readonly filteredVenues = computed(() => {
+    const minimumCapacity = Number(this.capacity());
+    const maximumPrice = Number(this.maxPrice());
+    const filtered = this.venues().filter((venue) => {
+      if (this.city() && venue.location.city !== this.city()) return false;
+      if (this.capacity() && venue.capacity.max < minimumCapacity) return false;
+      if (this.maxPrice() && venue.pricing.price > maximumPrice) return false;
+      if (this.eventType() && !venue.eventTypes.includes(this.eventType())) return false;
+      if (this.amenity() && !venue.amenities.includes(this.amenity())) return false;
+      if (this.date()) {
+        if (venue.availability.blockedDates?.includes(this.date())) return false;
+        if (this.date() < venue.availability.from || this.date() > venue.availability.to) return false;
+      }
+      return true;
+    });
+    return filtered.sort((first, second) => this.sortBy() === 'price'
+      ? first.pricing.price - second.pricing.price
+      : second.rating.average - first.rating.average);
+  });
+  readonly pageCount = computed(() => Math.max(1, Math.ceil(this.filteredVenues().length / PAGE_SIZE)));
+  readonly pagedVenues = computed(() => this.filteredVenues().slice((this.page() - 1) * PAGE_SIZE, this.page() * PAGE_SIZE));
+
+  constructor() {
+    this.route.queryParamMap.subscribe((params) => {
+      this.city.set(params.get('city') ?? '');
+      this.capacity.set(params.get('capacity') ?? '');
+      this.maxPrice.set(params.get('maxPrice') ?? '');
+      this.eventType.set(params.get('eventType') ?? '');
+      this.amenity.set(params.get('amenity') ?? '');
+      this.date.set(params.get('date') ?? '');
+      this.sortBy.set(params.get('sort') === 'rating' ? 'rating' : 'price');
+      this.page.set(Math.max(1, Number(params.get('page')) || 1));
+    });
+    void this.loadVenues();
+  }
+
+  async loadVenues(): Promise<void> {
+    this.loading.set(true);
+    this.error.set('');
+    try { this.venues.set(await firstValueFrom(this.venueRepository.list({ status: 'published' }))); }
+    catch { this.error.set('Could not load venues. Please try again.'); }
+    finally { this.loading.set(false); }
+  }
+
+  updateCity(event: Event): void { this.updateFilter('city', (event.target as HTMLSelectElement).value); }
+  updateCapacity(event: Event): void { this.updateFilter('capacity', this.nonNegativeValue(event)); }
+  updateMaxPrice(event: Event): void { this.updateFilter('maxPrice', this.nonNegativeValue(event)); }
+  updateEventType(event: Event): void { this.updateFilter('eventType', (event.target as HTMLSelectElement).value); }
+  updateAmenity(event: Event): void { this.updateFilter('amenity', (event.target as HTMLSelectElement).value); }
+  updateDate(event: Event): void { this.updateFilter('date', (event.target as HTMLInputElement).value); }
+  updateSort(event: Event): void { this.updateFilter('sort', (event.target as HTMLSelectElement).value); }
+
+  changePage(page: number): void {
+    this.page.set(page);
+    void this.updateQuery({ page: page === 1 ? null : String(page) });
+  }
+
+  private nonNegativeValue(event: Event): string {
+    const value = (event.target as HTMLInputElement).value;
+    return value && Number(value) >= 0 ? value : '';
+  }
+
+  private updateFilter(name: string, value: string): void {
+    this.page.set(1);
+    void this.updateQuery({ [name]: value || null, page: null });
+  }
+
+  private updateQuery(params: Record<string, string | null>): Promise<boolean> {
+    return this.router.navigate([], { relativeTo: this.route, queryParams: params, queryParamsHandling: 'merge' });
+  }
+
+  private formatDate(date: Date): string {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  }
+}
