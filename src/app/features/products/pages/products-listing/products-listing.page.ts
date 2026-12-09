@@ -15,6 +15,7 @@ import { ProductsRepository } from '@data/repositories/products.repository';
 import { CategoriesRepository } from '@data/repositories/categories.repository';
 import { FavoritesRepository } from '@data/repositories/favorites.repository';
 import { GuestWishlistService } from '../../services/guest-wishlist.service';
+import { PRODUCT_CATEGORY_OPTIONS, productMatchesCategory } from './product-categories.logic';
 
 @Component({
   selector: 'app-products-listing',
@@ -80,6 +81,7 @@ export class ProductsListingPage {
   readonly companies = computed(() => [
     ...new Map(this.products().map((product) => [product.companyId, product.company.name])),
   ]);
+  readonly categoryOptions = PRODUCT_CATEGORY_OPTIONS;
   readonly page = computed(() =>
     Math.min(
       Math.max(1, Math.ceil(this.filtered().length / 12)),
@@ -95,11 +97,12 @@ export class ProductsListingPage {
   }
   readonly filtered = computed(() => {
     const p = this.params();
+    const selectedCategory = p.get('category') ?? '';
     const filtered = this.products().filter((item) => {
       const date = p.get('date');
       const offer = p.get('offer');
       return (
-        (!p.get('category') || item.categoryId === p.get('category')) &&
+        productMatchesCategory(item, this.categories(), selectedCategory) &&
         (!p.get('city') || item.location.city === p.get('city')) &&
         (!p.get('company') || item.companyId === p.get('company')) &&
         (!offer ||
