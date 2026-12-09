@@ -1,5 +1,5 @@
 // OWNER: Wadea (wadea) — tests of the picture helpers and of the log shortening.
-import { shortenForLog } from './ai-gateway.service';
+import { shortenForLog, timeoutFor } from './ai-gateway.service';
 import { buildImageBody, buildImagePrompt, readImageUrl } from './nvidia-image';
 
 describe('buildImagePrompt', () => {
@@ -44,5 +44,12 @@ describe('shortenForLog', () => {
     expect(result['note']).toBe('short');
     expect(result['count']).toBe(3);
     expect(String(result['imageUrl'])).toContain('5000 characters');
+  });
+});
+
+describe('timeoutFor', () => {
+  it('gives the picture feature more time than the text features', () => {
+    expect(timeoutFor('image-enhancer')).toBeGreaterThan(timeoutFor('event-designer'));
+    expect(timeoutFor('event-designer')).toBe(30_000);
   });
 });
