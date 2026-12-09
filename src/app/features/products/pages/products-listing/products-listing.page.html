@@ -44,8 +44,8 @@
         (change)="setFilter('category', category.value)"
       >
         <option value="">All categories</option>
-        @for (item of categories(); track item.id) {
-          <option [value]="item.id">{{ item.name }}</option>
+        @for (item of categoryOptions; track item.slug) {
+          <option [value]="item.slug">{{ item.name }}</option>
         }
       </select></label
     >
@@ -140,10 +140,10 @@
     </div>
     <p role="status">{{ message() }}</p>
     <app-data-state
-      [loading]="productsState().loading"
-      [error]="productsState().error"
+      [loading]="productsState().loading || (!!params().get('category') && categoriesState().loading)"
+      [error]="productsState().error || (params().get('category') ? categoriesState().error : '')"
       [empty]="visible().length === 0"
-      (retry)="refreshproducts()"
+      (retry)="refreshproducts(); refreshcategories()"
       ><div class="grid">
         @for (product of visible(); track product.id) {
           <app-product-card
