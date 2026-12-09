@@ -47,6 +47,17 @@ function withTimeout<T>(promise: Promise<T>, milliseconds: number): Promise<T> {
   });
 }
 
+/** A generated picture is a very long text. The history keeps a short note instead, so the database stays small. */
+const MAX_LOGGED_TEXT_LENGTH = 2000;
+
+export function shortenForLog(data: Record<string, unknown>): Record<string, unknown> {
+  const shortened: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(data)) {
+    shortened[key] = typeof value === 'string' && value.length > MAX_LOGGED_TEXT_LENGTH ? `[long text left out: ${value.length} characters]` : value;
+  }
+  return shortened;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AiGateway {
   private readonly provider = inject(AI_PROVIDER);
@@ -128,7 +139,7 @@ export class AiGateway {
           input: { prompt: request.prompt, params: request.params ?? {} },
           output: {
             text: response?.text,
-            data: (response?.data ?? {}) as Record<string, unknown>,
+            data: shortenForLog((response?.data ?? {}) as Record<string, unknown>),
             suggestedItems: (response?.suggestedItems ?? []).map(({ type, id, reason }) => ({ type, id, reason })),
           },
           tokens: { input: response?.usage?.inputTokens ?? 0, output: response?.usage?.outputTokens ?? 0 },

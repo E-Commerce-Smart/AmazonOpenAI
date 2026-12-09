@@ -9,6 +9,16 @@ import { prepareImage } from './ai-image';
 import { AiError } from './ai-errors';
 import { extractJson } from './ai-json';
 import type { AiItemType, AiProvider, AiRequest, AiResponse, AiSuggestedItem } from './ai.contract';
+import {
+  DESCRIBE_PRODUCT_SYSTEM,
+  GENERATED_IMAGE_NOTICE,
+  IMAGE_FEATURE,
+  NVIDIA_IMAGE_MODEL,
+  buildImageBody,
+  buildImagePrompt,
+  readImageUrl,
+  type ImageAnswer,
+} from './nvidia-image';
 
 /** Text + images + JSON answers. Tested: valid JSON in about 5 seconds. */
 export const NVIDIA_MODEL = 'nvidia/nemotron-3.5-super-vl-120b-a12b';
@@ -48,6 +58,8 @@ export class NvidiaAiProvider implements AiProvider {
   private readonly http = inject(HttpClient);
 
   async run<TData = Record<string, unknown>>(request: AiRequest): Promise<AiResponse<TData>> {
+    if (request.feature === IMAGE_FEATURE) return this.runImageFeature<TData>(request);
+
     const messages = await this.buildMessages(request);
     const answer = await this.send(messages);
 
@@ -62,6 +74,36 @@ export class NvidiaAiProvider implements AiProvider {
       model: NVIDIA_MODEL,
       usage: { inputTokens: answer.usage?.prompt_tokens ?? 0, outputTokens: answer.usage?.completion_tokens ?? 0 },
     };
+  }
+
+  /** The product image enhancer: the vision model describes the photo, then the image model draws a clean picture of it. */
+  private async runImageFeature<TData>(request: AiRequest): Promise<AiResponse<TData>> {
+    const photo = request.images?.[0];
+    if (!photo) throw new AiError('bad-answer');
+
+    const description = await this.describeProduct(photo);
+    const prompt = buildImagePrompt(description, request.params?.['mode']);
+    const imageUrl = readImageUrl(await this.sendImage(buildImageBody(prompt)));
+    const data = { imageUrl, description, isGenerated: true, notice: GENERATED_IMAGE_NOTICE };
+    return { text: description, data: data as TData, suggestedItems: [], model: NVIDIA_IMAGE_MODEL };
+  }
+
+  private async describeProduct(photo: File | string): Promise<string> {
+    const messages: ChatMessage[] = [
+      { role: 'system', content: DESCRIBE_PRODUCT_SYSTEM },
+      { role: 'user', content: [{ type: 'text', text: 'Describe this product.' }, { type: 'image_url', image_url: { url: await toImageUrl(photo) } }] },
+    ];
+    const text = (await this.send(messages)).choices?.[0]?.message?.content ?? '';
+    if (!text.trim()) throw new AiError('bad-answer');
+    return text.trim();
+  }
+
+  private async sendImage(body: ReturnType<typeof buildImageBody>): Promise<ImageAnswer> {
+    try {
+      return await firstValueFrom(this.http.post<ImageAnswer>(environment.aiImageApiUrl, body));
+    } catch (error) {
+      throw new AiError(error instanceof HttpErrorResponse && error.status === 429 ? 'rate-limited' : 'failed');
+    }
   }
 
   private async buildMessages(request: AiRequest): Promise<ChatMessage[]> {
