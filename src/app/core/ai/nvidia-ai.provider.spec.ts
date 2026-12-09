@@ -137,8 +137,8 @@ describe('NvidiaAiProvider - product image enhancer', () => {
 
     const draw = await nextRequestTo(environment.aiImageApiUrl);
     expect(draw.request.body.prompt).toContain('A gold chiavari chair with a cushion.');
-    expect(draw.request.body.prompt).toContain('plain white background');
-    expect(draw.request.body).toMatchObject({ width: 1024, height: 1024, steps: 4 });
+    expect(draw.request.body.prompt).toContain('pure white studio background');
+    expect(draw.request.body).toMatchObject({ width: 1024, height: 1024, steps: 16 });
     draw.flush({ artifacts: [{ base64: 'NEWPICTURE', finishReason: 'SUCCESS' }] });
 
     const answer = await pending;

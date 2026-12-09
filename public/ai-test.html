@@ -160,6 +160,8 @@
       box.appendChild(element('div', 'status ' + (ok ? 'ok' : 'bad'), call.status + ' ' + (call.statusText || '') + '  ·  ' + call.ms + ' ms  ·  ' + call.responseText.length + ' characters  ·  ' + call.url));
       var json = null;
       try { json = JSON.parse(call.responseText); } catch (e) { /* not JSON */ }
+      var model = (json && json.model) || call.upstreamModel;
+      if (model) box.appendChild(element('div', 'status', 'Model that answered: ' + model));
       var message = json && json.choices && json.choices[0] && json.choices[0].message;
       if (message && message.content) box.appendChild(element('div', 'answer', message.content));
       var artifact = json && json.artifacts && json.artifacts[0];
@@ -224,8 +226,8 @@
     var detailBox = document.getElementById('traffic-detail');
 
     function bodyToText(body) { return typeof body === 'string' ? body : ''; }
-    function addCall(url, requestBody, status, statusText, responseText, ms) {
-      var call = { url: url, requestText: bodyToText(requestBody), status: status, statusText: statusText, responseText: responseText || '', ms: ms, time: new Date().toLocaleTimeString() };
+    function addCall(url, requestBody, status, statusText, responseText, ms, upstreamModel) {
+      var call = { upstreamModel: upstreamModel, url: url, requestText: bodyToText(requestBody), status: status, statusText: statusText, responseText: responseText || '', ms: ms, time: new Date().toLocaleTimeString() };
       calls.unshift(call);
       renderCalls(call);
     }
@@ -255,7 +257,7 @@
         var started = Date.now();
         var body = init && init.body;
         return originalFetch.apply(this, arguments).then(function (response) {
-          response.clone().text().then(function (text) { addCall(url, body, response.status, response.statusText, text, Date.now() - started); });
+          response.clone().text().then(function (text) { addCall(url, body, response.status, response.statusText, text, Date.now() - started, response.headers.get('x-upstream-model')); });
           return response;
         });
       };
@@ -269,7 +271,7 @@
           var started = Date.now();
           xhr.addEventListener('loadend', function () {
             var text = xhr.responseType === '' || xhr.responseType === 'text' ? xhr.responseText : '(binary response)';
-            addCall(xhr.__aiUrl, body, xhr.status, xhr.statusText, text, Date.now() - started);
+            addCall(xhr.__aiUrl, body, xhr.status, xhr.statusText, text, Date.now() - started, xhr.getResponseHeader('x-upstream-model'));
           });
         }
         return originalSend.apply(this, arguments);
@@ -342,7 +344,7 @@
       fetch(urlInput.value, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: requestText })
         .then(function (response) {
           return response.text().then(function (text) {
-            showCall(responseBox, { url: urlInput.value, requestText: requestText, status: response.status, statusText: response.statusText, responseText: text, ms: Date.now() - started });
+            showCall(responseBox, { upstreamModel: response.headers.get('x-upstream-model'), url: urlInput.value, requestText: requestText, status: response.status, statusText: response.statusText, responseText: text, ms: Date.now() - started });
           });
         })
         .catch(function (error) { responseBox.textContent = ''; responseBox.appendChild(element('div', 'status bad', 'Request failed: ' + error.message + '. Is npm start running?')); })

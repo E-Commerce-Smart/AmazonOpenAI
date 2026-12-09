@@ -15,6 +15,7 @@ import { extractJson } from './ai-json';
 import type { AiPrompt, AiProvider, AiRequest, AiResponse, AiSuggestedItem } from './ai.contract';
 import { CatalogSearch } from './catalog-search.service';
 import { MockAiProvider } from './mock-ai.provider';
+import { IMAGE_FEATURE } from './nvidia-image';
 import { NvidiaAiProvider } from './nvidia-ai.provider';
 import { RateLimiter } from './rate-limiter';
 
@@ -47,6 +48,11 @@ function withTimeout<T>(promise: Promise<T>, milliseconds: number): Promise<T> {
   });
 }
 
+/** How long a feature may wait for its answer: pictures take longer than text. */
+export function timeoutFor(feature: string): number {
+  return feature === IMAGE_FEATURE ? AI_LIMITS.imageTimeoutMs : AI_LIMITS.timeoutMs;
+}
+
 /** A generated picture is a very long text. The history keeps a short note instead, so the database stays small. */
 const MAX_LOGGED_TEXT_LENGTH = 2000;
 
@@ -72,7 +78,7 @@ export class AiGateway {
     const startedAt = Date.now();
     try {
       this.checkRequest(request, userId ?? 'anonymous');
-      const answer = await withTimeout(this.provider.run<TData>(request), AI_LIMITS.timeoutMs);
+      const answer = await withTimeout(this.provider.run<TData>(request), timeoutFor(request.feature));
       const suggestedItems = await this.catalog.keepRealItems(answer.suggestedItems ?? []);
       const response: AiResponse<TData> = { ...answer, suggestedItems };
       void this.saveLog(request, userId, startedAt, 'success', response as AiResponse);

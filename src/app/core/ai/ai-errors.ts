@@ -7,6 +7,8 @@ export const AI_LIMITS = {
   maxPromptCharacters: 4000,
   /** how long we wait for an answer */
   timeoutMs: 30_000,
+  /** the product image enhancer asks two models one after the other and NVIDIA queues picture requests (7 to 90 s seen) */
+  imageTimeoutMs: 120_000,
 };
 
 export type AiErrorCode = 'rate-limited' | 'too-long' | 'timeout' | 'bad-answer' | 'failed';
