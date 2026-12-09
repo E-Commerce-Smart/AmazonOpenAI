@@ -1,0 +1,2 @@
+@use '../../marketplace-design';
+.split>article:first-child{border-block-start:4px solid var(--accent)}.split>article:nth-child(2){background:var(--panel)}.split form>button{justify-self:start;min-inline-size:10rem}

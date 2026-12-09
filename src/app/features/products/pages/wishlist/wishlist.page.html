@@ -1,0 +1,79 @@
+<header>
+  <p class="kicker">Saved items</p>
+  <h1>Wishlist</h1>
+  @if (guestMode()) {
+    <p>Save equipment as you browse. Your picks stay on this browser.</p>
+  } @else {
+    <p>Pick up where you left off with saved products and services.</p>
+  }
+  <a routerLink="/products">Browse equipment</a>
+</header>
+<div class="row">
+  <button [attr.aria-pressed]="tab() === 'product'" (click)="tab.set('product')">Products</button>
+  @if (!guestMode()) {
+    <button [attr.aria-pressed]="tab() === 'service'" (click)="tab.set('service')">Services</button>
+  }
+</div>
+@if (confirm()) {
+  <article>
+    <p>Remove this item from your wishlist?</p>
+    <div class="row">
+      <button [disabled]="removing()" (click)="remove()">Remove</button
+      ><button class="secondary" [disabled]="removing()" (click)="confirm.set(null)">Cancel</button>
+    </div>
+  </article>
+}
+<p role="status">{{ feedback() }}</p>
+<section>
+  <app-data-state
+    [loading]="loading()"
+    [error]="error()"
+    [empty]="!items().length"
+    emptyTitle="Nothing saved yet"
+    emptyMessage="Choose Save on an equipment card to add it to your wishlist."
+    (retry)="load()"
+  >
+    <a empty-action class="button" routerLink="/products">Browse equipment</a>
+    <div class="grid">
+      @for (favorite of items(); track favorite.id) {
+        <article>
+          @if (favorite.itemType === 'product') {
+            @if (
+              catalog()?.products?.find(
+                (item) => item.id === favorite.itemId && item.status === 'published'
+              );
+              as product
+            ) {
+              <app-product-card [product]="product" [actions]="false" />
+              @if (
+                !guestMode() &&
+                product.salePrice != null &&
+                product.quantity.total > product.quantity.sold
+              ) {
+                <button type="button" [disabled]="adding()" (click)="add(product)">
+                  Add to cart
+                </button>
+              }
+            } @else {
+              <p>This product is no longer available.</p>
+            }
+          } @else {
+            @if (
+              catalog()?.services?.find(
+                (item) => item.id === favorite.itemId && item.status === 'published'
+              );
+              as service
+            ) {
+              <h2>{{ service.name }}</h2>
+              <p>{{ service.description }}</p>
+              <a [routerLink]="['/services', service.id]">View service</a>
+            } @else {
+              <p>This service is no longer available.</p>
+            }
+          }
+          <button class="secondary" (click)="confirm.set(favorite)">Remove from wishlist</button>
+        </article>
+      }
+    </div>
+  </app-data-state>
+</section>

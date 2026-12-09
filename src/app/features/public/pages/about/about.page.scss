@@ -1,0 +1,2 @@
+@use '../../marketplace-design';
+.grid article{min-block-size:12rem}.grid article:nth-child(2){background:var(--panel)}.about-photo{inline-size:100%;block-size:100%;min-block-size:18rem;max-block-size:25rem}.about-panel{align-self:stretch;align-content:center}

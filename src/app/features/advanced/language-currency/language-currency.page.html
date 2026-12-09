@@ -1,0 +1,19 @@
+<header>
+  <h1>Language and currency</h1>
+  <p>Choose how marketplace prices are displayed.</p>
+</header>
+<div class="split">
+  <article>
+    <h2>Preferences</h2>
+    <app-language-switcher /><app-currency-switcher />
+  </article>
+  <article>
+    <h2>Live preview</h2>
+    <p lang="en">{{ i18n.t('preview.message', 'en') }}</p>
+    <p lang="ar" dir="rtl">{{ i18n.t('preview.message', 'ar') }}</p>
+    <strong>{{ i18n.formatMoney(100) }}</strong><small>Illustrative rates, based on 100 JOD</small>
+    @for (code of i18n.currencies; track code) {
+      <p>{{ i18n.formatMoney(100, 'JOD', code) }}</p>
+    }
+  </article>
+</div>

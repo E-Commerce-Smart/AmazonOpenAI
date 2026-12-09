@@ -1,0 +1,14 @@
+@use '../../marketplace-design';
+.grid > article {
+  padding: 0.7rem;
+}
+.grid > article > button {
+  justify-self: start;
+}
+app-product-card {
+  --card-text: var(--ink);
+  --card-muted: var(--muted);
+  --card-surface: var(--surface);
+  --card-line: var(--line);
+  --card-link: var(--accent);
+}

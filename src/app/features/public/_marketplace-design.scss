@@ -1,0 +1,60 @@
+
+:host {
+  display: block;
+  color: var(--ink);
+  max-inline-size: 82rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2.75rem) 0 4rem;
+  --ink: #172e29;
+  --muted: #50675e;
+  --surface: #fffdf8;
+  --panel: #f0f5ef;
+  --line: #cfddd4;
+  --accent: #12604d;
+  --button-text: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :host { --ink:#f0f7f2; --muted:#adc2b7; --surface:#18231f; --panel:#202f29; --line:#3b5147; --accent:#a1e5c4; --button-text:#10372b; }
+}
+h1,h2,h3,p { margin:0; }
+h1 { font-size:clamp(2.65rem,6.2vw,5.5rem); line-height:.98; letter-spacing:-.062em; max-inline-size:15ch; font-weight:750; }
+h2 { font-size:clamp(1.45rem,2.6vw,2.2rem); line-height:1.12; letter-spacing:-.035em; }
+h3 { font-size:1.15rem; line-height:1.2; }
+p { line-height:1.65; }
+header { position:relative; display:grid; align-content:center; gap:1.15rem; padding:clamp(1.65rem,5vw,4.5rem); border-radius:1.65rem; color:#f0faf4; background:radial-gradient(ellipse at 94% 0%,#377962 0%,transparent 52%),linear-gradient(132deg,#103630,#1b5145); margin-block-end:1.5rem; overflow:hidden; min-block-size:16rem; }
+header p { max-inline-size:38rem; color:#d7e9e0; font-size:1.05rem; }
+header a { color:#e4faee; }
+header .row { margin-block-start:.3rem; }
+header .row a { border:1px solid #9dd4bb80; border-radius:5rem; padding:.5rem .85rem; text-decoration:none; }
+header .row a:hover { background:#ffffff20; }
+header .kicker { color:#c3edcf; font-size:.78rem; font-weight:750; letter-spacing:.13em; text-transform:uppercase; }
+main,section,article,form,aside { display:grid; gap:1rem; }
+section { margin-block:1.6rem; align-content:start; }
+article,.panel { align-content:start; padding:clamp(1rem,2.5vw,1.65rem); border:1px solid var(--line); border-radius:1.15rem; background:var(--surface); }
+article p { color:var(--muted); }
+article h2 { color:var(--ink); }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:1rem; }
+.split { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr)); gap:1.25rem; align-items:start; }
+.row { display:flex; flex-wrap:wrap; gap:.65rem; align-items:center; }
+a { color:var(--accent); text-underline-offset:.22em; }
+button,.button { border:1px solid var(--accent); border-radius:.65rem; padding:.6rem .9rem; background:var(--accent); color:var(--button-text); cursor:pointer; font:inherit; font-weight:700; text-decoration:none; }
+button.secondary,.button.secondary { background:var(--surface); color:var(--accent); border-color:var(--line); }
+button[aria-pressed="true"] { box-shadow:0 0 0 2px var(--accent); }
+button:disabled { opacity:.5; cursor:default; }
+:where(a,button,input,select,textarea,summary):focus-visible { outline:3px solid #65ab8e; outline-offset:3px; }
+label { color:inherit; display:grid; gap:.35rem; font-weight:650; font-size:.94rem; }
+input:not([type=checkbox]),textarea,select { inline-size:100%; min-inline-size:0; border:1px solid var(--line); border-radius:.65rem; background:var(--surface); color:var(--ink); padding:.68rem .8rem; font:inherit; }
+input::placeholder,textarea::placeholder { color:var(--muted); opacity:1; }
+small,.muted { color:var(--muted); }
+.error { color:#d54f46; font-weight:650; }
+img { display:block; max-inline-size:100%; object-fit:cover; border-radius:.8rem; }
+.table { overflow:auto; border:1px solid var(--line); border-radius:1rem; background:var(--surface); }
+table { border-collapse:collapse; inline-size:100%; min-inline-size:36rem; }
+td,th { text-align:start; padding:1rem; border-block-end:1px solid var(--line); vertical-align:top; }
+thead th,tbody th { background:var(--panel); }
+td.best { background:color-mix(in srgb,var(--accent) 19%,var(--surface)); font-weight:750; }
+details { padding:.85rem 0; border-block-end:1px solid var(--line); }
+details p { margin-block-start:.55rem; }
+summary { cursor:pointer; font-weight:700; color:var(--ink); }
+.badge { padding:.22rem .65rem; border-radius:5rem; background:var(--panel); color:var(--accent); inline-size:fit-content; }
+[role="status"]:empty { display:none; }
