@@ -8,6 +8,7 @@ import { phone } from '@core/validation/validators';
 import type { Address } from '@data/models/address.model';
 import { AddressesRepository } from '@data/repositories/addresses.repository';
 import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent } from '@shared/ui';
+import { AccountTabsComponent } from '../../components/account-tabs.component';
 import {
   addressText,
   addressesToUnsetDefault,
@@ -23,9 +24,10 @@ const MAX_TEXT_LENGTH = 100;
 
 @Component({
   selector: 'app-my-addresses-page',
-  imports: [ReactiveFormsModule, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
+  imports: [ReactiveFormsModule, AccountTabsComponent, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <section class="page">
+      <app-account-tabs />
       <app-page-header title="My addresses" subtitle="Delivery addresses and event locations.">
         <button type="button" class="primary" (click)="startNew()">Add address</button>
       </app-page-header>

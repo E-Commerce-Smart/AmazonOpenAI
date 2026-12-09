@@ -74,6 +74,13 @@ describe('MyProfilePage', () => {
     expect(page.activity()).toEqual({ orders: 2, rentals: 1, bookings: 0, events: 3 });
   });
 
+  it('links to My Addresses and My Reviews', async () => {
+    const { fixture } = await createPage();
+    const links = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a')).map((link) => link.getAttribute('href'));
+    expect(links).toContain('/account/addresses');
+    expect(links).toContain('/account/reviews');
+  });
+
   it('saves the changed name and shows a message', async () => {
     const { page, update, text, fixture } = await createPage();
     page.form.controls.displayName.setValue('Sara Ali');

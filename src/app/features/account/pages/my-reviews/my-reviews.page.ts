@@ -17,6 +17,7 @@ import {
   RatingStarsComponent,
   StatusBadgeComponent,
 } from '@shared/ui';
+import { AccountTabsComponent } from '../../components/account-tabs.component';
 import { MAX_REVIEW_LENGTH, MIN_REVIEW_LENGTH, buildReviewChanges, ownReviews, targetLink } from '../../services/my-reviews.logic';
 
 const LOAD_ERROR = 'We could not load your reviews. Please try again.';
@@ -28,6 +29,7 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
     DatePipe,
     ReactiveFormsModule,
     RouterLink,
+    AccountTabsComponent,
     ConfirmDialogComponent,
     DataStateComponent,
     FormFieldComponent,
@@ -37,6 +39,7 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
   ],
   template: `
     <section class="page">
+      <app-account-tabs />
       <app-page-header title="My reviews" subtitle="The reviews you wrote." />
 
       @if (actionMessage()) { <p class="ok" role="status">{{ actionMessage() }}</p> }

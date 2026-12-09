@@ -13,6 +13,7 @@ import { OrdersRepository } from '@data/repositories/orders.repository';
 import { RentalsRepository } from '@data/repositories/rentals.repository';
 import { UsersRepository } from '@data/repositories/users.repository';
 import { DataStateComponent, FormFieldComponent, PageHeaderComponent } from '@shared/ui';
+import { AccountTabsComponent } from '../../components/account-tabs.component';
 import {
   AVATAR_URL_PATTERN,
   buildProfileChanges,
@@ -28,10 +29,11 @@ const MAX_NAME_LENGTH = 60;
 
 @Component({
   selector: 'app-my-profile-page',
-  imports: [ReactiveFormsModule, RouterLink, DataStateComponent, FormFieldComponent, PageHeaderComponent],
+  imports: [ReactiveFormsModule, RouterLink, AccountTabsComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent],
   template: `
     <section class="page">
       <app-page-header title="My profile" subtitle="Your personal information and account activity." />
+      <app-account-tabs />
 
       <app-data-state [loading]="isLoading()" [error]="loadError()" (retry)="load()">
         @if (user(); as currentUser) {
