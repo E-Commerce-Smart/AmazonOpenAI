@@ -27,12 +27,12 @@ export function parsePricingOutput(raw: unknown): PriceSuggestion {
   if (!answer) throw new Error('empty answer');
   const suggestedSalePrice = priceOrNull(answer['suggestedSalePrice']);
   const suggestedRentPriceDaily = priceOrNull(answer['suggestedRentPriceDaily']);
-  if (suggestedSalePrice === null && suggestedRentPriceDaily === null) throw new Error('no price in the answer');
+  // Both prices null is a valid answer: "keep the price". The page shows the reason as a note.
   return {
     suggestedSalePrice,
     suggestedRentPriceDaily,
     reason: textOf(answer['reason'], 'reason'),
-    expectedEffect: textOf(answer['expectedEffect'], 'expectedEffect'),
+    expectedEffect: typeof answer['expectedEffect'] === 'string' ? answer['expectedEffect'].trim().slice(0, MAX_TEXT_LENGTH) : '',
   };
 }
 
@@ -41,7 +41,10 @@ export const pricingAdvisorPrompt: AiPrompt<PricingInput, PriceSuggestion> = {
   system:
     'You advise an equipment rental company on prices. You get finished statistics of one product. ' +
     'Answer ONLY with JSON: {"suggestedSalePrice":number or null,"suggestedRentPriceDaily":number or null,"reason":"one short sentence","expectedEffect":"one short sentence"}. ' +
-    'Suggest a price only for a price the product already has. Keep changes small. Use only the numbers you are given.',
+    'Suggest a price only for a price the product already has. Keep changes small (5 to 15 %). Use only the numbers you are given. ' +
+    'Rules: occupancy of 60 % or more means demand is high, so suggest a small INCREASE. Occupancy under 25 % with at least one rental or sale means demand is low, so suggest a small DISCOUNT. ' +
+    'Many units in stock and no rentals and no sales at all means there is no data: answer null for both prices and say that in the reason. ' +
+    'Never repeat the current price as a suggestion: use null when the price should stay.',
   buildPrompt: ({ productName, currency, month, stats }) =>
     [
       `Product: ${productName}. Prices are in ${currency}. Month of the year: ${month}.`,

@@ -57,6 +57,7 @@ const SAVE_ERROR = 'We could not save the new price. Please try again.';
         }
 
         @if (aiError()) { <p class="problem" role="alert">{{ aiError() }}</p> }
+        @if (noChangeNote()) { <p class="note" role="status">{{ noChangeNote() }}</p> }
         @if (saveError()) { <p class="problem" role="alert">{{ saveError() }}</p> }
         @if (savedMessage()) { <p class="saved" role="status">{{ savedMessage() }}</p> }
 
@@ -95,6 +96,7 @@ const SAVE_ERROR = 'We could not save the new price. Please try again.';
     .small { color: var(--c-muted); font-size: 0.9rem; }
     .problem { color: var(--c-danger); }
     .saved { color: var(--c-success); }
+    .note { color: var(--c-muted); }
   `,
 })
 export class PricingAdvisorPage {
@@ -119,6 +121,8 @@ export class PricingAdvisorPage {
   readonly suggestion = signal<PriceSuggestion | null>(null);
   readonly isAsking = signal(false);
   readonly aiError = signal('');
+  /** The AI looked at the numbers and found the price fine: that is an answer, not an error. */
+  readonly noChangeNote = signal('');
 
   readonly isConfirmOpen = signal(false);
   readonly isSaving = signal(false);
@@ -158,6 +162,7 @@ export class PricingAdvisorPage {
     this.suggestion.set(null);
     this.stats.set(null);
     this.aiError.set('');
+    this.noChangeNote.set('');
     this.saveError.set('');
     this.savedMessage.set('');
     this.statsError.set('');
@@ -182,13 +187,14 @@ export class PricingAdvisorPage {
 
     this.isAsking.set(true);
     this.aiError.set('');
+    this.noChangeNote.set('');
     this.savedMessage.set('');
     try {
       const input = { productName: product.name, currency: product.currency, month: new Date().getMonth() + 1, stats: numbers };
       const answer = await this.gateway.runJson(pricingAdvisorPrompt, input);
       const cleaned = cleanSuggestion(answer.data, numbers);
       if (hasPriceChange(cleaned)) this.suggestion.set(cleaned);
-      else this.aiError.set('The AI thinks the current price is fine. No change is suggested.');
+      else this.noChangeNote.set(`No price change suggested. ${cleaned.reason}`);
     } catch (error) {
       this.aiError.set(error instanceof AiError ? error.message : 'Something went wrong. Please try again.');
     } finally {
