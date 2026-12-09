@@ -1,19 +1,288 @@
 // Page #53   |   Owner: Alaa   |   URL: /admin/companies
-// Review company/provider accounts; approve or suspend.
-// Data used: companies, users
-// YOUR PROMPT: run  npm run task -- 53  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
-// TODO: replace the placeholder below with the real page.
-import { Component } from '@angular/core';
+// Review company / provider accounts: approve, reject, suspend. The company and its owner change together.
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
+import { AuthService } from '@core/auth/auth.service';
+import { EmailService } from '@core/email/email.service';
+import type { Company } from '@data/models/company.model';
+import type { User } from '@data/models/user.model';
+import { CompaniesRepository } from '@data/repositories/companies.repository';
+import { NotificationsRepository } from '@data/repositories/notifications.repository';
+import { UsersRepository } from '@data/repositories/users.repository';
+import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent } from '@shared/ui';
+import {
+  COMPANY_TABS,
+  MAX_REASON_LENGTH,
+  MIN_REASON_LENGTH,
+  actionLabel,
+  availableActions,
+  buildDecisionEmail,
+  buildDecisionNotification,
+  companiesInTab,
+  needsReason,
+  statusesAfter,
+  type CompanyAction,
+  type CompanyStatus,
+} from '../../services/manage-companies.logic';
+
+const LOAD_ERROR = 'We could not load the companies. Please try again.';
+const ACTION_ERROR = 'We could not save the change. Nothing else was changed after the failed step. Please try again.';
+
+interface PendingDecision {
+  company: Company;
+  action: CompanyAction;
+}
 
 @Component({
   selector: 'app-manage-companies-page',
+  imports: [DatePipe, ReactiveFormsModule, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
   template: `
-    <section style="max-width: 50rem; margin: 2rem auto">
-      <h1>Manage Companies</h1>
-      <p>Review company/provider accounts; approve or suspend.</p>
-      <p><i>Placeholder page — owner: Alaa.</i></p>
+    <section class="page">
+      <app-page-header title="Manage companies" subtitle="Approve or suspend company and provider accounts." />
 
+      <nav class="tabs" aria-label="Company status">
+        @for (tab of tabs; track tab.status) {
+          <button type="button" [class.selected]="selectedTab() === tab.status" [attr.aria-pressed]="selectedTab() === tab.status" (click)="chooseTab(tab.status)">
+            {{ tab.label }} ({{ countIn(tab.status) }})
+          </button>
+        }
+      </nav>
+
+      @if (actionMessage()) { <p class="ok" role="status">{{ actionMessage() }}</p> }
+      @if (actionWarning()) { <p class="warning" role="status">{{ actionWarning() }}</p> }
+      @if (actionError()) { <p class="problem" role="alert">{{ actionError() }}</p> }
+
+      @if (reasonDecision(); as decision) {
+        <form class="panel" (ngSubmit)="confirmWithReason()" novalidate>
+          <h2>{{ label(decision.action) }} {{ decision.company.name }}?</h2>
+          <app-form-field label="Reason" [control]="reasonControl" [required]="true" hint="The owner gets this reason by e-mail.">
+            <textarea rows="3" [formControl]="reasonControl"></textarea>
+          </app-form-field>
+          <div class="buttons">
+            <button type="button" (click)="cancelReason()">Cancel</button>
+            <button type="submit" class="danger-button" [disabled]="isWorking()">{{ label(decision.action) }}</button>
+          </div>
+        </form>
+      }
+
+      <app-data-state
+        [loading]="isLoading()"
+        [error]="loadError()"
+        [empty]="visibleCompanies().length === 0"
+        emptyTitle="No companies here"
+        emptyMessage="Nothing in this tab right now."
+        (retry)="load()"
+      >
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Company</th><th>Owner</th><th>City</th><th>Status</th><th>Created</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+              @for (company of visibleCompanies(); track company.id) {
+                <tr>
+                  <td>{{ company.name }}</td>
+                  <td>{{ ownerName(company) }}</td>
+                  <td>{{ company.location.city }}</td>
+                  <td><app-status-badge [status]="company.status" /></td>
+                  <td>{{ company.createdAt | date: 'mediumDate' }}</td>
+                  <td class="buttons">
+                    <button type="button" (click)="selectedCompany.set(company)">Details</button>
+                    @for (action of actionsFor(company); track action) {
+                      <button type="button" [class.danger]="needsReason(action)" (click)="startDecision(company, action)">{{ label(action) }}</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </app-data-state>
+
+      @if (selectedCompany(); as details) {
+        <aside class="panel" aria-label="Company details">
+          <h2>{{ details.name }}</h2>
+          <p>{{ details.description }}</p>
+          <dl>
+            <dt>Type</dt><dd>{{ details.businessType }}</dd>
+            <dt>Address</dt><dd>{{ details.location.address }}, {{ details.location.city }}</dd>
+            <dt>Phone</dt><dd>{{ details.contact.phone }}</dd>
+            <dt>E-mail</dt><dd>{{ details.contact.email }}</dd>
+            <dt>Website</dt><dd>{{ details.contact.website || '—' }}</dd>
+          </dl>
+          <button type="button" (click)="selectedCompany.set(null)">Close</button>
+        </aside>
+      }
+
+      <app-confirm-dialog
+        [open]="confirmDecision() !== null"
+        [title]="confirmTitle()"
+        message="The owner will be told by e-mail and in the app."
+        [confirmLabel]="confirmDecision() ? label(confirmDecision()!.action) : 'Confirm'"
+        (confirmed)="confirmWithoutReason()"
+        (cancelled)="confirmDecision.set(null)"
+      />
     </section>
   `,
+  styles: `
+    .page { max-width: 64rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    .tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-end: var(--space-3); }
+    .tabs .selected { background: var(--c-accent); color: var(--c-on-accent); border-color: transparent; }
+    .table-wrap { overflow-x: auto; }
+    table { inline-size: 100%; border-collapse: collapse; }
+    th, td { text-align: start; padding: var(--space-2); border-block-end: 1px solid var(--c-border); }
+    .panel { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); padding: var(--space-3); margin-block: var(--space-3); }
+    .buttons { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+    .ok { color: var(--c-success); }
+    .warning { color: var(--c-warning, orange); }
+    .problem { color: var(--c-danger); }
+    .danger { color: var(--c-danger); }
+    .danger-button { background: var(--c-danger); color: var(--c-on-accent); border-color: transparent; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-3); }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+  `,
 })
-export class ManageCompaniesPage {}
+export class ManageCompaniesPage {
+  private readonly auth = inject(AuthService);
+  private readonly companiesRepository = inject(CompaniesRepository);
+  private readonly usersRepository = inject(UsersRepository);
+  private readonly notificationsRepository = inject(NotificationsRepository);
+  private readonly emailService = inject(EmailService);
+
+  readonly tabs = COMPANY_TABS;
+  readonly companies = signal<Company[]>([]);
+  readonly owners = signal<User[]>([]);
+  readonly selectedTab = signal<CompanyStatus>('pending');
+  readonly isLoading = signal(true);
+  readonly loadError = signal<string | null>(null);
+  readonly isWorking = signal(false);
+  readonly selectedCompany = signal<Company | null>(null);
+  readonly reasonDecision = signal<PendingDecision | null>(null);
+  readonly confirmDecision = signal<PendingDecision | null>(null);
+  readonly actionMessage = signal<string | null>(null);
+  readonly actionWarning = signal<string | null>(null);
+  readonly actionError = signal<string | null>(null);
+
+  readonly reasonControl = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required, Validators.minLength(MIN_REASON_LENGTH), Validators.maxLength(MAX_REASON_LENGTH)],
+  });
+
+  readonly visibleCompanies = computed(() => companiesInTab(this.companies(), this.selectedTab()));
+  readonly confirmTitle = computed(() => {
+    const decision = this.confirmDecision();
+    return decision ? `${actionLabel(decision.action)} ${decision.company.name}?` : '';
+  });
+
+  constructor() {
+    void this.load();
+  }
+
+  needsReason = needsReason;
+
+  label(action: CompanyAction): string {
+    return actionLabel(action);
+  }
+
+  actionsFor(company: Company): CompanyAction[] {
+    return availableActions(company);
+  }
+
+  countIn(status: CompanyStatus): number {
+    return companiesInTab(this.companies(), status).length;
+  }
+
+  ownerName(company: Company): string {
+    return this.owners().find((owner) => owner.id === company.ownerUserId)?.displayName ?? '—';
+  }
+
+  chooseTab(status: CompanyStatus): void {
+    this.selectedTab.set(status);
+  }
+
+  async load(): Promise<void> {
+    this.isLoading.set(true);
+    this.loadError.set(null);
+    try {
+      await this.auth.whenReady();
+      const [companies, owners] = await Promise.all([firstValueFrom(this.companiesRepository.list()), firstValueFrom(this.usersRepository.list())]);
+      this.companies.set(companies ?? []);
+      this.owners.set(owners ?? []);
+    } catch {
+      this.loadError.set(LOAD_ERROR);
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  startDecision(company: Company, action: CompanyAction): void {
+    if (needsReason(action)) {
+      this.reasonControl.reset('');
+      this.reasonDecision.set({ company, action });
+      return;
+    }
+    this.confirmDecision.set({ company, action });
+  }
+
+  cancelReason(): void {
+    this.reasonDecision.set(null);
+  }
+
+  async confirmWithReason(): Promise<void> {
+    const decision = this.reasonDecision();
+    if (!decision) return;
+    if (this.reasonControl.invalid) {
+      this.reasonControl.markAsTouched();
+      return;
+    }
+    await this.decide(decision, this.reasonControl.value);
+    this.reasonDecision.set(null);
+  }
+
+  async confirmWithoutReason(): Promise<void> {
+    const decision = this.confirmDecision();
+    this.confirmDecision.set(null);
+    if (!decision) return;
+    await this.decide(decision, '');
+  }
+
+  /** Order matters: the owner user first, then the company, then the messages. */
+  private async decide(decision: PendingDecision, reason: string): Promise<void> {
+    const { company, action } = decision;
+    this.isWorking.set(true);
+    this.actionMessage.set(null);
+    this.actionWarning.set(null);
+    this.actionError.set(null);
+    try {
+      const owner = await firstValueFrom(this.usersRepository.get(company.ownerUserId));
+      const statuses = statusesAfter(action);
+      await firstValueFrom(this.usersRepository.update(owner.id, { status: statuses.user }));
+      const companyChanges = statuses.company === 'approved' ? { status: statuses.company, approvedAt: new Date().toISOString() } : { status: statuses.company };
+      await firstValueFrom(this.companiesRepository.update(company.id, companyChanges));
+      this.companies.update((list) => list.map((item) => (item.id === company.id ? { ...item, ...companyChanges } : item)));
+      this.owners.update((list) => list.map((item) => (item.id === owner.id ? { ...item, status: statuses.user } : item)));
+      await this.tellOwner(owner, company, action, reason);
+      this.actionMessage.set(`${company.name}: ${actionLabel(action).toLowerCase()} done.`);
+    } catch {
+      this.actionError.set(ACTION_ERROR);
+    } finally {
+      this.isWorking.set(false);
+    }
+  }
+
+  /** The decision is already saved here; a failed message is a warning, not a reason to undo it. */
+  private async tellOwner(owner: User, company: Company, action: CompanyAction, reason: string): Promise<void> {
+    try {
+      await firstValueFrom(this.notificationsRepository.create(buildDecisionNotification(owner, company, action, reason)));
+    } catch {
+      this.actionWarning.set('The decision was saved, but the in-app notification could not be created.');
+    }
+    const emailResult = await this.emailService.send(buildDecisionEmail(owner, action, reason));
+    if (!emailResult.ok) {
+      this.actionWarning.set(`The decision was saved, but the e-mail was not sent: ${emailResult.error ?? 'unknown error'}`);
+    }
+  }
+}
