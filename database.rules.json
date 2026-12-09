@@ -5,7 +5,12 @@
 
     "data": {
       "categories":   { ".read": true, ".write": "auth != null" },
-      "companies":    { ".read": true, ".write": "auth != null" },
+      "companies": {
+        ".read": true,
+        "$companyId": {
+          ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (!data.exists() && newData.child('status').val() === 'pending' && !newData.child('approvedAt').exists() && root.child('data/users').child(newData.child('ownerUserId').val()).child('uid').val() === auth.uid) || (data.exists() && newData.exists() && newData.child('status').val() === data.child('status').val() && newData.child('approvedAt').val() === data.child('approvedAt').val() && newData.child('ownerUserId').val() === data.child('ownerUserId').val() && root.child('data/users').child(data.child('ownerUserId').val()).child('uid').val() === auth.uid))"
+        }
+      },
       "products":     { ".read": true, ".write": "auth != null" },
       "services":     { ".read": true, ".write": "auth != null" },
       "venues":       { ".read": true, ".write": "auth != null" },
@@ -18,7 +23,13 @@
 
       "contactMessages": { ".read": "auth != null", ".write": "!data.exists() || auth != null" },
 
-      "users":             { ".read": "auth != null", ".write": "auth != null" },
+      "users": {
+        ".read": "auth != null",
+        "$userId": {
+          ".write": "auth != null && (root.child('admins').child(auth.uid).val() === true || (!data.exists() && newData.child('uid').val() === auth.uid && !newData.child('companyId').exists() && ((newData.child('role').val() === 'customer' && newData.child('status').val() === 'active') || ((newData.child('role').val() === 'company' || newData.child('role').val() === 'provider') && newData.child('status').val() === 'pending'))) || (data.exists() && newData.exists() && data.child('uid').val() === auth.uid && newData.child('uid').val() === auth.uid && newData.child('role').val() === data.child('role').val() && newData.child('status').val() === data.child('status').val() && (newData.child('companyId').val() === data.child('companyId').val() || (!data.child('companyId').exists() && root.child('data/companies').child(newData.child('companyId').val()).child('ownerUserId').val() === $userId))))"
+        }
+      },
+
       "addresses":         { ".read": "auth != null", ".write": "auth != null" },
       "carts":             { ".read": "auth != null", ".write": "auth != null" },
       "orders":            { ".read": "auth != null", ".write": "auth != null" },
@@ -34,6 +45,11 @@
       "quotes":            { ".read": "auth != null", ".write": "auth != null" },
       "rfqs":              { ".read": "auth != null", ".write": "auth != null" },
       "aiRuns":            { ".read": "auth != null", ".write": "auth != null" }
+    },
+
+    "admins": {
+      ".read": false,
+      ".write": false
     },
 
     "passkeys": {

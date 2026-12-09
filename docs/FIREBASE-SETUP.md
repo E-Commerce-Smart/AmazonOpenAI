@@ -48,6 +48,10 @@ What the rules do:
 - Nobody can read or write anything by default.
 - A signed-in user can read and write **only** `passkeys/<their own uid>/...`, and only records with the right shape.
 - `passkeyChallenges` is closed to browsers. Only the server (`functions/`, Admin SDK) uses it.
+- `users`: a person can create only THEIR OWN record (`uid` = their Firebase uid) as `customer` + `active`, or as `company` / `provider` + `pending`. They can change their own record, but never `role`, `status` or `uid`, and `companyId` only once, to a company they own. Nobody can make themselves `admin`.
+- `companies`: a new company must be `pending`. The owner can edit it but never `status`, `approvedAt` or `ownerUserId`.
+- **Admins:** only an admin can change those protected fields (approve companies, suspend users). An admin is a Firebase uid listed in `admins/<uid>: true`. Add it by hand in the console (Realtime Database, root, **+**, name `admins`, then `<uid>` = `true`). The browser can never write `admins`.
+- Other collections still allow any signed-in user to write (a known gap, fine for the demo): `orders`, `rentals`, `payments`, ...
 
 ## 4. How the data looks (Realtime Database)
 
