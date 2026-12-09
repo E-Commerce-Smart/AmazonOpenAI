@@ -64,7 +64,11 @@ export function getProductCategorySlug(
       : 'stages-platforms-exhibition-equipment';
   }
 
-  return CATEGORY_ALIASES[categoryName] ?? CATEGORY_ALIASES[categorySlug] ?? null;
+  return (
+    CATEGORY_ALIASES[categoryName] ??
+    CATEGORY_ALIASES[categorySlug] ??
+    'other-equipment-supplies'
+  );
 }
 
 export function productMatchesCategory(
