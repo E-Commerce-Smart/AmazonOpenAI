@@ -1,0 +1,161 @@
+<!doctype html>
+<!-- OWNER: Wadea (wadea) — TEST ONLY. Open http://localhost:4200/ai-test.html while `npm start` runs.
+     It is a plain file (no Angular route, no other file touched). Delete it before a real release. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI test page</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f5f7; color: #1c1e21; }
+    header { background: #1c1e21; color: #fff; padding: 12px 20px; }
+    header h1 { margin: 0; font-size: 18px; }
+    header p { margin: 4px 0 0; font-size: 13px; color: #c7cad1; }
+    main { display: grid; grid-template-columns: 300px 1fr; min-height: calc(100vh - 64px); }
+    aside { background: #fff; border-inline-end: 1px solid #d8dbe0; padding: 12px; overflow-y: auto; }
+    section.panel { background: #f4f5f7; border: 1px solid #d8dbe0; border-radius: 8px; padding: 10px; margin-bottom: 14px; }
+    h2 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.04em; color: #5a6070; }
+    button { cursor: pointer; border: 1px solid #b6bbc6; background: #fff; border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+    button:hover { background: #eef0f4; }
+    #features button { display: flex; width: 100%; justify-content: space-between; gap: 8px; margin-bottom: 4px; text-align: start; }
+    #features button.active { background: #1c1e21; color: #fff; border-color: #1c1e21; }
+    .tag { font-size: 11px; opacity: 0.75; white-space: nowrap; }
+    .result { font-size: 12px; margin-top: 8px; white-space: pre-wrap; word-break: break-word; }
+    .ok { color: #137333; } .bad { color: #b3261e; }
+    #stage { display: flex; flex-direction: column; }
+    #bar { display: flex; gap: 8px; align-items: center; padding: 8px 12px; background: #fff; border-bottom: 1px solid #d8dbe0; font-size: 13px; }
+    #bar span { flex: 1; font-family: ui-monospace, monospace; }
+    iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+    img { max-width: 100%; border-radius: 6px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI test page (testing only)</h1>
+    <p>Left: check the two AI models, then pick any of the 21 AI features to use it in the frame. Log in first (the feature "needs" column shows who can open it).</p>
+  </header>
+  <main>
+    <aside>
+      <section class="panel">
+        <h2>1. Models (through the proxy)</h2>
+        <button id="check-text">Test text model</button>
+        <button id="check-image">Test image model</button>
+        <div id="model-result" class="result"></div>
+      </section>
+      <section class="panel">
+        <h2>2. Features</h2>
+        <div id="features"></div>
+      </section>
+    </aside>
+    <div id="stage">
+      <div id="bar">
+        <span id="current">Pick a feature on the left</span>
+        <button id="reload">Reload</button>
+        <button id="newtab">Open in a tab</button>
+        <button id="login">Login page</button>
+      </div>
+      <iframe id="frame" title="AI feature" src="about:blank"></iframe>
+    </div>
+  </main>
+
+  <script>
+    // slug, name, who can open it (same as the route guards in app.routes.ts)
+    var FEATURES = [
+      ['event-designer', '1 Event Designer', 'login'],
+      ['room-scanner', '2 Room Scanner', 'login'],
+      ['equipment-recommendation', '3 Equipment Recommendation', 'anyone'],
+      ['offer-comparison', '4 Offer Comparison', 'anyone'],
+      ['budget-planner', '5 Budget Planner', 'login'],
+      ['shopping-assistant', '6 Shopping Assistant', 'login'],
+      ['rental-advisor', '7 Rental Advisor', 'anyone'],
+      ['availability-assistant', '8 Availability Assistant', 'anyone'],
+      ['seller-assistant', '9 Seller Assistant', 'company'],
+      ['image-enhancer', '10 Image Enhancer', 'company'],
+      ['condition-checker', '11 Condition Checker', 'company'],
+      ['package-builder', '12 Package Builder', 'company'],
+      ['schedule-generator', '13 Schedule Generator', 'login'],
+      ['customer-support', '14 Customer Support', 'anyone'],
+      ['visual-search', '15 Visual Search', 'anyone'],
+      ['feasibility-analyzer', '16 Feasibility Analyzer', 'login'],
+      ['layout-optimizer', '17 Layout Optimizer', 'login'],
+      ['quote-analyzer', '18 Quote Analyzer', 'login'],
+      ['pricing-advisor', '19 Pricing Advisor', 'company'],
+      ['risk-planner', '20 Risk Planner', 'login'],
+      ['sustainability-advisor', '21 Sustainability Advisor', 'login']
+    ];
+
+    var frame = document.getElementById('frame');
+    var current = document.getElementById('current');
+    var currentPath = '';
+    var buttons = {};
+
+    function openPath(path) {
+      currentPath = path;
+      frame.src = path;
+      current.textContent = path;
+      Object.keys(buttons).forEach(function (slug) {
+        buttons[slug].classList.toggle('active', path === '/ai/' + slug);
+      });
+    }
+
+    var list = document.getElementById('features');
+    FEATURES.forEach(function (feature) {
+      var button = document.createElement('button');
+      button.innerHTML = '<span></span><span class="tag"></span>';
+      button.children[0].textContent = feature[1];
+      button.children[1].textContent = 'needs: ' + feature[2];
+      button.addEventListener('click', function () { openPath('/ai/' + feature[0]); });
+      buttons[feature[0]] = button;
+      list.appendChild(button);
+    });
+
+    document.getElementById('reload').addEventListener('click', function () { if (currentPath) frame.src = currentPath; });
+    document.getElementById('newtab').addEventListener('click', function () { if (currentPath) window.open(currentPath, '_blank'); });
+    document.getElementById('login').addEventListener('click', function () { openPath('/auth/login'); });
+
+    var result = document.getElementById('model-result');
+    function show(text, ok, node) {
+      result.className = 'result ' + (ok ? 'ok' : 'bad');
+      result.textContent = text;
+      if (node) result.appendChild(node);
+    }
+
+    function post(url, body) {
+      var started = Date.now();
+      return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function (response) {
+          return response.text().then(function (text) {
+            var json = null;
+            try { json = JSON.parse(text); } catch (e) { /* not JSON */ }
+            return { status: response.status, json: json, text: text, ms: Date.now() - started };
+          });
+        });
+    }
+
+    document.getElementById('check-text').addEventListener('click', function () {
+      show('Asking the text model…', true);
+      post('/api/ai', {
+        model: 'nvidia/nemotron-3.5-super-vl-120b-a12b', max_tokens: 400, temperature: 0.2,
+        messages: [{ role: 'user', content: 'Reply with exactly: AI works' }]
+      }).then(function (r) {
+        var answer = r.json && r.json.choices && r.json.choices[0] && r.json.choices[0].message && r.json.choices[0].message.content;
+        if (r.status === 200 && answer) show('TEXT OK (' + r.ms + ' ms): ' + answer.trim(), true);
+        else show('TEXT FAILED, status ' + r.status + ' (' + r.ms + ' ms): ' + r.text.slice(0, 200) + '\nIs npm start running, and is NVIDIA_API_KEY in .env?', false);
+      }).catch(function (error) { show('TEXT FAILED: ' + error.message, false); });
+    });
+
+    document.getElementById('check-image').addEventListener('click', function () {
+      show('Drawing a picture (about 10 seconds)…', true);
+      post('/api/image', { prompt: 'a small red apple on a white table, product photo', width: 512, height: 512, steps: 4 }).then(function (r) {
+        var artifact = r.json && r.json.artifacts && r.json.artifacts[0];
+        if (r.status === 200 && artifact && artifact.base64) {
+          var picture = document.createElement('img');
+          picture.src = 'data:image/jpeg;base64,' + artifact.base64;
+          picture.alt = 'Generated test picture';
+          show('IMAGE OK (' + r.ms + ' ms, ' + artifact.finishReason + ')', true, picture);
+        } else show('IMAGE FAILED, status ' + r.status + ' (' + r.ms + ' ms): ' + r.text.slice(0, 200), false);
+      }).catch(function (error) { show('IMAGE FAILED: ' + error.message, false); });
+    });
+  </script>
+</body>
+</html>
