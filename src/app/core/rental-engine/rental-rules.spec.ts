@@ -1,6 +1,8 @@
 // OWNER: Wadea (wadea) — tests of the rental rules.
 import {
   addDays,
+  adminCancelChanges,
+  canAdminCancel,
   canChangeStatus,
   canCustomerCancel,
   checkRentalRequest,
@@ -172,5 +174,33 @@ describe('rentalPhase', () => {
     for (const status of ['returned', 'completed', 'cancelled', 'rejected'] as const) {
       expect(rentalPhase({ startDate: '2026-12-20', endDate: '2026-12-23', status }, TODAY)).toBe('past');
     }
+  });
+});
+
+describe('admin cancellation', () => {
+  const requested = { status: 'requested' as const, statusHistory: [{ status: 'requested', at: '2026-12-01T09:00:00.000Z', byUserId: 'u1' }] };
+
+  it('may cancel a requested or approved rental only', () => {
+    expect(canAdminCancel('requested')).toBe(true);
+    expect(canAdminCancel('approved')).toBe(true);
+    for (const status of ['rejected', 'delivered', 'active', 'late', 'returned', 'completed', 'cancelled'] as const) expect(canAdminCancel(status)).toBe(false);
+  });
+
+  it('saves the reason and adds a status history line', () => {
+    const changes = adminCancelChanges(requested, '  Company is closed  ', 'admin1', '2026-12-02T10:00:00.000Z');
+    expect(changes.status).toBe('cancelled');
+    expect(changes.cancellationReason).toBe('Company is closed');
+    expect(changes.statusHistory).toHaveLength(2);
+    expect(changes.statusHistory[1]).toEqual({ status: 'cancelled', at: '2026-12-02T10:00:00.000Z', byUserId: 'admin1' });
+  });
+
+  it('works when the database dropped an empty history', () => {
+    const changes = adminCancelChanges({ status: 'approved' } as never, 'Reason', 'admin1', '2026-12-02T10:00:00.000Z');
+    expect(changes.statusHistory).toHaveLength(1);
+  });
+
+  it('refuses an empty reason or a rental that already left', () => {
+    expect(() => adminCancelChanges(requested, '   ', 'admin1', 'now')).toThrow('reason');
+    expect(() => adminCancelChanges({ status: 'active', statusHistory: [] }, 'Reason', 'admin1', 'now')).toThrow('no longer');
   });
 });
