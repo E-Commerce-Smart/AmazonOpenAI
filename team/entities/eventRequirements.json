@@ -15,7 +15,10 @@
     "linkedItem?": {
       "type": "enum:product|service|venue|catering",
       "id": "id",
-      "mode?": "enum:buy|rent"
+      "mode?": "enum:buy|rent",
+      "name?": "string",
+      "unitPrice?": "money",
+      "currency?": "enum:JOD|USD|EUR|SAR|AED"
     }
   }
 }

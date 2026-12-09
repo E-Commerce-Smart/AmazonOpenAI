@@ -17,6 +17,9 @@ export interface EventRequirement {
     type: 'product' | 'service' | 'venue' | 'catering';
     id: string;
     mode?: 'buy' | 'rent';
+    name?: string;
+    unitPrice?: number;
+    currency?: 'JOD' | 'USD' | 'EUR' | 'SAR' | 'AED';
   };
 }
 

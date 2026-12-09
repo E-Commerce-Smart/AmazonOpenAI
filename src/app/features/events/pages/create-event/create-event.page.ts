@@ -62,16 +62,16 @@ export class CreateEventPage {
   readonly isSaving = signal(false);
   readonly saveError = signal('');
   readonly form = new FormGroup({
-    name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(3)] }),
+    name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(3), Validators.maxLength(120), Validators.pattern(/\S/)] }),
     type: new FormControl<EventType>('other', { nonNullable: true, validators: [Validators.required] }),
     date: new FormControl('', { nonNullable: true, validators: [Validators.required, futureDate] }),
-    venueName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(120)] }),
-    address: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(200)] }),
-    city: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(80)] }),
+    venueName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(120), Validators.pattern(/\S/)] }),
+    address: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(200), Validators.pattern(/\S/)] }),
+    city: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(80), Validators.pattern(/\S/)] }),
     attendees: new FormControl(1, { nonNullable: true, validators: [Validators.required, quantity(1, MAX_ATTENDEES)] }),
     budget: new FormControl(0, { nonNullable: true, validators: [Validators.required, Validators.min(0)] }),
-    description: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(1000)] }),
-    venuePhotoUrl: new FormControl('', { nonNullable: true, validators: [Validators.pattern(/^$|^https:\/\/.+/)] }),
+    description: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(1000), Validators.pattern(/\S/)] }),
+    venuePhotoUrl: new FormControl('', { nonNullable: true, validators: [Validators.pattern(/^$|^https:\/\/\S+$/)] }),
   });
   private readonly formValue = signal(this.form.getRawValue());
   readonly perGuestBudget = computed(() => budgetPerGuest(this.formValue().budget, this.formValue().attendees));
@@ -87,7 +87,8 @@ export class CreateEventPage {
   async save(): Promise<void> {
     this.form.markAllAsTouched();
     const owner = this.auth.profile();
-    if (this.form.invalid || !owner || this.isSaving()) return;
+    if (this.form.invalid || this.isSaving()) return;
+    if (!owner) { this.saveError.set('Your session is unavailable. Please log in again.'); return; }
 
     this.isSaving.set(true);
     this.saveError.set('');
