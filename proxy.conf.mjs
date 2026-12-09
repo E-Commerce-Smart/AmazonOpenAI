@@ -1,6 +1,9 @@
-// OWNER: Wadea (wadea) — used by `npm start` only. The website calls /api/ai; this proxy adds the secret key and
-// forwards the call to NVIDIA. The key comes from the local .env file, so it is never in the code or in the browser.
-// (On the real site a server function does this same job — a key in Angular code would be public.)
+// OWNER: Wadea (wadea) — used by `npm start` only. The website calls /api/ai and /api/email; this file forwards them.
+//  - /api/ai    : the proxy adds the secret AI key and forwards the call to NVIDIA.
+//  - /api/email : forwards to the local mail server (scripts/mail-server.mjs, started below) which sends the e-mail through SMTP.
+// The keys and passwords come from the local .env file, so they are never in the code or in the browser.
+// (On a real site a server function must do this same job — a key in Angular code would be public.)
+import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
@@ -10,6 +13,11 @@ if (!apiKey) {
   console.warn('⚠ NVIDIA_API_KEY is missing: AI answers will fail. Copy .env.example to .env and paste the key.');
 }
 
+// The mail server is a separate small process. It stops when `npm start` stops.
+const MAIL_SERVER_PORT = Number(process.env.MAIL_SERVER_PORT ?? 3001);
+const mailServer = spawn(process.execPath, ['scripts/mail-server.mjs'], { stdio: 'inherit' });
+process.on('exit', () => mailServer.kill());
+
 export default {
   '/api/ai': {
     target: 'https://integrate.api.nvidia.com',
@@ -17,5 +25,9 @@ export default {
     secure: true,
     pathRewrite: { '^/api/ai': '/v1/chat/completions' },
     headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+  },
+  '/api/email': {
+    target: `http://127.0.0.1:${MAIL_SERVER_PORT}`,
+    pathRewrite: { '^/api/email': '/' },
   },
 };
