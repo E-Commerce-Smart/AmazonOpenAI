@@ -9,6 +9,7 @@
 //   node scripts/team.mjs guard-branch             (used by the git hooks) refuse main/dev and wrongly named branches
 //   node scripts/team.mjs begin                    FIRST COMMAND OF EVERY SESSION: who am I, am I onboarded, what to do next
 //   node scripts/team.mjs sync                     PULL FIRST: fetch + rebase on origin/dev and prove you are up to date
+//   node scripts/team.mjs heal-refs               remove old remote branch references that make `git fetch` fail (sync does it for you)
 //   node scripts/team.mjs fresh                    (used by the pre-commit hook) fail if you are behind origin/dev
 //   node scripts/team.mjs onboard <member> [--name N --github G --level beginner|some|comfortable --lang en|ar]
 //   node scripts/team.mjs verify                   the finish checklist: fresh, ownership, generated files, conflict markers, build, tests
@@ -19,6 +20,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from '
 import { createInterface } from 'node:readline/promises';
 import { join, dirname, posix } from 'node:path';
 import { ROOT, loadTeam, featureDir, moduleDir } from './lib/team.mjs';
+import { healRemoteRefs, reportHeal } from './lib/remote-refs.mjs';
 import { pagePrompt, modulePrompt, foundationPrompt, scopeSentence } from './lib/tasks.mjs';
 
 const team = loadTeam();
@@ -149,6 +151,7 @@ if (cmd === 'whoami') {
   if (!tryGit('remote', 'get-url', 'origin')) { console.error('✖ No remote "origin". Clone the GitHub repository first.'); process.exit(1); }
   const branchName = `${member}/${topic}`;
   if (tryGit('rev-parse', '--verify', '--quiet', `refs/heads/${branchName}`)) { console.error(`✖ Branch ${branchName} already exists. Pick another name or run: git switch ${branchName}`); process.exit(1); }
+  reportHeal(healRemoteRefs({ tryGit, root: ROOT }));
   try {
     execFileSync('git', ['fetch', 'origin', BASE_BRANCH], { cwd: ROOT, stdio: 'inherit' });
     execFileSync('git', ['switch', '-c', branchName, '--no-track', `origin/${BASE_BRANCH}`], { cwd: ROOT, stdio: 'inherit' });
@@ -171,8 +174,9 @@ if (cmd === 'whoami') {
 } else if (cmd === 'sync') {
   if (!existsSync(join(ROOT, '.git'))) { console.error('✖ Not a git repository yet (Wadea must run git init + push first).'); process.exit(1); }
   if (!tryGit('remote', 'get-url', 'origin')) { console.error('✖ No remote "origin". Clone the GitHub repository (git clone <url>) and work there.'); process.exit(1); }
+  reportHeal(healRemoteRefs({ tryGit, root: ROOT }));
   try {
-    execFileSync('git', ['fetch', 'origin'], { cwd: ROOT, stdio: 'inherit' });
+    execFileSync('git', ['fetch', '--prune', 'origin'], { cwd: ROOT, stdio: 'inherit' });
     execFileSync('git', ['pull', '--rebase', '--autostash', 'origin', BASE_BRANCH], { cwd: ROOT, stdio: 'inherit' });
   } catch {
     console.error('\n✖ Sync failed (conflict or network). Do NOT start working. Run `git status`, read the files listed as conflicted, or ask Wadea. Never use --force.');
@@ -181,6 +185,11 @@ if (cmd === 'whoami') {
   const behind = Number(tryGit('rev-list', '--count', `HEAD..origin/${BASE_BRANCH}`) || '0');
   if (behind > 0) { console.error(`✖ Still ${behind} commit(s) behind origin/${BASE_BRANCH}. Run npm run sync again.`); process.exit(1); }
   console.log(`✔ Up to date with origin/${BASE_BRANCH}. You may start working.`);
+} else if (cmd === 'heal-refs') {
+  if (!tryGit('remote', 'get-url', 'origin')) { console.error('✖ No remote "origin".'); process.exit(1); }
+  const result = healRemoteRefs({ tryGit, root: ROOT });
+  reportHeal(result);
+  console.log(result.skipped ? '(cannot reach origin: nothing changed)' : `✔ Remote branch references are clean (${result.removed.length} removed).`);
 } else if (cmd === 'fresh') {
   // used by .githooks/pre-commit: warn-only when offline / no remote, hard fail when really behind
   if (!tryGit('remote', 'get-url', 'origin')) { console.log('(freshness check skipped: no remote)'); process.exit(0); }
@@ -267,7 +276,7 @@ if (cmd === 'whoami') {
   run('6/6 tests (your new tests included)', 'npm', ['test', '--', '--no-watch']);
   console.log('\n✔ verify passed. Now: look at the browser console for errors, read `git diff`, then commit and open the PR.');
 } else if (cmd === 'hooks') {
-  if (existsSync(join(ROOT, '.git'))) { git('config', 'core.hooksPath', '.githooks'); console.log('git hooks enabled (.githooks).'); }
+  if (existsSync(join(ROOT, '.git'))) { git('config', 'core.hooksPath', '.githooks'); git('config', 'fetch.prune', 'true'); console.log('git hooks enabled (.githooks).'); }
   else console.log('Not a git repo yet — hooks will be enabled on the next `npm install` after `git init`.');
 } else {
   console.log(readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 8).join('\n'));
