@@ -1,0 +1,5756 @@
+{
+  "data": {
+    "categories": {
+      "demo-cat-product-1": {
+        "id": "demo-cat-product-1",
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-01T09:00:00.000Z",
+        "type": "product",
+        "name": "Furniture & Seating",
+        "slug": "furniture-seating",
+        "icon": "chair",
+        "sortOrder": 1,
+        "isActive": true
+      },
+      "demo-cat-product-2": {
+        "id": "demo-cat-product-2",
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-01T09:00:00.000Z",
+        "type": "product",
+        "name": "Lighting & Sound",
+        "slug": "lighting-sound",
+        "icon": "speaker",
+        "sortOrder": 2,
+        "isActive": true
+      },
+      "demo-cat-product-3": {
+        "id": "demo-cat-product-3",
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-01T09:00:00.000Z",
+        "type": "product",
+        "name": "Stages & Screens",
+        "slug": "stages-screens",
+        "icon": "screen",
+        "sortOrder": 3,
+        "isActive": true
+      },
+      "demo-cat-product-4": {
+        "id": "demo-cat-product-4",
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-01T09:00:00.000Z",
+        "type": "product",
+        "name": "Tents & Outdoor",
+        "slug": "tents-outdoor",
+        "icon": "tent",
+        "sortOrder": 4,
+        "isActive": true
+      },
+      "demo-cat-product-5": {
+        "id": "demo-cat-product-5",
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-01T09:00:00.000Z",
+        "type": "product",
+        "name": "Decor & Flowers",
+        "slug": "decor-flowers",
+        "icon": "flower",
+        "sortOrder": 5,
+        "isActive": true
+      },
+      "demo-cat-product-6": {
+        "id": "demo-cat-product-6",
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-01T09:00:00.000Z",
+        "type": "product",
+        "name": "Tableware & Linen",
+        "slug": "tableware-linen",
+        "icon": "plate",
+        "sortOrder": 6,
+        "isActive": true
+      },
+      "demo-cat-service-1": {
+        "id": "demo-cat-service-1",
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-01T09:00:00.000Z",
+        "type": "service",
+        "name": "Event Planning",
+        "slug": "event-planning",
+        "icon": "chair",
+        "sortOrder": 1,
+        "isActive": true
+      },
+      "demo-cat-service-2": {
+        "id": "demo-cat-service-2",
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-01T09:00:00.000Z",
+        "type": "service",
+        "name": "Photography & Video",
+        "slug": "photography-video",
+        "icon": "speaker",
+        "sortOrder": 2,
+        "isActive": true
+      },
+      "demo-cat-service-3": {
+        "id": "demo-cat-service-3",
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-01T09:00:00.000Z",
+        "type": "service",
+        "name": "Decoration Design",
+        "slug": "decoration-design",
+        "icon": "screen",
+        "sortOrder": 3,
+        "isActive": true
+      },
+      "demo-cat-service-4": {
+        "id": "demo-cat-service-4",
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-01T09:00:00.000Z",
+        "type": "service",
+        "name": "Technical Crew",
+        "slug": "technical-crew",
+        "icon": "tent",
+        "sortOrder": 4,
+        "isActive": true
+      },
+      "demo-cat-service-5": {
+        "id": "demo-cat-service-5",
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-01T09:00:00.000Z",
+        "type": "service",
+        "name": "Transport & Delivery",
+        "slug": "transport-delivery",
+        "icon": "flower",
+        "sortOrder": 5,
+        "isActive": true
+      },
+      "demo-cat-venue-1": {
+        "id": "demo-cat-venue-1",
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-01T09:00:00.000Z",
+        "type": "venue",
+        "name": "Wedding Halls",
+        "slug": "wedding-halls",
+        "icon": "chair",
+        "sortOrder": 1,
+        "isActive": true
+      },
+      "demo-cat-venue-2": {
+        "id": "demo-cat-venue-2",
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-01T09:00:00.000Z",
+        "type": "venue",
+        "name": "Gardens & Outdoor",
+        "slug": "gardens-outdoor",
+        "icon": "speaker",
+        "sortOrder": 2,
+        "isActive": true
+      },
+      "demo-cat-venue-3": {
+        "id": "demo-cat-venue-3",
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-01T09:00:00.000Z",
+        "type": "venue",
+        "name": "Meeting & Conference Rooms",
+        "slug": "meeting-conference-rooms",
+        "icon": "screen",
+        "sortOrder": 3,
+        "isActive": true
+      },
+      "demo-cat-catering-1": {
+        "id": "demo-cat-catering-1",
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-01T09:00:00.000Z",
+        "type": "catering",
+        "name": "Buffets",
+        "slug": "buffets",
+        "icon": "chair",
+        "sortOrder": 1,
+        "isActive": true
+      },
+      "demo-cat-catering-2": {
+        "id": "demo-cat-catering-2",
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-01T09:00:00.000Z",
+        "type": "catering",
+        "name": "Desserts & Sweets",
+        "slug": "desserts-sweets",
+        "icon": "speaker",
+        "sortOrder": 2,
+        "isActive": true
+      },
+      "demo-cat-catering-3": {
+        "id": "demo-cat-catering-3",
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-01T09:00:00.000Z",
+        "type": "catering",
+        "name": "Coffee & Drinks",
+        "slug": "coffee-drinks",
+        "icon": "screen",
+        "sortOrder": 3,
+        "isActive": true
+      },
+      "demo-cat-catering-4": {
+        "id": "demo-cat-catering-4",
+        "createdAt": "2026-11-01T09:00:00.000Z",
+        "updatedAt": "2026-11-01T09:00:00.000Z",
+        "type": "catering",
+        "name": "Live Stations",
+        "slug": "live-stations",
+        "icon": "tent",
+        "sortOrder": 4,
+        "isActive": true
+      }
+    },
+    "companies": {
+      "demo-company-1": {
+        "id": "demo-company-1",
+        "createdAt": "2026-10-22T09:00:00.000Z",
+        "updatedAt": "2026-10-22T09:00:00.000Z",
+        "ownerUserId": "demo-owner-1",
+        "name": "Amman Event Rentals",
+        "slug": "amman-event-rentals",
+        "kinds": [
+          "equipment"
+        ],
+        "logoUrl": "https://picsum.photos/seed/logo-amman-rentals/800/600",
+        "coverUrl": "https://picsum.photos/seed/cover-amman-rentals/800/600",
+        "description": "Amman Event Rentals — equipment rental in Amman. We help you plan events that run smoothly.",
+        "businessType": "Equipment rental",
+        "location": {
+          "city": "Amman",
+          "address": "Abdali Boulevard, Building 14"
+        },
+        "contact": {
+          "phone": "+962791000000",
+          "email": "info@amman-event-rentals.example.com"
+        },
+        "gallery": [
+          {
+            "url": "https://picsum.photos/seed/gallery-amman-rentals-1/800/600",
+            "caption": "Our work"
+          },
+          {
+            "url": "https://picsum.photos/seed/gallery-amman-rentals-2/800/600",
+            "caption": "Our team"
+          }
+        ],
+        "rating": {
+          "average": 3.8,
+          "count": 7
+        },
+        "stats": {
+          "productCount": 6,
+          "serviceCount": 1
+        },
+        "status": "approved",
+        "approvedAt": "2026-12-01T09:00:00.000Z"
+      },
+      "demo-company-2": {
+        "id": "demo-company-2",
+        "createdAt": "2026-10-23T09:00:00.000Z",
+        "updatedAt": "2026-10-23T09:00:00.000Z",
+        "ownerUserId": "demo-owner-2",
+        "name": "Petra Sound & Light",
+        "slug": "petra-sound-light",
+        "kinds": [
+          "equipment",
+          "service"
+        ],
+        "logoUrl": "https://picsum.photos/seed/logo-petra-sound/800/600",
+        "coverUrl": "https://picsum.photos/seed/cover-petra-sound/800/600",
+        "description": "Petra Sound & Light — audio, lighting and crew in Amman. We help you plan events that run smoothly.",
+        "businessType": "Audio, lighting and crew",
+        "location": {
+          "city": "Amman",
+          "address": "Wasfi Al-Tal Street 220"
+        },
+        "contact": {
+          "phone": "+962791111111",
+          "email": "info@petra-sound-light.example.com"
+        },
+        "gallery": [
+          {
+            "url": "https://picsum.photos/seed/gallery-petra-sound-1/800/600",
+            "caption": "Our work"
+          },
+          {
+            "url": "https://picsum.photos/seed/gallery-petra-sound-2/800/600",
+            "caption": "Our team"
+          }
+        ],
+        "rating": {
+          "average": 3.7,
+          "count": 7
+        },
+        "stats": {
+          "productCount": 7,
+          "serviceCount": 2
+        },
+        "status": "approved",
+        "approvedAt": "2026-12-01T09:00:00.000Z"
+      },
+      "demo-company-3": {
+        "id": "demo-company-3",
+        "createdAt": "2026-10-24T09:00:00.000Z",
+        "updatedAt": "2026-10-24T09:00:00.000Z",
+        "ownerUserId": "demo-owner-3",
+        "name": "Golden Hour Studio",
+        "slug": "golden-hour-studio",
+        "kinds": [
+          "service"
+        ],
+        "logoUrl": "https://picsum.photos/seed/logo-golden-hour/800/600",
+        "coverUrl": "https://picsum.photos/seed/cover-golden-hour/800/600",
+        "description": "Golden Hour Studio — photography and video in Amman. We help you plan events that run smoothly.",
+        "businessType": "Photography and video",
+        "location": {
+          "city": "Amman",
+          "address": "Rainbow Street 8"
+        },
+        "contact": {
+          "phone": "+962791222222",
+          "email": "info@golden-hour-studio.example.com"
+        },
+        "gallery": [
+          {
+            "url": "https://picsum.photos/seed/gallery-golden-hour-1/800/600",
+            "caption": "Our work"
+          },
+          {
+            "url": "https://picsum.photos/seed/gallery-golden-hour-2/800/600",
+            "caption": "Our team"
+          }
+        ],
+        "rating": {
+          "average": 4,
+          "count": 3
+        },
+        "stats": {
+          "productCount": 1,
+          "serviceCount": 2
+        },
+        "status": "approved",
+        "approvedAt": "2026-12-01T09:00:00.000Z"
+      },
+      "demo-company-4": {
+        "id": "demo-company-4",
+        "createdAt": "2026-10-25T09:00:00.000Z",
+        "updatedAt": "2026-10-25T09:00:00.000Z",
+        "ownerUserId": "demo-owner-4",
+        "name": "Cedar Event Planners",
+        "slug": "cedar-event-planners",
+        "kinds": [
+          "service"
+        ],
+        "logoUrl": "https://picsum.photos/seed/logo-cedar-planners/800/600",
+        "coverUrl": "https://picsum.photos/seed/cover-cedar-planners/800/600",
+        "description": "Cedar Event Planners — event planning and decoration in Irbid. We help you plan events that run smoothly.",
+        "businessType": "Event planning and decoration",
+        "location": {
+          "city": "Irbid",
+          "address": "University Street 41"
+        },
+        "contact": {
+          "phone": "+962791333333",
+          "email": "info@cedar-event-planners.example.com"
+        },
+        "gallery": [
+          {
+            "url": "https://picsum.photos/seed/gallery-cedar-planners-1/800/600",
+            "caption": "Our work"
+          },
+          {
+            "url": "https://picsum.photos/seed/gallery-cedar-planners-2/800/600",
+            "caption": "Our team"
+          }
+        ],
+        "rating": {
+          "average": 3.7,
+          "count": 3
+        },
+        "stats": {
+          "productCount": 0,
+          "serviceCount": 4
+        },
+        "status": "approved",
+        "approvedAt": "2026-12-01T09:00:00.000Z"
+      },
+      "demo-company-5": {
+        "id": "demo-company-5",
+        "createdAt": "2026-10-26T09:00:00.000Z",
+        "updatedAt": "2026-10-26T09:00:00.000Z",
+        "ownerUserId": "demo-owner-5",
+        "name": "Jerash Garden Venues",
+        "slug": "jerash-garden-venues",
+        "kinds": [
+          "venue"
+        ],
+        "logoUrl": "https://picsum.photos/seed/logo-jerash-gardens/800/600",
+        "coverUrl": "https://picsum.photos/seed/cover-jerash-gardens/800/600",
+        "description": "Jerash Garden Venues — garden and outdoor venues in Jerash. We help you plan events that run smoothly.",
+        "businessType": "Garden and outdoor venues",
+        "location": {
+          "city": "Jerash",
+          "address": "Old Road 3, near the ruins"
+        },
+        "contact": {
+          "phone": "+962791444444",
+          "email": "info@jerash-garden-venues.example.com"
+        },
+        "gallery": [
+          {
+            "url": "https://picsum.photos/seed/gallery-jerash-gardens-1/800/600",
+            "caption": "Our work"
+          },
+          {
+            "url": "https://picsum.photos/seed/gallery-jerash-gardens-2/800/600",
+            "caption": "Our team"
+          }
+        ],
+        "rating": {
+          "average": 4.3,
+          "count": 3
+        },
+        "stats": {
+          "productCount": 0,
+          "serviceCount": 0
+        },
+        "status": "approved",
+        "approvedAt": "2026-12-01T09:00:00.000Z"
+      },
+      "demo-company-6": {
+        "id": "demo-company-6",
+        "createdAt": "2026-10-27T09:00:00.000Z",
+        "updatedAt": "2026-10-27T09:00:00.000Z",
+        "ownerUserId": "demo-owner-6",
+        "name": "Dead Sea Resort Halls",
+        "slug": "dead-sea-resort-halls",
+        "kinds": [
+          "venue"
+        ],
+        "logoUrl": "https://picsum.photos/seed/logo-dead-sea-halls/800/600",
+        "coverUrl": "https://picsum.photos/seed/cover-dead-sea-halls/800/600",
+        "description": "Dead Sea Resort Halls — resort halls and conference rooms in Madaba. We help you plan events that run smoothly.",
+        "businessType": "Resort halls and conference rooms",
+        "location": {
+          "city": "Madaba",
+          "address": "Dead Sea Road, km 52"
+        },
+        "contact": {
+          "phone": "+962791555555",
+          "email": "info@dead-sea-resort-halls.example.com"
+        },
+        "gallery": [
+          {
+            "url": "https://picsum.photos/seed/gallery-dead-sea-halls-1/800/600",
+            "caption": "Our work"
+          },
+          {
+            "url": "https://picsum.photos/seed/gallery-dead-sea-halls-2/800/600",
+            "caption": "Our team"
+          }
+        ],
+        "rating": {
+          "average": 3.8,
+          "count": 3
+        },
+        "stats": {
+          "productCount": 0,
+          "serviceCount": 0
+        },
+        "status": "approved",
+        "approvedAt": "2026-12-01T09:00:00.000Z"
+      },
+      "demo-company-7": {
+        "id": "demo-company-7",
+        "createdAt": "2026-10-28T09:00:00.000Z",
+        "updatedAt": "2026-10-28T09:00:00.000Z",
+        "ownerUserId": "demo-owner-7",
+        "name": "Levant Table Catering",
+        "slug": "levant-table-catering",
+        "kinds": [
+          "catering"
+        ],
+        "logoUrl": "https://picsum.photos/seed/logo-levant-table/800/600",
+        "coverUrl": "https://picsum.photos/seed/cover-levant-table/800/600",
+        "description": "Levant Table Catering — catering in Amman. We help you plan events that run smoothly.",
+        "businessType": "Catering",
+        "location": {
+          "city": "Amman",
+          "address": "Industrial Zone, Street 5"
+        },
+        "contact": {
+          "phone": "+962791666666",
+          "email": "info@levant-table-catering.example.com"
+        },
+        "gallery": [
+          {
+            "url": "https://picsum.photos/seed/gallery-levant-table-1/800/600",
+            "caption": "Our work"
+          },
+          {
+            "url": "https://picsum.photos/seed/gallery-levant-table-2/800/600",
+            "caption": "Our team"
+          }
+        ],
+        "rating": {
+          "average": 3.9,
+          "count": 6
+        },
+        "stats": {
+          "productCount": 3,
+          "serviceCount": 0
+        },
+        "status": "approved",
+        "approvedAt": "2026-12-01T09:00:00.000Z"
+      },
+      "demo-company-8": {
+        "id": "demo-company-8",
+        "createdAt": "2026-10-29T09:00:00.000Z",
+        "updatedAt": "2026-10-29T09:00:00.000Z",
+        "ownerUserId": "demo-owner-8",
+        "name": "Sweet Dunes Desserts",
+        "slug": "sweet-dunes-desserts",
+        "kinds": [
+          "catering"
+        ],
+        "logoUrl": "https://picsum.photos/seed/logo-sweet-dunes/800/600",
+        "coverUrl": "https://picsum.photos/seed/cover-sweet-dunes/800/600",
+        "description": "Sweet Dunes Desserts — desserts and coffee in Aqaba. We help you plan events that run smoothly.",
+        "businessType": "Desserts and coffee",
+        "location": {
+          "city": "Aqaba",
+          "address": "Corniche Street 19"
+        },
+        "contact": {
+          "phone": "+962791777777",
+          "email": "info@sweet-dunes-desserts.example.com"
+        },
+        "gallery": [
+          {
+            "url": "https://picsum.photos/seed/gallery-sweet-dunes-1/800/600",
+            "caption": "Our work"
+          },
+          {
+            "url": "https://picsum.photos/seed/gallery-sweet-dunes-2/800/600",
+            "caption": "Our team"
+          }
+        ],
+        "rating": {
+          "average": 3.9,
+          "count": 3
+        },
+        "stats": {
+          "productCount": 0,
+          "serviceCount": 0
+        },
+        "status": "approved",
+        "approvedAt": "2026-12-01T09:00:00.000Z"
+      },
+      "demo-company-9": {
+        "id": "demo-company-9",
+        "createdAt": "2026-10-30T09:00:00.000Z",
+        "updatedAt": "2026-10-30T09:00:00.000Z",
+        "ownerUserId": "demo-owner-9",
+        "name": "Zarqa Tents & Outdoor",
+        "slug": "zarqa-tents-outdoor",
+        "kinds": [
+          "equipment"
+        ],
+        "logoUrl": "https://picsum.photos/seed/logo-zarqa-tents/800/600",
+        "coverUrl": "https://picsum.photos/seed/cover-zarqa-tents/800/600",
+        "description": "Zarqa Tents & Outdoor — tents and outdoor equipment in Zarqa. We help you plan events that run smoothly.",
+        "businessType": "Tents and outdoor equipment",
+        "location": {
+          "city": "Zarqa",
+          "address": "Free Zone Road 7"
+        },
+        "contact": {
+          "phone": "+962791888888",
+          "email": "info@zarqa-tents-outdoor.example.com"
+        },
+        "gallery": [
+          {
+            "url": "https://picsum.photos/seed/gallery-zarqa-tents-1/800/600",
+            "caption": "Our work"
+          },
+          {
+            "url": "https://picsum.photos/seed/gallery-zarqa-tents-2/800/600",
+            "caption": "Our team"
+          }
+        ],
+        "rating": {
+          "average": 3.7,
+          "count": 4
+        },
+        "stats": {
+          "productCount": 5,
+          "serviceCount": 0
+        },
+        "status": "pending"
+      },
+      "demo-company-10": {
+        "id": "demo-company-10",
+        "createdAt": "2026-10-31T09:00:00.000Z",
+        "updatedAt": "2026-10-31T09:00:00.000Z",
+        "ownerUserId": "demo-owner-10",
+        "name": "Old City Decor",
+        "slug": "old-city-decor",
+        "kinds": [
+          "equipment",
+          "service"
+        ],
+        "logoUrl": "https://picsum.photos/seed/logo-old-city-decor/800/600",
+        "coverUrl": "https://picsum.photos/seed/cover-old-city-decor/800/600",
+        "description": "Old City Decor — decor and flowers in Salt. We help you plan events that run smoothly.",
+        "businessType": "Decor and flowers",
+        "location": {
+          "city": "Salt",
+          "address": "Hammam Street 12"
+        },
+        "contact": {
+          "phone": "+962791999999",
+          "email": "info@old-city-decor.example.com"
+        },
+        "gallery": [
+          {
+            "url": "https://picsum.photos/seed/gallery-old-city-decor-1/800/600",
+            "caption": "Our work"
+          },
+          {
+            "url": "https://picsum.photos/seed/gallery-old-city-decor-2/800/600",
+            "caption": "Our team"
+          }
+        ],
+        "rating": {
+          "average": 4,
+          "count": 1
+        },
+        "stats": {
+          "productCount": 2,
+          "serviceCount": 1
+        },
+        "status": "suspended",
+        "approvedAt": "2026-12-01T09:00:00.000Z"
+      }
+    },
+    "products": {
+      "demo-product-1": {
+        "id": "demo-product-1",
+        "createdAt": "2026-11-11T09:00:00.000Z",
+        "updatedAt": "2026-11-11T09:00:00.000Z",
+        "companyId": "demo-company-1",
+        "company": {
+          "name": "Amman Event Rentals",
+          "logoUrl": "https://picsum.photos/seed/logo-amman-rentals/800/600"
+        },
+        "categoryId": "demo-cat-product-1",
+        "name": "Chiavari Chair - Gold",
+        "description": "Chiavari Chair - Gold from Amman Event Rentals. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/chiavari-chair-gold-1/800/600",
+          "https://picsum.photos/seed/chiavari-chair-gold-2/800/600"
+        ],
+        "condition": "new",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "new"
+          },
+          {
+            "label": "Units in stock",
+            "value": "280"
+          }
+        ],
+        "offerType": "both",
+        "salePrice": 18,
+        "rentPriceDaily": 2,
+        "rentPriceWeekly": 11,
+        "currency": "JOD",
+        "quantity": {
+          "total": 300,
+          "sold": 20
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 14,
+          "depositAmount": 4,
+          "deliveryFee": 10,
+          "lateFeePerDay": 3,
+          "earlyReturnPolicy": "no-refund",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-24",
+            "2026-12-31"
+          ]
+        },
+        "location": {
+          "city": "Amman"
+        },
+        "tags": [
+          "chairs",
+          "wedding",
+          "gold"
+        ],
+        "rating": {
+          "average": 4,
+          "count": 3
+        },
+        "status": "published"
+      },
+      "demo-product-2": {
+        "id": "demo-product-2",
+        "createdAt": "2026-11-12T09:00:00.000Z",
+        "updatedAt": "2026-11-12T09:00:00.000Z",
+        "companyId": "demo-company-1",
+        "company": {
+          "name": "Amman Event Rentals",
+          "logoUrl": "https://picsum.photos/seed/logo-amman-rentals/800/600"
+        },
+        "categoryId": "demo-cat-product-1",
+        "name": "Banquet Round Table 180 cm",
+        "description": "Banquet Round Table 180 cm from Amman Event Rentals. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/banquet-round-table-180-cm-1/800/600",
+          "https://picsum.photos/seed/banquet-round-table-180-cm-2/800/600"
+        ],
+        "condition": "good",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "good"
+          },
+          {
+            "label": "Units in stock",
+            "value": "60"
+          }
+        ],
+        "offerType": "rent",
+        "rentPriceDaily": 6,
+        "rentPriceWeekly": 33,
+        "currency": "JOD",
+        "quantity": {
+          "total": 60,
+          "sold": 0
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 21,
+          "depositAmount": 12,
+          "deliveryFee": 15,
+          "lateFeePerDay": 9,
+          "earlyReturnPolicy": "prorated",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "location": {
+          "city": "Amman"
+        },
+        "tags": [
+          "tables",
+          "banquet"
+        ],
+        "rating": {
+          "average": 4,
+          "count": 4
+        },
+        "status": "published"
+      },
+      "demo-product-3": {
+        "id": "demo-product-3",
+        "createdAt": "2026-11-13T09:00:00.000Z",
+        "updatedAt": "2026-11-13T09:00:00.000Z",
+        "companyId": "demo-company-1",
+        "company": {
+          "name": "Amman Event Rentals",
+          "logoUrl": "https://picsum.photos/seed/logo-amman-rentals/800/600"
+        },
+        "categoryId": "demo-cat-product-1",
+        "name": "Velvet Lounge Sofa",
+        "description": "Velvet Lounge Sofa from Amman Event Rentals. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/velvet-lounge-sofa-1/800/600",
+          "https://picsum.photos/seed/velvet-lounge-sofa-2/800/600"
+        ],
+        "condition": "like-new",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "like-new"
+          },
+          {
+            "label": "Units in stock",
+            "value": "12"
+          }
+        ],
+        "offerType": "rent",
+        "rentPriceDaily": 35,
+        "rentPriceWeekly": 193,
+        "currency": "JOD",
+        "quantity": {
+          "total": 12,
+          "sold": 0
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 28,
+          "depositAmount": 70,
+          "deliveryFee": 20,
+          "lateFeePerDay": 53,
+          "earlyReturnPolicy": "full-refund",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "location": {
+          "city": "Amman"
+        },
+        "tags": [
+          "sofa",
+          "lounge",
+          "vip"
+        ],
+        "rating": {
+          "average": 3.5,
+          "count": 2
+        },
+        "status": "published"
+      },
+      "demo-product-4": {
+        "id": "demo-product-4",
+        "createdAt": "2026-11-14T09:00:00.000Z",
+        "updatedAt": "2026-11-14T09:00:00.000Z",
+        "companyId": "demo-company-9",
+        "company": {
+          "name": "Zarqa Tents & Outdoor",
+          "logoUrl": "https://picsum.photos/seed/logo-zarqa-tents/800/600"
+        },
+        "categoryId": "demo-cat-product-1",
+        "name": "Folding Chair - White",
+        "description": "Folding Chair - White from Zarqa Tents & Outdoor. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/folding-chair-white-1/800/600",
+          "https://picsum.photos/seed/folding-chair-white-2/800/600"
+        ],
+        "condition": "new",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "new"
+          },
+          {
+            "label": "Units in stock",
+            "value": "360"
+          }
+        ],
+        "offerType": "sale",
+        "salePrice": 9,
+        "currency": "JOD",
+        "quantity": {
+          "total": 500,
+          "sold": 140
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "location": {
+          "city": "Zarqa"
+        },
+        "tags": [
+          "chairs",
+          "budget"
+        ],
+        "rating": {
+          "average": 0,
+          "count": 0
+        },
+        "status": "pending-review"
+      },
+      "demo-product-5": {
+        "id": "demo-product-5",
+        "createdAt": "2026-11-15T09:00:00.000Z",
+        "updatedAt": "2026-11-15T09:00:00.000Z",
+        "companyId": "demo-company-2",
+        "company": {
+          "name": "Petra Sound & Light",
+          "logoUrl": "https://picsum.photos/seed/logo-petra-sound/800/600"
+        },
+        "categoryId": "demo-cat-product-3",
+        "name": "LED Wall 3x2 m",
+        "description": "LED Wall 3x2 m from Petra Sound & Light. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/led-wall-3x2-m-1/800/600",
+          "https://picsum.photos/seed/led-wall-3x2-m-2/800/600"
+        ],
+        "condition": "like-new",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "like-new"
+          },
+          {
+            "label": "Units in stock",
+            "value": "4"
+          }
+        ],
+        "offerType": "rent",
+        "rentPriceDaily": 220,
+        "rentPriceWeekly": 1210,
+        "currency": "JOD",
+        "quantity": {
+          "total": 4,
+          "sold": 0
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 21,
+          "depositAmount": 440,
+          "deliveryFee": 10,
+          "lateFeePerDay": 330,
+          "earlyReturnPolicy": "prorated",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-24",
+            "2026-12-31"
+          ]
+        },
+        "location": {
+          "city": "Amman"
+        },
+        "tags": [
+          "led",
+          "screen",
+          "stage"
+        ],
+        "rating": {
+          "average": 3.7,
+          "count": 3
+        },
+        "status": "published"
+      },
+      "demo-product-6": {
+        "id": "demo-product-6",
+        "createdAt": "2026-11-16T09:00:00.000Z",
+        "updatedAt": "2026-11-16T09:00:00.000Z",
+        "companyId": "demo-company-2",
+        "company": {
+          "name": "Petra Sound & Light",
+          "logoUrl": "https://picsum.photos/seed/logo-petra-sound/800/600"
+        },
+        "categoryId": "demo-cat-product-3",
+        "name": "Modular Stage 4x3 m",
+        "description": "Modular Stage 4x3 m from Petra Sound & Light. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/modular-stage-4x3-m-1/800/600",
+          "https://picsum.photos/seed/modular-stage-4x3-m-2/800/600"
+        ],
+        "condition": "good",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "good"
+          },
+          {
+            "label": "Units in stock",
+            "value": "6"
+          }
+        ],
+        "offerType": "rent",
+        "rentPriceDaily": 150,
+        "rentPriceWeekly": 825,
+        "currency": "JOD",
+        "quantity": {
+          "total": 6,
+          "sold": 0
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 28,
+          "depositAmount": 300,
+          "deliveryFee": 15,
+          "lateFeePerDay": 225,
+          "earlyReturnPolicy": "full-refund",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "location": {
+          "city": "Amman"
+        },
+        "tags": [
+          "stage",
+          "platform"
+        ],
+        "rating": {
+          "average": 3.8,
+          "count": 4
+        },
+        "status": "published"
+      },
+      "demo-product-7": {
+        "id": "demo-product-7",
+        "createdAt": "2026-11-17T09:00:00.000Z",
+        "updatedAt": "2026-11-17T09:00:00.000Z",
+        "companyId": "demo-company-2",
+        "company": {
+          "name": "Petra Sound & Light",
+          "logoUrl": "https://picsum.photos/seed/logo-petra-sound/800/600"
+        },
+        "categoryId": "demo-cat-product-3",
+        "name": "Projector 6000 Lumens",
+        "description": "Projector 6000 Lumens from Petra Sound & Light. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/projector-6000-lumens-1/800/600",
+          "https://picsum.photos/seed/projector-6000-lumens-2/800/600"
+        ],
+        "condition": "good",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "good"
+          },
+          {
+            "label": "Units in stock",
+            "value": "8"
+          }
+        ],
+        "offerType": "both",
+        "salePrice": 950,
+        "rentPriceDaily": 45,
+        "rentPriceWeekly": 248,
+        "currency": "JOD",
+        "quantity": {
+          "total": 10,
+          "sold": 2
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 14,
+          "depositAmount": 90,
+          "deliveryFee": 20,
+          "lateFeePerDay": 68,
+          "earlyReturnPolicy": "no-refund",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "location": {
+          "city": "Amman"
+        },
+        "tags": [
+          "projector",
+          "conference"
+        ],
+        "rating": {
+          "average": 3.5,
+          "count": 2
+        },
+        "status": "published"
+      },
+      "demo-product-8": {
+        "id": "demo-product-8",
+        "createdAt": "2026-11-18T09:00:00.000Z",
+        "updatedAt": "2026-11-18T09:00:00.000Z",
+        "companyId": "demo-company-2",
+        "company": {
+          "name": "Petra Sound & Light",
+          "logoUrl": "https://picsum.photos/seed/logo-petra-sound/800/600"
+        },
+        "categoryId": "demo-cat-product-2",
+        "name": "Line Array Speaker Set",
+        "description": "Line Array Speaker Set from Petra Sound & Light. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/line-array-speaker-set-1/800/600",
+          "https://picsum.photos/seed/line-array-speaker-set-2/800/600"
+        ],
+        "condition": "good",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "good"
+          },
+          {
+            "label": "Units in stock",
+            "value": "8"
+          }
+        ],
+        "offerType": "rent",
+        "rentPriceDaily": 180,
+        "rentPriceWeekly": 990,
+        "currency": "JOD",
+        "quantity": {
+          "total": 8,
+          "sold": 0
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 21,
+          "depositAmount": 360,
+          "deliveryFee": 25,
+          "lateFeePerDay": 270,
+          "earlyReturnPolicy": "prorated",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "location": {
+          "city": "Amman"
+        },
+        "tags": [
+          "sound",
+          "speakers",
+          "concert"
+        ],
+        "rating": {
+          "average": 4,
+          "count": 3
+        },
+        "status": "published"
+      },
+      "demo-product-9": {
+        "id": "demo-product-9",
+        "createdAt": "2026-11-19T09:00:00.000Z",
+        "updatedAt": "2026-11-19T09:00:00.000Z",
+        "companyId": "demo-company-2",
+        "company": {
+          "name": "Petra Sound & Light",
+          "logoUrl": "https://picsum.photos/seed/logo-petra-sound/800/600"
+        },
+        "categoryId": "demo-cat-product-2",
+        "name": "Wireless Microphone Pair",
+        "description": "Wireless Microphone Pair from Petra Sound & Light. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/wireless-microphone-pair-1/800/600",
+          "https://picsum.photos/seed/wireless-microphone-pair-2/800/600"
+        ],
+        "condition": "new",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "new"
+          },
+          {
+            "label": "Units in stock",
+            "value": "16"
+          }
+        ],
+        "offerType": "both",
+        "salePrice": 260,
+        "rentPriceDaily": 25,
+        "rentPriceWeekly": 138,
+        "currency": "JOD",
+        "quantity": {
+          "total": 20,
+          "sold": 4
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 28,
+          "depositAmount": 50,
+          "deliveryFee": 10,
+          "lateFeePerDay": 38,
+          "earlyReturnPolicy": "full-refund",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-24",
+            "2026-12-31"
+          ]
+        },
+        "location": {
+          "city": "Amman"
+        },
+        "tags": [
+          "microphone",
+          "speech"
+        ],
+        "rating": {
+          "average": 4,
+          "count": 4
+        },
+        "status": "published"
+      },
+      "demo-product-10": {
+        "id": "demo-product-10",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-20T09:00:00.000Z",
+        "companyId": "demo-company-2",
+        "company": {
+          "name": "Petra Sound & Light",
+          "logoUrl": "https://picsum.photos/seed/logo-petra-sound/800/600"
+        },
+        "categoryId": "demo-cat-product-2",
+        "name": "Moving Head Light",
+        "description": "Moving Head Light from Petra Sound & Light. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/moving-head-light-1/800/600",
+          "https://picsum.photos/seed/moving-head-light-2/800/600"
+        ],
+        "condition": "fair",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "fair"
+          },
+          {
+            "label": "Units in stock",
+            "value": "24"
+          }
+        ],
+        "offerType": "rent",
+        "rentPriceDaily": 40,
+        "rentPriceWeekly": 220,
+        "currency": "JOD",
+        "quantity": {
+          "total": 24,
+          "sold": 0
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 14,
+          "depositAmount": 80,
+          "deliveryFee": 15,
+          "lateFeePerDay": 60,
+          "earlyReturnPolicy": "no-refund",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "location": {
+          "city": "Amman"
+        },
+        "tags": [
+          "lights",
+          "dj",
+          "party"
+        ],
+        "rating": {
+          "average": 3.5,
+          "count": 2
+        },
+        "status": "published"
+      },
+      "demo-product-11": {
+        "id": "demo-product-11",
+        "createdAt": "2026-11-21T09:00:00.000Z",
+        "updatedAt": "2026-11-21T09:00:00.000Z",
+        "companyId": "demo-company-1",
+        "company": {
+          "name": "Amman Event Rentals",
+          "logoUrl": "https://picsum.photos/seed/logo-amman-rentals/800/600"
+        },
+        "categoryId": "demo-cat-product-2",
+        "name": "Warm String Lights 20 m",
+        "description": "Warm String Lights 20 m from Amman Event Rentals. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/warm-string-lights-20-m-1/800/600",
+          "https://picsum.photos/seed/warm-string-lights-20-m-2/800/600"
+        ],
+        "condition": "new",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "new"
+          },
+          {
+            "label": "Units in stock",
+            "value": "119"
+          }
+        ],
+        "offerType": "both",
+        "salePrice": 22,
+        "rentPriceDaily": 3,
+        "rentPriceWeekly": 17,
+        "currency": "JOD",
+        "quantity": {
+          "total": 150,
+          "sold": 31
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 21,
+          "depositAmount": 6,
+          "deliveryFee": 20,
+          "lateFeePerDay": 5,
+          "earlyReturnPolicy": "prorated",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "location": {
+          "city": "Amman"
+        },
+        "tags": [
+          "lights",
+          "outdoor",
+          "wedding"
+        ],
+        "rating": {
+          "average": 3.7,
+          "count": 3
+        },
+        "status": "published"
+      },
+      "demo-product-12": {
+        "id": "demo-product-12",
+        "createdAt": "2026-11-22T09:00:00.000Z",
+        "updatedAt": "2026-11-22T09:00:00.000Z",
+        "companyId": "demo-company-9",
+        "company": {
+          "name": "Zarqa Tents & Outdoor",
+          "logoUrl": "https://picsum.photos/seed/logo-zarqa-tents/800/600"
+        },
+        "categoryId": "demo-cat-product-4",
+        "name": "Marquee Tent 10x20 m",
+        "description": "Marquee Tent 10x20 m from Zarqa Tents & Outdoor. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/marquee-tent-10x20-m-1/800/600",
+          "https://picsum.photos/seed/marquee-tent-10x20-m-2/800/600"
+        ],
+        "condition": "good",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "good"
+          },
+          {
+            "label": "Units in stock",
+            "value": "5"
+          }
+        ],
+        "offerType": "rent",
+        "rentPriceDaily": 420,
+        "rentPriceWeekly": 2310,
+        "currency": "JOD",
+        "quantity": {
+          "total": 5,
+          "sold": 0
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 28,
+          "depositAmount": 840,
+          "deliveryFee": 25,
+          "lateFeePerDay": 630,
+          "earlyReturnPolicy": "full-refund",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "location": {
+          "city": "Zarqa"
+        },
+        "tags": [
+          "tent",
+          "marquee",
+          "outdoor"
+        ],
+        "rating": {
+          "average": 3.8,
+          "count": 4
+        },
+        "status": "published"
+      },
+      "demo-product-13": {
+        "id": "demo-product-13",
+        "createdAt": "2026-11-23T09:00:00.000Z",
+        "updatedAt": "2026-11-23T09:00:00.000Z",
+        "companyId": "demo-company-9",
+        "company": {
+          "name": "Zarqa Tents & Outdoor",
+          "logoUrl": "https://picsum.photos/seed/logo-zarqa-tents/800/600"
+        },
+        "categoryId": "demo-cat-product-4",
+        "name": "Pop-up Canopy 3x3 m",
+        "description": "Pop-up Canopy 3x3 m from Zarqa Tents & Outdoor. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/pop-up-canopy-3x3-m-1/800/600",
+          "https://picsum.photos/seed/pop-up-canopy-3x3-m-2/800/600"
+        ],
+        "condition": "like-new",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "like-new"
+          },
+          {
+            "label": "Units in stock",
+            "value": "31"
+          }
+        ],
+        "offerType": "both",
+        "salePrice": 140,
+        "rentPriceDaily": 18,
+        "rentPriceWeekly": 99,
+        "currency": "JOD",
+        "quantity": {
+          "total": 40,
+          "sold": 9
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 14,
+          "depositAmount": 36,
+          "deliveryFee": 10,
+          "lateFeePerDay": 27,
+          "earlyReturnPolicy": "no-refund",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-24",
+            "2026-12-31"
+          ]
+        },
+        "location": {
+          "city": "Zarqa"
+        },
+        "tags": [
+          "canopy",
+          "market"
+        ],
+        "rating": {
+          "average": 3.5,
+          "count": 2
+        },
+        "status": "published"
+      },
+      "demo-product-14": {
+        "id": "demo-product-14",
+        "createdAt": "2026-11-24T09:00:00.000Z",
+        "updatedAt": "2026-11-24T09:00:00.000Z",
+        "companyId": "demo-company-9",
+        "company": {
+          "name": "Zarqa Tents & Outdoor",
+          "logoUrl": "https://picsum.photos/seed/logo-zarqa-tents/800/600"
+        },
+        "categoryId": "demo-cat-product-4",
+        "name": "Patio Heater",
+        "description": "Patio Heater from Zarqa Tents & Outdoor. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/patio-heater-1/800/600",
+          "https://picsum.photos/seed/patio-heater-2/800/600"
+        ],
+        "condition": "good",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "good"
+          },
+          {
+            "label": "Units in stock",
+            "value": "15"
+          }
+        ],
+        "offerType": "rent",
+        "rentPriceDaily": 25,
+        "rentPriceWeekly": 138,
+        "currency": "JOD",
+        "quantity": {
+          "total": 15,
+          "sold": 0
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 21,
+          "depositAmount": 50,
+          "deliveryFee": 15,
+          "lateFeePerDay": 38,
+          "earlyReturnPolicy": "prorated",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "location": {
+          "city": "Zarqa"
+        },
+        "tags": [
+          "heater",
+          "winter",
+          "outdoor"
+        ],
+        "rating": {
+          "average": 4,
+          "count": 3
+        },
+        "status": "published"
+      },
+      "demo-product-15": {
+        "id": "demo-product-15",
+        "createdAt": "2026-11-25T09:00:00.000Z",
+        "updatedAt": "2026-11-25T09:00:00.000Z",
+        "companyId": "demo-company-10",
+        "company": {
+          "name": "Old City Decor",
+          "logoUrl": "https://picsum.photos/seed/logo-old-city-decor/800/600"
+        },
+        "categoryId": "demo-cat-product-5",
+        "name": "Flower Arch - White Roses",
+        "description": "Flower Arch - White Roses from Old City Decor. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/flower-arch-white-roses-1/800/600",
+          "https://picsum.photos/seed/flower-arch-white-roses-2/800/600"
+        ],
+        "condition": "like-new",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "like-new"
+          },
+          {
+            "label": "Units in stock",
+            "value": "6"
+          }
+        ],
+        "offerType": "rent",
+        "rentPriceDaily": 90,
+        "rentPriceWeekly": 495,
+        "currency": "JOD",
+        "quantity": {
+          "total": 6,
+          "sold": 0
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 28,
+          "depositAmount": 180,
+          "deliveryFee": 20,
+          "lateFeePerDay": 135,
+          "earlyReturnPolicy": "full-refund",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "location": {
+          "city": "Salt"
+        },
+        "tags": [
+          "arch",
+          "flowers",
+          "wedding"
+        ],
+        "rating": {
+          "average": 0,
+          "count": 0
+        },
+        "status": "hidden"
+      },
+      "demo-product-16": {
+        "id": "demo-product-16",
+        "createdAt": "2026-11-11T09:00:00.000Z",
+        "updatedAt": "2026-11-11T09:00:00.000Z",
+        "companyId": "demo-company-10",
+        "company": {
+          "name": "Old City Decor",
+          "logoUrl": "https://picsum.photos/seed/logo-old-city-decor/800/600"
+        },
+        "categoryId": "demo-cat-product-5",
+        "name": "Centerpiece Vase Set (10)",
+        "description": "Centerpiece Vase Set (10) from Old City Decor. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/centerpiece-vase-set-10-1/800/600",
+          "https://picsum.photos/seed/centerpiece-vase-set-10-2/800/600"
+        ],
+        "condition": "new",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "new"
+          },
+          {
+            "label": "Units in stock",
+            "value": "20"
+          }
+        ],
+        "offerType": "both",
+        "salePrice": 75,
+        "rentPriceDaily": 12,
+        "rentPriceWeekly": 66,
+        "currency": "JOD",
+        "quantity": {
+          "total": 25,
+          "sold": 5
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 14,
+          "depositAmount": 24,
+          "deliveryFee": 25,
+          "lateFeePerDay": 18,
+          "earlyReturnPolicy": "no-refund",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "location": {
+          "city": "Salt"
+        },
+        "tags": [
+          "vase",
+          "centerpiece"
+        ],
+        "rating": {
+          "average": 4,
+          "count": 4
+        },
+        "status": "published"
+      },
+      "demo-product-17": {
+        "id": "demo-product-17",
+        "createdAt": "2026-11-12T09:00:00.000Z",
+        "updatedAt": "2026-11-12T09:00:00.000Z",
+        "companyId": "demo-company-1",
+        "company": {
+          "name": "Amman Event Rentals",
+          "logoUrl": "https://picsum.photos/seed/logo-amman-rentals/800/600"
+        },
+        "categoryId": "demo-cat-product-5",
+        "name": "Red Carpet 10 m",
+        "description": "Red Carpet 10 m from Amman Event Rentals. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/red-carpet-10-m-1/800/600",
+          "https://picsum.photos/seed/red-carpet-10-m-2/800/600"
+        ],
+        "condition": "good",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "good"
+          },
+          {
+            "label": "Units in stock",
+            "value": "10"
+          }
+        ],
+        "offerType": "rent",
+        "rentPriceDaily": 30,
+        "rentPriceWeekly": 165,
+        "currency": "JOD",
+        "quantity": {
+          "total": 10,
+          "sold": 0
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 21,
+          "depositAmount": 60,
+          "deliveryFee": 10,
+          "lateFeePerDay": 45,
+          "earlyReturnPolicy": "prorated",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-24",
+            "2026-12-31"
+          ]
+        },
+        "location": {
+          "city": "Amman"
+        },
+        "tags": [
+          "carpet",
+          "entrance",
+          "vip"
+        ],
+        "rating": {
+          "average": 3.5,
+          "count": 2
+        },
+        "status": "published"
+      },
+      "demo-product-18": {
+        "id": "demo-product-18",
+        "createdAt": "2026-11-13T09:00:00.000Z",
+        "updatedAt": "2026-11-13T09:00:00.000Z",
+        "companyId": "demo-company-7",
+        "company": {
+          "name": "Levant Table Catering",
+          "logoUrl": "https://picsum.photos/seed/logo-levant-table/800/600"
+        },
+        "categoryId": "demo-cat-product-6",
+        "name": "Porcelain Dinner Plate (50)",
+        "description": "Porcelain Dinner Plate (50) from Levant Table Catering. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/porcelain-dinner-plate-50-1/800/600",
+          "https://picsum.photos/seed/porcelain-dinner-plate-50-2/800/600"
+        ],
+        "condition": "good",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "good"
+          },
+          {
+            "label": "Units in stock",
+            "value": "40"
+          }
+        ],
+        "offerType": "rent",
+        "rentPriceDaily": 20,
+        "rentPriceWeekly": 110,
+        "currency": "JOD",
+        "quantity": {
+          "total": 40,
+          "sold": 0
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 28,
+          "depositAmount": 40,
+          "deliveryFee": 15,
+          "lateFeePerDay": 30,
+          "earlyReturnPolicy": "full-refund",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "location": {
+          "city": "Amman"
+        },
+        "tags": [
+          "plates",
+          "dinner"
+        ],
+        "rating": {
+          "average": 3.7,
+          "count": 3
+        },
+        "status": "published"
+      },
+      "demo-product-19": {
+        "id": "demo-product-19",
+        "createdAt": "2026-11-14T09:00:00.000Z",
+        "updatedAt": "2026-11-14T09:00:00.000Z",
+        "companyId": "demo-company-7",
+        "company": {
+          "name": "Levant Table Catering",
+          "logoUrl": "https://picsum.photos/seed/logo-levant-table/800/600"
+        },
+        "categoryId": "demo-cat-product-6",
+        "name": "Linen Tablecloth - Ivory",
+        "description": "Linen Tablecloth - Ivory from Levant Table Catering. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/linen-tablecloth-ivory-1/800/600",
+          "https://picsum.photos/seed/linen-tablecloth-ivory-2/800/600"
+        ],
+        "condition": "new",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "new"
+          },
+          {
+            "label": "Units in stock",
+            "value": "105"
+          }
+        ],
+        "offerType": "both",
+        "salePrice": 14,
+        "rentPriceDaily": 3,
+        "rentPriceWeekly": 17,
+        "currency": "JOD",
+        "quantity": {
+          "total": 120,
+          "sold": 15
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 14,
+          "depositAmount": 6,
+          "deliveryFee": 20,
+          "lateFeePerDay": 5,
+          "earlyReturnPolicy": "no-refund",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "location": {
+          "city": "Amman"
+        },
+        "tags": [
+          "linen",
+          "tablecloth"
+        ],
+        "rating": {
+          "average": 3.8,
+          "count": 4
+        },
+        "status": "published"
+      },
+      "demo-product-20": {
+        "id": "demo-product-20",
+        "createdAt": "2026-11-15T09:00:00.000Z",
+        "updatedAt": "2026-11-15T09:00:00.000Z",
+        "companyId": "demo-company-7",
+        "company": {
+          "name": "Levant Table Catering",
+          "logoUrl": "https://picsum.photos/seed/logo-levant-table/800/600"
+        },
+        "categoryId": "demo-cat-product-6",
+        "name": "Stainless Cutlery Set (50)",
+        "description": "Stainless Cutlery Set (50) from Levant Table Catering. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/stainless-cutlery-set-50-1/800/600",
+          "https://picsum.photos/seed/stainless-cutlery-set-50-2/800/600"
+        ],
+        "condition": "like-new",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "like-new"
+          },
+          {
+            "label": "Units in stock",
+            "value": "30"
+          }
+        ],
+        "offerType": "rent",
+        "rentPriceDaily": 18,
+        "rentPriceWeekly": 99,
+        "currency": "JOD",
+        "quantity": {
+          "total": 30,
+          "sold": 0
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 21,
+          "depositAmount": 36,
+          "deliveryFee": 25,
+          "lateFeePerDay": 27,
+          "earlyReturnPolicy": "prorated",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "location": {
+          "city": "Amman"
+        },
+        "tags": [
+          "cutlery",
+          "dinner"
+        ],
+        "rating": {
+          "average": 3.5,
+          "count": 2
+        },
+        "status": "published"
+      },
+      "demo-product-21": {
+        "id": "demo-product-21",
+        "createdAt": "2026-11-16T09:00:00.000Z",
+        "updatedAt": "2026-11-16T09:00:00.000Z",
+        "companyId": "demo-company-3",
+        "company": {
+          "name": "Golden Hour Studio",
+          "logoUrl": "https://picsum.photos/seed/logo-golden-hour/800/600"
+        },
+        "categoryId": "demo-cat-product-3",
+        "name": "Photo Booth Corner",
+        "description": "Photo Booth Corner from Golden Hour Studio. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/photo-booth-corner-1/800/600",
+          "https://picsum.photos/seed/photo-booth-corner-2/800/600"
+        ],
+        "condition": "like-new",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "like-new"
+          },
+          {
+            "label": "Units in stock",
+            "value": "3"
+          }
+        ],
+        "offerType": "rent",
+        "rentPriceDaily": 120,
+        "rentPriceWeekly": 660,
+        "currency": "JOD",
+        "quantity": {
+          "total": 3,
+          "sold": 0
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 28,
+          "depositAmount": 240,
+          "deliveryFee": 10,
+          "lateFeePerDay": 180,
+          "earlyReturnPolicy": "full-refund",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-24",
+            "2026-12-31"
+          ]
+        },
+        "location": {
+          "city": "Amman"
+        },
+        "tags": [
+          "photobooth",
+          "party"
+        ],
+        "rating": {
+          "average": 4,
+          "count": 3
+        },
+        "status": "published"
+      },
+      "demo-product-22": {
+        "id": "demo-product-22",
+        "createdAt": "2026-11-17T09:00:00.000Z",
+        "updatedAt": "2026-11-17T09:00:00.000Z",
+        "companyId": "demo-company-2",
+        "company": {
+          "name": "Petra Sound & Light",
+          "logoUrl": "https://picsum.photos/seed/logo-petra-sound/800/600"
+        },
+        "categoryId": "demo-cat-product-2",
+        "name": "Fog Machine",
+        "description": "Fog Machine from Petra Sound & Light. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/fog-machine-1/800/600",
+          "https://picsum.photos/seed/fog-machine-2/800/600"
+        ],
+        "condition": "fair",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "fair"
+          },
+          {
+            "label": "Units in stock",
+            "value": "9"
+          }
+        ],
+        "offerType": "rent",
+        "rentPriceDaily": 28,
+        "rentPriceWeekly": 154,
+        "currency": "JOD",
+        "quantity": {
+          "total": 9,
+          "sold": 0
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 14,
+          "depositAmount": 56,
+          "deliveryFee": 15,
+          "lateFeePerDay": 42,
+          "earlyReturnPolicy": "no-refund",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "location": {
+          "city": "Amman"
+        },
+        "tags": [
+          "fog",
+          "dj"
+        ],
+        "rating": {
+          "average": 0,
+          "count": 0
+        },
+        "status": "draft"
+      },
+      "demo-product-23": {
+        "id": "demo-product-23",
+        "createdAt": "2026-11-18T09:00:00.000Z",
+        "updatedAt": "2026-11-18T09:00:00.000Z",
+        "companyId": "demo-company-1",
+        "company": {
+          "name": "Amman Event Rentals",
+          "logoUrl": "https://picsum.photos/seed/logo-amman-rentals/800/600"
+        },
+        "categoryId": "demo-cat-product-1",
+        "name": "Bar Counter - Mobile",
+        "description": "Bar Counter - Mobile from Amman Event Rentals. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/bar-counter-mobile-1/800/600",
+          "https://picsum.photos/seed/bar-counter-mobile-2/800/600"
+        ],
+        "condition": "good",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "good"
+          },
+          {
+            "label": "Units in stock",
+            "value": "8"
+          }
+        ],
+        "offerType": "rent",
+        "rentPriceDaily": 55,
+        "rentPriceWeekly": 303,
+        "currency": "JOD",
+        "quantity": {
+          "total": 8,
+          "sold": 0
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 21,
+          "depositAmount": 110,
+          "deliveryFee": 20,
+          "lateFeePerDay": 83,
+          "earlyReturnPolicy": "prorated",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "location": {
+          "city": "Amman"
+        },
+        "tags": [
+          "bar",
+          "drinks"
+        ],
+        "rating": {
+          "average": 4,
+          "count": 4
+        },
+        "status": "published"
+      },
+      "demo-product-24": {
+        "id": "demo-product-24",
+        "createdAt": "2026-11-19T09:00:00.000Z",
+        "updatedAt": "2026-11-19T09:00:00.000Z",
+        "companyId": "demo-company-9",
+        "company": {
+          "name": "Zarqa Tents & Outdoor",
+          "logoUrl": "https://picsum.photos/seed/logo-zarqa-tents/800/600"
+        },
+        "categoryId": "demo-cat-product-4",
+        "name": "Cooling Fan Stand",
+        "description": "Cooling Fan Stand from Zarqa Tents & Outdoor. Clean, checked before every event and delivered on time.",
+        "images": [
+          "https://picsum.photos/seed/cooling-fan-stand-1/800/600",
+          "https://picsum.photos/seed/cooling-fan-stand-2/800/600"
+        ],
+        "condition": "fair",
+        "specifications": [
+          {
+            "label": "Condition",
+            "value": "fair"
+          },
+          {
+            "label": "Units in stock",
+            "value": "30"
+          }
+        ],
+        "offerType": "rent",
+        "rentPriceDaily": 15,
+        "rentPriceWeekly": 83,
+        "currency": "JOD",
+        "quantity": {
+          "total": 30,
+          "sold": 0
+        },
+        "rentalTerms": {
+          "minDays": 1,
+          "maxDays": 28,
+          "depositAmount": 30,
+          "deliveryFee": 25,
+          "lateFeePerDay": 23,
+          "earlyReturnPolicy": "full-refund",
+          "cancellationPolicy": "Free cancellation up to 48 hours before delivery. After that the first day is charged."
+        },
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "location": {
+          "city": "Zarqa"
+        },
+        "tags": [
+          "fan",
+          "summer"
+        ],
+        "rating": {
+          "average": 3.5,
+          "count": 2
+        },
+        "status": "published"
+      }
+    },
+    "services": {
+      "demo-service-1": {
+        "id": "demo-service-1",
+        "createdAt": "2026-11-13T09:00:00.000Z",
+        "updatedAt": "2026-11-13T09:00:00.000Z",
+        "companyId": "demo-company-3",
+        "company": {
+          "name": "Golden Hour Studio",
+          "logoUrl": "https://picsum.photos/seed/logo-golden-hour/800/600"
+        },
+        "categoryId": "demo-cat-service-2",
+        "kind": "photography",
+        "name": "Full Wedding Photography",
+        "description": "Full Wedding Photography by Golden Hour Studio. A friendly team that arrives early and stays until the event ends.",
+        "images": [
+          "https://picsum.photos/seed/full-wedding-photography-1/800/600",
+          "https://picsum.photos/seed/full-wedding-photography-2/800/600"
+        ],
+        "pricing": {
+          "model": "fixed",
+          "basePrice": 450,
+          "currency": "JOD"
+        },
+        "packages": [
+          {
+            "id": "demo-service-1-package-1",
+            "name": "Silver",
+            "description": "Silver package",
+            "price": 450,
+            "includes": [
+              "6 hours",
+              "300 edited photos"
+            ]
+          },
+          {
+            "id": "demo-service-1-package-2",
+            "name": "Gold",
+            "description": "Gold package",
+            "price": 750,
+            "includes": [
+              "10 hours",
+              "2 photographers",
+              "Photo album"
+            ]
+          }
+        ],
+        "scope": "Planning call, work on the event day and a short summary afterwards.",
+        "coveredLocations": [
+          "Amman",
+          "Madaba",
+          "Jerash"
+        ],
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-18",
+            "2026-12-25"
+          ]
+        },
+        "rating": {
+          "average": 4,
+          "count": 3
+        },
+        "status": "published"
+      },
+      "demo-service-2": {
+        "id": "demo-service-2",
+        "createdAt": "2026-11-14T09:00:00.000Z",
+        "updatedAt": "2026-11-14T09:00:00.000Z",
+        "companyId": "demo-company-3",
+        "company": {
+          "name": "Golden Hour Studio",
+          "logoUrl": "https://picsum.photos/seed/logo-golden-hour/800/600"
+        },
+        "categoryId": "demo-cat-service-2",
+        "kind": "photography",
+        "name": "Event Video & Highlights",
+        "description": "Event Video & Highlights by Golden Hour Studio. A friendly team that arrives early and stays until the event ends.",
+        "images": [
+          "https://picsum.photos/seed/event-video-highlights-1/800/600",
+          "https://picsum.photos/seed/event-video-highlights-2/800/600"
+        ],
+        "pricing": {
+          "model": "per-hour",
+          "basePrice": 70,
+          "currency": "JOD"
+        },
+        "packages": [
+          {
+            "id": "demo-service-2-package-1",
+            "name": "Highlights",
+            "description": "Highlights package",
+            "price": 300,
+            "includes": [
+              "3 minute film"
+            ]
+          },
+          {
+            "id": "demo-service-2-package-2",
+            "name": "Full day",
+            "description": "Full day package",
+            "price": 650,
+            "includes": [
+              "Full film",
+              "Drone shots"
+            ]
+          }
+        ],
+        "scope": "Planning call, work on the event day and a short summary afterwards.",
+        "coveredLocations": [
+          "Amman",
+          "Zarqa"
+        ],
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "rating": {
+          "average": 4,
+          "count": 4
+        },
+        "status": "published"
+      },
+      "demo-service-3": {
+        "id": "demo-service-3",
+        "createdAt": "2026-11-15T09:00:00.000Z",
+        "updatedAt": "2026-11-15T09:00:00.000Z",
+        "companyId": "demo-company-4",
+        "company": {
+          "name": "Cedar Event Planners",
+          "logoUrl": "https://picsum.photos/seed/logo-cedar-planners/800/600"
+        },
+        "categoryId": "demo-cat-service-1",
+        "kind": "planning",
+        "name": "Complete Event Planning",
+        "description": "Complete Event Planning by Cedar Event Planners. A friendly team that arrives early and stays until the event ends.",
+        "images": [
+          "https://picsum.photos/seed/complete-event-planning-1/800/600",
+          "https://picsum.photos/seed/complete-event-planning-2/800/600"
+        ],
+        "pricing": {
+          "model": "fixed",
+          "basePrice": 900,
+          "currency": "JOD"
+        },
+        "packages": [
+          {
+            "id": "demo-service-3-package-1",
+            "name": "Day-of coordination",
+            "description": "Day-of coordination package",
+            "price": 900,
+            "includes": [
+              "Timeline",
+              "On-site manager"
+            ]
+          },
+          {
+            "id": "demo-service-3-package-2",
+            "name": "Full planning",
+            "description": "Full planning package",
+            "price": 2400,
+            "includes": [
+              "Budget",
+              "Vendors",
+              "On-site team"
+            ]
+          }
+        ],
+        "scope": "Planning call, work on the event day and a short summary afterwards.",
+        "coveredLocations": [
+          "Irbid",
+          "Amman",
+          "Jerash"
+        ],
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "rating": {
+          "average": 3.5,
+          "count": 2
+        },
+        "status": "published"
+      },
+      "demo-service-4": {
+        "id": "demo-service-4",
+        "createdAt": "2026-11-16T09:00:00.000Z",
+        "updatedAt": "2026-11-16T09:00:00.000Z",
+        "companyId": "demo-company-4",
+        "company": {
+          "name": "Cedar Event Planners",
+          "logoUrl": "https://picsum.photos/seed/logo-cedar-planners/800/600"
+        },
+        "categoryId": "demo-cat-service-1",
+        "kind": "planning",
+        "name": "Corporate Conference Management",
+        "description": "Corporate Conference Management by Cedar Event Planners. A friendly team that arrives early and stays until the event ends.",
+        "images": [
+          "https://picsum.photos/seed/corporate-conference-management-1/800/600",
+          "https://picsum.photos/seed/corporate-conference-management-2/800/600"
+        ],
+        "pricing": {
+          "model": "per-day",
+          "basePrice": 600,
+          "currency": "JOD"
+        },
+        "packages": [
+          {
+            "id": "demo-service-4-package-1",
+            "name": "Half day",
+            "description": "Half day package",
+            "price": 350,
+            "includes": [
+              "Registration desk",
+              "Schedule"
+            ]
+          },
+          {
+            "id": "demo-service-4-package-2",
+            "name": "Two days",
+            "description": "Two days package",
+            "price": 1100,
+            "includes": [
+              "Speakers care",
+              "Registration",
+              "Reports"
+            ]
+          }
+        ],
+        "scope": "Planning call, work on the event day and a short summary afterwards.",
+        "coveredLocations": [
+          "Amman",
+          "Irbid"
+        ],
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-18",
+            "2026-12-25"
+          ]
+        },
+        "rating": {
+          "average": 3.7,
+          "count": 3
+        },
+        "status": "published"
+      },
+      "demo-service-5": {
+        "id": "demo-service-5",
+        "createdAt": "2026-11-17T09:00:00.000Z",
+        "updatedAt": "2026-11-17T09:00:00.000Z",
+        "companyId": "demo-company-10",
+        "company": {
+          "name": "Old City Decor",
+          "logoUrl": "https://picsum.photos/seed/logo-old-city-decor/800/600"
+        },
+        "categoryId": "demo-cat-service-3",
+        "kind": "decoration",
+        "name": "Wedding Stage Decoration",
+        "description": "Wedding Stage Decoration by Old City Decor. A friendly team that arrives early and stays until the event ends.",
+        "images": [
+          "https://picsum.photos/seed/wedding-stage-decoration-1/800/600",
+          "https://picsum.photos/seed/wedding-stage-decoration-2/800/600"
+        ],
+        "pricing": {
+          "model": "fixed",
+          "basePrice": 520,
+          "currency": "JOD"
+        },
+        "packages": [
+          {
+            "id": "demo-service-5-package-1",
+            "name": "Classic",
+            "description": "Classic package",
+            "price": 520,
+            "includes": [
+              "Backdrop",
+              "Flowers"
+            ]
+          }
+        ],
+        "scope": "Planning call, work on the event day and a short summary afterwards.",
+        "coveredLocations": [
+          "Salt",
+          "Amman"
+        ],
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "rating": {
+          "average": 0,
+          "count": 0
+        },
+        "status": "hidden"
+      },
+      "demo-service-6": {
+        "id": "demo-service-6",
+        "createdAt": "2026-11-18T09:00:00.000Z",
+        "updatedAt": "2026-11-18T09:00:00.000Z",
+        "companyId": "demo-company-4",
+        "company": {
+          "name": "Cedar Event Planners",
+          "logoUrl": "https://picsum.photos/seed/logo-cedar-planners/800/600"
+        },
+        "categoryId": "demo-cat-service-3",
+        "kind": "decoration",
+        "name": "Balloon & Party Decoration",
+        "description": "Balloon & Party Decoration by Cedar Event Planners. A friendly team that arrives early and stays until the event ends.",
+        "images": [
+          "https://picsum.photos/seed/balloon-party-decoration-1/800/600",
+          "https://picsum.photos/seed/balloon-party-decoration-2/800/600"
+        ],
+        "pricing": {
+          "model": "fixed",
+          "basePrice": 160,
+          "currency": "JOD"
+        },
+        "packages": [
+          {
+            "id": "demo-service-6-package-1",
+            "name": "Kids party",
+            "description": "Kids party package",
+            "price": 160,
+            "includes": [
+              "Arch",
+              "Table setup"
+            ]
+          },
+          {
+            "id": "demo-service-6-package-2",
+            "name": "Birthday plus",
+            "description": "Birthday plus package",
+            "price": 260,
+            "includes": [
+              "Arch",
+              "Table setup",
+              "Entrance"
+            ]
+          }
+        ],
+        "scope": "Planning call, work on the event day and a short summary afterwards.",
+        "coveredLocations": [
+          "Irbid",
+          "Ajloun"
+        ],
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "rating": {
+          "average": 3.8,
+          "count": 4
+        },
+        "status": "published"
+      },
+      "demo-service-7": {
+        "id": "demo-service-7",
+        "createdAt": "2026-11-19T09:00:00.000Z",
+        "updatedAt": "2026-11-19T09:00:00.000Z",
+        "companyId": "demo-company-2",
+        "company": {
+          "name": "Petra Sound & Light",
+          "logoUrl": "https://picsum.photos/seed/logo-petra-sound/800/600"
+        },
+        "categoryId": "demo-cat-service-4",
+        "kind": "technical",
+        "name": "Sound & Light Crew",
+        "description": "Sound & Light Crew by Petra Sound & Light. A friendly team that arrives early and stays until the event ends.",
+        "images": [
+          "https://picsum.photos/seed/sound-light-crew-1/800/600",
+          "https://picsum.photos/seed/sound-light-crew-2/800/600"
+        ],
+        "pricing": {
+          "model": "per-hour",
+          "basePrice": 55,
+          "currency": "JOD"
+        },
+        "packages": [
+          {
+            "id": "demo-service-7-package-1",
+            "name": "Two technicians",
+            "description": "Two technicians package",
+            "price": 330,
+            "includes": [
+              "6 hours",
+              "Setup and tear down"
+            ]
+          }
+        ],
+        "scope": "Planning call, work on the event day and a short summary afterwards.",
+        "coveredLocations": [
+          "Amman",
+          "Zarqa",
+          "Madaba"
+        ],
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-18",
+            "2026-12-25"
+          ]
+        },
+        "rating": {
+          "average": 3.5,
+          "count": 2
+        },
+        "status": "published"
+      },
+      "demo-service-8": {
+        "id": "demo-service-8",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-20T09:00:00.000Z",
+        "companyId": "demo-company-2",
+        "company": {
+          "name": "Petra Sound & Light",
+          "logoUrl": "https://picsum.photos/seed/logo-petra-sound/800/600"
+        },
+        "categoryId": "demo-cat-service-4",
+        "kind": "technical",
+        "name": "Stage Build & Rigging",
+        "description": "Stage Build & Rigging by Petra Sound & Light. A friendly team that arrives early and stays until the event ends.",
+        "images": [
+          "https://picsum.photos/seed/stage-build-rigging-1/800/600",
+          "https://picsum.photos/seed/stage-build-rigging-2/800/600"
+        ],
+        "pricing": {
+          "model": "per-day",
+          "basePrice": 380,
+          "currency": "JOD"
+        },
+        "packages": [
+          {
+            "id": "demo-service-8-package-1",
+            "name": "Standard stage",
+            "description": "Standard stage package",
+            "price": 380,
+            "includes": [
+              "Build",
+              "Safety check"
+            ]
+          }
+        ],
+        "scope": "Planning call, work on the event day and a short summary afterwards.",
+        "coveredLocations": [
+          "Amman"
+        ],
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "rating": {
+          "average": 0,
+          "count": 0
+        },
+        "status": "pending-review"
+      },
+      "demo-service-9": {
+        "id": "demo-service-9",
+        "createdAt": "2026-11-21T09:00:00.000Z",
+        "updatedAt": "2026-11-21T09:00:00.000Z",
+        "companyId": "demo-company-1",
+        "company": {
+          "name": "Amman Event Rentals",
+          "logoUrl": "https://picsum.photos/seed/logo-amman-rentals/800/600"
+        },
+        "categoryId": "demo-cat-service-5",
+        "kind": "transport",
+        "name": "Equipment Delivery Truck",
+        "description": "Equipment Delivery Truck by Amman Event Rentals. A friendly team that arrives early and stays until the event ends.",
+        "images": [
+          "https://picsum.photos/seed/equipment-delivery-truck-1/800/600",
+          "https://picsum.photos/seed/equipment-delivery-truck-2/800/600"
+        ],
+        "pricing": {
+          "model": "fixed",
+          "basePrice": 45,
+          "currency": "JOD"
+        },
+        "packages": [
+          {
+            "id": "demo-service-9-package-1",
+            "name": "Small truck",
+            "description": "Small truck package",
+            "price": 45,
+            "includes": [
+              "Up to 40 chairs"
+            ]
+          },
+          {
+            "id": "demo-service-9-package-2",
+            "name": "Large truck",
+            "description": "Large truck package",
+            "price": 95,
+            "includes": [
+              "Up to 150 chairs",
+              "Two helpers"
+            ]
+          }
+        ],
+        "scope": "Planning call, work on the event day and a short summary afterwards.",
+        "coveredLocations": [
+          "Amman",
+          "Zarqa",
+          "Salt"
+        ],
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "rating": {
+          "average": 4,
+          "count": 3
+        },
+        "status": "published"
+      },
+      "demo-service-10": {
+        "id": "demo-service-10",
+        "createdAt": "2026-11-22T09:00:00.000Z",
+        "updatedAt": "2026-11-22T09:00:00.000Z",
+        "companyId": "demo-company-4",
+        "company": {
+          "name": "Cedar Event Planners",
+          "logoUrl": "https://picsum.photos/seed/logo-cedar-planners/800/600"
+        },
+        "categoryId": "demo-cat-service-5",
+        "kind": "transport",
+        "name": "Guest Shuttle Buses",
+        "description": "Guest Shuttle Buses by Cedar Event Planners. A friendly team that arrives early and stays until the event ends.",
+        "images": [
+          "https://picsum.photos/seed/guest-shuttle-buses-1/800/600",
+          "https://picsum.photos/seed/guest-shuttle-buses-2/800/600"
+        ],
+        "pricing": {
+          "model": "per-person",
+          "basePrice": 6,
+          "currency": "JOD"
+        },
+        "packages": [
+          {
+            "id": "demo-service-10-package-1",
+            "name": "Group of 20",
+            "description": "Group of 20 package",
+            "price": 120,
+            "includes": [
+              "Return trip"
+            ]
+          }
+        ],
+        "scope": "Planning call, work on the event day and a short summary afterwards.",
+        "coveredLocations": [
+          "Irbid",
+          "Amman",
+          "Jerash"
+        ],
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-18",
+            "2026-12-25"
+          ]
+        },
+        "rating": {
+          "average": 0,
+          "count": 0
+        },
+        "status": "draft"
+      }
+    },
+    "venues": {
+      "demo-venue-1": {
+        "id": "demo-venue-1",
+        "createdAt": "2026-11-06T09:00:00.000Z",
+        "updatedAt": "2026-11-06T09:00:00.000Z",
+        "companyId": "demo-company-5",
+        "company": {
+          "name": "Jerash Garden Venues",
+          "logoUrl": "https://picsum.photos/seed/logo-jerash-gardens/800/600"
+        },
+        "name": "Olive Garden Terrace",
+        "description": "Olive Garden Terrace in Jerash. A bright, well kept place with friendly staff and easy access for guests and suppliers.",
+        "images": [
+          "https://picsum.photos/seed/olive-garden-terrace-1/800/600",
+          "https://picsum.photos/seed/olive-garden-terrace-2/800/600",
+          "https://picsum.photos/seed/olive-garden-terrace-3/800/600"
+        ],
+        "location": {
+          "city": "Jerash",
+          "address": "Old Road 3"
+        },
+        "capacity": {
+          "min": 50,
+          "max": 300
+        },
+        "areaSqm": 900,
+        "eventTypes": [
+          "wedding",
+          "engagement",
+          "birthday"
+        ],
+        "amenities": [
+          "parking",
+          "toilets",
+          "bridal room",
+          "garden lighting"
+        ],
+        "includedEquipment": [
+          "chairs",
+          "tables"
+        ],
+        "pricing": {
+          "model": "per-day",
+          "price": 1200,
+          "currency": "JOD"
+        },
+        "bookingTerms": "A 30% deposit confirms the booking. Free date change up to 14 days before the event.",
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-19",
+            "2026-12-26"
+          ]
+        },
+        "rating": {
+          "average": 4.3,
+          "count": 4
+        },
+        "status": "published"
+      },
+      "demo-venue-2": {
+        "id": "demo-venue-2",
+        "createdAt": "2026-11-07T09:00:00.000Z",
+        "updatedAt": "2026-11-07T09:00:00.000Z",
+        "companyId": "demo-company-5",
+        "company": {
+          "name": "Jerash Garden Venues",
+          "logoUrl": "https://picsum.photos/seed/logo-jerash-gardens/800/600"
+        },
+        "name": "Ruins View Lawn",
+        "description": "Ruins View Lawn in Jerash. A bright, well kept place with friendly staff and easy access for guests and suppliers.",
+        "images": [
+          "https://picsum.photos/seed/ruins-view-lawn-1/800/600",
+          "https://picsum.photos/seed/ruins-view-lawn-2/800/600",
+          "https://picsum.photos/seed/ruins-view-lawn-3/800/600"
+        ],
+        "location": {
+          "city": "Jerash",
+          "address": "Old Road 9"
+        },
+        "capacity": {
+          "min": 30,
+          "max": 150
+        },
+        "areaSqm": 500,
+        "eventTypes": [
+          "engagement",
+          "photo shoot",
+          "family day"
+        ],
+        "amenities": [
+          "parking",
+          "toilets",
+          "power"
+        ],
+        "includedEquipment": [
+          "tables"
+        ],
+        "pricing": {
+          "model": "per-day",
+          "price": 700,
+          "currency": "JOD"
+        },
+        "bookingTerms": "A 30% deposit confirms the booking. Free date change up to 14 days before the event.",
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-31"
+          ]
+        },
+        "rating": {
+          "average": 4.5,
+          "count": 2
+        },
+        "status": "published"
+      },
+      "demo-venue-3": {
+        "id": "demo-venue-3",
+        "createdAt": "2026-11-08T09:00:00.000Z",
+        "updatedAt": "2026-11-08T09:00:00.000Z",
+        "companyId": "demo-company-5",
+        "company": {
+          "name": "Jerash Garden Venues",
+          "logoUrl": "https://picsum.photos/seed/logo-jerash-gardens/800/600"
+        },
+        "name": "Sunset Pavilion",
+        "description": "Sunset Pavilion in Jerash. A bright, well kept place with friendly staff and easy access for guests and suppliers.",
+        "images": [
+          "https://picsum.photos/seed/sunset-pavilion-1/800/600",
+          "https://picsum.photos/seed/sunset-pavilion-2/800/600",
+          "https://picsum.photos/seed/sunset-pavilion-3/800/600"
+        ],
+        "location": {
+          "city": "Jerash",
+          "address": "Hill Road 21"
+        },
+        "capacity": {
+          "min": 80,
+          "max": 400
+        },
+        "areaSqm": 1200,
+        "eventTypes": [
+          "wedding",
+          "festival"
+        ],
+        "amenities": [
+          "parking",
+          "stage",
+          "kitchen access",
+          "toilets"
+        ],
+        "includedEquipment": [
+          "stage",
+          "sound system"
+        ],
+        "pricing": {
+          "model": "per-day",
+          "price": 1800,
+          "currency": "JOD"
+        },
+        "bookingTerms": "A 30% deposit confirms the booking. Free date change up to 14 days before the event.",
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-19",
+            "2026-12-26"
+          ]
+        },
+        "rating": {
+          "average": 4,
+          "count": 3
+        },
+        "status": "published"
+      },
+      "demo-venue-4": {
+        "id": "demo-venue-4",
+        "createdAt": "2026-11-09T09:00:00.000Z",
+        "updatedAt": "2026-11-09T09:00:00.000Z",
+        "companyId": "demo-company-6",
+        "company": {
+          "name": "Dead Sea Resort Halls",
+          "logoUrl": "https://picsum.photos/seed/logo-dead-sea-halls/800/600"
+        },
+        "name": "Grand Crystal Hall",
+        "description": "Grand Crystal Hall in Madaba. A bright, well kept place with friendly staff and easy access for guests and suppliers.",
+        "images": [
+          "https://picsum.photos/seed/grand-crystal-hall-1/800/600",
+          "https://picsum.photos/seed/grand-crystal-hall-2/800/600",
+          "https://picsum.photos/seed/grand-crystal-hall-3/800/600"
+        ],
+        "location": {
+          "city": "Madaba",
+          "address": "Dead Sea Road, km 52"
+        },
+        "capacity": {
+          "min": 150,
+          "max": 800
+        },
+        "areaSqm": 1500,
+        "eventTypes": [
+          "wedding",
+          "gala",
+          "conference"
+        ],
+        "amenities": [
+          "air conditioning",
+          "valet parking",
+          "bridal suite",
+          "stage"
+        ],
+        "includedEquipment": [
+          "LED wall",
+          "sound system",
+          "chairs"
+        ],
+        "pricing": {
+          "model": "per-day",
+          "price": 3200,
+          "currency": "JOD"
+        },
+        "bookingTerms": "A 30% deposit confirms the booking. Free date change up to 14 days before the event.",
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-31"
+          ]
+        },
+        "rating": {
+          "average": 3.8,
+          "count": 4
+        },
+        "status": "published"
+      },
+      "demo-venue-5": {
+        "id": "demo-venue-5",
+        "createdAt": "2026-11-10T09:00:00.000Z",
+        "updatedAt": "2026-11-10T09:00:00.000Z",
+        "companyId": "demo-company-6",
+        "company": {
+          "name": "Dead Sea Resort Halls",
+          "logoUrl": "https://picsum.photos/seed/logo-dead-sea-halls/800/600"
+        },
+        "name": "Salt Conference Room A",
+        "description": "Salt Conference Room A in Madaba. A bright, well kept place with friendly staff and easy access for guests and suppliers.",
+        "images": [
+          "https://picsum.photos/seed/salt-conference-room-a-1/800/600",
+          "https://picsum.photos/seed/salt-conference-room-a-2/800/600",
+          "https://picsum.photos/seed/salt-conference-room-a-3/800/600"
+        ],
+        "location": {
+          "city": "Madaba",
+          "address": "Dead Sea Road, km 52"
+        },
+        "capacity": {
+          "min": 10,
+          "max": 60
+        },
+        "areaSqm": 90,
+        "eventTypes": [
+          "meeting",
+          "workshop",
+          "training"
+        ],
+        "amenities": [
+          "air conditioning",
+          "wifi",
+          "coffee corner"
+        ],
+        "includedEquipment": [
+          "projector",
+          "whiteboard"
+        ],
+        "pricing": {
+          "model": "per-hour",
+          "price": 80,
+          "currency": "JOD"
+        },
+        "bookingTerms": "A 30% deposit confirms the booking. Free date change up to 14 days before the event.",
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-19",
+            "2026-12-26"
+          ]
+        },
+        "rating": {
+          "average": 4,
+          "count": 2
+        },
+        "status": "published"
+      },
+      "demo-venue-6": {
+        "id": "demo-venue-6",
+        "createdAt": "2026-11-11T09:00:00.000Z",
+        "updatedAt": "2026-11-11T09:00:00.000Z",
+        "companyId": "demo-company-6",
+        "company": {
+          "name": "Dead Sea Resort Halls",
+          "logoUrl": "https://picsum.photos/seed/logo-dead-sea-halls/800/600"
+        },
+        "name": "Panorama Ballroom",
+        "description": "Panorama Ballroom in Madaba. A bright, well kept place with friendly staff and easy access for guests and suppliers.",
+        "images": [
+          "https://picsum.photos/seed/panorama-ballroom-1/800/600",
+          "https://picsum.photos/seed/panorama-ballroom-2/800/600",
+          "https://picsum.photos/seed/panorama-ballroom-3/800/600"
+        ],
+        "location": {
+          "city": "Madaba",
+          "address": "Dead Sea Road, km 54"
+        },
+        "capacity": {
+          "min": 100,
+          "max": 500
+        },
+        "areaSqm": 1000,
+        "eventTypes": [
+          "wedding",
+          "conference",
+          "gala"
+        ],
+        "amenities": [
+          "air conditioning",
+          "valet parking",
+          "wifi"
+        ],
+        "includedEquipment": [
+          "LED wall",
+          "sound system"
+        ],
+        "pricing": {
+          "model": "per-day",
+          "price": 2500,
+          "currency": "JOD"
+        },
+        "bookingTerms": "A 30% deposit confirms the booking. Free date change up to 14 days before the event.",
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-31"
+          ]
+        },
+        "rating": {
+          "average": 3.7,
+          "count": 3
+        },
+        "status": "published"
+      },
+      "demo-venue-7": {
+        "id": "demo-venue-7",
+        "createdAt": "2026-11-12T09:00:00.000Z",
+        "updatedAt": "2026-11-12T09:00:00.000Z",
+        "companyId": "demo-company-1",
+        "company": {
+          "name": "Amman Event Rentals",
+          "logoUrl": "https://picsum.photos/seed/logo-amman-rentals/800/600"
+        },
+        "name": "Rooftop Lounge Amman",
+        "description": "Rooftop Lounge Amman in Amman. A bright, well kept place with friendly staff and easy access for guests and suppliers.",
+        "images": [
+          "https://picsum.photos/seed/rooftop-lounge-amman-1/800/600",
+          "https://picsum.photos/seed/rooftop-lounge-amman-2/800/600",
+          "https://picsum.photos/seed/rooftop-lounge-amman-3/800/600"
+        ],
+        "location": {
+          "city": "Amman",
+          "address": "Abdali Boulevard 14"
+        },
+        "capacity": {
+          "min": 20,
+          "max": 120
+        },
+        "areaSqm": 300,
+        "eventTypes": [
+          "birthday",
+          "networking",
+          "product launch"
+        ],
+        "amenities": [
+          "elevator",
+          "bar area",
+          "city view"
+        ],
+        "includedEquipment": [
+          "lounge sofas",
+          "sound system"
+        ],
+        "pricing": {
+          "model": "per-hour",
+          "price": 220,
+          "currency": "JOD"
+        },
+        "bookingTerms": "A 30% deposit confirms the booking. Free date change up to 14 days before the event.",
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-19",
+            "2026-12-26"
+          ]
+        },
+        "rating": {
+          "average": 0,
+          "count": 0
+        },
+        "status": "pending-review"
+      },
+      "demo-venue-8": {
+        "id": "demo-venue-8",
+        "createdAt": "2026-11-13T09:00:00.000Z",
+        "updatedAt": "2026-11-13T09:00:00.000Z",
+        "companyId": "demo-company-4",
+        "company": {
+          "name": "Cedar Event Planners",
+          "logoUrl": "https://picsum.photos/seed/logo-cedar-planners/800/600"
+        },
+        "name": "Old Barn Studio",
+        "description": "Old Barn Studio in Irbid. A bright, well kept place with friendly staff and easy access for guests and suppliers.",
+        "images": [
+          "https://picsum.photos/seed/old-barn-studio-1/800/600",
+          "https://picsum.photos/seed/old-barn-studio-2/800/600",
+          "https://picsum.photos/seed/old-barn-studio-3/800/600"
+        ],
+        "location": {
+          "city": "Irbid",
+          "address": "University Street 41"
+        },
+        "capacity": {
+          "min": 20,
+          "max": 80
+        },
+        "areaSqm": 200,
+        "eventTypes": [
+          "photo shoot",
+          "workshop",
+          "pop-up"
+        ],
+        "amenities": [
+          "parking",
+          "power"
+        ],
+        "includedEquipment": [
+          "tables"
+        ],
+        "pricing": {
+          "model": "per-day",
+          "price": 350,
+          "currency": "JOD"
+        },
+        "bookingTerms": "A 30% deposit confirms the booking. Free date change up to 14 days before the event.",
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-31"
+          ]
+        },
+        "rating": {
+          "average": 0,
+          "count": 0
+        },
+        "status": "draft"
+      }
+    },
+    "catering": {
+      "demo-catering-1": {
+        "id": "demo-catering-1",
+        "createdAt": "2026-11-09T09:00:00.000Z",
+        "updatedAt": "2026-11-09T09:00:00.000Z",
+        "companyId": "demo-company-7",
+        "company": {
+          "name": "Levant Table Catering",
+          "logoUrl": "https://picsum.photos/seed/logo-levant-table/800/600"
+        },
+        "categoryId": "demo-cat-catering-1",
+        "kind": "buffet",
+        "name": "Royal Mansaf Buffet",
+        "description": "Royal Mansaf Buffet by Levant Table Catering. Prepared fresh on the day and served by a trained team.",
+        "images": [
+          "https://picsum.photos/seed/royal-mansaf-buffet-1/800/600",
+          "https://picsum.photos/seed/royal-mansaf-buffet-2/800/600"
+        ],
+        "menu": [
+          {
+            "name": "Mansaf",
+            "description": "Lamb, rice, jameed",
+            "dietaryTags": [
+              "halal"
+            ]
+          },
+          {
+            "name": "Mezze plates",
+            "description": "Hummus, moutabal, tabbouleh",
+            "dietaryTags": [
+              "vegan"
+            ]
+          },
+          {
+            "name": "Fresh salad",
+            "description": "Seasonal vegetables",
+            "dietaryTags": [
+              "vegan",
+              "gluten-free"
+            ]
+          }
+        ],
+        "pricePerPerson": 14,
+        "minimumOrderGuests": 30,
+        "maxGuests": 500,
+        "leadTimeHours": 48,
+        "packages": [
+          {
+            "id": "demo-catering-1-package-1",
+            "name": "Classic",
+            "pricePerPerson": 14,
+            "items": [
+              "Mansaf",
+              "Salad"
+            ]
+          },
+          {
+            "id": "demo-catering-1-package-2",
+            "name": "Premium",
+            "pricePerPerson": 22,
+            "items": [
+              "Mansaf",
+              "Mezze",
+              "Dessert"
+            ]
+          }
+        ],
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "rating": {
+          "average": 4.3,
+          "count": 4
+        },
+        "status": "published"
+      },
+      "demo-catering-2": {
+        "id": "demo-catering-2",
+        "createdAt": "2026-11-10T09:00:00.000Z",
+        "updatedAt": "2026-11-10T09:00:00.000Z",
+        "companyId": "demo-company-7",
+        "company": {
+          "name": "Levant Table Catering",
+          "logoUrl": "https://picsum.photos/seed/logo-levant-table/800/600"
+        },
+        "categoryId": "demo-cat-catering-1",
+        "kind": "meal",
+        "name": "Mediterranean Lunch Boxes",
+        "description": "Mediterranean Lunch Boxes by Levant Table Catering. Prepared fresh on the day and served by a trained team.",
+        "images": [
+          "https://picsum.photos/seed/mediterranean-lunch-boxes-1/800/600",
+          "https://picsum.photos/seed/mediterranean-lunch-boxes-2/800/600"
+        ],
+        "menu": [
+          {
+            "name": "Grilled chicken box",
+            "description": "Chicken, rice, salad",
+            "dietaryTags": [
+              "halal"
+            ]
+          },
+          {
+            "name": "Falafel box",
+            "description": "Falafel, hummus, pickles",
+            "dietaryTags": [
+              "vegan"
+            ]
+          }
+        ],
+        "pricePerPerson": 8,
+        "minimumOrderGuests": 20,
+        "maxGuests": 300,
+        "leadTimeHours": 24,
+        "packages": [
+          {
+            "id": "demo-catering-2-package-1",
+            "name": "Standard box",
+            "pricePerPerson": 8,
+            "items": [
+              "Main",
+              "Drink"
+            ]
+          }
+        ],
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-24"
+          ]
+        },
+        "rating": {
+          "average": 4.5,
+          "count": 2
+        },
+        "status": "published"
+      },
+      "demo-catering-3": {
+        "id": "demo-catering-3",
+        "createdAt": "2026-11-11T09:00:00.000Z",
+        "updatedAt": "2026-11-11T09:00:00.000Z",
+        "companyId": "demo-company-8",
+        "company": {
+          "name": "Sweet Dunes Desserts",
+          "logoUrl": "https://picsum.photos/seed/logo-sweet-dunes/800/600"
+        },
+        "categoryId": "demo-cat-catering-2",
+        "kind": "dessert",
+        "name": "Wedding Dessert Table",
+        "description": "Wedding Dessert Table by Sweet Dunes Desserts. Prepared fresh on the day and served by a trained team.",
+        "images": [
+          "https://picsum.photos/seed/wedding-dessert-table-1/800/600",
+          "https://picsum.photos/seed/wedding-dessert-table-2/800/600"
+        ],
+        "menu": [
+          {
+            "name": "Kunafa Nabulsia",
+            "description": "Warm cheese kunafa",
+            "dietaryTags": [
+              "vegetarian"
+            ]
+          },
+          {
+            "name": "Baklava mix",
+            "description": "Pistachio and walnut",
+            "dietaryTags": [
+              "vegetarian"
+            ]
+          },
+          {
+            "name": "Mini cakes",
+            "description": "Chocolate and vanilla",
+            "dietaryTags": [
+              "vegetarian"
+            ]
+          }
+        ],
+        "pricePerPerson": 6,
+        "minimumOrderGuests": 40,
+        "maxGuests": 600,
+        "leadTimeHours": 72,
+        "packages": [
+          {
+            "id": "demo-catering-3-package-1",
+            "name": "Table of 6 types",
+            "pricePerPerson": 6,
+            "items": [
+              "6 desserts"
+            ]
+          },
+          {
+            "id": "demo-catering-3-package-2",
+            "name": "Table of 10 types",
+            "pricePerPerson": 9,
+            "items": [
+              "10 desserts",
+              "Display stand"
+            ]
+          }
+        ],
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "rating": {
+          "average": 4,
+          "count": 3
+        },
+        "status": "published"
+      },
+      "demo-catering-4": {
+        "id": "demo-catering-4",
+        "createdAt": "2026-11-12T09:00:00.000Z",
+        "updatedAt": "2026-11-12T09:00:00.000Z",
+        "companyId": "demo-company-8",
+        "company": {
+          "name": "Sweet Dunes Desserts",
+          "logoUrl": "https://picsum.photos/seed/logo-sweet-dunes/800/600"
+        },
+        "categoryId": "demo-cat-catering-3",
+        "kind": "coffee",
+        "name": "Arabic Coffee & Dates Station",
+        "description": "Arabic Coffee & Dates Station by Sweet Dunes Desserts. Prepared fresh on the day and served by a trained team.",
+        "images": [
+          "https://picsum.photos/seed/arabic-coffee-dates-station-1/800/600",
+          "https://picsum.photos/seed/arabic-coffee-dates-station-2/800/600"
+        ],
+        "menu": [
+          {
+            "name": "Arabic coffee",
+            "description": "Fresh cardamom coffee",
+            "dietaryTags": [
+              "vegan"
+            ]
+          },
+          {
+            "name": "Dates tray",
+            "description": "Mixed dates",
+            "dietaryTags": [
+              "vegan",
+              "gluten-free"
+            ]
+          }
+        ],
+        "pricePerPerson": 3,
+        "minimumOrderGuests": 20,
+        "maxGuests": 800,
+        "leadTimeHours": 24,
+        "packages": [
+          {
+            "id": "demo-catering-4-package-1",
+            "name": "Welcome station",
+            "pricePerPerson": 3,
+            "items": [
+              "Coffee",
+              "Dates"
+            ]
+          }
+        ],
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "rating": {
+          "average": 3.8,
+          "count": 4
+        },
+        "status": "published"
+      },
+      "demo-catering-5": {
+        "id": "demo-catering-5",
+        "createdAt": "2026-11-13T09:00:00.000Z",
+        "updatedAt": "2026-11-13T09:00:00.000Z",
+        "companyId": "demo-company-8",
+        "company": {
+          "name": "Sweet Dunes Desserts",
+          "logoUrl": "https://picsum.photos/seed/logo-sweet-dunes/800/600"
+        },
+        "categoryId": "demo-cat-catering-3",
+        "kind": "beverage",
+        "name": "Fresh Juice & Mocktail Bar",
+        "description": "Fresh Juice & Mocktail Bar by Sweet Dunes Desserts. Prepared fresh on the day and served by a trained team.",
+        "images": [
+          "https://picsum.photos/seed/fresh-juice-mocktail-bar-1/800/600",
+          "https://picsum.photos/seed/fresh-juice-mocktail-bar-2/800/600"
+        ],
+        "menu": [
+          {
+            "name": "Lemon mint",
+            "description": "Fresh lemon and mint",
+            "dietaryTags": [
+              "vegan"
+            ]
+          },
+          {
+            "name": "Berry mocktail",
+            "description": "Berries and soda",
+            "dietaryTags": [
+              "vegan"
+            ]
+          },
+          {
+            "name": "Orange juice",
+            "description": "Fresh orange",
+            "dietaryTags": [
+              "vegan"
+            ]
+          }
+        ],
+        "pricePerPerson": 5,
+        "minimumOrderGuests": 30,
+        "maxGuests": 400,
+        "leadTimeHours": 24,
+        "packages": [
+          {
+            "id": "demo-catering-5-package-1",
+            "name": "Bar 3 drinks",
+            "pricePerPerson": 5,
+            "items": [
+              "3 drinks",
+              "Bartender"
+            ]
+          }
+        ],
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-24"
+          ]
+        },
+        "rating": {
+          "average": 4,
+          "count": 2
+        },
+        "status": "published"
+      },
+      "demo-catering-6": {
+        "id": "demo-catering-6",
+        "createdAt": "2026-11-14T09:00:00.000Z",
+        "updatedAt": "2026-11-14T09:00:00.000Z",
+        "companyId": "demo-company-7",
+        "company": {
+          "name": "Levant Table Catering",
+          "logoUrl": "https://picsum.photos/seed/logo-levant-table/800/600"
+        },
+        "categoryId": "demo-cat-catering-4",
+        "kind": "live-station",
+        "name": "Live Shawarma & Grill Station",
+        "description": "Live Shawarma & Grill Station by Levant Table Catering. Prepared fresh on the day and served by a trained team.",
+        "images": [
+          "https://picsum.photos/seed/live-shawarma-grill-station-1/800/600",
+          "https://picsum.photos/seed/live-shawarma-grill-station-2/800/600"
+        ],
+        "menu": [
+          {
+            "name": "Chicken shawarma",
+            "description": "Served in fresh bread",
+            "dietaryTags": [
+              "halal"
+            ]
+          },
+          {
+            "name": "Mixed grill",
+            "description": "Kofta, tawook, lamb",
+            "dietaryTags": [
+              "halal"
+            ]
+          }
+        ],
+        "pricePerPerson": 11,
+        "minimumOrderGuests": 40,
+        "maxGuests": 400,
+        "leadTimeHours": 48,
+        "packages": [
+          {
+            "id": "demo-catering-6-package-1",
+            "name": "One station",
+            "pricePerPerson": 11,
+            "items": [
+              "Chef",
+              "Equipment"
+            ]
+          }
+        ],
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "rating": {
+          "average": 3.7,
+          "count": 3
+        },
+        "status": "published"
+      },
+      "demo-catering-7": {
+        "id": "demo-catering-7",
+        "createdAt": "2026-11-15T09:00:00.000Z",
+        "updatedAt": "2026-11-15T09:00:00.000Z",
+        "companyId": "demo-company-7",
+        "company": {
+          "name": "Levant Table Catering",
+          "logoUrl": "https://picsum.photos/seed/logo-levant-table/800/600"
+        },
+        "categoryId": "demo-cat-catering-1",
+        "kind": "staff",
+        "name": "Service Staff & Waiters",
+        "description": "Service Staff & Waiters by Levant Table Catering. Prepared fresh on the day and served by a trained team.",
+        "images": [
+          "https://picsum.photos/seed/service-staff-waiters-1/800/600",
+          "https://picsum.photos/seed/service-staff-waiters-2/800/600"
+        ],
+        "menu": [
+          {
+            "name": "Waiter team",
+            "description": "Uniformed waiters, one per 15 guests",
+            "dietaryTags": []
+          }
+        ],
+        "pricePerPerson": 4,
+        "minimumOrderGuests": 20,
+        "maxGuests": 500,
+        "leadTimeHours": 72,
+        "packages": [
+          {
+            "id": "demo-catering-7-package-1",
+            "name": "Per 100 guests",
+            "pricePerPerson": 4,
+            "items": [
+              "7 waiters",
+              "1 supervisor"
+            ]
+          }
+        ],
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": []
+        },
+        "rating": {
+          "average": 0,
+          "count": 0
+        },
+        "status": "pending-review"
+      },
+      "demo-catering-8": {
+        "id": "demo-catering-8",
+        "createdAt": "2026-11-16T09:00:00.000Z",
+        "updatedAt": "2026-11-16T09:00:00.000Z",
+        "companyId": "demo-company-7",
+        "company": {
+          "name": "Levant Table Catering",
+          "logoUrl": "https://picsum.photos/seed/logo-levant-table/800/600"
+        },
+        "categoryId": "demo-cat-catering-1",
+        "kind": "buffet",
+        "name": "Vegan Garden Buffet",
+        "description": "Vegan Garden Buffet by Levant Table Catering. Prepared fresh on the day and served by a trained team.",
+        "images": [
+          "https://picsum.photos/seed/vegan-garden-buffet-1/800/600",
+          "https://picsum.photos/seed/vegan-garden-buffet-2/800/600"
+        ],
+        "menu": [
+          {
+            "name": "Stuffed vine leaves",
+            "description": "Rice and herbs",
+            "dietaryTags": [
+              "vegan",
+              "gluten-free"
+            ]
+          },
+          {
+            "name": "Roasted vegetables",
+            "description": "Seasonal",
+            "dietaryTags": [
+              "vegan"
+            ]
+          }
+        ],
+        "pricePerPerson": 16,
+        "minimumOrderGuests": 25,
+        "maxGuests": 200,
+        "leadTimeHours": 72,
+        "packages": [
+          {
+            "id": "demo-catering-8-package-1",
+            "name": "Garden",
+            "pricePerPerson": 16,
+            "items": [
+              "5 hot dishes",
+              "3 salads"
+            ]
+          }
+        ],
+        "availability": {
+          "from": "2026-12-01",
+          "to": "2027-12-31",
+          "blockedDates": [
+            "2026-12-24"
+          ]
+        },
+        "rating": {
+          "average": 0,
+          "count": 0
+        },
+        "status": "draft"
+      }
+    },
+    "reviews": {
+      "demo-review-1": {
+        "id": "demo-review-1",
+        "createdAt": "2026-11-17T09:00:00.000Z",
+        "updatedAt": "2026-11-17T09:00:00.000Z",
+        "userId": "demo-user-1",
+        "user": {
+          "displayName": "Lina Haddad"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-1",
+        "rating": 5,
+        "title": "Perfect for our wedding",
+        "body": "Everything arrived on time and looked exactly like the photos. Highly recommended.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 0
+      },
+      "demo-review-2": {
+        "id": "demo-review-2",
+        "createdAt": "2026-11-18T09:00:00.000Z",
+        "updatedAt": "2026-11-18T09:00:00.000Z",
+        "userId": "demo-user-2",
+        "user": {
+          "displayName": "Omar Khalil"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-1",
+        "rating": 4,
+        "title": "Very good",
+        "body": "Good value for the price. One small delay at delivery but they called us early.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 5
+      },
+      "demo-review-3": {
+        "id": "demo-review-3",
+        "createdAt": "2026-11-19T09:00:00.000Z",
+        "updatedAt": "2026-11-19T09:00:00.000Z",
+        "userId": "demo-user-3",
+        "user": {
+          "displayName": "Rana Saleh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-1",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 10
+      },
+      "demo-review-4": {
+        "id": "demo-review-4",
+        "createdAt": "2026-11-18T09:00:00.000Z",
+        "updatedAt": "2026-11-18T09:00:00.000Z",
+        "userId": "demo-user-2",
+        "user": {
+          "displayName": "Omar Khalil"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-2",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 3
+      },
+      "demo-review-5": {
+        "id": "demo-review-5",
+        "createdAt": "2026-11-19T09:00:00.000Z",
+        "updatedAt": "2026-11-19T09:00:00.000Z",
+        "userId": "demo-user-3",
+        "user": {
+          "displayName": "Rana Saleh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-2",
+        "rating": 4,
+        "title": "Happy with it",
+        "body": "Worked well for our event. I would book again.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 8
+      },
+      "demo-review-6": {
+        "id": "demo-review-6",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-20T09:00:00.000Z",
+        "userId": "demo-user-4",
+        "user": {
+          "displayName": "Yousef Nasser"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-2",
+        "rating": 2,
+        "title": "Could be better",
+        "body": "The booking was easy but the setup started late.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 13
+      },
+      "demo-review-7": {
+        "id": "demo-review-7",
+        "createdAt": "2026-11-21T09:00:00.000Z",
+        "updatedAt": "2026-11-21T09:00:00.000Z",
+        "userId": "demo-user-5",
+        "user": {
+          "displayName": "Dana Mansour"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-2",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 1
+      },
+      "demo-review-8": {
+        "id": "demo-review-8",
+        "createdAt": "2026-11-19T09:00:00.000Z",
+        "updatedAt": "2026-11-19T09:00:00.000Z",
+        "userId": "demo-user-3",
+        "user": {
+          "displayName": "Rana Saleh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-3",
+        "rating": 4,
+        "title": "Very good",
+        "body": "Good value for the price. One small delay at delivery but they called us early.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 6
+      },
+      "demo-review-9": {
+        "id": "demo-review-9",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-20T09:00:00.000Z",
+        "userId": "demo-user-4",
+        "user": {
+          "displayName": "Yousef Nasser"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-3",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 11
+      },
+      "demo-review-10": {
+        "id": "demo-review-10",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-20T09:00:00.000Z",
+        "userId": "demo-user-4",
+        "user": {
+          "displayName": "Yousef Nasser"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-5",
+        "rating": 4,
+        "title": "Happy with it",
+        "body": "Worked well for our event. I would book again.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 9
+      },
+      "demo-review-11": {
+        "id": "demo-review-11",
+        "createdAt": "2026-11-21T09:00:00.000Z",
+        "updatedAt": "2026-11-21T09:00:00.000Z",
+        "userId": "demo-user-5",
+        "user": {
+          "displayName": "Dana Mansour"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-5",
+        "rating": 2,
+        "title": "Could be better",
+        "body": "The booking was easy but the setup started late.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 14
+      },
+      "demo-review-12": {
+        "id": "demo-review-12",
+        "createdAt": "2026-11-22T09:00:00.000Z",
+        "updatedAt": "2026-11-22T09:00:00.000Z",
+        "userId": "demo-user-6",
+        "user": {
+          "displayName": "Khaled Odeh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-5",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 2
+      },
+      "demo-review-13": {
+        "id": "demo-review-13",
+        "createdAt": "2026-11-21T09:00:00.000Z",
+        "updatedAt": "2026-11-21T09:00:00.000Z",
+        "userId": "demo-user-5",
+        "user": {
+          "displayName": "Dana Mansour"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-6",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 12
+      },
+      "demo-review-14": {
+        "id": "demo-review-14",
+        "createdAt": "2026-11-22T09:00:00.000Z",
+        "updatedAt": "2026-11-22T09:00:00.000Z",
+        "userId": "demo-user-6",
+        "user": {
+          "displayName": "Khaled Odeh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-6",
+        "rating": 5,
+        "title": "Perfect for our wedding",
+        "body": "Everything arrived on time and looked exactly like the photos. Highly recommended.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 0
+      },
+      "demo-review-15": {
+        "id": "demo-review-15",
+        "createdAt": "2026-11-23T09:00:00.000Z",
+        "updatedAt": "2026-11-23T09:00:00.000Z",
+        "userId": "demo-user-7",
+        "user": {
+          "displayName": "Maya Tarawneh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-6",
+        "rating": 4,
+        "title": "Very good",
+        "body": "Good value for the price. One small delay at delivery but they called us early.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 5
+      },
+      "demo-review-16": {
+        "id": "demo-review-16",
+        "createdAt": "2026-11-24T09:00:00.000Z",
+        "updatedAt": "2026-11-24T09:00:00.000Z",
+        "userId": "demo-user-8",
+        "user": {
+          "displayName": "Sami Qasem"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-6",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 10
+      },
+      "demo-review-17": {
+        "id": "demo-review-17",
+        "createdAt": "2026-11-22T09:00:00.000Z",
+        "updatedAt": "2026-11-22T09:00:00.000Z",
+        "userId": "demo-user-6",
+        "user": {
+          "displayName": "Khaled Odeh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-7",
+        "rating": 2,
+        "title": "Could be better",
+        "body": "The booking was easy but the setup started late.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 15
+      },
+      "demo-review-18": {
+        "id": "demo-review-18",
+        "createdAt": "2026-11-23T09:00:00.000Z",
+        "updatedAt": "2026-11-23T09:00:00.000Z",
+        "userId": "demo-user-7",
+        "user": {
+          "displayName": "Maya Tarawneh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-7",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 3
+      },
+      "demo-review-19": {
+        "id": "demo-review-19",
+        "createdAt": "2026-11-23T09:00:00.000Z",
+        "updatedAt": "2026-11-23T09:00:00.000Z",
+        "userId": "demo-user-7",
+        "user": {
+          "displayName": "Maya Tarawneh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-8",
+        "rating": 5,
+        "title": "Perfect for our wedding",
+        "body": "Everything arrived on time and looked exactly like the photos. Highly recommended.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 1
+      },
+      "demo-review-20": {
+        "id": "demo-review-20",
+        "createdAt": "2026-11-24T09:00:00.000Z",
+        "updatedAt": "2026-11-24T09:00:00.000Z",
+        "userId": "demo-user-8",
+        "user": {
+          "displayName": "Sami Qasem"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-8",
+        "rating": 4,
+        "title": "Very good",
+        "body": "Good value for the price. One small delay at delivery but they called us early.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 6
+      },
+      "demo-review-21": {
+        "id": "demo-review-21",
+        "createdAt": "2026-11-25T09:00:00.000Z",
+        "updatedAt": "2026-11-25T09:00:00.000Z",
+        "userId": "demo-user-1",
+        "user": {
+          "displayName": "Lina Haddad"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-8",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 11
+      },
+      "demo-review-22": {
+        "id": "demo-review-22",
+        "createdAt": "2026-11-24T09:00:00.000Z",
+        "updatedAt": "2026-11-24T09:00:00.000Z",
+        "userId": "demo-user-8",
+        "user": {
+          "displayName": "Sami Qasem"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-9",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 4
+      },
+      "demo-review-23": {
+        "id": "demo-review-23",
+        "createdAt": "2026-11-25T09:00:00.000Z",
+        "updatedAt": "2026-11-25T09:00:00.000Z",
+        "userId": "demo-user-1",
+        "user": {
+          "displayName": "Lina Haddad"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-9",
+        "rating": 4,
+        "title": "Happy with it",
+        "body": "Worked well for our event. I would book again.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 9
+      },
+      "demo-review-24": {
+        "id": "demo-review-24",
+        "createdAt": "2026-11-26T09:00:00.000Z",
+        "updatedAt": "2026-11-26T09:00:00.000Z",
+        "userId": "demo-user-2",
+        "user": {
+          "displayName": "Omar Khalil"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-9",
+        "rating": 2,
+        "title": "Could be better",
+        "body": "The booking was easy but the setup started late.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 14
+      },
+      "demo-review-25": {
+        "id": "demo-review-25",
+        "createdAt": "2026-11-27T09:00:00.000Z",
+        "updatedAt": "2026-11-27T09:00:00.000Z",
+        "userId": "demo-user-3",
+        "user": {
+          "displayName": "Rana Saleh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-9",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 2
+      },
+      "demo-review-26": {
+        "id": "demo-review-26",
+        "createdAt": "2026-11-25T09:00:00.000Z",
+        "updatedAt": "2026-11-25T09:00:00.000Z",
+        "userId": "demo-user-1",
+        "user": {
+          "displayName": "Lina Haddad"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-10",
+        "rating": 4,
+        "title": "Very good",
+        "body": "Good value for the price. One small delay at delivery but they called us early.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 7
+      },
+      "demo-review-27": {
+        "id": "demo-review-27",
+        "createdAt": "2026-11-26T09:00:00.000Z",
+        "updatedAt": "2026-11-26T09:00:00.000Z",
+        "userId": "demo-user-2",
+        "user": {
+          "displayName": "Omar Khalil"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-10",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 12
+      },
+      "demo-review-28": {
+        "id": "demo-review-28",
+        "createdAt": "2026-11-26T09:00:00.000Z",
+        "updatedAt": "2026-11-26T09:00:00.000Z",
+        "userId": "demo-user-2",
+        "user": {
+          "displayName": "Omar Khalil"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-11",
+        "rating": 4,
+        "title": "Happy with it",
+        "body": "Worked well for our event. I would book again.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 10
+      },
+      "demo-review-29": {
+        "id": "demo-review-29",
+        "createdAt": "2026-11-27T09:00:00.000Z",
+        "updatedAt": "2026-11-27T09:00:00.000Z",
+        "userId": "demo-user-3",
+        "user": {
+          "displayName": "Rana Saleh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-11",
+        "rating": 2,
+        "title": "Could be better",
+        "body": "The booking was easy but the setup started late.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 15
+      },
+      "demo-review-30": {
+        "id": "demo-review-30",
+        "createdAt": "2026-11-28T09:00:00.000Z",
+        "updatedAt": "2026-11-28T09:00:00.000Z",
+        "userId": "demo-user-4",
+        "user": {
+          "displayName": "Yousef Nasser"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-11",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 3
+      },
+      "demo-review-31": {
+        "id": "demo-review-31",
+        "createdAt": "2026-11-27T09:00:00.000Z",
+        "updatedAt": "2026-11-27T09:00:00.000Z",
+        "userId": "demo-user-3",
+        "user": {
+          "displayName": "Rana Saleh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-12",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 13
+      },
+      "demo-review-32": {
+        "id": "demo-review-32",
+        "createdAt": "2026-11-28T09:00:00.000Z",
+        "updatedAt": "2026-11-28T09:00:00.000Z",
+        "userId": "demo-user-4",
+        "user": {
+          "displayName": "Yousef Nasser"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-12",
+        "rating": 5,
+        "title": "Perfect for our wedding",
+        "body": "Everything arrived on time and looked exactly like the photos. Highly recommended.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 1
+      },
+      "demo-review-33": {
+        "id": "demo-review-33",
+        "createdAt": "2026-11-17T09:00:00.000Z",
+        "updatedAt": "2026-11-17T09:00:00.000Z",
+        "userId": "demo-user-5",
+        "user": {
+          "displayName": "Dana Mansour"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-12",
+        "rating": 4,
+        "title": "Very good",
+        "body": "Good value for the price. One small delay at delivery but they called us early.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 6
+      },
+      "demo-review-34": {
+        "id": "demo-review-34",
+        "createdAt": "2026-11-18T09:00:00.000Z",
+        "updatedAt": "2026-11-18T09:00:00.000Z",
+        "userId": "demo-user-6",
+        "user": {
+          "displayName": "Khaled Odeh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-12",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 11
+      },
+      "demo-review-35": {
+        "id": "demo-review-35",
+        "createdAt": "2026-11-28T09:00:00.000Z",
+        "updatedAt": "2026-11-28T09:00:00.000Z",
+        "userId": "demo-user-4",
+        "user": {
+          "displayName": "Yousef Nasser"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-13",
+        "rating": 2,
+        "title": "Could be better",
+        "body": "The booking was easy but the setup started late.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 16
+      },
+      "demo-review-36": {
+        "id": "demo-review-36",
+        "createdAt": "2026-11-17T09:00:00.000Z",
+        "updatedAt": "2026-11-17T09:00:00.000Z",
+        "userId": "demo-user-5",
+        "user": {
+          "displayName": "Dana Mansour"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-13",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 4
+      },
+      "demo-review-37": {
+        "id": "demo-review-37",
+        "createdAt": "2026-11-17T09:00:00.000Z",
+        "updatedAt": "2026-11-17T09:00:00.000Z",
+        "userId": "demo-user-5",
+        "user": {
+          "displayName": "Dana Mansour"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-14",
+        "rating": 5,
+        "title": "Perfect for our wedding",
+        "body": "Everything arrived on time and looked exactly like the photos. Highly recommended.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 2
+      },
+      "demo-review-38": {
+        "id": "demo-review-38",
+        "createdAt": "2026-11-18T09:00:00.000Z",
+        "updatedAt": "2026-11-18T09:00:00.000Z",
+        "userId": "demo-user-6",
+        "user": {
+          "displayName": "Khaled Odeh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-14",
+        "rating": 4,
+        "title": "Very good",
+        "body": "Good value for the price. One small delay at delivery but they called us early.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 7
+      },
+      "demo-review-39": {
+        "id": "demo-review-39",
+        "createdAt": "2026-11-19T09:00:00.000Z",
+        "updatedAt": "2026-11-19T09:00:00.000Z",
+        "userId": "demo-user-7",
+        "user": {
+          "displayName": "Maya Tarawneh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-14",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 12
+      },
+      "demo-review-40": {
+        "id": "demo-review-40",
+        "createdAt": "2026-11-18T09:00:00.000Z",
+        "updatedAt": "2026-11-18T09:00:00.000Z",
+        "userId": "demo-user-6",
+        "user": {
+          "displayName": "Khaled Odeh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-16",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 5
+      },
+      "demo-review-41": {
+        "id": "demo-review-41",
+        "createdAt": "2026-11-19T09:00:00.000Z",
+        "updatedAt": "2026-11-19T09:00:00.000Z",
+        "userId": "demo-user-7",
+        "user": {
+          "displayName": "Maya Tarawneh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-16",
+        "rating": 4,
+        "title": "Happy with it",
+        "body": "Worked well for our event. I would book again.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 10
+      },
+      "demo-review-42": {
+        "id": "demo-review-42",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-20T09:00:00.000Z",
+        "userId": "demo-user-8",
+        "user": {
+          "displayName": "Sami Qasem"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-16",
+        "rating": 2,
+        "title": "Could be better",
+        "body": "The booking was easy but the setup started late.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 15
+      },
+      "demo-review-43": {
+        "id": "demo-review-43",
+        "createdAt": "2026-11-21T09:00:00.000Z",
+        "updatedAt": "2026-11-21T09:00:00.000Z",
+        "userId": "demo-user-1",
+        "user": {
+          "displayName": "Lina Haddad"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-16",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 3
+      },
+      "demo-review-44": {
+        "id": "demo-review-44",
+        "createdAt": "2026-11-19T09:00:00.000Z",
+        "updatedAt": "2026-11-19T09:00:00.000Z",
+        "userId": "demo-user-7",
+        "user": {
+          "displayName": "Maya Tarawneh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-17",
+        "rating": 4,
+        "title": "Very good",
+        "body": "Good value for the price. One small delay at delivery but they called us early.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 8
+      },
+      "demo-review-45": {
+        "id": "demo-review-45",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-20T09:00:00.000Z",
+        "userId": "demo-user-8",
+        "user": {
+          "displayName": "Sami Qasem"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-17",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 13
+      },
+      "demo-review-46": {
+        "id": "demo-review-46",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-20T09:00:00.000Z",
+        "userId": "demo-user-8",
+        "user": {
+          "displayName": "Sami Qasem"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-18",
+        "rating": 4,
+        "title": "Happy with it",
+        "body": "Worked well for our event. I would book again.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 11
+      },
+      "demo-review-47": {
+        "id": "demo-review-47",
+        "createdAt": "2026-11-21T09:00:00.000Z",
+        "updatedAt": "2026-11-21T09:00:00.000Z",
+        "userId": "demo-user-1",
+        "user": {
+          "displayName": "Lina Haddad"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-18",
+        "rating": 2,
+        "title": "Could be better",
+        "body": "The booking was easy but the setup started late.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 16
+      },
+      "demo-review-48": {
+        "id": "demo-review-48",
+        "createdAt": "2026-11-22T09:00:00.000Z",
+        "updatedAt": "2026-11-22T09:00:00.000Z",
+        "userId": "demo-user-2",
+        "user": {
+          "displayName": "Omar Khalil"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-18",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 4
+      },
+      "demo-review-49": {
+        "id": "demo-review-49",
+        "createdAt": "2026-11-21T09:00:00.000Z",
+        "updatedAt": "2026-11-21T09:00:00.000Z",
+        "userId": "demo-user-1",
+        "user": {
+          "displayName": "Lina Haddad"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-19",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 14
+      },
+      "demo-review-50": {
+        "id": "demo-review-50",
+        "createdAt": "2026-11-22T09:00:00.000Z",
+        "updatedAt": "2026-11-22T09:00:00.000Z",
+        "userId": "demo-user-2",
+        "user": {
+          "displayName": "Omar Khalil"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-19",
+        "rating": 5,
+        "title": "Perfect for our wedding",
+        "body": "Everything arrived on time and looked exactly like the photos. Highly recommended.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 2
+      },
+      "demo-review-51": {
+        "id": "demo-review-51",
+        "createdAt": "2026-11-23T09:00:00.000Z",
+        "updatedAt": "2026-11-23T09:00:00.000Z",
+        "userId": "demo-user-3",
+        "user": {
+          "displayName": "Rana Saleh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-19",
+        "rating": 4,
+        "title": "Very good",
+        "body": "Good value for the price. One small delay at delivery but they called us early.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 7
+      },
+      "demo-review-52": {
+        "id": "demo-review-52",
+        "createdAt": "2026-11-24T09:00:00.000Z",
+        "updatedAt": "2026-11-24T09:00:00.000Z",
+        "userId": "demo-user-4",
+        "user": {
+          "displayName": "Yousef Nasser"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-19",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 12
+      },
+      "demo-review-53": {
+        "id": "demo-review-53",
+        "createdAt": "2026-11-22T09:00:00.000Z",
+        "updatedAt": "2026-11-22T09:00:00.000Z",
+        "userId": "demo-user-2",
+        "user": {
+          "displayName": "Omar Khalil"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-20",
+        "rating": 2,
+        "title": "Could be better",
+        "body": "The booking was easy but the setup started late.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 0
+      },
+      "demo-review-54": {
+        "id": "demo-review-54",
+        "createdAt": "2026-11-23T09:00:00.000Z",
+        "updatedAt": "2026-11-23T09:00:00.000Z",
+        "userId": "demo-user-3",
+        "user": {
+          "displayName": "Rana Saleh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-20",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 5
+      },
+      "demo-review-55": {
+        "id": "demo-review-55",
+        "createdAt": "2026-11-23T09:00:00.000Z",
+        "updatedAt": "2026-11-23T09:00:00.000Z",
+        "userId": "demo-user-3",
+        "user": {
+          "displayName": "Rana Saleh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-21",
+        "rating": 5,
+        "title": "Perfect for our wedding",
+        "body": "Everything arrived on time and looked exactly like the photos. Highly recommended.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 3
+      },
+      "demo-review-56": {
+        "id": "demo-review-56",
+        "createdAt": "2026-11-24T09:00:00.000Z",
+        "updatedAt": "2026-11-24T09:00:00.000Z",
+        "userId": "demo-user-4",
+        "user": {
+          "displayName": "Yousef Nasser"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-21",
+        "rating": 4,
+        "title": "Very good",
+        "body": "Good value for the price. One small delay at delivery but they called us early.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 8
+      },
+      "demo-review-57": {
+        "id": "demo-review-57",
+        "createdAt": "2026-11-25T09:00:00.000Z",
+        "updatedAt": "2026-11-25T09:00:00.000Z",
+        "userId": "demo-user-5",
+        "user": {
+          "displayName": "Dana Mansour"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-21",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 13
+      },
+      "demo-review-58": {
+        "id": "demo-review-58",
+        "createdAt": "2026-11-24T09:00:00.000Z",
+        "updatedAt": "2026-11-24T09:00:00.000Z",
+        "userId": "demo-user-4",
+        "user": {
+          "displayName": "Yousef Nasser"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-23",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 6
+      },
+      "demo-review-59": {
+        "id": "demo-review-59",
+        "createdAt": "2026-11-25T09:00:00.000Z",
+        "updatedAt": "2026-11-25T09:00:00.000Z",
+        "userId": "demo-user-5",
+        "user": {
+          "displayName": "Dana Mansour"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-23",
+        "rating": 4,
+        "title": "Happy with it",
+        "body": "Worked well for our event. I would book again.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 11
+      },
+      "demo-review-60": {
+        "id": "demo-review-60",
+        "createdAt": "2026-11-26T09:00:00.000Z",
+        "updatedAt": "2026-11-26T09:00:00.000Z",
+        "userId": "demo-user-6",
+        "user": {
+          "displayName": "Khaled Odeh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-23",
+        "rating": 2,
+        "title": "Could be better",
+        "body": "The booking was easy but the setup started late.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 16
+      },
+      "demo-review-61": {
+        "id": "demo-review-61",
+        "createdAt": "2026-11-27T09:00:00.000Z",
+        "updatedAt": "2026-11-27T09:00:00.000Z",
+        "userId": "demo-user-7",
+        "user": {
+          "displayName": "Maya Tarawneh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-23",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 4
+      },
+      "demo-review-62": {
+        "id": "demo-review-62",
+        "createdAt": "2026-11-25T09:00:00.000Z",
+        "updatedAt": "2026-11-25T09:00:00.000Z",
+        "userId": "demo-user-5",
+        "user": {
+          "displayName": "Dana Mansour"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-24",
+        "rating": 4,
+        "title": "Very good",
+        "body": "Good value for the price. One small delay at delivery but they called us early.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 9
+      },
+      "demo-review-63": {
+        "id": "demo-review-63",
+        "createdAt": "2026-11-26T09:00:00.000Z",
+        "updatedAt": "2026-11-26T09:00:00.000Z",
+        "userId": "demo-user-6",
+        "user": {
+          "displayName": "Khaled Odeh"
+        },
+        "targetType": "product",
+        "targetId": "demo-product-24",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 14
+      },
+      "demo-review-64": {
+        "id": "demo-review-64",
+        "createdAt": "2026-11-17T09:00:00.000Z",
+        "updatedAt": "2026-11-17T09:00:00.000Z",
+        "userId": "demo-user-1",
+        "user": {
+          "displayName": "Lina Haddad"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-1",
+        "rating": 5,
+        "title": "Perfect for our wedding",
+        "body": "Everything arrived on time and looked exactly like the photos. Highly recommended.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 0
+      },
+      "demo-review-65": {
+        "id": "demo-review-65",
+        "createdAt": "2026-11-18T09:00:00.000Z",
+        "updatedAt": "2026-11-18T09:00:00.000Z",
+        "userId": "demo-user-2",
+        "user": {
+          "displayName": "Omar Khalil"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-1",
+        "rating": 4,
+        "title": "Very good",
+        "body": "Good value for the price. One small delay at delivery but they called us early.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 5
+      },
+      "demo-review-66": {
+        "id": "demo-review-66",
+        "createdAt": "2026-11-19T09:00:00.000Z",
+        "updatedAt": "2026-11-19T09:00:00.000Z",
+        "userId": "demo-user-3",
+        "user": {
+          "displayName": "Rana Saleh"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-1",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 10
+      },
+      "demo-review-67": {
+        "id": "demo-review-67",
+        "createdAt": "2026-11-18T09:00:00.000Z",
+        "updatedAt": "2026-11-18T09:00:00.000Z",
+        "userId": "demo-user-2",
+        "user": {
+          "displayName": "Omar Khalil"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-2",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 3
+      },
+      "demo-review-68": {
+        "id": "demo-review-68",
+        "createdAt": "2026-11-19T09:00:00.000Z",
+        "updatedAt": "2026-11-19T09:00:00.000Z",
+        "userId": "demo-user-3",
+        "user": {
+          "displayName": "Rana Saleh"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-2",
+        "rating": 4,
+        "title": "Happy with it",
+        "body": "Worked well for our event. I would book again.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 8
+      },
+      "demo-review-69": {
+        "id": "demo-review-69",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-20T09:00:00.000Z",
+        "userId": "demo-user-4",
+        "user": {
+          "displayName": "Yousef Nasser"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-2",
+        "rating": 2,
+        "title": "Could be better",
+        "body": "The booking was easy but the setup started late.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 13
+      },
+      "demo-review-70": {
+        "id": "demo-review-70",
+        "createdAt": "2026-11-21T09:00:00.000Z",
+        "updatedAt": "2026-11-21T09:00:00.000Z",
+        "userId": "demo-user-5",
+        "user": {
+          "displayName": "Dana Mansour"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-2",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 1
+      },
+      "demo-review-71": {
+        "id": "demo-review-71",
+        "createdAt": "2026-11-19T09:00:00.000Z",
+        "updatedAt": "2026-11-19T09:00:00.000Z",
+        "userId": "demo-user-3",
+        "user": {
+          "displayName": "Rana Saleh"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-3",
+        "rating": 4,
+        "title": "Very good",
+        "body": "Good value for the price. One small delay at delivery but they called us early.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 6
+      },
+      "demo-review-72": {
+        "id": "demo-review-72",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-20T09:00:00.000Z",
+        "userId": "demo-user-4",
+        "user": {
+          "displayName": "Yousef Nasser"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-3",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 11
+      },
+      "demo-review-73": {
+        "id": "demo-review-73",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-20T09:00:00.000Z",
+        "userId": "demo-user-4",
+        "user": {
+          "displayName": "Yousef Nasser"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-4",
+        "rating": 4,
+        "title": "Happy with it",
+        "body": "Worked well for our event. I would book again.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 9
+      },
+      "demo-review-74": {
+        "id": "demo-review-74",
+        "createdAt": "2026-11-21T09:00:00.000Z",
+        "updatedAt": "2026-11-21T09:00:00.000Z",
+        "userId": "demo-user-5",
+        "user": {
+          "displayName": "Dana Mansour"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-4",
+        "rating": 2,
+        "title": "Could be better",
+        "body": "The booking was easy but the setup started late.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 14
+      },
+      "demo-review-75": {
+        "id": "demo-review-75",
+        "createdAt": "2026-11-22T09:00:00.000Z",
+        "updatedAt": "2026-11-22T09:00:00.000Z",
+        "userId": "demo-user-6",
+        "user": {
+          "displayName": "Khaled Odeh"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-4",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 2
+      },
+      "demo-review-76": {
+        "id": "demo-review-76",
+        "createdAt": "2026-11-21T09:00:00.000Z",
+        "updatedAt": "2026-11-21T09:00:00.000Z",
+        "userId": "demo-user-5",
+        "user": {
+          "displayName": "Dana Mansour"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-6",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 12
+      },
+      "demo-review-77": {
+        "id": "demo-review-77",
+        "createdAt": "2026-11-22T09:00:00.000Z",
+        "updatedAt": "2026-11-22T09:00:00.000Z",
+        "userId": "demo-user-6",
+        "user": {
+          "displayName": "Khaled Odeh"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-6",
+        "rating": 5,
+        "title": "Perfect for our wedding",
+        "body": "Everything arrived on time and looked exactly like the photos. Highly recommended.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 0
+      },
+      "demo-review-78": {
+        "id": "demo-review-78",
+        "createdAt": "2026-11-23T09:00:00.000Z",
+        "updatedAt": "2026-11-23T09:00:00.000Z",
+        "userId": "demo-user-7",
+        "user": {
+          "displayName": "Maya Tarawneh"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-6",
+        "rating": 4,
+        "title": "Very good",
+        "body": "Good value for the price. One small delay at delivery but they called us early.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 5
+      },
+      "demo-review-79": {
+        "id": "demo-review-79",
+        "createdAt": "2026-11-24T09:00:00.000Z",
+        "updatedAt": "2026-11-24T09:00:00.000Z",
+        "userId": "demo-user-8",
+        "user": {
+          "displayName": "Sami Qasem"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-6",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 10
+      },
+      "demo-review-80": {
+        "id": "demo-review-80",
+        "createdAt": "2026-11-22T09:00:00.000Z",
+        "updatedAt": "2026-11-22T09:00:00.000Z",
+        "userId": "demo-user-6",
+        "user": {
+          "displayName": "Khaled Odeh"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-7",
+        "rating": 2,
+        "title": "Could be better",
+        "body": "The booking was easy but the setup started late.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 15
+      },
+      "demo-review-81": {
+        "id": "demo-review-81",
+        "createdAt": "2026-11-23T09:00:00.000Z",
+        "updatedAt": "2026-11-23T09:00:00.000Z",
+        "userId": "demo-user-7",
+        "user": {
+          "displayName": "Maya Tarawneh"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-7",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 3
+      },
+      "demo-review-82": {
+        "id": "demo-review-82",
+        "createdAt": "2026-11-23T09:00:00.000Z",
+        "updatedAt": "2026-11-23T09:00:00.000Z",
+        "userId": "demo-user-7",
+        "user": {
+          "displayName": "Maya Tarawneh"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-9",
+        "rating": 5,
+        "title": "Perfect for our wedding",
+        "body": "Everything arrived on time and looked exactly like the photos. Highly recommended.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 1
+      },
+      "demo-review-83": {
+        "id": "demo-review-83",
+        "createdAt": "2026-11-24T09:00:00.000Z",
+        "updatedAt": "2026-11-24T09:00:00.000Z",
+        "userId": "demo-user-8",
+        "user": {
+          "displayName": "Sami Qasem"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-9",
+        "rating": 4,
+        "title": "Very good",
+        "body": "Good value for the price. One small delay at delivery but they called us early.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 6
+      },
+      "demo-review-84": {
+        "id": "demo-review-84",
+        "createdAt": "2026-11-25T09:00:00.000Z",
+        "updatedAt": "2026-11-25T09:00:00.000Z",
+        "userId": "demo-user-1",
+        "user": {
+          "displayName": "Lina Haddad"
+        },
+        "targetType": "service",
+        "targetId": "demo-service-9",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 11
+      },
+      "demo-review-85": {
+        "id": "demo-review-85",
+        "createdAt": "2026-11-17T09:00:00.000Z",
+        "updatedAt": "2026-11-17T09:00:00.000Z",
+        "userId": "demo-user-1",
+        "user": {
+          "displayName": "Lina Haddad"
+        },
+        "targetType": "venue",
+        "targetId": "demo-venue-1",
+        "rating": 5,
+        "title": "Perfect for our wedding",
+        "body": "Everything arrived on time and looked exactly like the photos. Highly recommended.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 0
+      },
+      "demo-review-86": {
+        "id": "demo-review-86",
+        "createdAt": "2026-11-18T09:00:00.000Z",
+        "updatedAt": "2026-11-18T09:00:00.000Z",
+        "userId": "demo-user-2",
+        "user": {
+          "displayName": "Omar Khalil"
+        },
+        "targetType": "venue",
+        "targetId": "demo-venue-1",
+        "rating": 4,
+        "title": "Very good",
+        "body": "Good value for the price. One small delay at delivery but they called us early.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 5
+      },
+      "demo-review-87": {
+        "id": "demo-review-87",
+        "createdAt": "2026-11-19T09:00:00.000Z",
+        "updatedAt": "2026-11-19T09:00:00.000Z",
+        "userId": "demo-user-3",
+        "user": {
+          "displayName": "Rana Saleh"
+        },
+        "targetType": "venue",
+        "targetId": "demo-venue-1",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 10
+      },
+      "demo-review-88": {
+        "id": "demo-review-88",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-20T09:00:00.000Z",
+        "userId": "demo-user-4",
+        "user": {
+          "displayName": "Yousef Nasser"
+        },
+        "targetType": "venue",
+        "targetId": "demo-venue-1",
+        "rating": 5,
+        "title": "Perfect for our wedding",
+        "body": "Everything arrived on time and looked exactly like the photos. Highly recommended.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 15
+      },
+      "demo-review-89": {
+        "id": "demo-review-89",
+        "createdAt": "2026-11-18T09:00:00.000Z",
+        "updatedAt": "2026-11-18T09:00:00.000Z",
+        "userId": "demo-user-2",
+        "user": {
+          "displayName": "Omar Khalil"
+        },
+        "targetType": "venue",
+        "targetId": "demo-venue-2",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 3
+      },
+      "demo-review-90": {
+        "id": "demo-review-90",
+        "createdAt": "2026-11-19T09:00:00.000Z",
+        "updatedAt": "2026-11-19T09:00:00.000Z",
+        "userId": "demo-user-3",
+        "user": {
+          "displayName": "Rana Saleh"
+        },
+        "targetType": "venue",
+        "targetId": "demo-venue-2",
+        "rating": 4,
+        "title": "Happy with it",
+        "body": "Worked well for our event. I would book again.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 8
+      },
+      "demo-review-91": {
+        "id": "demo-review-91",
+        "createdAt": "2026-11-19T09:00:00.000Z",
+        "updatedAt": "2026-11-19T09:00:00.000Z",
+        "userId": "demo-user-3",
+        "user": {
+          "displayName": "Rana Saleh"
+        },
+        "targetType": "venue",
+        "targetId": "demo-venue-3",
+        "rating": 4,
+        "title": "Very good",
+        "body": "Good value for the price. One small delay at delivery but they called us early.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 6
+      },
+      "demo-review-92": {
+        "id": "demo-review-92",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-20T09:00:00.000Z",
+        "userId": "demo-user-4",
+        "user": {
+          "displayName": "Yousef Nasser"
+        },
+        "targetType": "venue",
+        "targetId": "demo-venue-3",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 11
+      },
+      "demo-review-93": {
+        "id": "demo-review-93",
+        "createdAt": "2026-11-21T09:00:00.000Z",
+        "updatedAt": "2026-11-21T09:00:00.000Z",
+        "userId": "demo-user-5",
+        "user": {
+          "displayName": "Dana Mansour"
+        },
+        "targetType": "venue",
+        "targetId": "demo-venue-3",
+        "rating": 5,
+        "title": "Perfect for our wedding",
+        "body": "Everything arrived on time and looked exactly like the photos. Highly recommended.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 16
+      },
+      "demo-review-94": {
+        "id": "demo-review-94",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-20T09:00:00.000Z",
+        "userId": "demo-user-4",
+        "user": {
+          "displayName": "Yousef Nasser"
+        },
+        "targetType": "venue",
+        "targetId": "demo-venue-4",
+        "rating": 4,
+        "title": "Happy with it",
+        "body": "Worked well for our event. I would book again.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 9
+      },
+      "demo-review-95": {
+        "id": "demo-review-95",
+        "createdAt": "2026-11-21T09:00:00.000Z",
+        "updatedAt": "2026-11-21T09:00:00.000Z",
+        "userId": "demo-user-5",
+        "user": {
+          "displayName": "Dana Mansour"
+        },
+        "targetType": "venue",
+        "targetId": "demo-venue-4",
+        "rating": 2,
+        "title": "Could be better",
+        "body": "The booking was easy but the setup started late.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 14
+      },
+      "demo-review-96": {
+        "id": "demo-review-96",
+        "createdAt": "2026-11-22T09:00:00.000Z",
+        "updatedAt": "2026-11-22T09:00:00.000Z",
+        "userId": "demo-user-6",
+        "user": {
+          "displayName": "Khaled Odeh"
+        },
+        "targetType": "venue",
+        "targetId": "demo-venue-4",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 2
+      },
+      "demo-review-97": {
+        "id": "demo-review-97",
+        "createdAt": "2026-11-23T09:00:00.000Z",
+        "updatedAt": "2026-11-23T09:00:00.000Z",
+        "userId": "demo-user-7",
+        "user": {
+          "displayName": "Maya Tarawneh"
+        },
+        "targetType": "venue",
+        "targetId": "demo-venue-4",
+        "rating": 4,
+        "title": "Happy with it",
+        "body": "Worked well for our event. I would book again.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 7
+      },
+      "demo-review-98": {
+        "id": "demo-review-98",
+        "createdAt": "2026-11-21T09:00:00.000Z",
+        "updatedAt": "2026-11-21T09:00:00.000Z",
+        "userId": "demo-user-5",
+        "user": {
+          "displayName": "Dana Mansour"
+        },
+        "targetType": "venue",
+        "targetId": "demo-venue-5",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 12
+      },
+      "demo-review-99": {
+        "id": "demo-review-99",
+        "createdAt": "2026-11-22T09:00:00.000Z",
+        "updatedAt": "2026-11-22T09:00:00.000Z",
+        "userId": "demo-user-6",
+        "user": {
+          "displayName": "Khaled Odeh"
+        },
+        "targetType": "venue",
+        "targetId": "demo-venue-5",
+        "rating": 5,
+        "title": "Perfect for our wedding",
+        "body": "Everything arrived on time and looked exactly like the photos. Highly recommended.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 0
+      },
+      "demo-review-100": {
+        "id": "demo-review-100",
+        "createdAt": "2026-11-22T09:00:00.000Z",
+        "updatedAt": "2026-11-22T09:00:00.000Z",
+        "userId": "demo-user-6",
+        "user": {
+          "displayName": "Khaled Odeh"
+        },
+        "targetType": "venue",
+        "targetId": "demo-venue-6",
+        "rating": 2,
+        "title": "Could be better",
+        "body": "The booking was easy but the setup started late.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 15
+      },
+      "demo-review-101": {
+        "id": "demo-review-101",
+        "createdAt": "2026-11-23T09:00:00.000Z",
+        "updatedAt": "2026-11-23T09:00:00.000Z",
+        "userId": "demo-user-7",
+        "user": {
+          "displayName": "Maya Tarawneh"
+        },
+        "targetType": "venue",
+        "targetId": "demo-venue-6",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 3
+      },
+      "demo-review-102": {
+        "id": "demo-review-102",
+        "createdAt": "2026-11-24T09:00:00.000Z",
+        "updatedAt": "2026-11-24T09:00:00.000Z",
+        "userId": "demo-user-8",
+        "user": {
+          "displayName": "Sami Qasem"
+        },
+        "targetType": "venue",
+        "targetId": "demo-venue-6",
+        "rating": 4,
+        "title": "Happy with it",
+        "body": "Worked well for our event. I would book again.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 8
+      },
+      "demo-review-103": {
+        "id": "demo-review-103",
+        "createdAt": "2026-11-17T09:00:00.000Z",
+        "updatedAt": "2026-11-17T09:00:00.000Z",
+        "userId": "demo-user-1",
+        "user": {
+          "displayName": "Lina Haddad"
+        },
+        "targetType": "catering",
+        "targetId": "demo-catering-1",
+        "rating": 5,
+        "title": "Perfect for our wedding",
+        "body": "Everything arrived on time and looked exactly like the photos. Highly recommended.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 0
+      },
+      "demo-review-104": {
+        "id": "demo-review-104",
+        "createdAt": "2026-11-18T09:00:00.000Z",
+        "updatedAt": "2026-11-18T09:00:00.000Z",
+        "userId": "demo-user-2",
+        "user": {
+          "displayName": "Omar Khalil"
+        },
+        "targetType": "catering",
+        "targetId": "demo-catering-1",
+        "rating": 4,
+        "title": "Very good",
+        "body": "Good value for the price. One small delay at delivery but they called us early.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 5
+      },
+      "demo-review-105": {
+        "id": "demo-review-105",
+        "createdAt": "2026-11-19T09:00:00.000Z",
+        "updatedAt": "2026-11-19T09:00:00.000Z",
+        "userId": "demo-user-3",
+        "user": {
+          "displayName": "Rana Saleh"
+        },
+        "targetType": "catering",
+        "targetId": "demo-catering-1",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 10
+      },
+      "demo-review-106": {
+        "id": "demo-review-106",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-20T09:00:00.000Z",
+        "userId": "demo-user-4",
+        "user": {
+          "displayName": "Yousef Nasser"
+        },
+        "targetType": "catering",
+        "targetId": "demo-catering-1",
+        "rating": 5,
+        "title": "Perfect for our wedding",
+        "body": "Everything arrived on time and looked exactly like the photos. Highly recommended.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 15
+      },
+      "demo-review-107": {
+        "id": "demo-review-107",
+        "createdAt": "2026-11-18T09:00:00.000Z",
+        "updatedAt": "2026-11-18T09:00:00.000Z",
+        "userId": "demo-user-2",
+        "user": {
+          "displayName": "Omar Khalil"
+        },
+        "targetType": "catering",
+        "targetId": "demo-catering-2",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 3
+      },
+      "demo-review-108": {
+        "id": "demo-review-108",
+        "createdAt": "2026-11-19T09:00:00.000Z",
+        "updatedAt": "2026-11-19T09:00:00.000Z",
+        "userId": "demo-user-3",
+        "user": {
+          "displayName": "Rana Saleh"
+        },
+        "targetType": "catering",
+        "targetId": "demo-catering-2",
+        "rating": 4,
+        "title": "Happy with it",
+        "body": "Worked well for our event. I would book again.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 8
+      },
+      "demo-review-109": {
+        "id": "demo-review-109",
+        "createdAt": "2026-11-19T09:00:00.000Z",
+        "updatedAt": "2026-11-19T09:00:00.000Z",
+        "userId": "demo-user-3",
+        "user": {
+          "displayName": "Rana Saleh"
+        },
+        "targetType": "catering",
+        "targetId": "demo-catering-3",
+        "rating": 4,
+        "title": "Very good",
+        "body": "Good value for the price. One small delay at delivery but they called us early.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 6
+      },
+      "demo-review-110": {
+        "id": "demo-review-110",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-20T09:00:00.000Z",
+        "userId": "demo-user-4",
+        "user": {
+          "displayName": "Yousef Nasser"
+        },
+        "targetType": "catering",
+        "targetId": "demo-catering-3",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 11
+      },
+      "demo-review-111": {
+        "id": "demo-review-111",
+        "createdAt": "2026-11-21T09:00:00.000Z",
+        "updatedAt": "2026-11-21T09:00:00.000Z",
+        "userId": "demo-user-5",
+        "user": {
+          "displayName": "Dana Mansour"
+        },
+        "targetType": "catering",
+        "targetId": "demo-catering-3",
+        "rating": 5,
+        "title": "Perfect for our wedding",
+        "body": "Everything arrived on time and looked exactly like the photos. Highly recommended.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 16
+      },
+      "demo-review-112": {
+        "id": "demo-review-112",
+        "createdAt": "2026-11-20T09:00:00.000Z",
+        "updatedAt": "2026-11-20T09:00:00.000Z",
+        "userId": "demo-user-4",
+        "user": {
+          "displayName": "Yousef Nasser"
+        },
+        "targetType": "catering",
+        "targetId": "demo-catering-4",
+        "rating": 4,
+        "title": "Happy with it",
+        "body": "Worked well for our event. I would book again.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 9
+      },
+      "demo-review-113": {
+        "id": "demo-review-113",
+        "createdAt": "2026-11-21T09:00:00.000Z",
+        "updatedAt": "2026-11-21T09:00:00.000Z",
+        "userId": "demo-user-5",
+        "user": {
+          "displayName": "Dana Mansour"
+        },
+        "targetType": "catering",
+        "targetId": "demo-catering-4",
+        "rating": 2,
+        "title": "Could be better",
+        "body": "The booking was easy but the setup started late.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 14
+      },
+      "demo-review-114": {
+        "id": "demo-review-114",
+        "createdAt": "2026-11-22T09:00:00.000Z",
+        "updatedAt": "2026-11-22T09:00:00.000Z",
+        "userId": "demo-user-6",
+        "user": {
+          "displayName": "Khaled Odeh"
+        },
+        "targetType": "catering",
+        "targetId": "demo-catering-4",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 2
+      },
+      "demo-review-115": {
+        "id": "demo-review-115",
+        "createdAt": "2026-11-23T09:00:00.000Z",
+        "updatedAt": "2026-11-23T09:00:00.000Z",
+        "userId": "demo-user-7",
+        "user": {
+          "displayName": "Maya Tarawneh"
+        },
+        "targetType": "catering",
+        "targetId": "demo-catering-4",
+        "rating": 4,
+        "title": "Happy with it",
+        "body": "Worked well for our event. I would book again.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 7
+      },
+      "demo-review-116": {
+        "id": "demo-review-116",
+        "createdAt": "2026-11-21T09:00:00.000Z",
+        "updatedAt": "2026-11-21T09:00:00.000Z",
+        "userId": "demo-user-5",
+        "user": {
+          "displayName": "Dana Mansour"
+        },
+        "targetType": "catering",
+        "targetId": "demo-catering-5",
+        "rating": 3,
+        "title": "Okay",
+        "body": "Fine overall, but a few items were not as new as I expected.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 12
+      },
+      "demo-review-117": {
+        "id": "demo-review-117",
+        "createdAt": "2026-11-22T09:00:00.000Z",
+        "updatedAt": "2026-11-22T09:00:00.000Z",
+        "userId": "demo-user-6",
+        "user": {
+          "displayName": "Khaled Odeh"
+        },
+        "targetType": "catering",
+        "targetId": "demo-catering-5",
+        "rating": 5,
+        "title": "Perfect for our wedding",
+        "body": "Everything arrived on time and looked exactly like the photos. Highly recommended.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 0
+      },
+      "demo-review-118": {
+        "id": "demo-review-118",
+        "createdAt": "2026-11-22T09:00:00.000Z",
+        "updatedAt": "2026-11-22T09:00:00.000Z",
+        "userId": "demo-user-6",
+        "user": {
+          "displayName": "Khaled Odeh"
+        },
+        "targetType": "catering",
+        "targetId": "demo-catering-6",
+        "rating": 2,
+        "title": "Could be better",
+        "body": "The booking was easy but the setup started late.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 15
+      },
+      "demo-review-119": {
+        "id": "demo-review-119",
+        "createdAt": "2026-11-23T09:00:00.000Z",
+        "updatedAt": "2026-11-23T09:00:00.000Z",
+        "userId": "demo-user-7",
+        "user": {
+          "displayName": "Maya Tarawneh"
+        },
+        "targetType": "catering",
+        "targetId": "demo-catering-6",
+        "rating": 5,
+        "title": "Great quality",
+        "body": "Clean, in very good condition and the team was friendly and fast.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 3
+      },
+      "demo-review-120": {
+        "id": "demo-review-120",
+        "createdAt": "2026-11-24T09:00:00.000Z",
+        "updatedAt": "2026-11-24T09:00:00.000Z",
+        "userId": "demo-user-8",
+        "user": {
+          "displayName": "Sami Qasem"
+        },
+        "targetType": "catering",
+        "targetId": "demo-catering-6",
+        "rating": 4,
+        "title": "Happy with it",
+        "body": "Worked well for our event. I would book again.",
+        "images": [],
+        "status": "visible",
+        "helpfulCount": 8
+      }
+    }
+  }
+}
