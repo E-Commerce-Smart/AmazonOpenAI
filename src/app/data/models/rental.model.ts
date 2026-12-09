@@ -43,6 +43,7 @@ export interface Rental {
     refundAmount?: number;
     conditionNotes?: string;
   };
+  cancellationReason?: string; // why an admin or seller cancelled; set together with status 'cancelled' (use adminCancelChanges in @core/rental-engine)
   paymentId?: string;
   contractId?: string;
   statusHistory: Array<{

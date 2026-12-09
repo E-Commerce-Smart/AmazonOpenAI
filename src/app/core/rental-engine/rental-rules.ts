@@ -174,6 +174,33 @@ export function canCustomerCancel(status: RentalStatus): boolean {
   return status === 'requested';
 }
 
+/** An admin may cancel only before the equipment leaves (requested or approved), the same flow as above. */
+export function canAdminCancel(status: RentalStatus): boolean {
+  return canChangeStatus(status, 'cancelled');
+}
+
+const MAX_CANCELLATION_REASON_LENGTH = 500;
+
+/**
+ * What to save when an admin cancels a rental: the new status, the reason, and one more line in the status history.
+ * Throws when the status flow does not allow it or when the reason is empty (so a page can show the message).
+ */
+export function adminCancelChanges(
+  rental: Pick<Rental, 'status' | 'statusHistory'>,
+  reason: string,
+  adminUserId: string,
+  nowIso: string,
+): Pick<Rental, 'status' | 'cancellationReason' | 'statusHistory'> {
+  const cleanReason = reason.trim();
+  if (cleanReason === '') throw new Error('Write a reason for the cancellation.');
+  if (!canAdminCancel(rental.status)) throw new Error('This rental can no longer be cancelled.');
+  return {
+    status: 'cancelled',
+    cancellationReason: cleanReason.slice(0, MAX_CANCELLATION_REASON_LENGTH),
+    statusHistory: [...(rental.statusHistory ?? []), { status: 'cancelled', at: nowIso, byUserId: adminUserId }],
+  };
+}
+
 // ---------- Which tab of "My Rentals"? ----------
 
 export type RentalPhase = 'upcoming' | 'active' | 'past';
