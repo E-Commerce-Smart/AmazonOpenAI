@@ -38,6 +38,11 @@ export class AuthService {
 
   private readonly firebaseUser = signal<FirebaseUser | null>(null);
   private readonly currentProfile = signal<User | null>(null);
+  /**
+   * A new company / provider account is still `pending`, so the app does not count it as logged in.
+   * Until the sign-up screen calls finishSetup() we keep its Firebase session so the person can turn on the passkey and the face.
+   */
+  private readonly pendingSetupProfile = signal<User | null>(null);
   private readonly isReady = signal(false);
   /** The account that has a passkey and / or face unlock on THIS browser (null = none). */
   private readonly deviceRecord = signal<BiometricDevice | null>(this.deviceStore.read());
@@ -60,6 +65,23 @@ export class AuthService {
   readonly canUnlockWithFace = computed(() => this.faceSupported() && this.savedDevice()?.hasFace === true);
   /** The email of the account that the passkey or the face would unlock, or null. */
   readonly savedAccountEmail = computed(() => (this.savedDevice() ? (this.firebaseUser()?.email ?? null) : null));
+
+  /** True when the passkey / face saved on this browser belongs to this email (the login page asks it before it opens the sensor). */
+  isSavedAccount(email: string): boolean {
+    const savedEmail = this.savedAccountEmail();
+    return savedEmail !== null && savedEmail.toLowerCase() === email.trim().toLowerCase();
+  }
+
+  /** The account that may turn on the passkey / face now: the logged-in person, or a new company still waiting for approval. */
+  private accountForSetup(): User | null {
+    return this.currentProfile() ?? this.pendingSetupProfile();
+  }
+
+  /** Saves the changed profile in the place it came from. */
+  private keepProfile(profile: User): void {
+    if (this.currentProfile()) this.currentProfile.set(profile);
+    else this.pendingSetupProfile.set(profile);
+  }
 
   /** The device record, but only while the saved Firebase session belongs to the same account. */
   private readonly savedDevice = computed(() => {
@@ -125,7 +147,8 @@ export class AuthService {
 
   /**
    * Creates the Firebase account, the `users` record and (company / provider) a `companies` record with status 'pending'.
-   * Customers end up logged in. Companies and providers end up logged out until an admin approves them.
+   * Customers end up logged in. Companies and providers are NOT logged in for the app (an admin has to approve them first),
+   * but their Firebase session stays open until finishSetup(), so they can enable the passkey and the face right after sign-up.
    */
   async register(input: RegisterInput): Promise<User> {
     if (!isSelfServiceRole(input.role)) throw new Error('This role cannot be chosen at sign-up.'); // e.g. 'admin'
@@ -137,7 +160,7 @@ export class AuthService {
         await this.firebaseAuth.setDisplayName(firebaseUser, input.displayName);
         const profile = await this.saveNewAccount(firebaseUser.uid, input);
         if (needsAdminApproval(input.role)) {
-          await this.firebaseAuth.signOut();
+          this.pendingSetupProfile.set(profile);
           return profile;
         }
         this.currentProfile.set(profile);
@@ -202,6 +225,16 @@ export class AuthService {
     return firstValueFrom(this.users.create(buildCustomerFromLogin(firebaseUser.uid, email, displayName)));
   }
 
+  /**
+   * The sign-up is over (the person enabled what they wanted, or skipped it).
+   * A pending company / provider is logged out now. Its passkey / face stay on this device and work once an admin approved it.
+   */
+  async finishSetup(): Promise<void> {
+    if (this.pendingSetupProfile() === null) return;
+    this.pendingSetupProfile.set(null);
+    await this.logout();
+  }
+
   // ------------------------------------------------------- password and logout
 
   /** Sends the reset email. If the email is unknown we say nothing, so nobody can find out who has an account. */
@@ -238,11 +271,11 @@ export class AuthService {
 
   /**
    * Mode A (no server): the device checks the finger / face and we save the passkey in Realtime Database (passkeys/<uid>/<id>).
-   * Later the same sensor unlocks the saved Firebase session. Must be called while logged in.
+   * Later the same sensor unlocks the saved Firebase session. Must be called while logged in (or right after a company sign-up, before finishSetup()).
    */
   async enablePasskey(): Promise<void> {
     const firebaseUser = this.firebaseUser();
-    const profile = this.currentProfile();
+    const profile = this.accountForSetup();
     if (!firebaseUser || !profile) throw new AuthError('passkey-not-set-up');
     if (!this.passkeySupported()) throw new AuthError('passkey-unavailable');
 
@@ -260,8 +293,9 @@ export class AuthService {
 
       await this.database.write(databasePaths.passkey(firebaseUser.uid, record.credentialId), record);
       const updatedProfile = await firstValueFrom(this.users.update(profile.id, { biometric: { ...profile.biometric, passkeyEnabled: true } }));
-      this.currentProfile.set(updatedProfile);
-      this.saveDevice({ uid: firebaseUser.uid, credentialId: record.credentialId, hasFace: this.savedDevice()?.hasFace ?? false, isLocked: false });
+      this.keepProfile(updatedProfile);
+      // A company that still waits for approval stays locked: the app must not treat it as logged in.
+      this.saveDevice({ uid: firebaseUser.uid, credentialId: record.credentialId, hasFace: this.savedDevice()?.hasFace ?? false, isLocked: this.pendingSetupProfile() !== null });
     } catch (error) {
       throw toAuthError(error);
     }
@@ -289,11 +323,11 @@ export class AuthService {
 
   /**
    * Camera face unlock: a convenience lock for the session already saved on this device (passkeys are the secure option).
-   * Must be called while logged in. The template stays on this device; only the yes/no is written to the user record.
+   * Must be called while logged in (or right after a company sign-up, before finishSetup()). The template stays on this device; only the yes/no is written to the user record.
    */
   async enableFaceUnlock(options: FaceScanOptions = {}): Promise<void> {
     const firebaseUser = this.firebaseUser();
-    const profile = this.currentProfile();
+    const profile = this.accountForSetup();
     if (!firebaseUser || !profile) throw new AuthError('face-not-set-up');
     if (!this.faceSupported()) throw new AuthError('face-unavailable');
 
@@ -301,8 +335,8 @@ export class AuthService {
     try {
       await this.faceUnlock.enable(firebaseUser.uid, options);
       const updatedProfile = await firstValueFrom(this.users.update(profile.id, { biometric: { ...profile.biometric, faceEnabled: true } }));
-      this.currentProfile.set(updatedProfile);
-      this.saveDevice({ uid: firebaseUser.uid, credentialId: this.savedDevice()?.credentialId ?? null, hasFace: true, isLocked: false });
+      this.keepProfile(updatedProfile);
+      this.saveDevice({ uid: firebaseUser.uid, credentialId: this.savedDevice()?.credentialId ?? null, hasFace: true, isLocked: this.pendingSetupProfile() !== null });
     } catch (error) {
       if (!hadFaceBefore) this.faceUnlock.remove(firebaseUser.uid); // do not keep a template when the rest did not work
       throw toAuthError(error);
