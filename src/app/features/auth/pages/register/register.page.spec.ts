@@ -97,6 +97,14 @@ describe('RegisterPage', () => {
       expect(values).toEqual(['customer', 'company', 'provider']);
     });
 
+    it('draws one progress bar for each step', async () => {
+      await openRegister();
+      expect(page.querySelectorAll('.steps li').length).toBe(2);
+
+      await chooseType('Company');
+      expect(page.querySelectorAll('.steps li').length).toBe(3);
+    });
+
     it('has 2 steps for a customer and 3 for a company or provider', async () => {
       await openRegister();
       expect(page.textContent).toContain('Step 1 of 2');

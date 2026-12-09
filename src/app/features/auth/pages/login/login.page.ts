@@ -8,7 +8,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { toAuthError } from '@core/auth/auth-error';
 import type { User } from '@data/models/user.model';
-import { FormFieldComponent, PageHeaderComponent } from '@shared/ui';
+import { FormFieldComponent } from '@shared/ui';
+import { AuthShowcaseComponent } from '../../components/auth-showcase.component';
 import { BiometricOfferComponent } from '../../components/biometric-offer.component';
 import { FaceScanDialogComponent } from '../../components/face-scan-dialog.component';
 import { roleHomeUrl, safeReturnUrl } from '../../services/auth-redirect';
@@ -27,10 +28,16 @@ type LoginMethod = 'password' | 'face' | 'passkey';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, RouterLink, FormFieldComponent, PageHeaderComponent, BiometricOfferComponent, FaceScanDialogComponent],
+  imports: [ReactiveFormsModule, RouterLink, FormFieldComponent, AuthShowcaseComponent, BiometricOfferComponent, FaceScanDialogComponent],
   template: `
-    <section class="card">
-      <app-page-header title="Log in" subtitle="Welcome back to Smart Event Platform" />
+    <div class="auth-page">
+    <div class="auth-split">
+    <app-auth-showcase />
+    <section class="auth-panel">
+      <header class="auth-header">
+        <h1>Log in</h1>
+        <p class="auth-sub">Welcome back to Smart Event Platform</p>
+      </header>
 
       @if (pendingTargetUrl()) {
         <app-biometric-offer (finished)="onOfferFinished()" />
@@ -49,6 +56,7 @@ type LoginMethod = 'password' | 'face' | 'passkey';
 
           <fieldset class="methods">
             <legend>Log in with</legend>
+            <div class="method-buttons">
             <button type="button" [class.selected]="method() === 'password'" [attr.aria-pressed]="method() === 'password'" (click)="onMethodClick('password')">Password</button>
             @if (faceSupported()) {
               <button type="button" [class.selected]="method() === 'face'" [attr.aria-pressed]="method() === 'face'" (click)="onMethodClick('face')">Face</button>
@@ -56,6 +64,7 @@ type LoginMethod = 'password' | 'face' | 'passkey';
             @if (passkeySupported()) {
               <button type="button" [class.selected]="method() === 'passkey'" [attr.aria-pressed]="method() === 'passkey'" (click)="onMethodClick('passkey')">Passkey</button>
             }
+            </div>
           </fieldset>
 
           @switch (method()) {
@@ -103,25 +112,22 @@ type LoginMethod = 'password' | 'face' | 'passkey';
         <app-face-scan-dialog mode="unlock" (succeeded)="onFaceUnlocked($event)" (closed)="isFaceScanOpen.set(false)" />
       }
     </section>
+    </div>
+    </div>
   `,
+  styleUrl: '../../auth-shared.scss',
   styles: `
-    .card { max-inline-size: 28rem; margin: var(--space-5) auto; padding: var(--space-4); background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); }
-    input { inline-size: 100%; padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-bg); color: var(--c-text); font: inherit; box-sizing: border-box; }
-    button { font: inherit; cursor: pointer; border-radius: var(--radius); padding: var(--space-2) var(--space-3); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .methods { display: flex; gap: var(--space-2); margin: 0 0 var(--space-3); padding: 0; border: 0; }
-    .methods legend { padding: 0; margin-block-end: var(--space-1); color: var(--c-muted); }
-    .methods button { flex: 1; background: transparent; color: var(--c-text); border: 1px solid var(--c-border); }
-    .methods button.selected { background: var(--c-accent); color: #fff; border-color: var(--c-accent); }
-    .method-help { color: var(--c-muted); }
-    .saved-account { text-align: center; color: var(--c-muted); }
-    .primary { inline-size: 100%; background: var(--c-accent); color: #fff; border: 0; }
-    .secondary { inline-size: 100%; background: transparent; color: var(--c-text); border: 1px solid var(--c-border); }
-    .link { background: none; border: 0; color: var(--c-accent); padding: var(--space-2) 0; }
-    .divider { text-align: center; color: var(--c-muted); }
-    .switch { text-align: center; color: var(--c-muted); }
-    .error { color: var(--c-danger); }
-    .notice { color: var(--c-success); }
+    /* The three ways to log in: one segmented control. */
+    .methods { margin: 0 0 var(--space-3); padding: 0; border: 0; }
+    .method-buttons { display: flex; gap: var(--space-1); padding: var(--space-1); background: var(--auth-paper); border: 1px solid var(--auth-line); border-radius: 0.9rem; }
+    .methods legend { padding: 0; margin-block-end: var(--space-1); color: var(--auth-muted); font-size: 0.9rem; }
+    .methods button { flex: 1; min-block-size: 2.4rem; padding: 0 var(--space-2); color: var(--auth-muted); background: transparent; border: 0; }
+    .methods button.selected { color: var(--auth-brand); background: var(--auth-soft); box-shadow: var(--shadow); }
+    .method-help { margin: 0 0 var(--space-3); color: var(--auth-muted); }
+    .saved-account { margin: var(--space-3) 0 0; text-align: center; color: var(--auth-muted); }
+    .saved-account .link { margin-inline-start: var(--space-2); }
+    .link { display: block; margin-inline: auto; }
+    form .link { margin-inline: 0; margin-block-start: var(--space-1); }
   `,
 })
 export class LoginPage {
