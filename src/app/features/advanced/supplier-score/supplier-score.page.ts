@@ -1,19 +1,96 @@
-// Module #29   |   Owner: Sara Aldoulat   |   URL: /modules/supplier-score
-// Score from reviews, condition, punctuality, completion rate, pricing transparency.
-// Data used: companies, reviews, rentals, bookings
-// YOUR PROMPT: run  npm run task -- supplier-score  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
-// TODO: replace the placeholder below with the real page.
-import { Component } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { CompaniesRepository } from '@data/repositories/companies.repository';
+import { ReviewsRepository } from '@data/repositories/reviews.repository';
+import { RentalsRepository } from '@data/repositories/rentals.repository';
+import { BookingsRepository } from '@data/repositories/bookings.repository';
+import type { Company } from '@data/models/company.model';
+import type { Review } from '@data/models/review.model';
+import type { Rental } from '@data/models/rental.model';
+import type { Booking } from '@data/models/booking.model';
+import { DataStateComponent } from '@shared/ui/data-state.component';
+import { PageHeaderComponent } from '@shared/ui/page-header.component';
+import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
 
 @Component({
   selector: 'app-supplier-score-page',
+  imports: [DataStateComponent, PageHeaderComponent, RatingStarsComponent],
   template: `
-    <section style="max-width: 50rem; margin: 2rem auto">
-      <h1>Supplier Performance & Quality Score</h1>
-      <p>Score from reviews, condition, punctuality, completion rate, pricing transparency.</p>
-      <p><i>Placeholder page — owner: Sara Aldoulat.</i></p>
-
-    </section>
+    <main class="score-page">
+      <app-page-header title="Supplier performance" subtitle="A clear view of supplier quality and reliability." />
+      <app-data-state [loading]="loading()" [error]="error()" [empty]="companies().length === 0" emptyTitle="No supplier scores yet" (retry)="loadScores()">
+        <section class="supplier-grid">
+          @for (company of companies(); track company.id) {
+            <article class="supplier-card">
+              <header><div>@if (company.logoUrl) { <img [src]="company.logoUrl" [alt]="company.name" /> }<div><h2>{{ company.name }}</h2><p>{{ company.location.city }}</p></div></div><strong class="overall">{{ score(company) }}<small>/100</small></strong></header>
+              <div class="rating"><app-rating-stars [value]="company.rating.average" [showNumber]="true" /><span>{{ company.rating.count }} reviews</span></div>
+              <div class="score-row"><span>Quality</span><progress [value]="qualityScore(company)" max="100"></progress><strong>{{ qualityScore(company) }}%</strong></div>
+              <div class="score-row"><span>Punctuality</span><progress [value]="company.score?.punctuality ?? punctuality(company.id)" max="100"></progress><strong>{{ company.score?.punctuality ?? punctuality(company.id) }}%</strong></div>
+              <div class="score-row"><span>Completion</span><progress [value]="company.score?.completionRate ?? completion(company.id)" max="100"></progress><strong>{{ company.score?.completionRate ?? completion(company.id) }}%</strong></div>
+              <div class="score-row"><span>Pricing clarity</span><progress [value]="company.score?.pricingTransparency ?? 0" max="100"></progress><strong>{{ company.score?.pricingTransparency ?? 0 }}%</strong></div>
+            </article>
+          }
+        </section>
+      </app-data-state>
+    </main>
+  `,
+  styles: `
+    :host { display:block; } .score-page { width:min(100% - 2rem, 72rem); margin-inline:auto; padding-block:var(--space-5); }
+    .supplier-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr)); gap:var(--space-4); }
+    .supplier-card { padding:var(--space-4); border:1px solid var(--c-border); border-radius:var(--radius); background:var(--c-surface); }
+    header,header>div,.rating,.score-row { display:flex; align-items:center; gap:var(--space-3); } header { justify-content:space-between; } header>div { min-width:0; }
+    header img { width:3rem; height:3rem; object-fit:cover; border-radius:50%; } h2,p { margin-block:var(--space-1); } header p,.rating span { color:var(--c-muted); }
+    .overall { color:var(--c-accent); font-size:1.5rem; } .overall small { font-size:.8rem; } .rating { margin-block:var(--space-3); }
+    .score-row { margin-block:var(--space-2); } .score-row span { flex:0 0 7rem; } progress { flex:1; height:.7rem; accent-color:var(--c-accent); }
   `,
 })
-export class SupplierScorePage {}
+export class SupplierScorePage {
+  private readonly companyRepository = inject(CompaniesRepository);
+  private readonly reviewsRepository = inject(ReviewsRepository);
+  private readonly rentalsRepository = inject(RentalsRepository);
+  private readonly bookingsRepository = inject(BookingsRepository);
+  readonly companies = signal<Company[]>([]);
+  readonly reviews = signal<Review[]>([]);
+  readonly rentals = signal<Rental[]>([]);
+  readonly bookings = signal<Booking[]>([]);
+  readonly loading = signal(true);
+  readonly error = signal<string | null>('');
+
+  constructor() {
+    void this.loadScores();
+  }
+
+  async loadScores(): Promise<void> {
+    this.loading.set(true); this.error.set('');
+    try {
+      const companies = await firstValueFrom(this.companyRepository.list({ status: 'approved' }));
+      const [reviews, rentals, bookings] = await Promise.all([
+        firstValueFrom(this.reviewsRepository.list({ targetType: 'company', status: 'visible' })),
+        firstValueFrom(this.rentalsRepository.list()),
+        firstValueFrom(this.bookingsRepository.list()),
+      ]);
+      this.companies.set(companies); this.reviews.set(reviews); this.rentals.set(rentals); this.bookings.set(bookings);
+    } catch { this.error.set('Could not load supplier performance. Please try again.'); }
+    finally { this.loading.set(false); }
+  }
+
+  score(company: Company): number {
+    const stored = company.score?.overall;
+    if (stored !== undefined) return stored;
+    return Math.round((company.rating.average / 5) * 100);
+  }
+  qualityScore(company: Company): number { return company.score?.quality ?? Math.round((company.rating.average / 5) * 100); }
+  punctuality(companyId: string): number {
+    const records = this.rentals().filter((rental) => rental.companyId === companyId && ['completed', 'late', 'returned'].includes(rental.status));
+    if (!records.length) return 0;
+    return Math.round(records.filter((rental) => rental.status !== 'late').length / records.length * 100);
+  }
+  completion(companyId: string): number {
+    const rentalRecords = this.rentals().filter((rental) => rental.companyId === companyId);
+    const bookingRecords = this.bookings().filter((booking) => booking.companyId === companyId);
+    const total = rentalRecords.length + bookingRecords.length;
+    if (!total) return 0;
+    const complete = rentalRecords.filter((rental) => ['returned', 'completed'].includes(rental.status)).length + bookingRecords.filter((booking) => booking.status === 'completed').length;
+    return Math.round(complete / total * 100);
+  }
+}
