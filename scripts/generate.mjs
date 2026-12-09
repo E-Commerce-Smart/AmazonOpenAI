@@ -51,11 +51,11 @@ export class ${pascal(e.collection)}Repository extends MockApiRepository<${T}> {
 }
 put('mock-data/README.md', `# mock-data — the data-shape templates (GENERATED, owner: Wadea)
 
-One JSON file per MockAPI collection. Each file is an array with 1-2 **sample records** that have exactly the shape of the TypeScript model in \`src/app/data/models/\`.
+One JSON file per collection of the database. Each file is an array with 1-2 **sample records** that have exactly the shape of the TypeScript model in \`src/app/data/models/\`.
 
 ## Use
-1. In MockAPI create one resource per file name (e.g. \`products\`) — Wadea does this once. The MockAPI free plan allows very few resources, so Wadea may need the paid plan.
-2. Import / paste the JSON into the resource (or POST each record).
+1. Wadea fills the Firebase Realtime Database once: \`npm run seed -- <databaseURL>\` (needs an empty database with open rules). Each file becomes \`data/<collection>/<id>\`.
+2. Or in the Firebase console: Realtime Database, then the three dots, then Import JSON (use \`npm run seed -- --file\` to write one combined file first).
 3. Never edit these files by hand: owners edit \`team/entities/<collection>.json\` then run \`npm run gen\`.
 
 Rules of the shape: ids are strings, dates are ISO-8601, money is a plain number (JOD), foreign keys end in \`Id\`, no joins (use snapshots + client-side composition).
@@ -161,7 +161,7 @@ const NOTICE_DIRS = [];
 for (const f of features) NOTICE_DIRS.push([featureDir(f), f.owner, `${f.title} (feature)`]);
 for (const x of modules) NOTICE_DIRS.push([moduleDir(x), x.owner, `Module #${x.no} ${x.name}`]);
 NOTICE_DIRS.push(
-  ['src/app/core/ai', 'wadea', 'AI Service (foundation)', 'Built by Wadea. Alaa and Eyad build AI features ON TOP of it; they never edit it — they send Wadea a request file.'],
+  ['src/app/core/ai', 'wadea', 'AI Service (foundation)', 'Built by Wadea. Alaa, Eyad and Taimaa build AI features ON TOP of it; they never edit it — they send Wadea a request file.'],
   ['src/app/core/auth', 'eyad', 'Authentication (Firebase, passkeys, guards)'],
   ['src/app/core/firebase', 'wadea', 'Firebase foundation (app, auth, Realtime Database)', 'Built by Wadea. Eyad builds login and passkeys ON TOP of it; he never edits it — he sends Wadea a request file.'],
   ['src/app/core/email', 'alaa', 'Email service (client side)', 'The SMTP password never lives here: it stays in the server function in `functions/`.'],

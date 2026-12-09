@@ -16,13 +16,23 @@ export function statusTone(status: string): StatusTone {
 
 @Component({
   selector: 'app-status-badge',
-  template: `<span class="badge" [class]="tone()">{{ status() }}</span>`,
+  template: `<span class="badge" [class]="tone()"><span class="dot"></span>{{ status() }}</span>`,
   styles: `
-    .badge { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .8rem; text-transform: capitalize; border: 1px solid currentColor; }
+    .badge {
+      display: inline-flex; align-items: center; gap: .4rem; padding: .1rem .65rem; border-radius: 999px;
+      font-size: .8rem; text-transform: capitalize; border: 1px solid currentColor;
+      background: color-mix(in srgb, currentColor 10%, transparent);
+      animation: pop var(--speed) var(--ease) backwards;
+    }
+    .dot { inline-size: .45rem; block-size: .45rem; border-radius: 50%; background: currentColor; }
+    /* waiting statuses breathe so they look "in progress" */
+    .wait .dot { animation: breathe 1.6s ease-in-out infinite; }
     .good { color: var(--c-success); }
-    .wait { color: #b86e00; }
+    .wait { color: var(--c-warning); }
     .bad { color: var(--c-danger); }
     .neutral { color: var(--c-muted); }
+    @keyframes pop { from { opacity: 0; transform: scale(.85); } }
+    @keyframes breathe { 50% { opacity: .3; } }
   `,
 })
 export class StatusBadgeComponent {

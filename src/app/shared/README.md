@@ -44,3 +44,6 @@ Add the ones you use to your component's `imports: [...]`. Colours and spacing c
 - Need something the kit does not have (a chart, a calendar, a card)? Build it **inside your own feature** (`features/<feature>/components/`). Ask Wadea only if three or more features need the same thing.
 - Never edit these files unless you are Wadea; send a request file (`team/requests/`).
 - Tests are in `src/app/shared/ui/ui.spec.ts`.
+- **See every component live:** run `npm start` and open `/ui-kit`. It has switches for dark mode and right-to-left. Check your own pages the same way.
+- Colours, shadow and motion speed come from the tokens in `src/styles/_tokens.scss` (`--c-*`, `--shadow`, `--speed`, `--ease`). Dark mode and `prefers-reduced-motion` are already handled there.
+- Animations in the kit use `backwards` (never `both`/`forwards`). A finished animation that keeps a `transform` would trap a `position: fixed` dialog inside its parent.

@@ -12,6 +12,12 @@ function checkKey(key: string): string {
 }
 
 export const databasePaths = {
+  /** All rows of one collection (products, orders...). Each row is stored under its id. */
+  collection: (name: string) => `data/${checkKey(name)}`,
+
+  /** One row of a collection. */
+  record: (name: string, id: string) => `data/${checkKey(name)}/${checkKey(id)}`,
+
   /** All fingerprint / Face ID credentials of one user. */
   passkeys: (uid: string) => `passkeys/${checkKey(uid)}`,
 

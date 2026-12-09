@@ -1,0 +1,109 @@
+// OWNER: Wadea (wadea) — tests of page #33 Order Confirmation and its small rules.
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, provideRouter } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { AuthService } from '@core/auth/auth.service';
+import type { Order } from '@data/models/order.model';
+import type { Payment } from '@data/models/payment.model';
+import { OrdersRepository } from '@data/repositories/orders.repository';
+import { PaymentsRepository } from '@data/repositories/payments.repository';
+import { nextSteps, orderIdsOf, ownOrders, paymentNote } from '../../services/order-confirmation.logic';
+import { OrderConfirmationPage } from './order-confirmation.page';
+
+function makeOrder(id: string, changes: Record<string, unknown> = {}): Order {
+  return {
+    id,
+    orderNo: `ON-${id}`,
+    userId: 'u1',
+    paymentId: 'pay1',
+    items: [{ productId: 'p1', name: 'Gold chair', imageUrl: '', quantity: 2, unitPrice: 20, lineTotal: 40 }],
+    totals: { subtotal: 40, deliveryFee: 3, discount: 0, total: 43, currency: 'JOD' },
+    delivery: { address: { recipientName: 'Sam', phone: '0791234567', line1: 'Street 5', city: 'Amman' }, method: 'delivery' },
+    status: 'confirmed',
+    statusHistory: [],
+    ...changes,
+  } as unknown as Order;
+}
+
+describe('order confirmation rules', () => {
+  it('puts the id of the path first and drops repeated ids', () => {
+    expect(orderIdsOf('o1', 'o2,o1, o3,')).toEqual(['o1', 'o2', 'o3']);
+    expect(orderIdsOf('o1', null)).toEqual(['o1']);
+  });
+
+  it('keeps only the orders of the user', () => {
+    expect(ownOrders([makeOrder('o1'), makeOrder('o2', { userId: 'u2' })], 'u1').map((order) => order.id)).toEqual(['o1']);
+  });
+
+  it('writes one sentence about the payment', () => {
+    expect(paymentNote(null)).toBe('');
+    expect(paymentNote({ method: 'cash-on-delivery', status: 'pending' } as Payment)).toContain('pay the courier');
+    expect(paymentNote({ method: 'card', status: 'paid' } as Payment)).toBe('Your payment was received.');
+  });
+
+  it('says where the order goes', () => {
+    expect(nextSteps(makeOrder('o1'))[1]).toContain('Street 5, Amman');
+    expect(nextSteps(makeOrder('o1', { delivery: { address: {}, method: 'pickup' } }))[1]).toContain('Pick it up');
+  });
+});
+
+async function createPage(options: { pathId?: string; query?: string | null; orders?: Record<string, Order>; getError?: boolean; payment?: unknown } = {}) {
+  const orders = options.orders ?? { o1: makeOrder('o1'), o2: makeOrder('o2') };
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      {
+        provide: ActivatedRoute,
+        useValue: { snapshot: { paramMap: { get: () => options.pathId ?? 'o1' }, queryParamMap: { get: () => (options.query === undefined ? 'o1,o2' : options.query) } } },
+      },
+      { provide: AuthService, useValue: { whenReady: () => Promise.resolve(), profile: () => ({ id: 'u1' }) } },
+      { provide: OrdersRepository, useValue: { get: (id: string) => (options.getError ? throwError(() => new Error('offline')) : orders[id] ? of(orders[id]) : throwError(() => new Error('404'))) } },
+      { provide: PaymentsRepository, useValue: { get: () => of(options.payment ?? { method: 'card', status: 'paid' }) } },
+    ],
+  });
+  const fixture = TestBed.createComponent(OrderConfirmationPage);
+  await fixture.whenStable();
+  fixture.detectChanges();
+  return { page: fixture.componentInstance, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
+}
+
+describe('OrderConfirmationPage', () => {
+  it('shows number, items, total, delivery and next steps of every order', async () => {
+    const { text } = await createPage();
+    expect(text()).toContain('ON-o1');
+    expect(text()).toContain('ON-o2');
+    expect(text()).toContain('2 × Gold chair');
+    expect(text()).toContain('43.00');
+    expect(text()).toContain('Street 5');
+    expect(text()).toContain('What happens next');
+    expect(text()).toContain('Your payment was received.');
+    expect(text()).toContain('My orders');
+  });
+
+  it('shows a cash on delivery payment note', async () => {
+    const { text } = await createPage({ payment: { method: 'cash-on-delivery', status: 'pending' } });
+    expect(text()).toContain('pay the courier');
+  });
+
+  it('shows "not found" when the order belongs to someone else', async () => {
+    const { page, text } = await createPage({ orders: { o1: makeOrder('o1', { userId: 'u2' }) }, query: null });
+    expect(page.orders()).toEqual([]);
+    expect(text()).toContain('Order not found');
+  });
+
+  it('skips an extra order of the list that does not exist', async () => {
+    const { page } = await createPage({ orders: { o1: makeOrder('o1') } });
+    expect(page.orders().map((order) => order.id)).toEqual(['o1']);
+  });
+
+  it('does not show the orders of other users from the list', async () => {
+    const { page } = await createPage({ orders: { o1: makeOrder('o1'), o2: makeOrder('o2', { userId: 'u2' }) } });
+    expect(page.orders().map((order) => order.id)).toEqual(['o1']);
+  });
+
+  it('shows the error state when the order cannot be loaded', async () => {
+    const { page, text } = await createPage({ getError: true });
+    expect(page.loadError()).toBe('We could not load your order. Please try again.');
+    expect(text()).toContain('We could not load your order');
+  });
+});

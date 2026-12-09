@@ -18,32 +18,31 @@
     },
     {
       "id": "project-setup",
-      "title": "Firebase (Auth + Realtime Database) + MockAPI + environments",
-      "summary": "Create the external services and put their public config in the project. Firebase = login + the Realtime Database that stores fingerprint / Face ID passkeys. The code foundation (src/app/core/firebase, database.rules.json, firebase.json) already exists; the guide is docs/FIREBASE-SETUP.md.",
+      "title": "Database (Firebase Realtime Database) + environments",
+      "summary": "ALL data lives in Firebase Realtime Database under data/<collection>/<id> (the repositories already read and write it). You put the public config in src/environments/environment.ts (a frozen file, so only you edit it), fill the database with the sample collections and publish database.rules.json. Eyad creates the login side of the Firebase project; if you already created the project and database, share it with him.",
       "steps": [
-        "Follow docs/FIREBASE-SETUP.md: create the Firebase project, register the web app, enable Email/Password and Google sign-in, and create the Realtime Database in locked mode.",
-        "Copy the web config AND the databaseURL into src/environments/environment.ts, and the project id into .firebaserc (the Firebase web config is public by design; never put a secret there).",
-        "Publish database.rules.json (paste it in Realtime Database > Rules, or `npx firebase-tools deploy --only database`). Try the Rules playground: a signed-in user can write passkeys/<own uid>/..., not another uid, and cannot touch passkeyChallenges.",
-        "Create the MockAPI project and one resource per file in mock-data/ (28). The free plan allows very few resources: check the plan, upgrade if needed. Import the sample JSON of each file.",
-        "Put the MockAPI base URL in environment.ts (`mockApiUrl`). Never commit AI keys.",
+        "Fill the database with the 28 sample collections of mock-data/: `npm run seed -- <databaseURL>` (see mock-data/README.md). The database must be empty and its rules open for this one step.",
+        "Publish database.rules.json (Firebase console -> Realtime Database -> Rules). From then on only the catalog is public to read and every write needs a logged-in user, so publish it once login works.",
+        "Put the databaseURL, projectId and authDomain in src/environments/environment.ts. Never commit AI keys.",
+        "Eyad creates the Firebase project (his auth-foundation task, guide docs/FIREBASE-SETUP.md) and adds your Google account as Owner. When he sends you the config (apiKey, authDomain, projectId, appId, databaseURL), paste it into environment.ts and put the project id in .firebaserc. Check you can open the project in the Firebase console.",
         "Run `npm start` and check that a repository call works (e.g. CategoriesRepository.list()) and that the console shows no Firebase error.",
-        "Decide the Firebase plan: Spark (free) is enough for login and passkeys stored by the browser (mode A); a server-verified passkey login and the SMTP function (Alaa) need Blaze.",
-        "Tell Eyad that Firebase is ready (auth-foundation task) and tell Alaa the email URL placeholder in environment.ts is hers to fill (smtp-email task) and tell everyone that the data exists."
+        "Decide the Firebase plan with Eyad: Spark (free) is enough for login and passkeys stored by the browser (mode A); a server-verified passkey login and the SMTP function (Alaa) need Blaze.",
+        "Tell everyone that the data exists, and tell Alaa the email URL placeholder in environment.ts is hers to fill (smtp-email task)."
       ],
       "doneWhen": [
-        "`npm start` shows data from MockAPI in at least one page.",
-        "Firebase config (with databaseURL) is in environment.ts and nothing secret is committed.",
-        "The rules are published and the Rules playground behaves as described."
+        "`npm start` shows data from the database in at least one page.",
+        "Eyad's Firebase config (with databaseURL) is in environment.ts and nothing secret is committed.",
+        "You are Owner of the Firebase project."
       ]
     },
     {
       "id": "ai-foundation",
       "title": "AI foundation (the base every AI feature uses)",
-      "summary": "You build this FIRST so that Alaa, Eyad and you can build AI features without waiting and without conflicts.",
+      "summary": "You build this FIRST so that Alaa, Eyad and you can build AI features without waiting and without conflicts. STATUS: the mock-first foundation is built (gateway pipeline, runJson, catalog search, image helper, rate limit, logging, UI widgets, how-to guide). The real provider is connected too: NVIDIA (model nvidia/nemotron-3.5-super-vl-120b-a12b) through the /api/ai proxy; the key lives only in the local .env file.",
       "steps": [
-        "Keep the contract in src/app/core/ai/ai.contract.ts stable: AiRequest { feature, prompt, context, images? } and AiResponse { text, data?, items[] (real catalog ids), usage }. Additive changes only.",
+        "Keep the contract in src/app/core/ai/ai.contract.ts stable: AiRequest { feature, system?, prompt?, images?, params?, history?, mockData? } and AiResponse { text?, data, suggestedItems[] (real catalog ids), model, usage? }. Additive changes only. (Already done.)",
         "MockAiProvider (exists): make it return believable fixed answers per `feature` so every AI page can be built and demoed with no key.",
-        "Real provider: pick one (recommended: Gemini through Firebase AI Logic, so the key is not in the browser) and implement `AiProvider` in core/ai/providers/. Switch with one line in AI_PROVIDER. AI keys must NEVER be in client code.",
+        "Real provider (DONE for development): NvidiaAiProvider in core/ai/nvidia-ai.provider.ts calls /api/ai; proxy.conf.mjs (used by npm start) adds NVIDIA_API_KEY from the local .env and forwards to NVIDIA. environment.aiProvider switches between 'nvidia' and 'mock'. STILL OPEN for the real site: a server function (Firebase Cloud Function, Blaze plan, Alaa's functions/) must do the proxy job at /api/ai, because a key in client code is public. AI keys must NEVER be in client code.",
         "Prompts live with their feature: every AI feature keeps its own prompt + JSON shape in its own folder (`<slug>.prompt.ts`) and passes it to the gateway. You provide the `AiPrompt<TInput, TOutput>` type and an example in the guide. This is what keeps AI work conflict-free: nobody edits a shared prompt file.",
         "Structured output helper: `gateway.runJson<T>(feature, input, schema)` that validates the model's JSON and retries once.",
         "Image input helper: accepts File/Blob -> resized base64 (max 1024 px) so features just pass images.",
@@ -56,7 +55,7 @@
       ],
       "doneWhen": [
         "An example AI page works end to end with MockAiProvider.",
-        "Switching to the real provider changes one line.",
+        "Switching between the real provider and the mock is one value (aiProvider in environment.ts).",
         "No AI key exists in the repository or the built bundle."
       ]
     },
@@ -299,7 +298,7 @@
       "output": "A notification centre (bell + page) per user.",
       "build": [
         "NotificationService (in your module folder) with `notify(userId, type, title, body, link)` which creates a `notifications` record, and signals `unread`.",
-        "Polling every 30 s with setInterval for logged-in users (MockAPI has no push).",
+        "Polling every 30 s with setInterval for logged-in users (the database has no push).",
         "Notification page: list, mark read, mark all read, delete, link to the related page.",
         "Document `notify()` in the module README for other owners (they call it, they never write the collection by hand).",
         "Email channel (optional): for important types (payment deadline, delivery/return reminder) also call `EmailService.send(...)` from `@core/email/email.service` if it exists; the in-app notification stays the main channel."

@@ -1,4 +1,7 @@
 // OWNER: Wadea (wadea) — design tokens. Use these CSS variables in component styles; do not add global CSS.
+//
+// Dark mode follows the device setting. To force a mode (for example from a theme switch) put
+// data-theme="dark" or data-theme="light" on the <html> element.
 :root {
   --c-bg: #f6f7f9;
   --c-surface: #ffffff;
@@ -6,12 +9,37 @@
   --c-muted: #5b6573;
   --c-border: #dde1e7;
   --c-accent: #2f5bea;
+  --c-accent-soft: #e8edfd;
+  --c-on-accent: #ffffff; // text on a solid accent or danger button
   --c-success: #1a7f4b;
+  --c-warning: #a35f00;
   --c-danger: #c0392b;
+  --c-star: #e8a200;
+  --shadow: 0 1px 2px rgb(16 24 40 / .06), 0 4px 12px rgb(16 24 40 / .08);
   --radius: .6rem;
   --space-1: .25rem; --space-2: .5rem; --space-3: 1rem; --space-4: 1.5rem; --space-5: 2.5rem;
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  // Motion: one speed and one curve everywhere, so the whole app feels the same.
+  --speed: 180ms;
+  --ease: cubic-bezier(.2, .8, .2, 1);
 }
+
+@mixin dark-colors {
+  --c-bg: #0f1216;
+  --c-surface: #171b21;
+  --c-text: #eef1f5;
+  --c-muted: #9aa5b4;
+  --c-border: #2a313b;
+  --c-accent: #6b8cff;
+  --c-accent-soft: #1e2845;
+  --c-on-accent: #0b1020;
+  --c-success: #4cc38a;
+  --c-warning: #f0b04a;
+  --c-danger: #ff7a6b;
+  --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 4px 12px rgb(0 0 0 / .45);
+}
+
 @media (prefers-color-scheme: dark) {
-  :root { --c-bg: #0f1216; --c-surface: #171b21; --c-text: #eef1f5; --c-muted: #9aa5b4; --c-border: #2a313b; --c-accent: #6b8cff; }
+  :root:not([data-theme='light']) { @include dark-colors; }
 }
+:root[data-theme='dark'] { @include dark-colors; }

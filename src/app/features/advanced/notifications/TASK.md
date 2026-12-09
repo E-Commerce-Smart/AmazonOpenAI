@@ -19,8 +19,8 @@ notify() service, bell with unread count (30 s polling) and a notifications page
 ## How to test it
 - notify() creates a record and the bell increments within 30 s.
 - Mark all read sets every record read.
-- Run `npm start`, open the URL and use the page with the real MockAPI sample data.
-- Check the three states: loading (slow network), empty (no records) and error (wrong `mockApiUrl`).
+- Run `npm start`, open the URL and use the page with the sample data from the database.
+- Check the three states: loading (slow network), empty (no records) and error (wrong `databaseURL` in environment.ts).
 - Try every form with invalid input: nothing is sent and each field shows its error.
 
 ## Connects with
@@ -35,7 +35,7 @@ A notification centre (bell + page) per user.
 
 ## What to build
 1. NotificationService (in your module folder) with `notify(userId, type, title, body, link)` which creates a `notifications` record, and signals `unread`.
-2. Polling every 30 s with setInterval for logged-in users (MockAPI has no push).
+2. Polling every 30 s with setInterval for logged-in users (the database has no push).
 3. Notification page: list, mark read, mark all read, delete, link to the related page.
 4. Document `notify()` in the module README for other owners (they call it, they never write the collection by hand).
 5. Email channel (optional): for important types (payment deadline, delivery/return reminder) also call `EmailService.send(...)` from `@core/email/email.service` if it exists; the in-app notification stays the main channel.
@@ -53,7 +53,7 @@ A notification centre (bell + page) per user.
 
 ## Standard requirements
 - Standalone component, `inject()`, `@if` / `@for`, signals for state; no `any`; one class per file.
-- Get data ONLY through the repositories listed above (never HttpClient, never a MockAPI URL). Remember: Firebase is for login only, every other piece of data comes from MockAPI.
+- Get data ONLY through the repositories listed above (never HttpClient, never a database URL). All data (including users) lives in Firebase Realtime Database under `data/<collection>`; the repositories hide that. An empty list is not stored, so read list fields with `?? []`.
 - Every screen has a loading state, an empty state and an error state: wrap your content in `<app-data-state [loading] [error] [empty] (retry)>` from the shared UI kit (`@shared/ui`, see `src/app/shared/README.md`).
 - Use the rest of the shared UI kit instead of rebuilding it: `app-page-header`, `app-confirm-dialog` (before every delete/cancel), `app-status-badge`, `app-rating-stars`, `app-pagination` + `pageSlice()`, `app-data-table`, `app-form-field`. Build page-specific pieces (product card, calendar…) in your own `components/` folder.
 - Every form is a typed reactive form with validation on EVERYTHING (required, lengths, email/phone, dates not in the past, quantity ≥ 1 and ≤ available); reuse validators from `@core/validation` and show the messages with `<app-form-field>`.

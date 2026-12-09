@@ -1,16 +1,16 @@
-# Firebase setup (Wadea does this once, then tells Eyad)
+# Firebase setup (Eyad creates the project; Wadea pastes the config and must be Owner)
 
 Firebase gives us two things:
 
 | Part | What we use it for | Who writes the code |
 |---|---|---|
 | **Authentication** | Email + password and Google login, password reset | Eyad (`src/app/core/auth`) |
-| **Realtime Database** | Auth-only data: the **fingerprint / Face ID passkeys** of each user | Eyad, on top of Wadea's `src/app/core/firebase` |
+| **Realtime Database** | ALL our data: every collection (`data/<collection>/<id>`) and the **fingerprint / Face ID passkeys** (`passkeys/<uid>`) | Wadea (`src/app/core/firebase`, repositories); Eyad for the passkeys |
 
-Everything else (users' role / status / company, products, orders, ...) stays in **MockAPI**.
-Only `core/auth` talks to Firebase. Pages read the user through `AuthService`.
+The repositories read and write `data/<collection>` for everyone; the rules are in `database.rules.json`.
+Only `core/` (auth and the repositories) talks to Firebase. Pages read the user through `AuthService`.
 
-## 1. Create the project (about 10 minutes, Firebase console)
+## 1. Create the project (Eyad, about 10 minutes, Firebase console)
 
 1. Open <https://console.firebase.google.com> → **Add project** (Google Analytics is not needed).
 2. **Project settings → Your apps → Web (`</>`)** → register an app. Copy the config values.
@@ -18,9 +18,9 @@ Only `core/auth` talks to Firebase. Pages read the user through `AuthService`.
 4. **Authentication → Settings → Authorized domains**: `localhost` is there already; add the real domain later.
 5. **Build → Realtime Database → Create database**: pick the location closest to the users, start in **locked mode**. Copy the database URL (it looks like `https://<project>-default-rtdb.<region>.firebasedatabase.app`).
 
-## 2. Put the config in the project
+## 2. Send the config to Wadea
 
-Edit `src/environments/environment.ts` (the Firebase web config is public by design; never put any secret there):
+Add Wadea's Google account as **Owner** (Project settings → Users and permissions) and send him the config values. `src/environments/environment.ts` is a frozen file, so **Wadea pastes them** (the Firebase web config is public by design; never send or commit any secret such as a service-account key):
 
 ```ts
 firebase: {
@@ -29,9 +29,9 @@ firebase: {
 },
 ```
 
-Also put the project id in `.firebaserc` (`"default": "<project>"`).
+Wadea also puts the project id in `.firebaserc` (`"default": "<project>"`).
 
-## 3. Publish the security rules
+## 3. Publish the security rules (Eyad)
 
 The rules are in `database.rules.json` (they are the same text you can paste into **Realtime Database → Rules**). Two ways:
 
@@ -88,4 +88,4 @@ const mine = await this.db.read<Record<string, PasskeyRecord>>(databasePaths.pas
 
 - Authentication email/password and Google: free.
 - Realtime Database: 1 GB stored, 10 GB/month download: plenty for passkeys.
-- Cloud Functions (Mode B, SMTP): need the Blaze (pay as you go) plan. Decide before Eyad or Alaa start those parts.
+- Cloud Functions (Mode B, SMTP): need the Blaze (pay as you go) plan. Wadea and Eyad decide this before the server parts are built.

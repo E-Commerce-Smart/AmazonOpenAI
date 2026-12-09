@@ -1,22 +1,186 @@
 // Page #30   |   Owner: Wadea   |   URL: /shop/cart
-// Items, quantities, totals, rental duration lines.
-// Data used: carts, products
-// YOUR PROMPT: run  npm run task -- 30  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
-// TODO: replace the placeholder below with the real page.
-import { Component } from '@angular/core';
+// The user's cart: purchases and rentals, quantity stepper, remove, totals and the checkout buttons.
+import { DecimalPipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '@core/auth/auth.service';
+import type { Cart } from '@data/models/cart.model';
 import { AiSlot } from '@shared/ai-slot/ai-slot';
+import { ConfirmDialogComponent, DataStateComponent, PageHeaderComponent } from '@shared/ui';
+import { CartLineComponent } from '../../components/cart-line.component';
+import {
+  canCheckout,
+  summaryOf,
+  withQuantity,
+  withoutLine,
+  type CartEntry,
+  type CartLine,
+} from '../../services/cart.logic';
+import { ShopCartService } from '../../services/shop-cart.service';
+
+const LOAD_ERROR = 'We could not load your cart. Please try again.';
+const SAVE_ERROR = 'We could not save your cart. Please try again.';
 
 @Component({
   selector: 'app-shopping-cart-page',
-  imports: [AiSlot],
+  imports: [DecimalPipe, RouterLink, AiSlot, CartLineComponent, ConfirmDialogComponent, DataStateComponent, PageHeaderComponent],
   template: `
-    <section style="max-width: 50rem; margin: 2rem auto">
-      <h1>Shopping Cart</h1>
-      <p>Items, quantities, totals, rental duration lines.</p>
-      <p><i>Placeholder page — owner: Wadea.</i></p>
-      <!-- AI SLOT: A card under the cart lines. Keep this tag; the AI owner builds /ai/shopping-assistant. -->
-      <app-ai-slot feature="shopping-assistant" label="Anything missing for your event?" />
+    <section class="page">
+      <app-page-header title="Shopping cart" subtitle="Your purchases and rentals.">
+        <a routerLink="/products">Continue shopping</a>
+      </app-page-header>
+
+      @if (saveError()) { <p class="problem" role="alert">{{ saveError() }}</p> }
+
+      <app-data-state
+        [loading]="isLoading()"
+        [error]="loadError()"
+        [empty]="entries().length === 0"
+        emptyTitle="Your cart is empty"
+        emptyMessage="Find equipment in the shop and add it to your cart."
+        (retry)="load()"
+      >
+        @if (buyEntries().length > 0) {
+          <h2>Purchases</h2>
+          @for (entry of buyEntries(); track entry.line.lineId) {
+            <app-cart-line [entry]="entry" [currency]="currency()" [isBusy]="isSaving()" (quantityChange)="changeQuantity(entry, $event)" (remove)="askRemove(entry)" />
+          }
+          <div class="summary" aria-label="Purchases total">
+            <p>Subtotal <strong>{{ buySummary().subtotal | number: '1.2-3' }} {{ currency() }}</strong></p>
+            <p class="small">Delivery is chosen at checkout.</p>
+            @if (canCheckoutBuy()) {
+              <a class="checkout" routerLink="/shop/checkout">Checkout purchases</a>
+            } @else {
+              <button type="button" class="checkout" disabled>Checkout purchases</button>
+              <p class="small">Fix the lines marked in red to continue.</p>
+            }
+          </div>
+        }
+
+        @if (rentEntries().length > 0) {
+          <h2>Rentals</h2>
+          @for (entry of rentEntries(); track entry.line.lineId) {
+            <app-cart-line [entry]="entry" [currency]="currency()" [isBusy]="isSaving()" (quantityChange)="changeQuantity(entry, $event)" (remove)="askRemove(entry)" />
+          }
+          <div class="summary" aria-label="Rentals total">
+            <p>Rent <strong>{{ rentSummary().subtotal | number: '1.2-3' }} {{ currency() }}</strong></p>
+            <p>Delivery <strong>{{ rentSummary().deliveryFee | number: '1.2-3' }} {{ currency() }}</strong></p>
+            <p>Deposit (refundable) <strong>{{ rentSummary().depositAmount | number: '1.2-3' }} {{ currency() }}</strong></p>
+            <p class="total">Total <strong>{{ rentSummary().total | number: '1.2-3' }} {{ currency() }}</strong></p>
+            @if (canCheckoutRent()) {
+              <a class="checkout" routerLink="/rentals/checkout">Checkout rentals</a>
+            } @else {
+              <button type="button" class="checkout" disabled>Checkout rentals</button>
+              <p class="small">Fix the lines marked in red to continue.</p>
+            }
+          </div>
+        }
+
+        <!-- AI SLOT: a card under the cart lines. The AI owner builds /ai/shopping-assistant. -->
+        <app-ai-slot feature="shopping-assistant" label="Anything missing for your event?" />
+      </app-data-state>
+
+      <app-confirm-dialog
+        [open]="!!removeTarget()"
+        title="Remove this item?"
+        message="It will be taken out of your cart. You can add it again later."
+        confirmLabel="Remove"
+        cancelLabel="Keep it"
+        [danger]="true"
+        (confirmed)="removeLine()"
+        (cancelled)="removeTarget.set(null)"
+      />
     </section>
+
+  `,
+  styles: `
+    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    h2 { margin-block: var(--space-4) var(--space-2); }
+    .summary { text-align: end; margin-block: var(--space-3); }
+    .summary p { margin: 0 0 var(--space-1); }
+    .total { font-size: 1.15rem; }
+    .checkout { display: inline-block; margin-block-start: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--c-accent); color: var(--c-on-accent); text-decoration: none; }
+    .checkout:disabled { opacity: 0.5; cursor: not-allowed; }
+    .small { color: var(--c-muted); font-size: 0.9rem; }
+    .problem { color: var(--c-danger); }
   `,
 })
-export class ShoppingCartPage {}
+export class ShoppingCartPage {
+  private readonly auth = inject(AuthService);
+  private readonly cartService = inject(ShopCartService);
+
+  readonly cart = signal<Cart | null>(null);
+  readonly entries = signal<CartEntry[]>([]);
+  readonly isLoading = signal(true);
+  readonly isSaving = signal(false);
+  readonly loadError = signal<string | null>(null);
+  readonly saveError = signal<string | null>(null);
+  readonly removeTarget = signal<CartEntry | null>(null);
+
+  readonly buyEntries = computed(() => this.entries().filter((entry) => entry.line.mode === 'buy'));
+  readonly rentEntries = computed(() => this.entries().filter((entry) => entry.line.mode === 'rent'));
+  readonly buySummary = computed(() => summaryOf(this.buyEntries()));
+  readonly rentSummary = computed(() => summaryOf(this.rentEntries()));
+  readonly canCheckoutBuy = computed(() => canCheckout(this.buyEntries()));
+  readonly canCheckoutRent = computed(() => canCheckout(this.rentEntries()));
+  // All products of one cart are priced in the currency of the first product (the shop uses JOD).
+  readonly currency = computed(() => this.entries().find((entry) => entry.product)?.product?.currency ?? 'JOD');
+
+  constructor() {
+    void this.load();
+  }
+
+  async load(): Promise<void> {
+    this.isLoading.set(true);
+    this.loadError.set(null);
+    try {
+      await this.auth.whenReady();
+      const userId = this.auth.profile()?.id ?? '';
+      const cart = await this.cartService.loadCart(userId);
+      this.cart.set(cart);
+      this.entries.set(await this.cartService.loadEntries(cart?.items ?? []));
+    } catch {
+      this.loadError.set(LOAD_ERROR);
+    } finally {
+      this.isLoading.set(false);
+    }
+  }
+
+  /** The stepper buttons are disabled at 1 and at the limit, so the new quantity is always valid. */
+  async changeQuantity(entry: CartEntry, quantity: number): Promise<void> {
+    await this.saveLines(withQuantity(this.currentLines(), entry.line.lineId, quantity));
+  }
+
+  askRemove(entry: CartEntry): void {
+    this.saveError.set(null);
+    this.removeTarget.set(entry);
+  }
+
+  async removeLine(): Promise<void> {
+    const entry = this.removeTarget();
+    this.removeTarget.set(null);
+    if (!entry) return;
+    await this.saveLines(withoutLine(this.currentLines(), entry.line.lineId));
+  }
+
+  private currentLines(): CartLine[] {
+    return this.entries().map((entry) => entry.line);
+  }
+
+  /** Saves the lines, then reads the products again so totals and limits are right. */
+  private async saveLines(lines: CartLine[]): Promise<void> {
+    const cart = this.cart();
+    if (!cart) return;
+    this.isSaving.set(true);
+    this.saveError.set(null);
+    try {
+      await this.cartService.saveLines(cart.id, lines);
+      this.cart.set({ ...cart, items: lines });
+      this.entries.set(await this.cartService.loadEntries(lines));
+    } catch {
+      this.saveError.set(SAVE_ERROR);
+    } finally {
+      this.isSaving.set(false);
+    }
+  }
+}

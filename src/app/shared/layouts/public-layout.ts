@@ -10,6 +10,7 @@ import {
   RouterOutlet,
 } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
+import { NotificationBellComponent } from '@core/notifications';
 import { PUBLIC_NAV } from './nav.generated';
 
 @Component({

@@ -28,6 +28,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "{blazeface,facemesh,faceres,antispoof,liveness}.{json,bin}",
+                "input": "node_modules/@vladmandic/human/models",
+                "output": "/models/human"
               }
             ],
             "styles": [
@@ -72,6 +77,9 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.mjs"
+          },
           "configurations": {
             "production": {
               "buildTarget": "smart-event-platform:build:production"

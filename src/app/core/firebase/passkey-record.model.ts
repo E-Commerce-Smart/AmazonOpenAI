@@ -1,5 +1,5 @@
 // OWNER: Wadea (wadea). The shape of the data we keep in Firebase Realtime Database for fingerprint / Face ID.
-// These are NOT MockAPI entities. MockAPI keeps everything else (users, products, orders...).
+// These are NOT normal entities (no repository). The database keeps all other data (users, products, orders...).
 //
 // A "passkey" is how the browser talks to the fingerprint / Face ID sensor of the device (WebAuthn).
 // The browser cannot tell us if it was a finger or a face, so we only store a label the user types (deviceName).
