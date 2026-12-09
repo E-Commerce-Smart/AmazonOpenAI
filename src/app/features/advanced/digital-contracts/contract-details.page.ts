@@ -108,7 +108,7 @@ const PHASES: Phase[] = ['before-delivery', 'after-return'];
             </div>
 
             @if (reportPhase(); as phase) {
-              <form class="subform" (ngSubmit)="saveReport()" novalidate>
+              <form class="subform" (submit)="$event.preventDefault(); saveReport()" novalidate>
                 <h3>{{ phaseLabel(phase) }}</h3>
                 @for (item of checklist; track item) {
                   <label class="check"><input type="checkbox" [checked]="checkedItems().includes(item)" (change)="toggleItem(item)" /> {{ item }}</label>
@@ -140,7 +140,7 @@ const PHASES: Phase[] = ['before-delivery', 'after-return'];
               <p class="muted">The company decides about the deposit after the "after return" report.</p>
             }
             @if (isKeeping()) {
-              <form class="subform" (ngSubmit)="confirmKeep()" novalidate>
+              <form class="subform" (submit)="$event.preventDefault(); confirmKeep()" novalidate>
                 <app-form-field label="Reason for keeping the deposit" [control]="reasonControl" [required]="true">
                   <textarea rows="3" [formControl]="reasonControl"></textarea>
                 </app-form-field>

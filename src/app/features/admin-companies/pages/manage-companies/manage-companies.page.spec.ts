@@ -146,6 +146,21 @@ describe('ManageCompaniesPage', () => {
     expect(page.companies()[0].status).toBe('approved');
   });
 
+  it('submits the reject form from the screen without reloading the page', async () => {
+    const { page, fixture, userUpdate } = await createPage({ companies: [makeCompany()] });
+    page.startDecision(makeCompany(), 'reject');
+    fixture.detectChanges();
+    page.reasonControl.setValue('The documents are missing');
+
+    const form = (fixture.nativeElement as HTMLElement).querySelector('form') as HTMLFormElement;
+    const submit = new Event('submit', { cancelable: true });
+    form.dispatchEvent(submit);
+    await fixture.whenStable();
+
+    expect(submit.defaultPrevented).toBe(true); // otherwise the browser reloads the page
+    expect(userUpdate).toHaveBeenCalledWith('u1', { status: 'rejected' });
+  });
+
   it('rejects only with a reason and sends account-rejected', async () => {
     const { page, userUpdate, send } = await createPage({ companies: [makeCompany()] });
     page.startDecision(makeCompany(), 'reject');

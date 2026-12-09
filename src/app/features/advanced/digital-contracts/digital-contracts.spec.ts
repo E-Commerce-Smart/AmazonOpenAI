@@ -275,6 +275,25 @@ describe('ContractDetailsPage', () => {
     expect(createPayment).not.toHaveBeenCalled();
   });
 
+  it('submits the keep-deposit and condition forms from the screen without reloading the page', async () => {
+    const { page, fixture, update } = await createDetails({ user: SELLER, contract: READY });
+    page.startKeep();
+    page.startReport('before-delivery');
+    fixture.detectChanges();
+    page.reasonControl.setValue('Two chairs were broken');
+    page.notesControl.setValue('Small scratch on one chair');
+
+    const forms = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('form'));
+    expect(forms).toHaveLength(2);
+    for (const form of forms) {
+      const submit = new Event('submit', { cancelable: true });
+      form.dispatchEvent(submit);
+      expect(submit.defaultPrevented).toBe(true); // otherwise the browser reloads the page
+    }
+    await fixture.whenStable();
+    expect(update).toHaveBeenCalled();
+  });
+
   it('does not let the customer decide about the deposit', async () => {
     const { page, update, createPayment } = await createDetails({ user: CUSTOMER, contract: READY });
     await page.confirmRelease();
