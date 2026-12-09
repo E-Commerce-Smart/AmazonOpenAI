@@ -106,8 +106,13 @@ describe('parsePricingOutput', () => {
     expect(result).toEqual({ suggestedSalePrice: 90, suggestedRentPriceDaily: null, reason: 'Slow demand', expectedEffect: 'More sales' });
   });
 
-  it('rejects an answer without a price or without a reason', () => {
-    expect(() => parsePricingOutput({ reason: 'r', expectedEffect: 'e' })).toThrow();
+  it('accepts "keep the price" (both prices null) as a real answer', () => {
+    const result = parsePricingOutput({ suggestedSalePrice: null, suggestedRentPriceDaily: null, reason: 'No history yet.', expectedEffect: 'No change.' });
+    expect(result).toEqual({ suggestedSalePrice: null, suggestedRentPriceDaily: null, reason: 'No history yet.', expectedEffect: 'No change.' });
+  });
+
+  it('accepts a missing expectedEffect but rejects a missing reason or an empty answer', () => {
+    expect(parsePricingOutput({ suggestedSalePrice: 90, reason: 'r' }).expectedEffect).toBe('');
     expect(() => parsePricingOutput({ suggestedSalePrice: 90, expectedEffect: 'e' })).toThrow();
     expect(() => parsePricingOutput(null)).toThrow();
   });

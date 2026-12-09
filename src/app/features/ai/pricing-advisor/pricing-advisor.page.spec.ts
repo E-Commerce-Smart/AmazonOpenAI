@@ -20,11 +20,11 @@ const stats: ProductStats = {
   currentRentPriceDaily: 10,
 };
 
-async function createPage(options: { products?: Product[]; aiError?: Error; query?: Record<string, string>; companyId?: string | null } = {}) {
+async function createPage(options: { products?: Product[]; aiError?: Error; aiAnswer?: object; query?: Record<string, string>; companyId?: string | null } = {}) {
   const runJson = vi.fn().mockImplementation(() =>
     options.aiError
       ? Promise.reject(options.aiError)
-      : Promise.resolve({ data: { suggestedSalePrice: 500, suggestedRentPriceDaily: 9, reason: 'Slow demand', expectedEffect: 'More bookings' }, suggestedItems: [] }),
+      : Promise.resolve({ data: options.aiAnswer ?? { suggestedSalePrice: 500, suggestedRentPriceDaily: 9, reason: 'Slow demand', expectedEffect: 'More bookings' }, suggestedItems: [] }),
   );
   const advisor = {
     loadProducts: vi.fn().mockResolvedValue(options.products ?? [product]),
@@ -94,6 +94,14 @@ describe('PricingAdvisorPage', () => {
     const { page } = await createPage({ query: { product: 'p1' }, aiError: new AiError('timeout') });
     await page.askForSuggestion();
     expect(page.aiError()).toBe(new AiError('timeout').message);
+    expect(page.suggestion()).toBeNull();
+  });
+
+  it('shows "no change" as a note, not as an error, when the AI keeps the price', async () => {
+    const { page } = await createPage({ query: { product: 'p1' }, aiAnswer: { suggestedSalePrice: null, suggestedRentPriceDaily: null, reason: 'No history yet.', expectedEffect: 'None.' } });
+    await page.askForSuggestion();
+    expect(page.aiError()).toBe('');
+    expect(page.noChangeNote()).toContain('No history yet.');
     expect(page.suggestion()).toBeNull();
   });
 
