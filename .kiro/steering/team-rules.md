@@ -211,6 +211,7 @@ If the request is not in this table, run `npm run who -- <path>`; the answer is 
 | `src/app/features/advanced/supplier-score/` | **Sara Aldoulat** | #29 Supplier Performance & Quality Score |
 | `src/app/features/advanced/post-event-analytics/` | **Sara Aldoulat** | #30 Post-Event Analytics & Reports |
 | `src/app/features/advanced/language-currency/` | **Taimaa** | #31 Multi-Language & Multi-Currency |
+| `src/app/features/advanced/aramex-shipping/` | **Alaa** | #32 Aramex Delivery (mock) |
 
 **Frozen files (Wadea only):** `src/app/app.routes.ts`, `src/app/app.config.ts`, `src/app/app.ts`, `package.json`, `package-lock.json`, `angular.json`, `tsconfig*.json`, `src/styles*`, `src/environments/*`, `scripts/*`, `team/*.json`, `.github/*`, `.githooks/*`, every rules file.
 
@@ -313,9 +314,9 @@ Owns everything email: the SMTP sending service and its server-side function. Al
 - AI features (use Wadea's AiGateway): Smart Offer Comparison (4), Customer Support (14), Feasibility Analyzer (16), Contract & Quote Analyzer (18), Risk & Contingency Planner (20), Sustainability Advisor (21).
 - Security review of the whole app (checklist before each release): secrets, guards on every protected route, no role/status writes outside auth/admin pages. Fixes go to the owners as request files.
 
-**Owns folders:** `src/app/features/account`, `src/app/features/admin-users`, `src/app/features/admin-companies`, 8 module folders
+**Owns folders:** `src/app/features/account`, `src/app/features/admin-users`, `src/app/features/admin-companies`, 9 module folders
 
-**Owns pages:** #38, #39, #40, #52, #53 · **modules:** #4, #14, #16, #18, #20, #21, #24, #26 · **entities:** addresses, contracts
+**Owns pages:** #38, #39, #40, #52, #53 · **modules:** #4, #14, #16, #18, #20, #21, #24, #26, #32 · **entities:** addresses, contracts
 
 **Tasks of Alaa** — every task has a FULL ready prompt (what it is, minimum result, how to test, connections, what to build, finish checklist) in [docs/tasks/alaa.md](docs/tasks/alaa.md); print one with the command shown:
 - Email (SMTP) service — `—` — `npm run task -- smtp-email`
@@ -333,6 +334,7 @@ Owns everything email: the SMTP sending service and its server-side function. Al
 - AI feature #21 AI Sustainability Advisor — `/ai/sustainability-advisor` — `npm run task -- sustainability-advisor`
 - Module #24 Digital Contracts & Rental Deposits — `/modules/digital-contracts` — `npm run task -- digital-contracts`
 - Module #26 Event Collaboration & Team Management — `/modules/event-collaboration` — `npm run task -- event-collaboration`
+- Module #32 Aramex Delivery (mock) — `/modules/aramex-shipping` — `npm run task -- aramex-shipping`
 
 **Ask Alaa about:** sending emails / SMTP / email templates · profile, addresses, my reviews · admin approval of users and companies · contracts, signatures, deposits · team roles in events · security review findings · AI features 4, 14, 16, 18, 20, 21
 

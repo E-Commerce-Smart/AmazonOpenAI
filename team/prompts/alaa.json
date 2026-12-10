@@ -245,6 +245,31 @@
       "rules": [
         "Role rules here are UX; real security is out of reach without a server (say so in the page footer)."
       ]
+    },
+    "aramex-shipping": {
+      "inputs": [
+        "An order that has a delivery address",
+        "City and total weight of the order"
+      ],
+      "output": "A delivery price, a fake tracking number (AWB) and tracking statuses for an order, shown as two components that checkout and order details place.",
+      "build": [
+        "Your own module only: src/app/features/advanced/aramex-shipping/. Do NOT edit shop/pages/checkout or shop/pages/order-details: Wadea places your two tags.",
+        "Price rules (a plain pure function, tested): a price from the city and the weight, with named constants. The result is a number in JOD.",
+        "Component <app-delivery-choice>: the customer picks Aramex delivery or pick-up. It takes the order city and weight as inputs and emits { method, price }. Wadea puts the price into totals.deliveryFee; do not add a second delivery price anywhere.",
+        "Component <app-shipment-tracking>: takes an order as input and shows order.shipping (carrier, trackingNo, status) as a simple timeline. Loading, empty (no shipment) and error states.",
+        "Mock carrier service: creates the fake AWB and moves the status created > picked-up > in-transit > out-for-delivery > delivered. A real Aramex API can replace it later without changing the screens (keep it behind one small service).",
+        "Page /modules/aramex-shipping: the tracking page for one order, using the same tracking component.",
+        "Tell the customer about each status change with NotificationService.notify() (read src/app/core/notifications/README.md first: notify only on a real change, never the person who did the action)."
+      ],
+      "actions": [
+        "Choose delivery",
+        "Track shipment"
+      ],
+      "rules": [
+        "Mock only: no real Aramex call, no keys.",
+        "The orders entity already has the optional shipping field (carrier, price, trackingNo, status). Use it through OrdersRepository; never write the database directly.",
+        "Plain CRUD and small functions, no AI."
+      ]
     }
   }
 }

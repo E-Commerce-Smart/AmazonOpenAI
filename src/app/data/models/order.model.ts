@@ -37,6 +37,12 @@ export interface Order {
     method: 'delivery' | 'pickup';
     expectedDate?: string;
   };
+  shipping?: {
+    carrier: 'aramex';
+    price: number;
+    trackingNo: string; // fake AWB of the mock carrier
+    status: 'created' | 'picked-up' | 'in-transit' | 'out-for-delivery' | 'delivered';
+  };
   status: 'pending' | 'confirmed' | 'preparing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded';
   paymentId?: string;
   statusHistory: Array<{

@@ -429,5 +429,17 @@
       "users"
     ],
     "description": "Language switcher (EN/AR + RTL), currency conversion and localized pricing."
+  },
+  {
+    "no": 32,
+    "kind": "platform",
+    "slug": "aramex-shipping",
+    "name": "Aramex Delivery (mock)",
+    "owner": "alaa",
+    "access": "authenticated",
+    "entities": [
+      "orders"
+    ],
+    "description": "Mock Aramex delivery: price from city and weight, a fake tracking number (AWB) and tracking statuses. Provides the delivery choice and the shipment tracking components that checkout and order details place."
   }
 ]
