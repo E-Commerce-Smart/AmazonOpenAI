@@ -9,7 +9,8 @@ import { phone } from '@core/validation/validators';
 import type { Address } from '@data/models/address.model';
 import type { Cart } from '@data/models/cart.model';
 import { AddressesRepository } from '@data/repositories/addresses.repository';
-import { DataStateComponent, FormFieldComponent, PageHeaderComponent } from '@shared/ui';
+import { DataStateComponent, FormFieldComponent, PageHeaderComponent, StepperComponent } from '@shared/ui';
+import { SHOP_STEPS } from '../../shop-steps';
 import { OrderSummaryComponent } from '../../components/order-summary.component';
 import {
   checkoutTotals,
@@ -29,10 +30,11 @@ const MAX_NOTES_LENGTH = 300;
 
 @Component({
   selector: 'app-checkout-page',
-  imports: [ReactiveFormsModule, RouterLink, DataStateComponent, FormFieldComponent, OrderSummaryComponent, PageHeaderComponent],
+  imports: [ReactiveFormsModule, RouterLink, DataStateComponent, FormFieldComponent, OrderSummaryComponent, PageHeaderComponent, StepperComponent],
   template: `
     <section class="page">
       <app-page-header title="Checkout" subtitle="Check your order and tell us where to send it." />
+      <app-stepper [steps]="steps" [current]="2" />
 
       <app-data-state
         [loading]="isLoading()"
@@ -42,13 +44,9 @@ const MAX_NOTES_LENGTH = 300;
         emptyMessage="Add products to your cart first."
         (retry)="load()"
       >
-        <h2>Your order</h2>
-        <app-order-summary [groups]="groups()" [totals]="totals()" [currency]="currency()" />
-        @if (hasProblems()) {
-          <p class="problem" role="alert">Some items cannot be bought as they are. <a routerLink="/shop/cart">Fix them in your cart.</a></p>
-        }
-
+        <div class="layout">
         <form [formGroup]="form" (ngSubmit)="placeOrder()" novalidate>
+          <section class="card">
           <h2>Your details</h2>
           <app-form-field label="Full name" [control]="form.controls.recipientName" [required]="true">
             <input type="text" [formControl]="form.controls.recipientName" autocomplete="name" />
@@ -60,6 +58,9 @@ const MAX_NOTES_LENGTH = 300;
             <input type="email" [formControl]="form.controls.email" autocomplete="email" />
           </app-form-field>
 
+          </section>
+
+          <section class="card">
           <h2>Delivery</h2>
           <div class="methods" role="radiogroup" aria-label="Delivery method">
             <label><input type="radio" name="method" [checked]="method() === 'delivery'" (change)="chooseMethod('delivery')" /> Delivery to my address</label>
@@ -91,24 +92,41 @@ const MAX_NOTES_LENGTH = 300;
           <app-form-field label="Note for the seller (optional)" [control]="form.controls.notes">
             <textarea rows="3" [formControl]="form.controls.notes"></textarea>
           </app-form-field>
+          </section>
 
           @if (placeError()) { <p class="problem" role="alert">{{ placeError() }}</p> }
           <button type="submit" [disabled]="!canPlaceOrder()">{{ isSaving() ? 'Creating your order…' : 'Continue to payment' }}</button>
           <a routerLink="/shop/cart">Back to cart</a>
         </form>
+
+        <aside class="summary-card" aria-label="Your order">
+          <h2>Your order</h2>
+          <app-order-summary [groups]="groups()" [totals]="totals()" [currency]="currency()" />
+          @if (hasProblems()) {
+            <p class="problem" role="alert">Some items cannot be bought as they are. <a routerLink="/shop/cart">Fix them in your cart.</a></p>
+          }
+        </aside>
+        </div>
       </app-data-state>
     </section>
   `,
   styles: `
-    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    h2 { margin-block: var(--space-4) var(--space-2); }
-    form { display: grid; gap: var(--space-2); max-width: 28rem; }
+    .page { max-width: 64rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    h2 { margin-block: 0 var(--space-3); font-size: 1.15rem; color: var(--c-heading); }
+    /* the form on the left, the order summary stays in view on the right (below the form on a phone) */
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: var(--space-4); align-items: start; }
+    form { display: grid; gap: var(--space-3); }
+    .card, .summary-card { padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
+    .card { display: grid; gap: var(--space-2); }
+    .summary-card { position: sticky; inset-block-start: var(--space-3); }
+    @media (max-width: 52rem) { .layout { grid-template-columns: 1fr; } .summary-card { position: static; order: -1; } }
     .methods { display: grid; gap: var(--space-1); }
     .check { display: flex; gap: var(--space-2); align-items: center; }
     .problem { color: var(--c-danger); }
   `,
 })
 export class CheckoutPage {
+  protected readonly steps = SHOP_STEPS;
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly addressesRepository = inject(AddressesRepository);

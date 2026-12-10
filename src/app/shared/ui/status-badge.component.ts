@@ -16,14 +16,15 @@ export function statusTone(status: string): StatusTone {
 
 @Component({
   selector: 'app-status-badge',
-  template: `<span class="badge" [class]="tone()"><span class="dot"></span>{{ status() }}</span>`,
+  template: `<span class="badge" [class]="tone()">@if (icon()) { <span class="icon" aria-hidden="true">{{ icon() }}</span> } @else { <span class="dot"></span> }{{ status() }}</span>`,
   styles: `
     .badge {
-      display: inline-flex; align-items: center; gap: .4rem; padding: .1rem .65rem; border-radius: 999px;
-      font-size: .8rem; text-transform: capitalize; border: 1px solid currentColor;
+      display: inline-flex; align-items: center; gap: .4rem; padding: .15rem .7rem; border-radius: 999px;
+      font-size: .8rem; font-weight: 600; text-transform: capitalize; border: 1px solid currentColor;
       background: color-mix(in srgb, currentColor 10%, transparent);
       animation: pop var(--speed) var(--ease) backwards;
     }
+    .icon { font-size: .75rem; font-weight: 700; line-height: 1; }
     .dot { inline-size: .45rem; block-size: .45rem; border-radius: 50%; background: currentColor; }
     /* waiting statuses breathe so they look "in progress" */
     .wait .dot { animation: breathe 1.6s ease-in-out infinite; }
@@ -38,4 +39,6 @@ export function statusTone(status: string): StatusTone {
 export class StatusBadgeComponent {
   readonly status = input.required<string>();
   protected readonly tone = computed(() => statusTone(this.status()));
+  /** A check for good, a cross for stopped; waiting and other statuses keep the dot. */
+  protected readonly icon = computed(() => (this.tone() === 'good' ? '✓' : this.tone() === 'bad' ? '✕' : ''));
 }

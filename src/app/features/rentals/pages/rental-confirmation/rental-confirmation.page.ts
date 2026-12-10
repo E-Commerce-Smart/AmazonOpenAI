@@ -8,16 +8,18 @@ import { AuthService } from '@core/auth/auth.service';
 import type { Rental } from '@data/models/rental.model';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { RentalsRepository } from '@data/repositories/rentals.repository';
-import { DataStateComponent, PageHeaderComponent, StatusBadgeComponent } from '@shared/ui';
+import { DataStateComponent, PageHeaderComponent, StatusBadgeComponent, StepperComponent } from '@shared/ui';
+import { RENTAL_STEPS } from '../../rental-steps';
 
 const LOAD_ERROR = 'We could not load your rental. Please try again.';
 
 @Component({
   selector: 'app-rental-confirmation-page',
-  imports: [DecimalPipe, RouterLink, DataStateComponent, PageHeaderComponent, StatusBadgeComponent],
+  imports: [DecimalPipe, RouterLink, DataStateComponent, PageHeaderComponent, StatusBadgeComponent, StepperComponent],
   template: `
     <section class="page">
       <app-page-header title="Rental request sent" subtitle="Thank you! The seller will answer your request soon." />
+      <app-stepper [steps]="steps" [current]="4" />
 
       <app-data-state
         [loading]="isLoading()"
@@ -76,6 +78,7 @@ const LOAD_ERROR = 'We could not load your rental. Please try again.';
   `,
 })
 export class RentalConfirmationPage {
+  protected readonly steps = RENTAL_STEPS;
   private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(AuthService);
   private readonly rentals = inject(RentalsRepository);

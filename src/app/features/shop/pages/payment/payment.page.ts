@@ -6,7 +6,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { EmailService } from '@core/email/email.service';
 import type { Order } from '@data/models/order.model';
-import { DataStateComponent, PageHeaderComponent } from '@shared/ui';
+import { DataStateComponent, PageHeaderComponent, StepperComponent } from '@shared/ui';
+import { SHOP_STEPS } from '../../shop-steps';
 import { PaymentFailedError } from '../../services/mock-payment-gateway';
 import {
   PAYMENT_METHODS,
@@ -23,10 +24,11 @@ const PAY_ERROR = 'We could not complete the payment. Please try again.';
 
 @Component({
   selector: 'app-payment-page',
-  imports: [DecimalPipe, RouterLink, DataStateComponent, PageHeaderComponent],
+  imports: [DecimalPipe, RouterLink, DataStateComponent, PageHeaderComponent, StepperComponent],
   template: `
     <section class="page">
       <app-page-header title="Payment" subtitle="Choose how you want to pay." />
+      <app-stepper [steps]="steps" [current]="3" />
 
       <app-data-state
         [loading]="isLoading()"
@@ -74,16 +76,22 @@ const PAY_ERROR = 'We could not complete the payment. Please try again.';
   `,
   styles: `
     .page { max-width: 40rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    h2 { margin-block: var(--space-4) var(--space-2); }
-    .order { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-1); }
-    .total { font-size: 1.15rem; }
-    fieldset { border: 1px solid var(--c-border); border-radius: var(--radius); margin-block: var(--space-3); padding: var(--space-2) var(--space-3); display: grid; gap: var(--space-2); }
-    .method { display: flex; gap: var(--space-2); align-items: flex-start; }
+    h2 { margin-block: var(--space-4) var(--space-2); color: var(--c-heading); font-size: 1.15rem; }
+    .order { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-bottom: 0; background: var(--c-surface); }
+    .order:first-of-type { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+    .total { display: flex; justify-content: space-between; margin: 0 0 var(--space-3); padding: var(--space-3); border: 1px solid var(--c-border); border-radius: 0 0 var(--radius-lg) var(--radius-lg); background: var(--c-gold-soft); font-size: 1.15rem; }
+    fieldset { border: 0; margin-block: var(--space-3); padding: 0; display: grid; gap: var(--space-2); }
+    legend { padding: 0; margin-block-end: var(--space-2); font-family: var(--font-heading); font-weight: 700; color: var(--c-heading); }
+    /* each payment method is a card; the chosen one gets the mauve border */
+    .method { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); cursor: pointer; transition: border-color var(--speed) var(--ease), box-shadow var(--speed) var(--ease); }
+    .method:hover { border-color: var(--c-accent-tint); }
+    .method:has(input:checked) { border-color: var(--c-accent); box-shadow: 0 0 0 3px var(--c-accent-soft); }
     .small { color: var(--c-muted); font-size: 0.9rem; }
     .problem { color: var(--c-danger); }
   `,
 })
 export class PaymentPage {
+  protected readonly steps = SHOP_STEPS;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);

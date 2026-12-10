@@ -6,7 +6,8 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import type { Cart } from '@data/models/cart.model';
 import { AiSlot } from '@shared/ai-slot/ai-slot';
-import { ConfirmDialogComponent, DataStateComponent, PageHeaderComponent } from '@shared/ui';
+import { ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, StepperComponent } from '@shared/ui';
+import { SHOP_STEPS } from '../../shop-steps';
 import { CartLineComponent } from '../../components/cart-line.component';
 import {
   canCheckout,
@@ -23,12 +24,14 @@ const SAVE_ERROR = 'We could not save your cart. Please try again.';
 
 @Component({
   selector: 'app-shopping-cart-page',
-  imports: [DecimalPipe, RouterLink, AiSlot, CartLineComponent, ConfirmDialogComponent, DataStateComponent, PageHeaderComponent],
+  imports: [DecimalPipe, RouterLink, AiSlot, CartLineComponent, ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, StepperComponent],
   template: `
     <section class="page">
       <app-page-header title="Shopping cart" subtitle="Your purchases and rentals.">
         <a routerLink="/products">Continue shopping</a>
       </app-page-header>
+
+      <app-stepper [steps]="steps" [current]="1" />
 
       @if (saveError()) { <p class="problem" role="alert">{{ saveError() }}</p> }
 
@@ -95,8 +98,8 @@ const SAVE_ERROR = 'We could not save your cart. Please try again.';
   `,
   styles: `
     .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    h2 { margin-block: var(--space-4) var(--space-2); }
-    .summary { text-align: end; margin-block: var(--space-3); }
+    h2 { margin-block: var(--space-4) var(--space-2); color: var(--c-heading); }
+    .summary { text-align: end; margin-block: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
     .summary p { margin: 0 0 var(--space-1); }
     .total { font-size: 1.15rem; }
     .checkout { display: inline-block; margin-block-start: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--c-accent); color: var(--c-on-accent); text-decoration: none; }
@@ -106,6 +109,7 @@ const SAVE_ERROR = 'We could not save your cart. Please try again.';
   `,
 })
 export class ShoppingCartPage {
+  protected readonly steps = SHOP_STEPS;
   private readonly auth = inject(AuthService);
   private readonly cartService = inject(ShopCartService);
 

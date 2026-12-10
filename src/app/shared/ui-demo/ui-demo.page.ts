@@ -11,13 +11,14 @@ import {
   PaginationComponent,
   RatingStarsComponent,
   StatusBadgeComponent,
+  StepperComponent,
   pageSlice,
   type TableColumn,
 } from '@shared/ui';
 
 type DataMode = 'data' | 'loading' | 'error' | 'empty';
 
-const ALL_STATUSES = ['active', 'pending', 'rejected', 'draft', 'paid', 'shipped', 'cancelled', 'archived'];
+const ALL_STATUSES = ['active', 'pending', 'rejected', 'draft', 'paid', 'shipped', 'cancelled', 'archived', 'confirmed', 'completed'];
 const PAGE_SIZE = 4;
 
 @Component({
@@ -32,6 +33,7 @@ const PAGE_SIZE = 4;
     PaginationComponent,
     RatingStarsComponent,
     StatusBadgeComponent,
+    StepperComponent,
   ],
   template: `
     <main class="page">
@@ -57,6 +59,12 @@ const PAGE_SIZE = 4;
         >
           <p>Your real page content shows here when there is data. Press another button to see the other states.</p>
         </app-data-state>
+      </section>
+
+      <section class="card">
+        <h2>Progress steps</h2>
+        <app-stepper [steps]="['Cart', 'Details', 'Payment', 'Confirm']" [current]="3" />
+        <app-stepper [steps]="['Cart', 'Details', 'Payment', 'Confirm']" [current]="5" />
       </section>
 
       <section class="card">
