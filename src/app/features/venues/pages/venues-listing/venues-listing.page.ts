@@ -1,12 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 import { VenuesRepository } from '@data/repositories/venues.repository';
 import type { Venue } from '@data/models/venue.model';
 import { DataStateComponent } from '@shared/ui/data-state.component';
 import { PageHeaderComponent } from '@shared/ui/page-header.component';
 
 const PAGE_SIZE = 12;
+const READ_TIMEOUT_MS = 10000;
 
 @Component({
   selector: 'app-venues-listing-page',
@@ -15,6 +16,9 @@ const PAGE_SIZE = 12;
     <main class="venues-page">
       <app-page-header title="Event venues" subtitle="Find a space that fits your event and guests." />
       <section class="filters" aria-label="Filter venues">
+        <label>Search venues
+          <input type="search" [value]="search()" (input)="updateSearch($event)" placeholder="Name, provider, or description" />
+        </label>
         <label>City
           <select [value]="city()" (change)="updateCity($event)">
             <option value="">All cities</option>
@@ -53,16 +57,16 @@ const PAGE_SIZE = 12;
         <section class="venue-grid" aria-label="Available venues">
           @for (venue of pagedVenues(); track venue.id) {
             <article class="venue-card">
-              @if (venue.images[0]) { <img [src]="venue.images[0]" [alt]="venue.name" loading="lazy" /> }
+              @if (venue.images?.[0]) { <img [src]="venue.images[0]" [alt]="venue.name" loading="lazy" /> }
               @else { <div class="image-placeholder" aria-hidden="true">Venue</div> }
               <div class="card-content">
                 <p class="eyebrow">{{ venue.location.city }} · Capacity {{ venue.capacity.min }}–{{ venue.capacity.max }}</p>
                 <h2>{{ venue.name }}</h2>
-                <p>{{ venue.company.name }}</p>
+                <p>{{ venue.company?.name || 'Venue provider' }}</p>
                 <p class="price">{{ venue.pricing.price }} {{ venue.pricing.currency }} / {{ venue.pricing.model }}</p>
                 <p>★ {{ venue.rating.average }} ({{ venue.rating.count }})</p>
-                <ul class="amenity-list">@for (item of venue.amenities.slice(0, 4); track item) { <li>{{ item }}</li> }</ul>
-                <a [routerLink]="['/venues', venue.id]">View venue</a>
+                <ul class="amenity-list">@for (item of (venue.amenities ?? []).slice(0, 4); track item) { <li>{{ item }}</li> }</ul>
+                <div class="card-action"><a class="details-link" [routerLink]="['/venues', venue.id]">View venue</a></div>
               </div>
             </article>
           }
@@ -78,22 +82,44 @@ const PAGE_SIZE = 12;
     </main>
   `,
   styles: `
+    :host :is(h1,h2,h3) { color:#241b24; font-family:Georgia,'Times New Roman',serif; }
+    :host :is(input,select,textarea) { border-color:#e3d8d0; border-radius:.65rem; background:#fffaf4; color:#261b23; }
+    :host .filters { border-color:#e3d8d0; border-radius:.85rem; background:#fffaf4; }
+    :host .venue-grid { align-items:stretch; }
+    :host .venue-card { display:flex; height:100%; flex-direction:column; border-color:#e3d8d0; border-radius:1rem; background:#fffaf4; box-shadow:0 5px 18px rgb(36 27 36 / .1); }
+    :host .card-content { display:flex; flex:1; flex-direction:column; }
+    :host .card-action { margin-top:auto; padding-top:1rem; }
+    :host .details-link { display:flex; width:100%; min-height:2.8rem; align-items:center; justify-content:center; border:0; border-radius:.55rem; background-color:#60344E!important; color:#FFFAF4!important; text-decoration:none; }
+    :host .details-link:hover { background-color:#F4BE82!important; color:#241B24!important; }
+    :host .venue-card { border-radius:1rem!important; background:#fffaf4!important; box-shadow:0 5px 18px rgb(38 27 35 / .1); }
+    :host .venue-card h2 { color:#241b24!important; font-family:Georgia,'Times New Roman',serif; font-size:1.45rem; }
+    :host .details-link { display:flex; justify-content:center; margin-block-start:.5rem; padding:.65rem .9rem; border:1px solid #60344E; border-radius:.55rem; background-color:#60344E!important; color:#FFFAF4!important; font-family:Georgia,'Times New Roman',serif; font-weight:700; text-decoration:none; transition:background-color 180ms ease,color 180ms ease; }
+    :host .details-link:hover { border-color:#F4BE82!important; background-color:#F4BE82!important; color:#241B24!important; }
+    :host { --radius:1rem; --shadow:0 5px 18px rgb(38 27 35 / .08); }
+    :host :is(h1,h2,h3) { color:#241b24; font-family:Georgia,'Times New Roman',serif; }
+    .venue-card { border-radius:1rem; box-shadow:0 5px 18px rgb(38 27 35 / .08); transition:transform 180ms ease,box-shadow 180ms ease; }
+    .venue-card:hover { transform:translateY(-3px); box-shadow:0 10px 26px rgb(38 27 35 / .14); }
+    .venue-card h2 { color:#241b24; font-family:Georgia,'Times New Roman',serif; }
+    :host { display:block; background:var(--c-bg); color:var(--c-text); --c-bg:#faf5ee; --c-surface:#fffaf4; --c-text:#261b23; --c-muted:#62525d; --c-border:#e3d8d0; --c-accent:#60344e; --c-accent-soft:#f3e6ee; --c-on-accent:#fff7ec; }
     :host { display: block; }
     .venues-page { width: min(100% - 2rem, 76rem); margin-inline: auto; padding-block: var(--space-5); }
     .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); margin-block: var(--space-4); padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
     label { display: grid; gap: var(--space-1); font-weight: 600; }
     input, select { min-width: 0; padding: var(--space-2); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; }
-    .venue-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4); }
+    .venue-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4); align-items:stretch; }
     .venue-card { overflow: hidden; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
+    .venue-card { display:flex; flex-direction:column; height:100%; }
     .venue-card img, .image-placeholder { width: 100%; height: 12rem; object-fit: cover; background: var(--c-bg); }
     .image-placeholder { display: grid; place-items: center; color: var(--c-muted); }
-    .card-content { display: grid; gap: var(--space-2); padding: var(--space-3); }
+    .card-content { display: flex; flex:1; flex-direction:column; gap: var(--space-2); padding: var(--space-3); }
     .card-content h2, .card-content p { margin: 0; }
     .eyebrow { color: var(--c-muted); }
     .price { font-weight: 700; }
     .amenity-list { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
     .amenity-list li { padding: var(--space-1) var(--space-2); border-radius: var(--radius); background: var(--c-bg); }
     a { color: var(--c-accent); font-weight: 700; }
+    .card-action { display:flex; margin-top:auto; padding-top:var(--space-2); }
+    .card-action .details-link { width:100%; min-height:2.75rem; align-items:center; }
     .pagination { display: flex; justify-content: center; align-items: center; gap: var(--space-3); margin-block-start: var(--space-5); }
     .pagination button { padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; cursor: pointer; }
     .pagination button:disabled { opacity: .55; cursor: not-allowed; }
@@ -108,6 +134,7 @@ export class VenuesListingPage {
   readonly venues = signal<Venue[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>('');
+  readonly search = signal('');
   readonly city = signal('');
   readonly capacity = signal('');
   readonly maxPrice = signal('');
@@ -119,17 +146,19 @@ export class VenuesListingPage {
   readonly today = this.formatDate(new Date());
 
   readonly cities = computed(() => [...new Set(this.venues().map((venue) => venue.location.city))].sort());
-  readonly eventTypes = computed(() => [...new Set(this.venues().flatMap((venue) => venue.eventTypes))].sort());
-  readonly amenities = computed(() => [...new Set(this.venues().flatMap((venue) => venue.amenities))].sort());
+  readonly eventTypes = computed(() => [...new Set(this.venues().flatMap((venue) => venue.eventTypes ?? []))].sort());
+  readonly amenities = computed(() => [...new Set(this.venues().flatMap((venue) => venue.amenities ?? []))].sort());
   readonly filteredVenues = computed(() => {
     const minimumCapacity = Number(this.capacity());
     const maximumPrice = Number(this.maxPrice());
     const filtered = this.venues().filter((venue) => {
       if (this.city() && venue.location.city !== this.city()) return false;
+      const search = this.search().trim().toLowerCase();
+      if (search && ![venue.name, venue.description, venue.company?.name, venue.location.city, venue.location.address].filter(Boolean).join(' ').toLowerCase().includes(search)) return false;
       if (this.capacity() && venue.capacity.max < minimumCapacity) return false;
       if (this.maxPrice() && venue.pricing.price > maximumPrice) return false;
-      if (this.eventType() && !venue.eventTypes.includes(this.eventType())) return false;
-      if (this.amenity() && !venue.amenities.includes(this.amenity())) return false;
+      if (this.eventType() && !(venue.eventTypes ?? []).includes(this.eventType())) return false;
+      if (this.amenity() && !(venue.amenities ?? []).includes(this.amenity())) return false;
       if (this.date()) {
         if (venue.availability.blockedDates?.includes(this.date())) return false;
         if (this.date() < venue.availability.from || this.date() > venue.availability.to) return false;
@@ -146,6 +175,7 @@ export class VenuesListingPage {
   constructor() {
     this.route.queryParamMap.subscribe((params) => {
       this.city.set(params.get('city') ?? '');
+      this.search.set(params.get('search') ?? '');
       this.capacity.set(params.get('capacity') ?? '');
       this.maxPrice.set(params.get('maxPrice') ?? '');
       this.eventType.set(params.get('eventType') ?? '');
@@ -160,12 +190,13 @@ export class VenuesListingPage {
   async loadVenues(): Promise<void> {
     this.loading.set(true);
     this.error.set('');
-    try { this.venues.set(await firstValueFrom(this.venueRepository.list({ status: 'published' }))); }
+    try { this.venues.set(await firstValueFrom(this.venueRepository.list({ status: 'published' }).pipe(timeout({ first: READ_TIMEOUT_MS })))); }
     catch { this.error.set('Could not load venues. Please try again.'); }
     finally { this.loading.set(false); }
   }
 
   updateCity(event: Event): void { this.updateFilter('city', (event.target as HTMLSelectElement).value); }
+  updateSearch(event: Event): void { this.updateFilter('search', (event.target as HTMLInputElement).value.trim()); }
   updateCapacity(event: Event): void { this.updateFilter('capacity', this.nonNegativeValue(event)); }
   updateMaxPrice(event: Event): void { this.updateFilter('maxPrice', this.nonNegativeValue(event)); }
   updateEventType(event: Event): void { this.updateFilter('eventType', (event.target as HTMLSelectElement).value); }

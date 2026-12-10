@@ -10,6 +10,7 @@
     "refId": "id // serviceId, venueId or cateringId depending on kind",
     "refName": "string",
     "companyId": "ref:companies",
+    "companyName?": "string // company name saved with the request so customer history stays readable",
     "userId": "ref:users",
     "eventId?": "ref:events",
     "packageId?": "string",
@@ -17,6 +18,8 @@
     "date": "date",
     "startTime?": "string // HH:mm",
     "endTime?": "string // HH:mm",
+    "quantity?": "number // billable hours or days for hourly and daily service requests",
+    "quantityUnit?": "enum:hours|days",
     "guests": "number",
     "location?": {
       "address": "string",

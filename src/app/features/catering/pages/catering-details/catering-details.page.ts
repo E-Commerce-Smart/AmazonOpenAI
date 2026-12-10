@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 import { BookingsRepository } from '@data/repositories/bookings.repository';
 import { CateringRepository } from '@data/repositories/catering.repository';
 import { ReviewsRepository } from '@data/repositories/reviews.repository';
@@ -19,32 +19,42 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     <main class="catering-details-page">
       <app-data-state [loading]="loading()" [error]="error()" [empty]="!offer()" emptyTitle="Catering offer not found" (retry)="loadDetails()">
         @if (offer(); as currentOffer) {
-          <app-page-header [title]="currentOffer.name" [subtitle]="currentOffer.company.name" />
-          <section class="hero">
-            @if (currentOffer.images[0]) { <img [src]="currentOffer.images[0]" [alt]="currentOffer.name" /> }
-            @else { <div class="image-placeholder">Catering</div> }
-            <div class="hero-content">
+          <nav class="breadcrumbs" aria-label="Breadcrumb"><a routerLink="/">Home</a><span>›</span><a routerLink="/catering">Catering</a><span>›</span><span aria-current="page">{{ currentOffer.name }}</span></nav>
+          <div class="title-row">
+            <app-page-header [title]="currentOffer.name" [subtitle]="currentOffer.company?.name || 'Catering provider'" />
+            <div class="rating-line"><app-rating-stars [value]="currentOffer.rating.average" [showNumber]="true" /><span class="muted">({{ currentOffer.rating.count }} reviews)</span></div>
+          </div>
+          <section class="detail-hero">
+            <div class="hero-main">
+              <section class="gallery" aria-label="Catering photos">
+                @for (image of (currentOffer.images ?? []); track image) { <img [src]="image" [alt]="currentOffer.name" loading="lazy" /> }
+                @if ((currentOffer.images ?? []).length === 0) { <div class="image-placeholder">Catering photos</div> }
+              </section>
               <p class="kind">{{ currentOffer.kind }}</p>
               <p>{{ currentOffer.description }}</p>
-              <app-rating-stars [value]="currentOffer.rating.average" [showNumber]="true" />
-              <p class="price">{{ currentOffer.pricePerPerson }} per person · minimum {{ currentOffer.minimumOrderGuests }} guests</p>
+            </div>
+            <aside class="booking-card">
+              <h2>Book this catering</h2>
+              <div class="booking-price"><strong>{{ currentOffer.pricePerPerson }}</strong><span>/ person</span></div>
+              <div class="booking-fact"><strong>Minimum guests</strong><span>{{ currentOffer.minimumOrderGuests }} guests</span></div>
+              <div class="booking-fact"><strong>Booking notice</strong><span>{{ currentOffer.leadTimeHours }} hours</span></div>
               @if (currentOffer.status === 'published') {
                 <a class="book-button" [routerLink]="['/catering', currentOffer.id, 'book']">Book catering</a>
               } @else { <p class="unavailable" role="status">This catering offer is not available.</p> }
-            </div>
+            </aside>
           </section>
 
-          <section class="content-section">
+          <section class="content-section content-card">
             <h2>Menu</h2>
-            @if (currentOffer.menu.length === 0) { <p>Menu details are available from the caterer.</p> }
+            @if ((currentOffer.menu ?? []).length === 0) { <p>Menu details are available from the caterer.</p> }
             @else {
               <div class="menu-grid">
-                @for (menuItem of currentOffer.menu; track menuItem.name) {
+                @for (menuItem of (currentOffer.menu ?? []); track menuItem.name) {
                   <article class="menu-item">
                     <h3>{{ menuItem.name }}</h3>
                     <p>{{ menuItem.description }}</p>
-                    @if (menuItem.dietaryTags.length) {
-                      <ul class="tags">@for (tag of menuItem.dietaryTags; track tag) { <li>{{ tag }}</li> }</ul>
+                    @if ((menuItem.dietaryTags ?? []).length) {
+                      <ul class="tags">@for (tag of (menuItem.dietaryTags ?? []); track tag) { <li>{{ tag }}</li> }</ul>
                     }
                   </article>
                 }
@@ -52,11 +62,11 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
             }
           </section>
 
-          <section class="content-section">
+          <section class="content-section content-card">
             <h2>Packages</h2>
-            @if (currentOffer.packages.length) {
+            @if ((currentOffer.packages ?? []).length) {
               <div class="package-grid">
-                @for (package of currentOffer.packages; track package.id) {
+                @for (package of (currentOffer.packages ?? []); track package.id) {
                   <article class="package-card">
                     <h3>{{ package.name }}</h3>
                     <p class="price">{{ package.pricePerPerson }} per person</p>
@@ -67,8 +77,9 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
             } @else { <p>Contact the caterer for package details.</p> }
           </section>
 
-          <section class="content-section availability">
+          <section class="content-section availability content-card">
             <h2>Availability</h2>
+            @if (availabilityError()) { <p role="status">{{ availabilityError() }}</p> }
             <p>Available from {{ currentOffer.availability.from }} to {{ currentOffer.availability.to }}.</p>
             @if (currentOffer.availability.blockedDates?.length) {
               <p>Unavailable dates: {{ currentOffer.availability.blockedDates?.join(', ') }}</p>
@@ -77,47 +88,77 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
             <p>Minimum notice: {{ currentOffer.leadTimeHours }} hours.</p>
           </section>
 
-          <section class="content-section reviews">
-            <h2>Customer reviews</h2>
-            @if (reviewError()) { <p role="status">{{ reviewError() }}</p> }
-            @else if (reviews().length === 0) { <p>No reviews yet.</p> }
-            @else {
-              @for (review of reviews(); track review.id) {
-                <article class="review-card">
-                  <div><strong>{{ review.user.displayName }}</strong><app-rating-stars [value]="review.rating" /></div>
-                  @if (review.title) { <h3>{{ review.title }}</h3> }
-                  <p>{{ review.body }}</p><small>{{ review.createdAt | date: 'mediumDate' }}</small>
-                </article>
-              }
-            }
+          <section class="content-section reviews content-card">
+            <h2>Customer reviews ({{ currentOffer.rating.count }})</h2>
+            <div class="review-layout">
+              <aside class="review-summary"><strong>{{ currentOffer.rating.average }}<small> / 5</small></strong><app-rating-stars [value]="currentOffer.rating.average" /><span>Based on {{ currentOffer.rating.count }} reviews</span></aside>
+              <div class="review-list">
+                @if (reviewError()) { <p role="status">{{ reviewError() }}</p> }
+                @else if (reviews().length === 0) { <p>No reviews yet.</p> }
+                @else {
+                  @for (review of reviews(); track review.id) {
+                    <article class="review-card">
+                      <div class="review-heading"><strong>{{ review.user.displayName }}</strong><app-rating-stars [value]="review.rating" /><small>{{ review.createdAt | date: 'mediumDate' }}</small></div>
+                      @if (review.title) { <h3>{{ review.title }}</h3> }
+                      <p>{{ review.body }}</p>
+                    </article>
+                  }
+                }
+              </div>
+            </div>
           </section>
         }
       </app-data-state>
     </main>
   `,
   styles: `
+    :host { display:block; background:#faf5ee; color:#261b23; --surface:#fffaf4; --muted:#62525d; --border:#e3d8d0; --plum:#241b24; --mauve:#60344e; --gold:#f4be82; --radius:1rem; --shadow:0 5px 18px rgb(38 27 35 / .08); }
     :host { display: block; }
     .catering-details-page { width: min(100% - 2rem, 72rem); margin-inline: auto; padding-block: var(--space-5); }
-    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 1fr); gap: var(--space-4); margin-block: var(--space-4); align-items: center; }
-    .hero img, .image-placeholder { width: 100%; min-height: 18rem; object-fit: cover; border-radius: var(--radius); background: var(--c-bg); }
-    .image-placeholder { display: grid; place-items: center; color: var(--c-muted); }
-    .hero-content { display: grid; gap: var(--space-2); }
-    .hero-content p { margin: 0; }
-    .kind { color: var(--c-muted); text-transform: capitalize; }
-    .price { font-weight: 700; }
-    .book-button { justify-self: start; padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--c-accent); color: white; text-decoration: none; font-weight: 700; }
-    .unavailable { color: var(--c-danger); font-weight: 700; }
-    .content-section { margin-block: var(--space-5); }
+    .breadcrumbs { display:flex; flex-wrap:wrap; gap:.55rem; margin-block-end:var(--space-2); color:var(--muted); font-size:.9rem; }
+    .breadcrumbs a { color:#60344e; text-decoration:none; }
+    :host :is(h1,h2,h3) { color:var(--plum); font-family:Georgia,'Times New Roman',serif; }
+    .title-row { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); }
+    .rating-line { display:flex; align-items:center; gap:var(--space-2); }
+    .muted,.review-heading small { color:var(--muted); }
+    .detail-hero { display:grid; grid-template-columns:minmax(0,1fr) minmax(17rem,20rem); gap:var(--space-4); align-items:stretch; margin-block:var(--space-4); }
+    .hero-main { min-width:0; padding:var(--space-3); border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); box-shadow:var(--shadow); }
+    .gallery { display:grid; grid-template-columns:minmax(0,2fr) minmax(8rem,.9fr); grid-template-rows:repeat(2,minmax(7rem,1fr)); gap:var(--space-2); margin-block-end:var(--space-3); }
+    .gallery img { display:block; width:100%; height:100%; min-height:7rem; object-fit:cover; border-radius:var(--radius); background:#d8c0ad; }
+    .gallery img:first-child { grid-column:1; grid-row:1 / span 2; min-height:17rem; }
+    .image-placeholder { display:grid; grid-column:1 / -1; place-items:center; min-height:17rem; border-radius:var(--radius); background:#d8c0ad; color:var(--muted); }
+    .hero-main>p { margin-block:.45rem; }
+    .kind { color:var(--muted); text-transform:capitalize; }
+    .booking-card,.content-card { border:1px solid var(--border); border-radius:var(--radius); background:linear-gradient(145deg,var(--surface),#f8eee6); box-shadow:var(--shadow); }
+    .booking-card { align-self:start; overflow:hidden; padding:0 var(--space-4) var(--space-4); }
+    .booking-card h2 { margin:0 calc(-1 * var(--space-4)) var(--space-3); padding:var(--space-3) var(--space-4); background:var(--mauve); color:#fffaf4; font:700 1.3rem Georgia,'Times New Roman',serif; }
+    .booking-price { display:flex; align-items:baseline; gap:.5rem; padding-block:var(--space-2) var(--space-3); border-block-end:1px solid var(--border); }
+    .booking-price strong { color:var(--mauve); font:700 1.7rem Georgia,'Times New Roman',serif; }
+    .booking-fact { display:grid; gap:.15rem; padding-block:var(--space-2); border-block-end:1px solid var(--border); }
+    .booking-fact span { color:var(--muted); }
+    .book-button { display:flex; justify-content:center; margin-block-start:var(--space-3); padding:var(--space-3); border:0; border-radius:.65rem; background:var(--mauve); color:#fffaf4; text-decoration:none; font-weight:700; }
+    .book-button:hover { background:var(--gold); color:var(--plum); }
+    .unavailable { color:#8a3042; font-weight:700; }
+    .content-section { margin-block:var(--space-4); }
+    .content-card { padding:var(--space-4); }
     .content-section h2 { margin-block-start: 0; }
-    .menu-grid, .package-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--space-3); }
-    .menu-item, .package-card { padding: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
+    .menu-grid, .package-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:var(--space-3); }
+    .menu-item,.package-card { height:100%; padding:var(--space-3); border:1px solid var(--border); border-radius:.85rem; background:var(--surface); box-shadow:0 4px 14px rgb(38 27 35 / .07); }
     .menu-item h3, .package-card h3 { margin-block-start: 0; }
-    .tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-    .tags li { padding: var(--space-1) var(--space-2); border-radius: var(--radius); background: var(--c-bg); }
-    .review-card { padding-block: var(--space-3); border-block-start: 1px solid var(--c-border); }
-    .review-card h3, .review-card p { margin-block: var(--space-2); }
-    .review-card small { color: var(--c-muted); }
-    @media (max-width: 40rem) { .hero { grid-template-columns: 1fr; } }
+    .tags { display:flex; flex-wrap:wrap; gap:var(--space-2); margin:0; padding:0; list-style:none; }
+    .tags li { padding:var(--space-1) var(--space-2); border-radius:var(--radius); background:#f1e8de; }
+    .availability p { margin-block:.5rem; }
+    .reviews>h2 { padding-block-end:var(--space-2); border-block-end:1px solid var(--border); }
+    .review-layout { display:grid; grid-template-columns:minmax(12rem,.7fr) minmax(0,2fr); gap:var(--space-4); }
+    .review-summary { display:grid; align-content:center; justify-items:center; gap:.35rem; padding:var(--space-3); border-inline-end:1px solid var(--border); text-align:center; }
+    .review-summary>strong { color:var(--plum); font-size:2rem; }
+    .review-summary>strong small,.review-summary>span { color:var(--muted); }
+    .review-list { min-width:0; }
+    .review-card { padding-block:var(--space-3); border:0; border-block-end:1px solid var(--border); border-radius:0; background:transparent; box-shadow:none; }
+    .review-heading { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); }
+    .review-heading small { margin-inline-start:auto; }
+    .review-card h3,.review-card p { margin-block:var(--space-2); }
+    @media (max-width:42rem) { .detail-hero,.review-layout { grid-template-columns:1fr; } .title-row { align-items:flex-start; flex-direction:column; } .review-summary { border-inline-end:0; border-block-end:1px solid var(--border); } .gallery { grid-template-columns:minmax(0,2fr) minmax(5rem,.9fr); grid-template-rows:repeat(2,minmax(5rem,1fr)); } .gallery img:first-child { min-height:12rem; } }
   `,
 })
 export class CateringDetailsPage {
@@ -132,6 +173,7 @@ export class CateringDetailsPage {
   readonly loading = signal(true);
   readonly error = signal<string | null>('');
   readonly reviewError = signal('');
+  readonly availabilityError = signal('');
 
   constructor() { void this.loadDetails(); }
 
@@ -139,6 +181,7 @@ export class CateringDetailsPage {
     this.loading.set(true);
     this.error.set('');
     this.reviewError.set('');
+    this.availabilityError.set('');
     const offerId = this.route.snapshot.paramMap.get('id');
     if (!offerId) {
       this.error.set('A catering offer was not specified.');
@@ -146,17 +189,25 @@ export class CateringDetailsPage {
       return;
     }
     try {
-      const offer = await firstValueFrom(this.cateringRepository.get(offerId));
+      const offer = await firstValueFrom(this.cateringRepository.get(offerId).pipe(timeout({ first: 10000 })));
       this.offer.set(offer);
-      const [bookings, reviews] = await Promise.all([
-        firstValueFrom(this.bookingsRepository.list({ kind: 'catering', refId: offerId, status: 'accepted' })),
-        firstValueFrom(this.reviewsRepository.list({ targetId: offerId, targetType: 'catering', status: 'visible' })),
-      ]);
-      this.bookedDates.set(bookings.map((booking: Booking) => booking.date));
-      this.reviews.set(reviews);
+      this.loading.set(false);
+      void this.loadSecondaryDetails(offerId);
     } catch {
       this.error.set('Could not load this catering offer. Please try again.');
       this.offer.set(null);
-    } finally { this.loading.set(false); }
+      this.loading.set(false);
+    }
+  }
+
+  private async loadSecondaryDetails(offerId: string): Promise<void> {
+    const [bookingResult, reviewResult] = await Promise.allSettled([
+        firstValueFrom(this.bookingsRepository.list({ kind: 'catering', refId: offerId, status: 'accepted' }).pipe(timeout({ first: 10000 }))),
+        firstValueFrom(this.reviewsRepository.list({ targetId: offerId, targetType: 'catering', status: 'visible' }).pipe(timeout({ first: 10000 }))),
+    ]);
+    if (bookingResult.status === 'fulfilled') this.bookedDates.set(bookingResult.value.map((booking: Booking) => booking.date));
+    else this.availabilityError.set('Could not load live booking availability. Dates marked by the caterer are still shown.');
+    if (reviewResult.status === 'fulfilled') this.reviews.set(reviewResult.value);
+    else this.reviewError.set('Could not load customer reviews. Please try again later.');
   }
 }

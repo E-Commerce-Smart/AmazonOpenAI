@@ -1,12 +1,16 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
+import { CategoriesRepository } from '@data/repositories/categories.repository';
 import { ServicesRepository } from '@data/repositories/services.repository';
+import type { Category } from '@data/models/category.model';
 import type { Service } from '@data/models/service.model';
 import { DataStateComponent } from '@shared/ui/data-state.component';
 import { PageHeaderComponent } from '@shared/ui/page-header.component';
+import { filterServices } from './services-listing.logic';
 
 const PAGE_SIZE = 12;
+const READ_TIMEOUT_MS = 10000;
 const SERVICE_KINDS: Service['kind'][] = ['planning', 'decoration', 'photography', 'technical', 'transport', 'other'];
 
 @Component({
@@ -17,11 +21,22 @@ const SERVICE_KINDS: Service['kind'][] = ['planning', 'decoration', 'photography
       <app-page-header title="Event services" subtitle="Find trusted services for your event." />
 
       <section class="filters" aria-label="Filter services">
+        <label>Search services
+          <input type="search" [value]="search()" (input)="updateSearch($event)" placeholder="Name, provider, or description" />
+        </label>
         <label>Service type
           <select [value]="kind()" (change)="updateKind($event)">
             <option value="">All types</option>
             @for (serviceKind of serviceKinds; track serviceKind) {
               <option [value]="serviceKind">{{ serviceKind }}</option>
+            }
+          </select>
+        </label>
+        <label>Category
+          <select [value]="categoryId()" (change)="updateCategory($event)">
+            <option value="">All categories</option>
+            @for (category of categoryOptions(); track category.id) {
+              <option [value]="category.id">{{ category.name }}</option>
             }
           </select>
         </label>
@@ -56,20 +71,23 @@ const SERVICE_KINDS: Service['kind'][] = ['planning', 'decoration', 'photography
         <section class="service-grid" aria-label="Available services">
           @for (service of pagedServices(); track service.id) {
             <article class="service-card">
-              @if (service.images[0]) {
-                <img [src]="service.images[0]" [alt]="service.name" loading="lazy" />
+              @if (service.images?.[0]; as imageUrl) {
+                <img [src]="imageUrl" [alt]="service.name" loading="lazy" />
               } @else {
                 <div class="image-placeholder" aria-hidden="true">Service</div>
               }
               <div class="card-content">
-                <p class="eyebrow">{{ service.kind }} · {{ service.coveredLocations[0] || 'Location varies' }}</p>
+                <p class="eyebrow">{{ service.kind }} · {{ service.coveredLocations?.[0] || 'Location varies' }}</p>
                 <h2>{{ service.name }}</h2>
-                <p>{{ service.company.name }}</p>
+                @if (service.company?.name) { <p>{{ service.company.name }}</p> }
+                <p class="category-name">{{ categoryName(service) }}</p>
+                <p class="description">{{ service.description }}</p>
                 <div class="card-meta">
                   <span>From {{ service.pricing.basePrice }} {{ service.pricing.currency }}</span>
-                  <span aria-label="Rating">★ {{ service.rating.average }} ({{ service.rating.count }})</span>
+                  <span aria-label="Rating">★ {{ service.rating?.average ?? 0 }} ({{ service.rating?.count ?? 0 }})</span>
                 </div>
-                <a class="details-link" [routerLink]="['/services', service.id]">View service</a>
+                <p class="availability">{{ availabilityLabel(service) }}</p>
+                <div class="card-action"><a class="details-link" [routerLink]="['/services', service.id]">View service</a></div>
               </div>
             </article>
           }
@@ -85,20 +103,44 @@ const SERVICE_KINDS: Service['kind'][] = ['planning', 'decoration', 'photography
     </main>
   `,
   styles: `
+    :host :is(h1,h2,h3) { color:#241b24; font-family:Georgia,'Times New Roman',serif; }
+    :host :is(input,select,textarea) { border-color:#e3d8d0; border-radius:.65rem; background:#fffaf4; color:#261b23; }
+    :host .filters { border-color:#e3d8d0; border-radius:.85rem; background:#fffaf4; }
+    :host .service-grid { align-items:stretch; }
+    :host .service-card { display:flex; height:100%; flex-direction:column; border-color:#e3d8d0; border-radius:1rem; background:#fffaf4; box-shadow:0 5px 18px rgb(36 27 36 / .1); }
+    :host .card-content { display:flex; flex:1; flex-direction:column; }
+    :host .card-action { margin-top:auto; padding-top:1rem; }
+    :host .details-link { display:flex; width:100%; min-height:2.8rem; align-items:center; justify-content:center; border:0; border-radius:.55rem; background-color:#60344E!important; color:#FFFAF4!important; }
+    :host .details-link:hover { background-color:#F4BE82!important; color:#241B24!important; }
+    :host .service-card { border-radius:1rem!important; background:#fffaf4!important; box-shadow:0 5px 18px rgb(38 27 35 / .1); }
+    :host .service-card h2 { color:#241b24!important; font-family:Georgia,'Times New Roman',serif; font-size:1.45rem; }
+    :host .details-link { background:#60344e!important; color:#fffaf4!important; border-radius:.55rem; text-decoration:none; }
+    :host .details-link:hover { background:#f4be82!important; color:#241b24!important; }
+    :host { display:block; background:var(--c-bg); color:var(--c-text); --c-bg:#faf5ee; --c-surface:#fffaf4; --c-text:#261b23; --c-muted:#62525d; --c-border:#e3d8d0; --c-accent:#60344e; --c-accent-soft:#f3e6ee; --c-on-accent:#fff7ec; }
     :host { display: block; }
     .services-page { width: min(100% - 2rem, 76rem); margin-inline: auto; padding-block: var(--space-5); }
     .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); margin-block: var(--space-4); padding: var(--space-4); background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); }
     label { display: grid; gap: var(--space-1); font-weight: 600; }
     select, input { min-width: 0; padding: var(--space-2); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; }
     .service-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-4); }
-    .service-card { overflow: hidden; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
-    .service-card img, .image-placeholder { width: 100%; height: 12rem; object-fit: cover; background: var(--c-bg); }
+    .service-grid { align-items: stretch; }
+    .service-card { overflow: hidden; border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: 0 5px 18px rgb(38 27 35 / .08); transition: transform 180ms ease, box-shadow 180ms ease; }
+    .service-card { display:flex; flex-direction:column; height:100%; }
+    .service-card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgb(38 27 35 / .14); }
+    .service-card img, .image-placeholder { display:block; width: 100%; height: 12rem; object-fit: cover; background: #d8c0ad; }
     .image-placeholder { display: grid; place-items: center; color: var(--c-muted); }
-    .card-content { display: grid; gap: var(--space-2); padding: var(--space-3); }
+    .card-content { display: flex; flex:1; flex-direction:column; gap: var(--space-2); padding: var(--space-3); background: linear-gradient(180deg, #fffaf4, #f7eee7); }
     .card-content h2, .card-content p { margin: 0; }
+    .card-content h2 { color: #241b24; font-family: Georgia, 'Times New Roman', serif; font-size: 1.35rem; line-height: 1.25; }
     .eyebrow { color: var(--c-muted); text-transform: capitalize; }
+    .category-name { color:var(--c-accent); font-weight:700; }
+    .description { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:3; }
+    .availability { color:var(--c-muted); font-size:.9rem; }
     .card-meta { display: flex; justify-content: space-between; gap: var(--space-2); font-weight: 600; }
-    .details-link { color: var(--c-accent); font-weight: 700; }
+    .details-link { display:inline-flex; justify-content:center; padding:.65rem .9rem; border:1px solid #60344e; border-radius:.55rem; background:#60344e; color:#fffaf4; font-family: Georgia, 'Times New Roman', serif; font-weight:700; text-decoration:none; transition:background 180ms ease, color 180ms ease; }
+    .card-action { display:flex; margin-top:auto; padding-top:var(--space-2); }
+    .card-action .details-link { width:100%; min-height:2.75rem; align-items:center; }
+    .details-link:hover { background:#f4be82; border-color:#f4be82; color:#241b24; }
     .pagination { display: flex; justify-content: center; align-items: center; gap: var(--space-3); margin-block-start: var(--space-5); }
     .pagination button { padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; cursor: pointer; }
     .pagination button:disabled { opacity: .55; cursor: not-allowed; }
@@ -106,37 +148,45 @@ const SERVICE_KINDS: Service['kind'][] = ['planning', 'decoration', 'photography
 })
 export class ServicesListingPage {
   private readonly servicesRepository = inject(ServicesRepository);
+  private readonly categoriesRepository = inject(CategoriesRepository);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
   readonly serviceKinds = SERVICE_KINDS;
   readonly pageSize = PAGE_SIZE;
   readonly services = signal<Service[]>([]);
+  readonly categories = signal<Category[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>('');
   readonly kind = signal('');
+  readonly categoryId = signal('');
+  readonly search = signal('');
   readonly city = signal('');
   readonly maxPrice = signal('');
   readonly minimumRating = signal('0');
   readonly sortBy = signal<'price' | 'rating'>('price');
   readonly page = signal(1);
 
-  readonly cities = computed(() => [...new Set(this.services().flatMap((service) => service.coveredLocations))].sort());
-  readonly filteredServices = computed(() => {
-    const maximumPrice = Number(this.maxPrice());
-    const minimumRating = Number(this.minimumRating());
-    const filtered = this.services().filter((service) => {
-      if (this.kind() && service.kind !== this.kind()) return false;
-      if (this.city() && !service.coveredLocations.includes(this.city())) return false;
-      if (this.maxPrice() && service.pricing.basePrice > maximumPrice) return false;
-      if (service.rating.average < minimumRating) return false;
-      return true;
-    });
-
-    return filtered.sort((first, second) => this.sortBy() === 'price'
-      ? first.pricing.basePrice - second.pricing.basePrice
-      : second.rating.average - first.rating.average);
+  readonly cities = computed(() => [...new Set(this.services().flatMap((service) => service.coveredLocations ?? []))].sort());
+  readonly categoryOptions = computed(() => {
+    const activeCategories = this.categories().filter((category) => category.type === 'service' && category.isActive);
+    const categoryById = new Map(activeCategories.map((category) => [category.id, category.name]));
+    const options = new Map<string, string>();
+    for (const service of this.services()) {
+      if (!service.categoryId) continue;
+      options.set(service.categoryId, categoryById.get(service.categoryId) ?? service.kind);
+    }
+    return [...options.entries()].map(([id, name]) => ({ id, name })).sort((first, second) => first.name.localeCompare(second.name));
   });
+  readonly filteredServices = computed(() => filterServices(this.services(), {
+    search: this.search(),
+    kind: this.kind(),
+    categoryId: this.categoryId(),
+    city: this.city(),
+    maxPrice: this.maxPrice(),
+    minimumRating: this.minimumRating(),
+    sortBy: this.sortBy(),
+  }));
   readonly pageCount = computed(() => Math.max(1, Math.ceil(this.filteredServices().length / PAGE_SIZE)));
   readonly pagedServices = computed(() => {
     const start = (this.page() - 1) * PAGE_SIZE;
@@ -146,6 +196,8 @@ export class ServicesListingPage {
   constructor() {
     this.route.queryParamMap.subscribe((params) => {
       this.kind.set(params.get('kind') ?? '');
+      this.categoryId.set(params.get('category') ?? '');
+      this.search.set(params.get('search') ?? '');
       this.city.set(params.get('city') ?? '');
       this.maxPrice.set(params.get('maxPrice') ?? '');
       this.minimumRating.set(params.get('rating') ?? '0');
@@ -159,7 +211,12 @@ export class ServicesListingPage {
     this.loading.set(true);
     this.error.set('');
     try {
-      this.services.set(await firstValueFrom(this.servicesRepository.list({ status: 'published' })));
+      const [services, categories] = await Promise.all([
+        firstValueFrom(this.servicesRepository.list({ status: 'published' }).pipe(timeout({ first: READ_TIMEOUT_MS }))),
+        firstValueFrom(this.categoriesRepository.list({ type: 'service', isActive: true }).pipe(timeout({ first: READ_TIMEOUT_MS }))).catch(() => []),
+      ]);
+      this.services.set(services);
+      this.categories.set(categories);
     } catch {
       this.error.set('Could not load services. Please try again.');
     } finally {
@@ -168,6 +225,8 @@ export class ServicesListingPage {
   }
 
   updateKind(event: Event): void { this.updateFilter('kind', (event.target as HTMLSelectElement).value); }
+  updateCategory(event: Event): void { this.updateFilter('category', (event.target as HTMLSelectElement).value); }
+  updateSearch(event: Event): void { this.updateFilter('search', (event.target as HTMLInputElement).value); }
   updateCity(event: Event): void { this.updateFilter('city', (event.target as HTMLSelectElement).value); }
   updateMinimumRating(event: Event): void { this.updateFilter('rating', (event.target as HTMLSelectElement).value); }
   updateSort(event: Event): void { this.updateFilter('sort', (event.target as HTMLSelectElement).value); }
@@ -175,6 +234,19 @@ export class ServicesListingPage {
   updateMaxPrice(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.updateFilter('maxPrice', value && Number(value) >= 0 ? value : '');
+  }
+
+  categoryName(service: Service): string {
+    return this.categoryOptions().find((category) => category.id === service.categoryId)?.name ?? service.kind;
+  }
+
+  availabilityLabel(service: Service): string {
+    const availability = service.availability;
+    if (!availability?.from || !availability.to) return 'Ask provider about availability';
+    const today = new Date().toISOString().slice(0, 10);
+    const isWithinDateRange = today >= availability.from && today <= availability.to;
+    const isBlockedToday = (availability.blockedDates ?? []).includes(today);
+    return isWithinDateRange && !isBlockedToday ? 'Available today' : 'Check available dates';
   }
 
   changePage(page: number): void {
