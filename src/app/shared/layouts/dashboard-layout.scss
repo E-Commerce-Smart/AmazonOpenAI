@@ -179,6 +179,18 @@ button {
   background: rgb(255 255 255 / 0.1);
   color: var(--sb-ink);
 }
+.nav-badge {
+  margin-inline-start: auto;
+  min-inline-size: 1.3rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--sb-gold);
+  color: var(--sb-active);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+}
 .nav-label {
   // A long name wraps to a second line (cutting it with "..." also cut the wrong end in Arabic RTL).
   min-inline-size: 0;
@@ -281,6 +293,15 @@ button {
   }
   .is-rail .nav-link.active::before {
     inset-inline-start: 0.12rem;
+  }
+  // In the rail the unread number sits on the corner of the bell.
+  .is-rail .nav-badge {
+    position: absolute;
+    inset-block-start: 0.3rem;
+    inset-inline-end: 0.55rem;
+    min-inline-size: 1.05rem;
+    padding-inline: 0.25rem;
+    font-size: 0.65rem;
   }
 }
 

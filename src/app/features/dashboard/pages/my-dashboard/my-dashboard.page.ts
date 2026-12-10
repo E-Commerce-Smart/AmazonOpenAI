@@ -5,6 +5,8 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { NotificationService } from '@core/notifications';
+import { remindersFor } from '@core/notifications/reminders.logic';
 import { AuthService } from '@core/auth/auth.service';
 import { BookingsRepository } from '@data/repositories/bookings.repository';
 import { EventsRepository } from '@data/repositories/events.repository';
@@ -135,6 +137,7 @@ const KIND_LABEL: Record<ComingUpKind, string> = { event: 'Event', booking: 'Boo
 })
 export class MyDashboardPage {
   private readonly auth = inject(AuthService);
+  private readonly notifications = inject(NotificationService);
   private readonly ordersRepository = inject(OrdersRepository);
   private readonly rentalsRepository = inject(RentalsRepository);
   private readonly bookingsRepository = inject(BookingsRepository);
@@ -174,6 +177,8 @@ export class MyDashboardPage {
         firstValueFrom(this.favoritesRepository.list({ userId })),
       ]);
       this.summary.set(summarize(orders, rentals, bookings, events, favorites.length, todayKey()));
+      // Delivery day, return day and payment reminders. There is no server to send them, so they are created when the page opens.
+      void this.notifications.createRemindersOnce(userId, remindersFor({ orders, rentals, today: todayKey() }));
     } catch {
       this.loadError.set(LOAD_ERROR);
     } finally {
