@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { EmailService } from '@core/email/email.service';
+import { StripeService } from '@core/stripe';
 import { PaymentFailedError } from '../../services/mock-payment-gateway';
 import { ShopPaymentService } from '../../services/shop-payment.service';
 import { PaymentPage } from './payment.page';
@@ -26,6 +27,8 @@ interface Options {
   orders?: unknown[];
   loadError?: boolean;
   payError?: Error;
+  stripeEnabled?: boolean;
+  stripeResult?: { ok: boolean; error?: string };
 }
 
 async function createPage(options: Options = {}) {
@@ -35,12 +38,14 @@ async function createPage(options: Options = {}) {
     options.payError ? Promise.reject(options.payError) : Promise.resolve({ payment: { id: 'pay1' }, orders: input.orders }),
   );
   const send = vi.fn().mockResolvedValue({ ok: true });
+  const startCheckout = vi.fn().mockResolvedValue(options.stripeResult ?? { ok: true });
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: (name: string) => query[name] ?? null } } } },
       { provide: AuthService, useValue: { whenReady: () => Promise.resolve(), profile: () => ({ id: 'u1', email: 'account@example.com' }) } },
       { provide: EmailService, useValue: { send } },
+      { provide: StripeService, useValue: { isEnabled: () => options.stripeEnabled ?? false, startCheckout } },
       { provide: ShopPaymentService, useValue: { loadOrders: () => (options.loadError ? Promise.reject(new Error('offline')) : Promise.resolve(orders)), pay } },
     ],
   });
@@ -48,7 +53,7 @@ async function createPage(options: Options = {}) {
   const fixture = TestBed.createComponent(PaymentPage);
   await fixture.whenStable();
   fixture.detectChanges();
-  return { fixture, page: fixture.componentInstance, pay, send, navigate, element: fixture.nativeElement as HTMLElement, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
+  return { fixture, page: fixture.componentInstance, pay, send, navigate, startCheckout, element: fixture.nativeElement as HTMLElement, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
 }
 
 describe('PaymentPage', () => {
@@ -131,5 +136,49 @@ describe('PaymentPage', () => {
     page.isPaying.set(true);
     await page.pay();
     expect(pay).not.toHaveBeenCalled();
+  });
+
+  describe('with Stripe', () => {
+    it('sends a card payment to Stripe and does not run the mock payment', async () => {
+      const { page, pay, startCheckout, navigate } = await createPage({ stripeEnabled: true });
+      await page.pay();
+      expect(startCheckout).toHaveBeenCalledWith({
+        targets: [{ type: 'order', id: 'o1' }, { type: 'order', id: 'o2' }],
+        successPath: '/shop/confirmation/o1?order=o1,o2',
+        cancelPath: '/shop/payment?order=o1,o2',
+      });
+      expect(pay).not.toHaveBeenCalled();
+      expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it('says the card is typed on the Stripe page', async () => {
+      const { text } = await createPage({ stripeEnabled: true });
+      expect(text()).toContain("You will enter your card on Stripe's secure page");
+      expect(text()).not.toContain('This is a demo shop');
+    });
+
+    it('keeps the mock payment for the wallet and for cash on delivery', async () => {
+      const { page, pay, startCheckout } = await createPage({ stripeEnabled: true });
+      page.method.set('wallet');
+      await page.pay();
+      expect(startCheckout).not.toHaveBeenCalled();
+      expect(pay).toHaveBeenCalledWith(expect.objectContaining({ method: 'wallet' }));
+    });
+
+    it('shows the answer of the server when Stripe could not start, and lets the customer try again', async () => {
+      const { page, text, fixture } = await createPage({ stripeEnabled: true, stripeResult: { ok: false, error: 'Card payment is not available right now.' } });
+      await page.pay();
+      fixture.detectChanges();
+      expect(page.payError()).toBe('Card payment is not available right now.');
+      expect(page.isPaying()).toBe(false);
+      expect(text()).toContain('Try again: Pay 86.000 JOD');
+    });
+
+    it('uses the mock payment for a card when Stripe is not set up', async () => {
+      const { page, pay, startCheckout } = await createPage({ stripeEnabled: false });
+      await page.pay();
+      expect(startCheckout).not.toHaveBeenCalled();
+      expect(pay).toHaveBeenCalledTimes(1);
+    });
   });
 });

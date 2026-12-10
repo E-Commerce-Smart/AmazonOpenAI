@@ -45,6 +45,7 @@ export interface Order {
   };
   status: 'pending' | 'confirmed' | 'preparing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded';
   paymentId?: string;
+  stockReducedAt?: string; // set once, when the stock of the items was reduced, so a reload never reduces it twice
   statusHistory: Array<{
     status: string;
     at: string;

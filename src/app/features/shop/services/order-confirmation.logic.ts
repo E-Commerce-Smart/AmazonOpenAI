@@ -2,6 +2,20 @@
 import type { Order } from '@data/models/order.model';
 import type { Payment } from '@data/models/payment.model';
 
+/** After Stripe, the webhook confirms the order a few seconds later: the page asks again every 2 seconds, at most 10 times. */
+export const STRIPE_POLL_INTERVAL_MS = 2000;
+export const STRIPE_MAX_POLLS = 10;
+
+/** True while the customer came back from Stripe but the webhook has not confirmed an order yet. */
+export function isWaitingForStripe(orders: Order[]): boolean {
+  return orders.some((order) => order.status === 'pending' && !order.paymentId);
+}
+
+/** A confirmed order whose stock was not reduced yet (the mock payment reduces it at once, so it is already marked). */
+export function needsStockReduction(order: Order): boolean {
+  return order.status === 'confirmed' && !order.stockReducedAt;
+}
+
 /** The page opens as /shop/confirmation/<id>?order=<id1,id2>. The id in the path always comes first. */
 export function orderIdsOf(pathId: string, queryValue: string | null): string[] {
   const queryIds = (queryValue ?? '').split(',').map((id) => id.trim()).filter((id) => id !== '');

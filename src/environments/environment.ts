@@ -21,4 +21,8 @@ export const environment = {
 
   // URL of the server-side email function (Alaa's `functions/`). The SMTP password lives ONLY on that server.
   emailApiUrl: 'https://REPLACE_ME/sendEmail',
+
+  // Card payment with Stripe in TEST mode (Eyad's `core/stripe`). While it says REPLACE_ME the mock payment is used.
+  // After Eyad deploys the functions, put the real address of `createCheckoutSession` here. The secret key is NEVER here.
+  stripeCheckoutApiUrl: 'https://REPLACE_ME/createCheckoutSession',
 };

@@ -1,10 +1,12 @@
 // Page #32   |   Owner: Wadea   |   URL: /shop/payment?order=<id>[,<id>]
-// MOCK payment: choose a method and pay. There is no real gateway and no card number field anywhere.
+// Choose a method and pay. Cards go to Stripe's own page (TEST mode) when it is set up; otherwise, and for the other methods, the
+// payment is a MOCK. There is no card number field on our page and no card is ever saved.
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { EmailService } from '@core/email/email.service';
+import { StripeService } from '@core/stripe';
 import type { Order } from '@data/models/order.model';
 import { DataStateComponent, PageHeaderComponent, StepperComponent } from '@shared/ui';
 import { SHOP_STEPS } from '../../shop-steps';
@@ -56,11 +58,15 @@ const PAY_ERROR = 'We could not complete the payment. Please try again.';
             @for (option of methods; track option.value) {
               <label class="method">
                 <input type="radio" name="method" [value]="option.value" [checked]="method() === option.value" (change)="method.set(option.value)" />
-                <span><strong>{{ option.label }}</strong><br /><span class="small">{{ option.hint }}</span></span>
+                <span><strong>{{ option.label }}</strong><br /><span class="small">{{ hintOf(option) }}</span></span>
               </label>
             }
           </fieldset>
-          <p class="small">This is a demo shop. No real money moves and no card number is ever asked for or saved.</p>
+          @if (usesStripe()) {
+            <p class="small">You will enter your card on Stripe's secure page (test mode). No card number is asked for or saved here.</p>
+          } @else {
+            <p class="small">This is a demo shop. No real money moves and no card number is ever asked for or saved.</p>
+          }
 
           @if (payError()) {
             <p class="problem" role="alert">{{ payError() }}</p>
@@ -97,6 +103,7 @@ export class PaymentPage {
   private readonly auth = inject(AuthService);
   private readonly email = inject(EmailService);
   private readonly paymentService = inject(ShopPaymentService);
+  private readonly stripe = inject(StripeService);
 
   readonly methods = PAYMENT_METHODS;
 
@@ -108,6 +115,8 @@ export class PaymentPage {
   readonly payError = signal<string | null>(null);
   readonly problem = signal<string | null>(null);
 
+  /** Cards go through Stripe when it is set up. Wallet and cash on delivery stay as they are. */
+  readonly usesStripe = computed(() => this.method() === 'card' && this.stripe.isEnabled());
   readonly total = computed(() => totalToPay(this.orders()));
   readonly currency = computed(() => currencyOf(this.orders()));
   readonly buttonLabel = computed(() => {
@@ -121,6 +130,11 @@ export class PaymentPage {
 
   constructor() {
     void this.load();
+  }
+
+  /** The card hint changes when Stripe is on, because then the card is typed on Stripe's page. */
+  protected hintOf(option: { value: PaymentMethod; hint: string }): string {
+    return option.value === 'card' && this.stripe.isEnabled() ? "Test mode: you type the card on Stripe's own page." : option.hint;
   }
 
   async load(): Promise<void> {
@@ -145,6 +159,11 @@ export class PaymentPage {
     const userId = this.auth.profile()?.id;
     if (!userId || this.isPaying() || this.problem() || this.orders().length === 0) return;
 
+    if (this.usesStripe()) {
+      await this.payWithStripe();
+      return;
+    }
+
     this.isPaying.set(true);
     this.payError.set(null);
     const forceFail = this.forceNextFailure;
@@ -159,6 +178,21 @@ export class PaymentPage {
     } finally {
       this.isPaying.set(false);
     }
+  }
+
+  /** Sends the customer to Stripe's page. The orders stay pending until Stripe's webhook confirms them. */
+  private async payWithStripe(): Promise<void> {
+    this.isPaying.set(true);
+    this.payError.set(null);
+    const orderIds = this.orders().map((order) => order.id).join(',');
+    const result = await this.stripe.startCheckout({
+      targets: this.orders().map((order) => ({ type: 'order', id: order.id })),
+      successPath: `/shop/confirmation/${this.orders()[0].id}?order=${orderIds}`,
+      cancelPath: `/shop/payment?order=${orderIds}`,
+    });
+    // When it works the browser has already left for Stripe. We only get here when something went wrong.
+    if (!result.ok) this.payError.set(result.error ?? PAY_ERROR);
+    this.isPaying.set(false);
   }
 
   /** The emails never block the page: if one fails we only log it. */

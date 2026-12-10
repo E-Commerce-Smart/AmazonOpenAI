@@ -49,6 +49,7 @@
     },
     "status": "enum:pending|confirmed|preparing|shipped|delivered|cancelled|refunded",
     "paymentId?": "ref:payments",
+    "stockReducedAt?": "datetime // set once, when the stock of the items was reduced, so a reload never reduces it twice",
     "statusHistory": [
       {
         "status": "string",

@@ -1,17 +1,27 @@
 // Page #33   |   Owner: Wadea   |   URL: /shop/confirmation/:id[?order=id1,id2]
 // Success page after the payment: order number, items, total, delivery and what happens next. Owner only.
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
+import { readSessionId } from '@core/stripe';
 import type { Order } from '@data/models/order.model';
 import type { Payment } from '@data/models/payment.model';
 import { OrdersRepository } from '@data/repositories/orders.repository';
 import { PaymentsRepository } from '@data/repositories/payments.repository';
 import { DataStateComponent, PageHeaderComponent, StatusBadgeComponent, StepperComponent } from '@shared/ui';
 import { SHOP_STEPS } from '../../shop-steps';
-import { nextSteps, orderIdsOf, ownOrders, paymentNote } from '../../services/order-confirmation.logic';
+import {
+  STRIPE_MAX_POLLS,
+  STRIPE_POLL_INTERVAL_MS,
+  isWaitingForStripe,
+  nextSteps,
+  orderIdsOf,
+  ownOrders,
+  paymentNote,
+} from '../../services/order-confirmation.logic';
+import { ShopPaymentService } from '../../services/shop-payment.service';
 
 const LOAD_ERROR = 'We could not load your order. Please try again.';
 
@@ -47,6 +57,11 @@ const LOAD_ERROR = 'We could not load your order. Please try again.';
             }
           </article>
         }
+        @if (isWaitingForPayment()) {
+          <p class="note" role="status">Waiting for the payment confirmation…</p>
+        } @else if (hasPaymentTimedOut()) {
+          <p class="note" role="status">The payment confirmation is taking longer than usual. Check My orders in a minute: if it was paid, the order turns to confirmed.</p>
+        }
         @if (paymentMessage()) { <p class="note">{{ paymentMessage() }}</p> }
 
         <h2>What happens next</h2>
@@ -77,17 +92,22 @@ const LOAD_ERROR = 'We could not load your order. Please try again.';
     .buttons { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-block-start: var(--space-4); }
   `,
 })
-export class OrderConfirmationPage {
+export class OrderConfirmationPage implements OnDestroy {
   protected readonly progressSteps = SHOP_STEPS;
   private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(AuthService);
   private readonly ordersRepository = inject(OrdersRepository);
   private readonly paymentsRepository = inject(PaymentsRepository);
+  private readonly paymentService = inject(ShopPaymentService);
 
   readonly orders = signal<Order[]>([]);
   readonly payment = signal<Payment | null>(null);
   readonly isLoading = signal(true);
   readonly loadError = signal<string | null>(null);
+  readonly isWaitingForPayment = signal(false);
+  readonly hasPaymentTimedOut = signal(false);
+  private pollTimer: ReturnType<typeof setTimeout> | null = null;
+  private pollCount = 0;
 
   readonly paymentMessage = computed(() => paymentNote(this.payment()));
   readonly steps = computed(() => (this.orders().length > 0 ? nextSteps(this.orders()[0]) : []));
@@ -101,20 +121,78 @@ export class OrderConfirmationPage {
     this.loadError.set(null);
     try {
       await this.auth.whenReady();
-      const pathId = this.route.snapshot.paramMap.get('id') ?? '';
-      const ids = orderIdsOf(pathId, this.route.snapshot.queryParamMap.get('order'));
-      const found = await Promise.all(ids.map((id) => this.loadOrderOrNull(id, id === pathId)));
-      const loadedOrders = found.filter((order): order is Order => order !== null);
-      const mine = ownOrders(loadedOrders, this.auth.profile()?.id ?? '');
-      // The order of the path must be the user's own, otherwise the page looks as if it does not exist.
-      const pathOrderIsMine = mine.some((order) => order.id === pathId);
-      this.orders.set(pathOrderIsMine ? mine : []);
-      if (pathOrderIsMine) await this.loadPayment(mine[0]);
+      const mine = await this.loadMyOrders();
+      this.orders.set(mine);
+      if (mine.length > 0) await this.loadPayment(mine[0]);
+      if (mine.length > 0) await this.handleStripeReturn(mine);
     } catch {
       this.loadError.set(LOAD_ERROR);
     } finally {
       this.isLoading.set(false);
     }
+  }
+
+  /** The orders of the page that belong to the user. The order of the path must be the user's own, otherwise the page looks empty. */
+  private async loadMyOrders(): Promise<Order[]> {
+    const pathId = this.route.snapshot.paramMap.get('id') ?? '';
+    const ids = orderIdsOf(pathId, this.route.snapshot.queryParamMap.get('order'));
+    const found = await Promise.all(ids.map((id) => this.loadOrderOrNull(id, id === pathId)));
+    const loadedOrders = found.filter((order): order is Order => order !== null);
+    const mine = ownOrders(loadedOrders, this.auth.profile()?.id ?? '');
+    const pathOrderIsMine = mine.some((order) => order.id === pathId);
+    return pathOrderIsMine ? mine : [];
+  }
+
+  ngOnDestroy(): void {
+    this.stopPolling();
+  }
+
+  /**
+   * Stripe's webhook confirms the order a few seconds after the customer is back. While it is still "pending" we ask again every
+   * 2 seconds (at most 10 times). Once it is confirmed, the stock and the payment notification are done once.
+   */
+  private async handleStripeReturn(mine: Order[]): Promise<void> {
+    const comesFromStripe = readSessionId(location.search) !== '';
+    if (!comesFromStripe) return;
+    this.isWaitingForPayment.set(isWaitingForStripe(mine));
+    if (this.isWaitingForPayment()) {
+      this.scheduleNextPoll();
+      return;
+    }
+    const finished = await this.paymentService.finishStripePayment(mine, this.auth.profile()?.id ?? '');
+    this.orders.set(finished);
+  }
+
+  private scheduleNextPoll(): void {
+    this.stopPolling();
+    if (this.pollCount >= STRIPE_MAX_POLLS) {
+      this.isWaitingForPayment.set(false);
+      this.hasPaymentTimedOut.set(true);
+      return;
+    }
+    this.pollCount += 1;
+    this.pollTimer = setTimeout(() => void this.refreshAfterStripe(), STRIPE_POLL_INTERVAL_MS);
+  }
+
+  /** A poll that fails is not an error page: the order is already on the screen, so we simply try again. */
+  private async refreshAfterStripe(): Promise<void> {
+    try {
+      const mine = await this.loadMyOrders();
+      if (mine.length > 0) {
+        this.orders.set(mine);
+        await this.loadPayment(mine[0]);
+        await this.handleStripeReturn(mine);
+        return;
+      }
+    } catch {
+      // try again below
+    }
+    this.scheduleNextPoll();
+  }
+
+  private stopPolling(): void {
+    if (this.pollTimer !== null) clearTimeout(this.pollTimer);
+    this.pollTimer = null;
   }
 
   /** The order of the path must load (an error shows the error state). Extra orders of the list are optional. */
