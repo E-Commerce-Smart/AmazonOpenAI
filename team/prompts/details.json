@@ -764,6 +764,19 @@
         "Same page as /seller/profile (#50) (Sara Alrjoub)",
         "Provider sidebar: /provider"
       ]
+    },
+    "my-dashboard": {
+      "minimum": "Five stat cards, the coming-up list and the recent orders of the logged-in customer, with links to the detail pages.",
+      "test": [
+        "Log in as a customer with an order, a booking and an event: the cards and both lists show them.",
+        "A brand-new customer sees zeros and friendly empty texts, not errors.",
+        "Cancelled orders and past events do not count as \"in progress\" or \"coming up\"."
+      ],
+      "connects": [
+        "Header: My space > Dashboard",
+        "Links to /shop/orders, /rentals, /bookings, /events, /products/wishlist, /shop/cart",
+        "Entities: orders, rentals, bookings, events, favorites"
+      ]
     }
   },
   "modules": {

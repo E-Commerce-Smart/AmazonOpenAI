@@ -273,6 +273,20 @@
         "Do NOT create a file for this page: it is the seller page of the same name, mounted under /provider by app.routes.ts (see \"reuse\" in team/pages.json).",
         "The seller page owner (Sara Alrjoub) keeps its links relative or to /provider-safe URLs; a provider reaches it from the provider sidebar."
       ]
+    },
+    "my-dashboard": {
+      "goal": "The first page of a customer: what is happening with their orders, rentals, bookings and events, and where to go next.",
+      "build": [
+        "Read the logged-in user from AuthService.profile() and load orders, rentals, bookings, events and favorites of that user through the repositories.",
+        "Show 5 stat cards (orders in progress, active rentals, bookings coming up, events planned, wishlist) that link to the full pages.",
+        "Show \"Coming up\" (events, bookings and rentals sorted by date) and \"Recent orders\" (3 newest, with a status badge).",
+        "Two calls to action: plan a new event (/events/new) and browse equipment (/products). Quick links to the rest of My space.",
+        "All numbers come from my-dashboard.logic.ts (plain functions with unit tests)."
+      ],
+      "rules": [
+        "Loading, error and empty states through <app-data-state>.",
+        "The route guard is already set: no role or login code in the page."
+      ]
     }
   },
   "modules": {

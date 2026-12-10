@@ -28,9 +28,9 @@ describe('PublicLayout "My space" menu', () => {
     expect(fixture.nativeElement.querySelector('.space-toggle')).toBeNull();
   });
 
-  it('gives a customer the cart, orders, rentals, bookings, events and wishlist', () => {
+  it('gives a customer the dashboard, cart, orders, rentals, bookings, events and wishlist', () => {
     const labels = openMySpace(createLayout({ role: 'customer', displayName: 'Lina' }));
-    expect(labels).toEqual(['Cart', 'My orders', 'My rentals', 'My bookings', 'My events', 'Wishlist', 'My profile']);
+    expect(labels).toEqual(['Dashboard', 'Cart', 'My orders', 'My rentals', 'My bookings', 'My events', 'Wishlist', 'My profile']);
   });
 
   it('adds the seller dashboard for a company and the admin dashboard for an admin', () => {

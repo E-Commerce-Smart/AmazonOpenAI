@@ -169,6 +169,7 @@ If the request is not in this table, run `npm run who -- <path>`; the answer is 
 | `src/app/features/admin-users/` | **Alaa** | #52 Manage Users |
 | `src/app/features/admin-companies/` | **Alaa** | #53 Manage Companies |
 | `src/app/features/provider/` | **Wadea** | #60 Provider Home; #61 My Offers; #62 Bookings; #63 Calendar; #64 Reports; #65 Profile |
+| `src/app/features/dashboard/` | **Wadea** | #66 My Dashboard |
 
 #### Module folders (advanced / AI features)
 
@@ -261,9 +262,9 @@ Owns the repository (GitHub, branch protection, CODEOWNERS), the platform core (
 - Notifications (module 28) and four AI features: Shopping Assistant (6), Rental Advisor (7), Availability Assistant (8), Dynamic Pricing Advisor (19).
 - Review every request file about AI or GitHub and route it to the right core member (auth -> Eyad, email -> Alaa).
 
-**Owns folders:** `src/app/features/rentals`, `src/app/features/shop`, `src/app/features/provider`, 5 module folders
+**Owns folders:** `src/app/features/rentals`, `src/app/features/shop`, `src/app/features/provider`, `src/app/features/dashboard`, 5 module folders
 
-**Owns pages:** #11, #12, #13, #14, #15, #30, #31, #32, #33, #34, #35, #60, #61, #62, #63, #64, #65 · **modules:** #6, #7, #8, #19, #28 · **entities:** aiRuns, carts, notifications, orders, payments, rentals
+**Owns pages:** #11, #12, #13, #14, #15, #30, #31, #32, #33, #34, #35, #60, #61, #62, #63, #64, #65, #66 · **modules:** #6, #7, #8, #19, #28 · **entities:** aiRuns, carts, notifications, orders, payments, rentals
 
 **Tasks of Wadea** — every task has a FULL ready prompt (what it is, minimum result, how to test, connections, what to build, finish checklist) in [docs/tasks/wadea.md](docs/tasks/wadea.md); print one with the command shown:
 - GitHub: repository, protection, CODEOWNERS — `—` — `npm run task -- github-setup`
@@ -287,6 +288,7 @@ Owns the repository (GitHub, branch protection, CODEOWNERS), the platform core (
 - Page #63 Calendar — `/provider/calendar` — `npm run task -- 63`
 - Page #64 Reports — `/provider/reports` — `npm run task -- 64`
 - Page #65 Profile — `/provider/profile` — `npm run task -- 65`
+- Page #66 My Dashboard — `/dashboard` — `npm run task -- 66`
 - AI feature #6 AI Shopping Assistant — `/ai/shopping-assistant` — `npm run task -- shopping-assistant`
 - AI feature #7 AI Rental Advisor — `/ai/rental-advisor` — `npm run task -- rental-advisor`
 - AI feature #8 AI Availability Assistant — `/ai/availability-assistant` — `npm run task -- availability-assistant`
