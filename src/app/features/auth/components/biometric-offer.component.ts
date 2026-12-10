@@ -47,9 +47,10 @@ const FACE_CONSENT_TEXT =
   `,
   styleUrl: '../auth-shared.scss',
   styles: `
-    .offer { display: grid; gap: var(--space-2); margin-block-end: var(--space-3); padding: var(--space-3); background: var(--auth-paper); border: 1px solid var(--auth-line); border-radius: 0.9rem; }
+    .offer { display: grid; gap: 10px; margin-block-end: 16px; padding: 16px; background: var(--v-field); border: 1px solid var(--v-gold-line); border-radius: 16px; }
     .offer p { margin: 0; }
-    .consent { color: var(--auth-muted); font-size: 0.9em; line-height: 1.5; }
+    .consent { font-size: 0.9em; line-height: 1.5; color: var(--v-muted); }
+    p[role='status'] { margin: 0 0 18px; text-align: center; color: var(--v-muted); }
     .link { display: block; margin-inline: auto; }
   `,
 })

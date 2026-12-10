@@ -9,7 +9,7 @@ import { AuthService, type SelfServiceRole } from '@core/auth/auth.service';
 import { toAuthError } from '@core/auth/auth-error';
 import { phone } from '@core/validation/validators';
 import { FormFieldComponent } from '@shared/ui';
-import { AuthShowcaseComponent } from '../../components/auth-showcase.component';
+import { AuthStageComponent } from '../../components/auth-stage.component';
 import { BiometricOfferComponent } from '../../components/biometric-offer.component';
 import { OPTIONAL_WEB_URL, passwordsMatch } from '../../services/auth-validators';
 import { PASSWORD_RULE, passwordStrength, type PasswordStrength } from '../../services/password-strength';
@@ -33,11 +33,9 @@ const STRENGTH_LABELS: Record<PasswordStrength, string> = { weak: 'Weak', medium
 
 @Component({
   selector: 'app-register-page',
-  imports: [ReactiveFormsModule, RouterLink, FormFieldComponent, AuthShowcaseComponent, BiometricOfferComponent],
+  imports: [ReactiveFormsModule, RouterLink, FormFieldComponent, AuthStageComponent, BiometricOfferComponent],
   template: `
-    <div class="auth-page">
-    <div class="auth-split">
-    <app-auth-showcase heading="Start planning today" text="Create a free account as a customer, a company or a service provider." />
+    <app-auth-stage>
     <section class="auth-panel">
       @if (registeredCompany()) {
         <header class="auth-header"><h1>Thanks!</h1></header>
@@ -146,44 +144,44 @@ const STRENGTH_LABELS: Record<PasswordStrength, string> = { weak: 'Weak', medium
         <p class="switch">Already have an account? <a routerLink="/auth/login">Log in</a></p>
       }
     </section>
-    </div>
-    </div>
+    </app-auth-stage>
   `,
   styleUrl: '../../auth-shared.scss',
   styles: `
     /* Progress: one bar for each step. */
-    .steps { display: flex; gap: var(--space-1); margin: 0 0 var(--space-4); padding: 0; list-style: none; }
-    .steps li { flex: 1; block-size: 0.3rem; border-radius: 999px; background: var(--auth-line); transition: background var(--speed) var(--ease); }
-    .steps li.done, .steps li.current { background: var(--auth-brand); }
-    .steps li.current { opacity: 0.55; }
+    .steps { display: flex; gap: 6px; margin: 0 0 22px; padding: 0; list-style: none; }
+    .steps li { flex: 1; block-size: 4px; border-radius: 999px; background: var(--v-line); transition: background 0.3s; }
+    .steps li.done, .steps li.current { background: var(--v-gold); }
+    .steps li.current { opacity: 0.6; }
 
     /* Account type cards. The real radio button stays for keyboards and screen readers, but is not drawn. */
-    fieldset { display: grid; gap: var(--space-2); margin: 0 0 var(--space-3); padding: 0; border: 0; }
-    legend { padding: 0; margin-block-end: var(--space-2); font-weight: 600; }
-    .type { position: relative; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); cursor: pointer; border: 1.5px solid var(--auth-line); border-radius: 0.9rem; transition: border-color var(--speed) var(--ease), background var(--speed) var(--ease); }
-    .type:hover { border-color: color-mix(in srgb, var(--auth-brand) 45%, var(--auth-line)); }
+    fieldset { display: grid; gap: 10px; margin: 0 0 18px; padding: 0; border: 0; }
+    legend { padding: 0; margin-block-end: 10px; font-weight: 700; font-size: 15px; }
+    .type { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px; cursor: pointer; background: var(--v-field); border: 1.5px solid var(--v-line); border-radius: 14px; transition: border-color 0.25s, background 0.25s, transform 0.25s; }
+    .type:hover { border-color: rgb(244 190 130 / 0.4); transform: translateY(-1px); }
     .type input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; }
-    .type:focus-within { outline: 3px solid var(--auth-peach); outline-offset: 2px; }
-    .type.selected { border-color: var(--auth-brand); background: var(--auth-soft); }
-    .type-text { display: grid; gap: 0.15rem; flex: 1; }
-    .type-text small { color: var(--auth-muted); }
-    .type::after { content: ''; flex: none; inline-size: 1.25rem; block-size: 1.25rem; border: 2px solid var(--auth-line); border-radius: 50%; transition: all var(--speed) var(--ease); }
-    .type.selected::after { border-color: var(--auth-brand); background: var(--auth-brand) radial-gradient(circle, var(--auth-card) 35%, transparent 40%); }
+    .type:focus-within { outline: 2px solid var(--v-gold); outline-offset: 3px; }
+    .type.selected { border-color: rgb(244 190 130 / 0.85); background: rgb(244 190 130 / 0.12); }
+    .type-text { display: grid; gap: 2px; flex: 1; }
+    .type-text small { color: var(--v-muted); line-height: 1.4; }
+    .type::after { content: ''; flex: none; inline-size: 20px; block-size: 20px; border: 2px solid var(--v-line); border-radius: 50%; transition: all 0.25s; }
+    .type.selected::after { border-color: var(--v-gold); background: var(--v-gold) radial-gradient(circle, #241b24 35%, transparent 40%); }
 
-    .buttons { display: flex; gap: var(--space-2); margin-block-start: var(--space-4); }
-    .buttons button { flex: 1; }
+    .buttons { display: flex; gap: 10px; margin-block-start: 8px; }
+    .buttons button { flex: 1; margin-block-start: 0; }
 
-    .meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-1); margin: 0 0 var(--space-1); }
-    .meter span { block-size: 0.3rem; border-radius: 999px; background: var(--auth-line); }
-    .meter[data-strength='weak'] span:nth-child(1) { background: var(--c-danger); }
-    .meter[data-strength='medium'] span:nth-child(-n + 2) { background: var(--c-warning); }
-    .meter[data-strength='strong'] span { background: var(--c-success); }
-    .strength { margin: 0 0 var(--space-3); color: var(--auth-muted); font-size: 0.9rem; }
-    .strength[data-strength='weak'] { color: var(--c-danger); }
-    .strength[data-strength='strong'] { color: var(--c-success); }
+    .meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: -6px 0 6px; }
+    .meter span { block-size: 4px; border-radius: 999px; background: var(--v-line); }
+    .meter[data-strength='weak'] span:nth-child(1) { background: #ff8a7a; }
+    .meter[data-strength='medium'] span:nth-child(-n + 2) { background: var(--v-gold); }
+    .meter[data-strength='strong'] span { background: #7fdca9; }
+    .strength { margin: 0 0 16px; font-size: 13px; color: var(--v-muted); }
+    .strength[data-strength='weak'] { color: #ffb0a4; }
+    .strength[data-strength='strong'] { color: #9be3bc; }
 
-    .message { color: var(--auth-muted); }
-    .button-link { display: flex; align-items: center; justify-content: center; min-block-size: 2.9rem; margin-block-start: var(--space-3); font-weight: 600; text-decoration: none; color: var(--auth-button-text); border-radius: 0.75rem; background: var(--auth-button); }
+    .message { text-align: center; color: var(--v-muted); }
+    .button-link { display: flex; align-items: center; justify-content: center; block-size: 52px; margin-block-start: 18px; font-weight: 800; text-decoration: none; color: #241b24; background: var(--v-grad); border-radius: 14px; box-shadow: 0 8px 22px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.55); }
+    @media (prefers-reduced-motion: reduce) { .type, .steps li { transition: none; } }
   `,
 })
 export class RegisterPage {
