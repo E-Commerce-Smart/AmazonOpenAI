@@ -21,11 +21,11 @@ function makeOrder(id: string): Order {
   } as unknown as Order;
 }
 
-function createService(options: { chargeError?: Error; productError?: boolean } = {}) {
+function createService(options: { chargeError?: Error; productError?: boolean; freshOrder?: Order; orderUpdateError?: boolean } = {}) {
   const charge = vi.fn().mockImplementation(() => (options.chargeError ? Promise.reject(options.chargeError) : Promise.resolve()));
   const createPayment = vi.fn().mockImplementation((payment) => of({ id: 'pay1', ...payment }));
-  const updateOrder = vi.fn().mockImplementation((id, changes) => of({ ...makeOrder(id), ...changes }));
-  const getOrder = vi.fn().mockImplementation((id: string) => of(makeOrder(id)));
+  const updateOrder = vi.fn().mockImplementation((id, changes) => (options.orderUpdateError ? throwError(() => new Error('offline')) : of({ ...(options.freshOrder ?? makeOrder(id)), ...changes })));
+  const getOrder = vi.fn().mockImplementation((id: string) => of(options.freshOrder ?? makeOrder(id)));
   const getProduct = vi.fn().mockImplementation(() =>
     options.productError ? throwError(() => new Error('offline')) : of({ id: 'p1', quantity: { total: 10, sold: 4 } }),
   );
@@ -36,7 +36,7 @@ function createService(options: { chargeError?: Error; productError?: boolean } 
       { provide: NotificationService, useValue: { notify } },
       { provide: ProductsRepository, useValue: { get: getProduct, update: updateProduct } },
       { provide: MockPaymentGateway, useValue: { charge } },
-      { provide: PaymentsRepository, useValue: { create: createPayment } },
+      { provide: PaymentsRepository, useValue: { create: createPayment, get: vi.fn().mockReturnValue(of({ id: 'pay1', amount: 43, currency: 'JOD', method: 'card', status: 'paid' })) } },
       { provide: OrdersRepository, useValue: { get: getOrder, update: updateOrder } },
     ],
   });
@@ -123,6 +123,65 @@ describe('ShopPaymentService', () => {
     await expect(service.pay({ orders: [makeOrder('o1')], userId: 'u1', method: 'wallet', forceFail: false })).rejects.toThrow(PaymentFailedError);
     expect(createPayment).not.toHaveBeenCalled();
     expect(updateOrder).not.toHaveBeenCalled();
+  });
+});
+
+describe('ShopPaymentService after Stripe', () => {
+  const confirmed = (id: string, changes: Record<string, unknown> = {}) => ({ ...makeOrder(id), status: 'confirmed', paymentId: 'pay1', ...changes }) as unknown as Order;
+
+  it('reduces the stock once, marks the order and tells the customer', async () => {
+    const { service, updateOrder, updateProduct, notify } = createService({ freshOrder: confirmed('o1') });
+    const result = await service.finishStripePayment([confirmed('o1')], 'u1');
+    expect(updateOrder).toHaveBeenCalledWith('o1', { stockReducedAt: expect.any(String) });
+    expect(updateProduct).toHaveBeenCalledWith('p1', { quantity: { total: 10, sold: 6 } });
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledWith('u1', 'payment', 'Payment received', expect.stringContaining('43.00 JOD'), '/shop/orders/o1');
+    expect(result[0].stockReducedAt).toBeDefined();
+  });
+
+  it('does nothing when the order was already marked (a reload or a second tab)', async () => {
+    const marked = confirmed('o1', { stockReducedAt: '2026-12-10T10:00:00Z' });
+    const { service, updateOrder, updateProduct, notify } = createService({ freshOrder: marked });
+    await service.finishStripePayment([marked], 'u1');
+    expect(updateOrder).not.toHaveBeenCalled();
+    expect(updateProduct).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it('does nothing when another tab marked the order after this page loaded it', async () => {
+    const { service, updateOrder, updateProduct, notify } = createService({ freshOrder: confirmed('o1', { stockReducedAt: '2026-12-10T10:00:01Z' }) });
+    await service.finishStripePayment([confirmed('o1')], 'u1');
+    expect(updateOrder).not.toHaveBeenCalled();
+    expect(updateProduct).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it('does not touch an order that is not confirmed yet', async () => {
+    const { service, updateOrder, updateProduct } = createService();
+    await service.finishStripePayment([makeOrder('o1')], 'u1');
+    expect(updateOrder).not.toHaveBeenCalled();
+    expect(updateProduct).not.toHaveBeenCalled();
+  });
+
+  it('sends one notification for several orders and links to the list', async () => {
+    const { service, notify, updateProduct } = createService({ freshOrder: confirmed('o1') });
+    await service.finishStripePayment([confirmed('o1'), confirmed('o2')], 'u1');
+    expect(updateProduct).toHaveBeenCalledTimes(2);
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledWith('u1', 'payment', 'Payment received', expect.any(String), '/shop/orders');
+  });
+
+  it('never throws and never reduces the stock when the order cannot be marked', async () => {
+    const { service, updateProduct, notify } = createService({ freshOrder: confirmed('o1'), orderUpdateError: true });
+    await expect(service.finishStripePayment([confirmed('o1')], 'u1')).resolves.toHaveLength(1);
+    expect(updateProduct).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it('the mock payment marks the order too, so the Stripe return page can never reduce its stock a second time', async () => {
+    const { service, updateOrder } = createService();
+    await service.pay({ orders: [makeOrder('o1')], userId: 'u1', method: 'card', forceFail: false });
+    expect(updateOrder).toHaveBeenCalledWith('o1', expect.objectContaining({ status: 'confirmed', stockReducedAt: expect.any(String) }));
   });
 });
 
