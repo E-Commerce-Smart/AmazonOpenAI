@@ -1,0 +1,45 @@
+.admin-page { container-type: inline-size; max-inline-size: none; padding: clamp(.5rem, 1vw, 1rem); }
+.product-table-scroll { border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: 0 .5rem 1.5rem #241b2409; }
+.product-table { inline-size: 100%; table-layout: fixed; }
+.col-product { width: 26%; } .col-category { width: 16%; } .col-price { width: 11%; } .col-status { width: 13%; } .col-actions { width: 34%; }
+.product-table thead th { background: var(--c-accent); color: #fff; font-size: .66rem; text-transform: uppercase; }
+.product-table th, .product-table td { padding: 1.25rem; overflow-wrap: anywhere; }
+.product-table thead th:first-child { border-start-start-radius: .9rem; } .product-table thead th:last-child { border-start-end-radius: .9rem; }
+.product-table tr > :nth-child(n + 3) { text-align: center; }
+
+
+.product-table tbody th, .product-table td { background: transparent; font-size: .8rem; vertical-align: middle; }
+.product-table tbody tr:nth-child(even) { background: #f7f0e8; }
+.product-table tbody tr:hover { background: #f3e6ec; }
+.product-table tbody tr:last-child > * { border-block-end: 0; }
+.product-cell { display: flex; align-items: center; gap: .85rem; min-inline-size: 0; }
+.product-cell > div { min-inline-size: 0; }
+.product-cell img, .photo-placeholder { inline-size: 2.75rem; block-size: 2.75rem; flex-shrink: 0; border-radius: .55rem; object-fit: cover; }
+.photo-placeholder { display: grid; place-items: center; background: var(--c-surface-2); color: var(--c-muted); }
+.product-cell strong { color: var(--c-text); font-family: var(--font); font-size: .8rem; }
+.product-table small { display: block; margin-block-start: .25rem; color: var(--c-muted); font-weight: 400; font-size: .7rem; }
+.price { font-variant-numeric: tabular-nums; }
+.row-actions { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: .5rem; }
+.row-actions button { white-space: nowrap; flex-shrink: 0; min-block-size: 2rem; margin: 0; padding: .3rem .5rem; border-radius: 999px; font-size: .66rem; }
+.product-table app-status-badge { margin: 0; white-space: nowrap; }
+.sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.product-dialog { inline-size: min(48rem, calc(100% - 2rem)); max-block-size: calc(100dvh - 2rem); overflow-y: auto; padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); color: var(--c-text); box-shadow: 0 1.5rem 5rem #241b2440; }
+.product-dialog::backdrop { background: #241b2499; }
+.dialog-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+.dialog-heading button { flex-shrink: 0; }
+.dialog-summary { display: flex; align-items: start; gap: 1.25rem; margin-block: 1rem; }
+.dialog-summary img { inline-size: 8rem; max-block-size: 10rem; object-fit: cover; border-radius: .75rem; }
+.dialog-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding-block: 1rem; border-block: 1px solid var(--c-border); }
+dt { color: var(--c-muted); font-size: .8rem; } dd { margin: .35rem 0 0; overflow-wrap: anywhere; }
+@container (max-width: 950px) {
+  .row-actions { flex-wrap: wrap; justify-content: flex-start; }
+  .product-table tr > :nth-child(n + 3) { text-align: start; }
+  .product-table, .product-table tbody, .product-table tr, .product-table th, .product-table td { display: block; inline-size: auto; }
+  .product-table thead, .product-table colgroup { display: none; }
+  .product-table tbody tr { padding: 1rem; border-block-end: 1px solid var(--c-border); }
+  .product-table tbody th, .product-table td { border: 0; padding: .4rem 0; }
+  .product-table tr > :first-child, .product-table tr > :last-child { padding-inline: 0; }
+  .product-table td { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: .5rem; }
+  .product-table td::before { content: attr(data-label); color: var(--c-muted); font-weight: 600; }
+}
+@media (max-width: 480px) { .dialog-summary { flex-direction: column; } .dialog-fields { grid-template-columns: 1fr; } }

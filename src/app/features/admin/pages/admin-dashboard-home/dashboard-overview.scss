@@ -1,0 +1,41 @@
+
+.admin-page { max-inline-size: none; padding: clamp(.5rem, 1vw, 1rem); }
+.admin-hero { border-inline-start-color: var(--c-gold); padding: 1.5rem; margin-block-end: 1rem; }
+.admin-hero .eyebrow { margin-block-end: .5rem; }
+.stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-block-end: 1rem; }
+.stat-card { position: relative; overflow: hidden; margin: 0; padding: 1.1rem; border-block-start: 3px solid var(--c-gold); background: linear-gradient(130deg, #fffcf8, #f7eee9); }
+.stat-card::after { content: ''; position: absolute; inset-block-start: 0; inset-inline-end: 0; inline-size: 3rem; block-size: 3rem; border-end-start-radius: 100%; background: #c9a7b726; pointer-events: none; }
+.stat-card h2 { margin-block-end: .7rem; }
+.stat-card .stat-value { margin: 0; color: var(--c-text); font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat-value small { font-size: .8rem; }
+.stat-note { margin: .7rem 0 0; color: var(--c-muted); font-size: .7rem; }
+.overview-grid { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 1rem; margin-block-end: 1rem; align-items: stretch; }
+.panel { min-inline-size: 0; margin: 0 0 1rem; padding: .9rem; border-radius: 1rem; box-shadow: 0 .5rem 1.5rem #241b2409; }
+.overview-grid .panel { margin: 0; }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; padding: .8rem; margin-block-end: .85rem; border-radius: .85rem; background: var(--c-surface-2); }
+.section-kicker { margin: 0 0 .2rem; color: var(--c-accent); font-size: .62rem; letter-spacing: .1em; font-weight: 600; }
+.panel h2 { margin: 0; color: var(--c-text); font-size: 1.35rem; }
+.panel-heading > a { font-size: .75rem; color: var(--c-accent); text-underline-offset: .2rem; }
+.attention-count { padding: .3rem .6rem; border-radius: .6rem; background: var(--c-accent-soft); color: var(--c-accent); font-size: .8rem; }
+.pending-list { list-style: none; margin: 0; padding: 0 .4rem; }
+.pending-list li + li { border-block-start: 1px solid var(--c-border); }
+.pending-list a { display: flex; justify-content: space-between; gap: 1rem; padding-block: .8rem; color: var(--c-text); text-decoration: none; font-size: .85rem; }
+.pending-list a:hover { color: var(--c-accent); text-decoration: underline; }
+.pending-list a span { color: var(--c-accent); }
+.monthly-orders { display: flex; gap: 1.5rem; min-block-size: 14rem; overflow-x: auto; padding: 1rem .8rem .3rem; }
+.month-column { display: flex; flex-direction: column; align-items: center; flex: 1 0 3rem; gap: .6rem; }
+.month-column strong, .month-column > span { font-weight: 400; color: var(--c-muted); font-size: .7rem; }
+.bar-track { display: flex; align-items: end; justify-content: center; inline-size: 100%; block-size: 10rem; border-block-end: 1px solid var(--c-border); }
+.month-bar { inline-size: min(65%, 3rem); min-block-size: 3px; background: linear-gradient(0deg, #e99b50, #f4be82); border-start-start-radius: .4rem; border-start-end-radius: .4rem; }
+.empty-note { margin: .6rem .4rem; color: var(--c-muted); font-size: .8rem; }
+.quick-links { gap: .6rem; margin: 0; padding: .3rem .4rem .5rem; }
+.quick-links a { display: inline-flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 2.5rem; padding: .6rem 1rem; }
+.quick-links a:hover { background: var(--c-accent-soft); border-color: var(--c-accent); }
+.quick-links a span { color: var(--c-muted); }
+.insights-panel { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.5rem; }
+.insights-panel .empty-note { margin-inline: 0; }
+.insights-link { flex-shrink: 0; padding: .6rem 1rem; border: 1px dashed var(--c-accent-tint); border-radius: 999px; color: var(--c-accent); font-size: .75rem; text-decoration: none; }
+.insights-link:hover { background: var(--c-accent-soft); }
+@media (max-width: 1000px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .overview-grid { grid-template-columns: 1fr; } .insights-panel { align-items: flex-start; flex-direction: column; } }
+@media (max-width: 380px) { .stat-grid { grid-template-columns: 1fr; } }

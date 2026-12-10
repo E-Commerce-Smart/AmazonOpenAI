@@ -16,20 +16,43 @@ type Listing = Service | Venue | CateringOffer;
 @Component({
   selector: 'app-admin-services-venues-page',
   imports: [ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent],
-  styleUrl: '../../raghad-palette.scss',
+  styleUrls: ['../../raghad-palette.scss', './listings-table.scss'],
   template: `
-    <section style="max-width: 50rem; margin: 2rem auto">
-      <app-page-header title="Services, venues and catering" />
-      <label>Type <select #kindInput (change)="changeKind(kindInput.value)" [disabled]="isSaving()"><option value="service">Services</option><option value="venue">Venues</option><option value="catering">Catering</option></select></label>
-      <label>Company id <input #companyInput (input)="company.set(companyInput.value); page.set(1)" /></label>
-      <label>Status <select #statusInput (change)="status.set(statusInput.value); page.set(1)"><option value="">All</option><option value="published">Published</option><option value="hidden">Hidden</option><option value="pending-review">Pending review</option><option value="draft">Draft</option><option value="rejected">Rejected</option></select></label>
+    <section class="admin-page">
+      <header class="admin-hero">
+        <p class="eyebrow">ADMINISTRATION <span aria-hidden="true">✦</span> Exceptional experiences</p>
+        <app-page-header title="Services, venues and catering" subtitle="Curate the services, spaces, and catering behind memorable occasions." />
+      </header>
+      <div class="filters" role="group" aria-label="Filter results">
+        <label>Type <select #kindInput (change)="changeKind(kindInput.value)" [disabled]="isSaving()"><option value="service">Services</option><option value="venue">Venues</option><option value="catering">Catering</option></select></label>
+        <label>Company id <input #companyInput (input)="company.set(companyInput.value); page.set(1)" /></label>
+        <label>Status <select #statusInput (change)="status.set(statusInput.value); page.set(1)"><option value="">All</option><option value="published">Published</option><option value="hidden">Hidden</option><option value="pending-review">Pending review</option><option value="draft">Draft</option><option value="rejected">Rejected</option></select></label>
+      </div>
       <app-data-state [loading]="isLoading()" [error]="error()" [empty]="filtered().length === 0" emptyTitle="No listings found" (retry)="load()">
-        @for (item of visible(); track item.id) {
-          <article><h2>{{ item.name }}</h2><p>{{ item.company.name }} · {{ item.description }}</p><app-status-badge [status]="item.status" />
-            <button type="button" (click)="setStatus(item)" [disabled]="isSaving()">{{ item.status === 'published' ? 'Hide' : 'Publish' }}</button>
-            <button type="button" (click)="pendingDelete.set(item)" [disabled]="isSaving()">Delete</button>
-          </article>
-        }
+        <div class="listings-table-wrap" role="region" aria-label="Services, venues and catering listings" tabindex="0">
+          <table class="listings-table">
+            <caption class="sr-only">Listings with company, publication status, and moderation actions</caption>
+            <colgroup><col class="col-listing" /><col class="col-company" /><col class="col-status" /><col class="col-actions" /></colgroup>
+            <thead><tr><th scope="col">Listing</th><th scope="col">Company</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+            <tbody>
+              @for (item of visible(); track item.id) {
+                <tr>
+                  <th scope="row"><div class="listing-cell">
+                    @if (item.images?.[0]; as photo) { <img [src]="photo" [alt]="item.name" width="48" height="48" loading="lazy" /> }
+                    @else { <span class="listing-placeholder" aria-label="No listing image">—</span> }
+                    <div><strong>{{ item.name }}</strong><small class="listing-description" [title]="item.description">{{ item.description }}</small></div>
+                  </div></th>
+                  <td data-label="Company">{{ item.company.name }}<small>{{ item.companyId }}</small></td>
+                  <td data-label="Status"><app-status-badge [status]="item.status" /></td>
+                  <td data-label="Actions"><div class="listing-actions">
+                    <button class="primary" type="button" (click)="setStatus(item)" [disabled]="isSaving()" [attr.aria-label]="(item.status === 'published' ? 'Hide ' : 'Publish ') + item.name">{{ item.status === 'published' ? 'Hide' : 'Publish' }}</button>
+                    <button class="danger-outline" type="button" (click)="pendingDelete.set(item)" [disabled]="isSaving()" [attr.aria-label]="'Delete ' + item.name">Delete</button>
+                  </div></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
         <app-pagination [total]="filtered().length" [pageSize]="10" [(page)]="page" />
       </app-data-state>
       @if (actionError()) { <p role="alert">{{ actionError() }}</p> }

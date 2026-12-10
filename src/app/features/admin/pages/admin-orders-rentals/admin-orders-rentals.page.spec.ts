@@ -31,6 +31,25 @@ describe('AdminOrdersRentalsPage', () => {
     page.from.set('2027-03-01');
     expect(page.filtered()).toEqual([]);
   });
+  it('renders orders and rentals in a table with the right detail links and cancellation action', async () => {
+    orders.list.mockReturnValue(of([{ id: 'order1', orderNo: 'ORD-1', userId: 'customer', companyId: 'company', createdAt: '2026-12-10', status: 'pending', totals: { total: 25, currency: 'JOD' } }]));
+    rentals.list.mockReturnValue(of([{ id: 'rental1', rentalNo: 'RENT-1', userId: 'customer', companyId: 'company', createdAt: '2026-12-10', status: 'active', totalDue: 12, currency: 'JOD' }]));
+    const fixture = TestBed.createComponent(AdminOrdersRentalsPage);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(Array.from(root.querySelectorAll('thead th')).map(cell => cell.textContent?.trim())).toEqual(['Transaction', 'Customer / Company', 'Date', 'Total', 'Status', 'Actions']);
+    expect(root.querySelector('tbody a')?.getAttribute('href')).toBe('/shop/orders/order1');
+    (root.querySelector('[aria-label="View transaction ORD-1"]') as HTMLButtonElement).click();
+    expect(fixture.componentInstance.selected()?.id).toBe('order1');
+    (root.querySelector('[aria-label="Cancel order ORD-1"]') as HTMLButtonElement).click();
+    expect(fixture.componentInstance.cancellingOrder()?.id).toBe('order1');
+    expect(orders.update).not.toHaveBeenCalled();
+    fixture.componentInstance.kind.set('rental');
+    await fixture.whenStable();
+    expect(root.querySelector('tbody a')?.getAttribute('href')).toBe('/rentals/rental1');
+    expect(root.querySelector('tbody')?.textContent).toContain('RENT-1');
+    expect(root.querySelector('tbody .danger-outline')).toBeNull();
+  });
   it('renders empty and error states', async () => {
     const fixture = TestBed.createComponent(AdminOrdersRentalsPage);
     await fixture.whenStable();

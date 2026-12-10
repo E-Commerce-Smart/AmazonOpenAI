@@ -1,0 +1,44 @@
+
+.admin-page { max-inline-size: none; padding: clamp(.5rem, 1vw, 1rem); }
+.admin-hero { background: var(--c-surface); margin-block-end: 1.25rem; }
+.admin-hero::before, .admin-hero::after, .revenue-panel::before, .revenue-panel::after { content: none; }
+.date-range { grid-template-columns: minmax(8rem,.8fr) minmax(0,1.4fr) minmax(0,1.4fr) minmax(7rem,.65fr); align-items: center; margin-block-end: 1.25rem; padding: 1rem 1.4rem; }
+.date-range h2 { margin: 0; }
+.date-range label { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 1rem; color: var(--c-text); font-weight: 400; }
+.date-range button { margin: 0; border-radius: .75rem; }
+.stat-grid { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 1rem; margin-block-end: 1.25rem; }
+.stat-card { margin: 0; padding: 1.25rem; border-block-start: 1px solid var(--c-border); background: var(--c-surface); }
+.stat-card h2 { color: var(--c-heading); font-family: var(--font-heading); font-weight: 700; font-size: 1rem; margin-block-end: .8rem; }
+.stat-card .stat-value { margin: 0; font-size: 2.5rem; line-height: 1.1; }
+.panel { margin: 0 0 1.25rem; padding: 1.5rem; min-inline-size: 0; background: var(--c-surface); box-shadow: none; }
+.panel h2 { font-size: 1.45rem; margin-block-end: 1rem; }
+.overview-grid { gap: 1.25rem; margin-block-end: 1.25rem; align-items: stretch; }
+.overview-grid .panel { margin: 0; }
+.revenue-panel { background: var(--c-surface); }
+.revenue-value { margin: 1rem 0 0; color: var(--c-heading); font-family: var(--font-heading); font-size: clamp(1.75rem,3vw,2.75rem); font-weight: 700; }
+.revenue-value span { font-size: .85em; }
+.booking-bars { display: grid; gap: .75rem; }
+.booking-row { display: grid; grid-template-columns: 5rem minmax(0,1fr) 1.5rem; align-items: center; gap: 1rem; font-size: .9rem; }
+.booking-row > span { text-transform: capitalize; } .booking-row strong { text-align: end; font-weight: 400; }
+.bar-track { height: .8rem; background: #ebe2e3; border-radius: .25rem; overflow: hidden; }
+.bar-fill { height: 100%; background: linear-gradient(90deg,#b67d9a,#60344e); border-radius: inherit; }
+.company-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.company-heading h2 { margin-block-end: .5rem; }
+.section-note { margin: 0; font-size: .8rem; }
+.company-heading button { flex-shrink: 0; margin: 0; font-size: .75rem; border-radius: .75rem; }
+.table-scroll { margin-block-start: 1.25rem; border-radius: .75rem; }
+table { table-layout: fixed; }
+th, td { padding: .65rem 1.25rem; font-size: .85rem; overflow-wrap: anywhere; }
+th { background: #eedfd6; } th:first-child { width: 40%; }
+th:not(:first-child), td:not(:first-child) { text-align: center; }
+tbody tr:last-child td { border-block-end: 0; }
+.product-row { display: grid; grid-template-columns: 1.1fr 1fr 1.2fr; align-items: center; gap: .8rem; padding-block: 1rem; border-block-end: 1px solid var(--c-border); }
+.product-row:last-child { border: 0; } .product-row strong { font-size: .85rem; overflow-wrap: anywhere; } .product-row > span { font-size: .7rem; }
+.monthly-chart { display: flex; gap: 1rem; padding: 1rem .3rem .2rem; overflow-x: auto; min-block-size: 12rem; }
+.month-column { flex: 1 0 2.5rem; display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+.month-column > span { font-size: .7rem; color: var(--c-muted); } .month-column strong { font-size: .85rem; color: var(--c-heading); }
+.column-track { height: 10rem; width: 100%; display: flex; align-items: end; border-block-end: 1px solid var(--c-border); }
+.column-fill { width: 100%; max-width: 5rem; margin-inline: auto; min-height: 2px; background: linear-gradient(0deg,#c9a7b7,#60344e); border-start-start-radius: .4rem; border-start-end-radius: .4rem; }
+.empty-note { color: var(--c-muted); font-size: .85rem; }
+@media (max-width: 1050px) { .date-range { grid-template-columns: 1fr 1fr; } .date-range h2 { grid-column: 1 / -1; } .stat-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } .company-heading { align-items: start; flex-direction: column; } }
+@media (max-width: 700px) { .overview-grid { grid-template-columns: 1fr; } .stat-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .stat-card:last-child { grid-column: 1 / -1; } .panel { padding: 1.1rem; } .date-range { grid-template-columns: 1fr; } .product-row { grid-template-columns: 1fr 1fr; } .product-row .bar-track { grid-column: 1 / -1; } }

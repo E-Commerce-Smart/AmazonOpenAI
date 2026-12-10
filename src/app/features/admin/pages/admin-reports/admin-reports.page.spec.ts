@@ -22,6 +22,27 @@ describe('AdminReportsPage', () => {
     expect(page.invalidRange()).toBe(true);
     expect(page.inRange('2027-01-31')).toBe(false);
   });
+  it('applies a valid draft range to the monthly chart and keeps the last range when dates are reversed', async () => {
+    TestBed.overrideProvider(OrdersRepository, { useValue: { list: () => of([
+      { createdAt: '2026-11-04', status: 'pending' },
+      { createdAt: '2026-12-04', status: 'pending' },
+      { createdAt: '2026-12-10', status: 'pending' },
+    ]) } });
+    const fixture = TestBed.createComponent(AdminReportsPage);
+    await fixture.whenStable();
+    const page = fixture.componentInstance;
+    expect(page.monthlyOrders()).toEqual([{ month: '2026-11', count: 1 }, { month: '2026-12', count: 2 }]);
+    page.draftFrom.set('2026-12-01');
+    page.draftTo.set('2026-12-31');
+    expect(page.visibleOrders()).toHaveLength(3);
+    page.applyRange();
+    expect(page.monthlyOrders()).toEqual([{ month: '2026-12', count: 2 }]);
+    page.draftFrom.set('2027-01-01');
+    page.applyRange();
+    expect(page.invalidDraftRange()).toBe(true);
+    expect(page.from()).toBe('2026-12-01');
+    expect(page.visibleOrders()).toHaveLength(2);
+  });
   it('escapes CSV quotes and prevents spreadsheet formulas', () => {
     expect(csvCell('Company, "A"')).toBe('"Company, ""A"""');
     expect(csvCell('=1+1')).toBe('"' + "'=1+1" + '"');

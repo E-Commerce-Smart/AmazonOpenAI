@@ -2,7 +2,7 @@
 // CRUD categories.
 // Data used: categories
 // YOUR PROMPT: run  npm run task -- 56  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import type { Category } from '@data/models/category.model';
@@ -13,31 +13,54 @@ import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHea
 @Component({
   selector: 'app-admin-categories-page',
   imports: [ReactiveFormsModule, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent],
-  styleUrl: '../../raghad-palette.scss',
+  styleUrls: ['../../raghad-palette.scss', './category-table.scss'],
   template: `
-    <section style="max-width: 50rem; margin: 2rem auto">
-      <app-page-header title="Manage categories" />
-      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="admin-page">
+      <header class="admin-hero">
+        <p class="eyebrow">ADMINISTRATION <span aria-hidden="true">✦</span> Catalog organization</p>
+        <app-page-header title="Manage categories" subtitle="Give every offering a place with a beautifully organized catalog." />
+        <div class="category-toolbar"><button type="button" class="primary" (click)="openCreate()" aria-haspopup="dialog">Add category</button></div>
+      </header>
+      <dialog #categoryDialog class="category-dialog" aria-labelledby="category-form-title" (close)="reset()" (cancel)="isSaving() && $event.preventDefault()">
+      <form class="category-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="form-heading"><h2 id="category-form-title">{{ editingId() ? 'Edit category' : 'Add category' }}</h2><button type="button" (click)="categoryDialog.close()" [disabled]="isSaving()">Close</button></div>
         <app-form-field label="Name" [control]="form.controls.name"><input [formControl]="form.controls.name" /></app-form-field>
         <app-form-field label="Arabic name" [control]="form.controls.nameAr"><input [formControl]="form.controls.nameAr" /></app-form-field>
         <app-form-field label="Slug" [control]="form.controls.slug" hint="Leave empty to generate from the English name"><input [formControl]="form.controls.slug" /></app-form-field>
         <app-form-field label="Icon" [control]="form.controls.icon"><input [formControl]="form.controls.icon" /></app-form-field>
         <app-form-field label="Sort order" [control]="form.controls.sortOrder"><input type="number" [formControl]="form.controls.sortOrder" /></app-form-field>
         <label>Type <select [formControl]="form.controls.type"><option value="product">Product</option><option value="service">Service</option><option value="venue">Venue</option><option value="catering">Catering</option></select></label>
-        <label><input type="checkbox" [formControl]="form.controls.isActive" /> Active</label>
-        <button type="submit" [disabled]="isSaving()">{{ editingId() ? 'Save changes' : 'Add category' }}</button>
-        <button type="button" (click)="reset()" [disabled]="isSaving()">Reset</button>
+        <label class="active-field"><input type="checkbox" [formControl]="form.controls.isActive" /> Active</label>
+        <div class="form-actions"><button class="primary" type="submit" [disabled]="isSaving()">{{ editingId() ? 'Save changes' : 'Add category' }}</button>
+        <button type="button" (click)="reset()" [disabled]="isSaving()">Reset</button></div>
+        @if (actionError()) { <p class="form-error" role="alert">{{ actionError() }}</p> }
       </form>
-      @if (actionError()) { <p role="alert">{{ actionError() }}</p> }
+      </dialog>
+      @if (actionError() && !categoryDialog.open) { <p role="alert">{{ actionError() }}</p> }
       <app-data-state [loading]="isLoading()" [error]="error()" [empty]="items().length === 0" emptyTitle="No categories yet" (retry)="load()">
-        @for (item of sorted(); track item.id) {
-          <article><h2>{{ item.name }} / {{ item.nameAr }}</h2><p>{{ item.slug }} · {{ item.sortOrder }}</p>
-            <button type="button" (click)="edit(item)" [disabled]="isSaving()">Edit</button>
-            <button type="button" (click)="move(item, -1)" [disabled]="isSaving() || $first">Up</button>
-            <button type="button" (click)="move(item, 1)" [disabled]="isSaving() || $last">Down</button>
-            <button type="button" (click)="askDelete(item)" [disabled]="isSaving()">Delete</button>
-          </article>
-        }
+        <div class="category-table-wrap" role="region" aria-label="Categories" tabindex="0">
+          <table class="category-table">
+            <caption class="sr-only">Categories, types, display order, status, and management actions</caption>
+            <colgroup><col class="col-category" /><col class="col-type" /><col class="col-order" /><col class="col-status" /><col class="col-actions" /></colgroup>
+            <thead><tr><th scope="col">Category</th><th scope="col">Type</th><th scope="col">Sort order</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+            <tbody>
+              @for (item of sorted(); track item.id) {
+                <tr>
+                  <th scope="row"><strong>{{ item.name }}</strong>@if (item.nameAr) { <small lang="ar" dir="auto">{{ item.nameAr }}</small> }<small>{{ item.slug }}</small></th>
+                  <td data-label="Type" class="category-type">{{ item.type }}</td>
+                  <td data-label="Sort order">{{ item.sortOrder }}</td>
+                  <td data-label="Status"><span class="category-status" [class.inactive]="!item.isActive">{{ item.isActive ? 'Active' : 'Inactive' }}</span></td>
+                  <td data-label="Actions"><div class="row-actions">
+                    <button class="primary" type="button" (click)="edit(item)" [disabled]="isSaving()" [attr.aria-label]="'Edit ' + item.name">Edit</button>
+                    <button type="button" (click)="move(item, -1)" [disabled]="isSaving() || $first" [attr.aria-label]="'Move ' + item.name + ' up'">Up</button>
+                    <button type="button" (click)="move(item, 1)" [disabled]="isSaving() || $last" [attr.aria-label]="'Move ' + item.name + ' down'">Down</button>
+                    <button class="danger-outline" type="button" (click)="askDelete(item)" [disabled]="isSaving()" [attr.aria-label]="'Delete ' + item.name">Delete</button>
+                  </div></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </app-data-state>
       <app-confirm-dialog [open]="pendingDelete() !== null" title="Delete category?" confirmLabel="Delete" [danger]="true" (confirmed)="remove()" (cancelled)="pendingDelete.set(null)" />
     </section>
@@ -63,14 +86,25 @@ export class AdminCategoriesPage {
     type: new FormControl<Category['type']>('product', { nonNullable: true, validators: [Validators.required] }),
     isActive: new FormControl(true, { nonNullable: true }),
   });
+  private readonly categoryDialog = viewChild.required<ElementRef<HTMLDialogElement>>('categoryDialog');
   constructor() { void this.load(); }
+  openCreate(): void {
+    this.reset();
+    this.actionError.set('');
+    this.categoryDialog().nativeElement.showModal();
+  }
   async load(): Promise<void> {
     this.isLoading.set(true); this.error.set('');
     try { this.items.set(await firstValueFrom(this.repository.list())); }
     catch { this.error.set('Could not load categories. Please retry.'); }
     finally { this.isLoading.set(false); }
   }
-  edit(item: Category): void { this.editingId.set(item.id); this.form.patchValue({ ...item, nameAr: item.nameAr ?? '' }); }
+  edit(item: Category): void {
+    this.editingId.set(item.id);
+    this.form.patchValue({ ...item, nameAr: item.nameAr ?? '' });
+    this.actionError.set('');
+    this.categoryDialog().nativeElement.showModal();
+  }
   reset(): void { this.editingId.set(''); this.form.reset(); }
   async save(): Promise<void> {
     this.form.markAllAsTouched();
@@ -83,7 +117,7 @@ export class AdminCategoriesPage {
       const payload = { ...values, name: values.name.trim(), nameAr: values.nameAr.trim(), slug };
       if (this.editingId()) await firstValueFrom(this.repository.update(this.editingId(), payload));
       else await firstValueFrom(this.repository.create(payload));
-      this.reset(); await this.load();
+      this.categoryDialog().nativeElement.close(); this.reset(); await this.load();
     } catch { this.actionError.set('Could not save category. Please retry.'); }
     finally { this.isSaving.set(false); }
   }
