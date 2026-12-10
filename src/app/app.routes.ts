@@ -2,17 +2,34 @@
 // Nobody else edits this file: add your own pages in your feature's *.routes.ts instead.
 import { Routes } from '@angular/router';
 import { authGuard, roleGuard } from '@core/auth/guards';
+import { providerRedirectGuard } from '@shared/guards/provider-redirect.guard';
 import { DashboardLayout } from '@shared/layouts/dashboard-layout';
 import { PublicLayout } from '@shared/layouts/public-layout';
 
 export const routes: Routes = [
-  // Company / service-provider dashboard
+  // Company dashboard (equipment: products, rentals, inventory, orders). A provider who opens an old /seller link is sent to /provider.
   {
     path: 'seller',
     component: DashboardLayout,
     data: { area: 'seller' },
-    canActivate: [roleGuard('company', 'provider')],
+    canActivate: [providerRedirectGuard, roleGuard('company')],
     children: [{ path: '', loadChildren: () => import('./features/seller/seller.routes').then((m) => m.SELLER_ROUTES) }],
+  },
+
+  // Service-provider dashboard (venues, catering, services). Some pages are the seller pages (team/pages.json "reuse").
+  {
+    path: 'provider',
+    component: DashboardLayout,
+    data: { area: 'provider' },
+    canActivate: [roleGuard('provider')],
+    children: [
+      { path: 'services', title: 'My Offers', loadComponent: () => import('./features/seller/pages/manage-services/manage-services.page').then((m) => m.ManageServicesPage) },
+      { path: 'bookings', title: 'Bookings', loadComponent: () => import('./features/seller/pages/manage-bookings/manage-bookings.page').then((m) => m.ManageBookingsPage) },
+      { path: 'calendar', title: 'Calendar', loadComponent: () => import('./features/seller/pages/availability-calendar/availability-calendar.page').then((m) => m.AvailabilityCalendarPage) },
+      { path: 'reports', title: 'Reports', loadComponent: () => import('./features/seller/pages/financial-reports/financial-reports.page').then((m) => m.FinancialReportsPage) },
+      { path: 'profile', title: 'Profile', loadComponent: () => import('./features/seller/pages/company-profile-management/company-profile-management.page').then((m) => m.CompanyProfileManagementPage) },
+      { path: '', loadChildren: () => import('./features/provider/provider.routes').then((m) => m.PROVIDER_ROUTES) },
+    ],
   },
 
   // Admin dashboard

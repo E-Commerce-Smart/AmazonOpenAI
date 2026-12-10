@@ -34,6 +34,8 @@ describe('PublicLayout "My space" menu', () => {
   it('adds the seller dashboard for a company and the admin dashboard for an admin', () => {
     expect(openMySpace(createLayout({ role: 'company', displayName: 'Rami' }))[0]).toBe('Seller dashboard');
     TestBed.resetTestingModule();
+    expect(openMySpace(createLayout({ role: 'provider', displayName: 'Hala' }))[0]).toBe('Provider dashboard');
+    TestBed.resetTestingModule();
     expect(openMySpace(createLayout({ role: 'admin', displayName: 'Omar' }))[0]).toBe('Admin dashboard');
   });
 

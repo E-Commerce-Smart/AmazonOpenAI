@@ -50,7 +50,8 @@ export class PublicLayout {
   protected readonly spaceLinks = computed<SpaceLink[]>(() => {
     const role = this.auth.profile()?.role;
     if (role === 'admin') return [{ label: 'Admin dashboard', path: '/admin' }, ...BUYER_LINKS];
-    if (role === 'company' || role === 'provider') return [{ label: 'Seller dashboard', path: '/seller' }, ...BUYER_LINKS];
+    if (role === 'company') return [{ label: 'Seller dashboard', path: '/seller' }, ...BUYER_LINKS];
+    if (role === 'provider') return [{ label: 'Provider dashboard', path: '/provider' }, ...BUYER_LINKS];
     return BUYER_LINKS;
   });
   private readonly menuToggle = viewChild<ElementRef<HTMLButtonElement>>('menuToggle');
