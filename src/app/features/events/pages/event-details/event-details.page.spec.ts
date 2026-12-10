@@ -31,6 +31,10 @@ describe('EventDetailsPage', () => {
     await fixture.whenStable();
     expect(linkedRepository.list).toHaveBeenCalledWith({ eventId: 'event' });
     expect(fixture.nativeElement.textContent).toContain('No bookings yet');
+    expect(fixture.nativeElement.textContent).toContain('Event information');
+    expect(fixture.nativeElement.textContent).toContain('Requirements');
+    expect(fixture.nativeElement.textContent).toContain('Schedule');
+    expect(fixture.nativeElement.querySelector('.linked-grid')).not.toBeNull();
   });
   it('rejects a reversed time range and persists valid schedule additions', async () => {
     const fixture = TestBed.createComponent(EventDetailsPage);
