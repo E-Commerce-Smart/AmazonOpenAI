@@ -51,3 +51,24 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+// The support chat bubble (Alaa's component) takes its colours from the accent variables. In dark mode the accent is
+// Champagne Gold, so the bubble, the header and the send button became one flat gold slab. The chat now always gets
+// the VELORA plum, with a thin gold ring on the bubble and the window.
+app-customer-support-chat {
+  --c-accent: #60344e;
+  --c-accent-hover: #4b2740;
+  --c-on-accent: #faf5ee;
+  --shadow: 0 0 0 2px rgb(244 190 130 / 0.85), 0 0.8rem 1.8rem rgb(36 27 36 / 0.4);
+}
+// On a dark page a lighter plum keeps the "Talk to a human" link readable.
+@mixin support-chat-on-dark {
+  app-customer-support-chat {
+    --c-accent: #9b5a80;
+    --c-accent-hover: #b06f95;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) { @include support-chat-on-dark; }
+}
+:root[data-theme='dark'] { @include support-chat-on-dark; }
