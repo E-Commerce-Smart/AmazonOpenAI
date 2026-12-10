@@ -34,10 +34,11 @@ import type { CheckoutGroup, OrderTotals } from '../services/checkout.logic';
     .item { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-1); }
     .note { color: var(--c-muted); font-size: 0.9rem; margin: 0 0 var(--space-1); }
     .problem { color: var(--c-danger); margin: 0 0 var(--space-1); }
-    .totals { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-3); margin-block: var(--space-3); }
+    .totals { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-3); margin-block: var(--space-3); padding: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface-2); }
     .totals dt, .totals dd { margin: 0; }
     .totals dd { text-align: end; }
-    .grand { font-weight: 700; font-size: 1.1rem; }
+    /* the Total is bold and has a line above it */
+    .grand { padding-block-start: var(--space-2); border-block-start: 1px solid var(--c-border); font-weight: 700; font-size: 1.15rem; }
   `,
 })
 export class OrderSummaryComponent {

@@ -9,7 +9,7 @@ import { canDecrease, canIncrease, type CartEntry } from '../services/cart.logic
   template: `
     <article class="line" [class.has-problem]="entry().problem">
       @if (entry().line.imageSnapshot) {
-        <img [src]="entry().line.imageSnapshot" alt="" width="72" height="72" />
+        <img [src]="entry().line.imageSnapshot" alt="" width="96" height="96" />
       }
       <div class="info">
         <h3>{{ entry().line.nameSnapshot }}</h3>
@@ -34,15 +34,19 @@ import { canDecrease, canIncrease, type CartEntry } from '../services/cart.logic
     </article>
   `,
   styles: `
-    .line { display: flex; align-items: center; gap: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-3); margin-block-end: var(--space-2); }
+    .line { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-3); margin-block-end: var(--space-2); }
     .line.has-problem { border-color: var(--c-danger); }
-    img { border-radius: var(--radius); object-fit: cover; }
-    .info { flex: 1; }
-    h3 { font-size: 1.05rem; margin: 0 0 var(--space-1); }
+    img { border-radius: var(--radius-lg); object-fit: cover; }
+    .info { flex: 1; min-inline-size: 10rem; }
+    h3 { font-size: 1.05rem; margin: 0 0 var(--space-1); color: var(--c-heading); }
     p { margin: 0 0 var(--space-1); }
-    .stepper { display: flex; align-items: center; gap: var(--space-2); }
-    .stepper span { min-width: 2rem; text-align: center; }
+    /* the quantity is one pill: - 1 + */
+    .stepper { display: inline-flex; align-items: center; border: 1px solid var(--c-border); border-radius: 999px; background: var(--c-bg); }
+    .stepper button { inline-size: 2.25rem; block-size: 2.25rem; padding: 0; border: 0; border-radius: 50%; background: transparent; font-size: 1.1rem; line-height: 1; cursor: pointer; }
+    .stepper button:hover:not(:disabled) { background: var(--c-accent-soft); }
+    .stepper span { min-width: 2rem; text-align: center; font-weight: 700; }
     .side { display: grid; gap: var(--space-2); justify-items: end; }
+    .side button { border: 0; background: transparent; color: var(--c-muted); text-decoration: underline; cursor: pointer; padding: 0; }
     .small { color: var(--c-muted); font-size: 0.9rem; }
     .problem { color: var(--c-danger); }
   `,

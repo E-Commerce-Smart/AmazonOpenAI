@@ -30,7 +30,7 @@ const LOAD_ERROR = 'We could not load your order. Please try again.';
   imports: [DecimalPipe, RouterLink, DataStateComponent, PageHeaderComponent, StatusBadgeComponent, StepperComponent],
   template: `
     <section class="page">
-      <app-page-header title="Thank you for your order!" subtitle="We sent the details to the seller." />
+      <app-page-header hero title="Thank you for your order!" subtitle="We sent the details to the seller." />
       <app-stepper [steps]="progressSteps" [current]="5" />
 
       <app-data-state

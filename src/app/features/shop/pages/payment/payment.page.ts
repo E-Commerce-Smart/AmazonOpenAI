@@ -31,7 +31,7 @@ const PAY_ERROR = 'We could not complete the payment. Please try again.';
   imports: [DecimalPipe, RouterLink, DataStateComponent, PageHeaderComponent, StepperComponent],
   template: `
     <section class="page">
-      <app-page-header title="Payment" subtitle="Pay your order by card." />
+      <app-page-header hero title="Payment" subtitle="Pay your order by card." />
       <app-stepper [steps]="steps" [current]="3" />
 
       <app-data-state
@@ -56,12 +56,13 @@ const PAY_ERROR = 'We could not complete the payment. Please try again.';
           <p class="total">Total to pay: <strong>{{ total() | number: '1.2-3' }} {{ currency() }}</strong></p>
 
           <div class="method" role="group" aria-label="Payment method">
+            <svg class="lock" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 0 1 6 0v3H9Z" /></svg>
             @for (option of methods; track option.value) {
               <span><strong>{{ option.label }}</strong><br /><span class="small">{{ hintOf(option) }}</span></span>
             }
           </div>
           @if (usesStripe()) {
-            <p class="small">You will enter your card on Stripe's secure page (test mode). No card number is asked for or saved here.</p>
+            <p class="secure small">Secure payment by Stripe (test mode). You enter your card on Stripe's page; no card number is asked for or saved here.</p>
           } @else {
             <p class="small">This is a demo shop. No real money moves and no card number is ever asked for or saved.</p>
           }
@@ -72,8 +73,8 @@ const PAY_ERROR = 'We could not complete the payment. Please try again.';
           @if (isPaying()) {
             <p role="status">Processing your payment…</p>
           }
-          <button type="button" (click)="pay()" [disabled]="isPaying()">{{ buttonLabel() }}</button>
-          <a routerLink="/shop/cart">Back to cart</a>
+          <button type="button" class="pay" (click)="pay()" [disabled]="isPaying()">{{ buttonLabel() }}</button>
+          <a class="back" routerLink="/shop/cart">Back to cart</a>
         }
       </app-data-state>
     </section>
@@ -84,7 +85,12 @@ const PAY_ERROR = 'We could not complete the payment. Please try again.';
     .order { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-bottom: 0; background: var(--c-surface); }
     .order:first-of-type { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
     .total { display: flex; justify-content: space-between; margin: 0 0 var(--space-3); padding: var(--space-3); border: 1px solid var(--c-border); border-radius: 0 0 var(--radius-lg) var(--radius-lg); background: var(--c-gold-soft); font-size: 1.15rem; }
-    .method { margin-block: var(--space-3); padding: var(--space-3); border: 1px solid var(--c-accent); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: 0 0 0 3px var(--c-accent-soft); }
+    .method { display: flex; gap: var(--space-3); align-items: center; margin-block: var(--space-3); padding: var(--space-3); border: 1px solid var(--c-accent); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: 0 0 0 3px var(--c-accent-soft); }
+    .lock { flex: none; color: var(--c-accent); }
+    .secure { margin: 0 0 var(--space-3); }
+    .pay { display: block; box-sizing: border-box; inline-size: 100%; padding: var(--space-3); border: 0; border-radius: var(--radius); background: var(--c-accent); color: var(--c-on-accent); font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+    .pay:disabled { opacity: 0.6; cursor: wait; }
+    .back { display: block; margin-block-start: var(--space-3); text-align: center; color: var(--c-muted); }
     .small { color: var(--c-muted); font-size: 0.9rem; }
     .problem { color: var(--c-danger); }
   `,

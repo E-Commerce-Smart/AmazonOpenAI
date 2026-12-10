@@ -28,7 +28,7 @@ const NO_EVENT = '';
   imports: [DecimalPipe, RouterLink, AiSlot, CartLineComponent, ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, StepperComponent],
   template: `
     <section class="page">
-      <app-page-header title="Shopping cart" subtitle="Your purchases and rentals.">
+      <app-page-header hero title="Shopping cart" subtitle="Your purchases and rentals.">
         <a routerLink="/products">Continue shopping</a>
       </app-page-header>
 
@@ -44,6 +44,8 @@ const NO_EVENT = '';
         emptyMessage="Find equipment in the shop and add it to your cart."
         (retry)="load()"
       >
+        <div class="layout">
+        <div class="lines">
         @if (events().length > 0) {
           <div class="event-link">
             <label for="cart-event">Link this cart to an event (optional)</label>
@@ -62,16 +64,6 @@ const NO_EVENT = '';
           @for (entry of buyEntries(); track entry.line.lineId) {
             <app-cart-line [entry]="entry" [currency]="currency()" [isBusy]="isSaving()" (quantityChange)="changeQuantity(entry, $event)" (remove)="askRemove(entry)" />
           }
-          <div class="summary" aria-label="Purchases total">
-            <p>Subtotal <strong>{{ buySummary().subtotal | number: '1.2-3' }} {{ currency() }}</strong></p>
-            <p class="small">Delivery is chosen at checkout.</p>
-            @if (canCheckoutBuy()) {
-              <a class="checkout" routerLink="/shop/checkout">Checkout purchases</a>
-            } @else {
-              <button type="button" class="checkout" disabled>Checkout purchases</button>
-              <p class="small">Fix the lines marked in red to continue.</p>
-            }
-          </div>
         }
 
         @if (rentEntries().length > 0) {
@@ -79,22 +71,42 @@ const NO_EVENT = '';
           @for (entry of rentEntries(); track entry.line.lineId) {
             <app-cart-line [entry]="entry" [currency]="currency()" [isBusy]="isSaving()" (quantityChange)="changeQuantity(entry, $event)" (remove)="askRemove(entry)" />
           }
-          <div class="summary" aria-label="Rentals total">
-            <p>Rent <strong>{{ rentSummary().subtotal | number: '1.2-3' }} {{ currency() }}</strong></p>
-            <p>Delivery <strong>{{ rentSummary().deliveryFee | number: '1.2-3' }} {{ currency() }}</strong></p>
-            <p>Deposit (refundable) <strong>{{ rentSummary().depositAmount | number: '1.2-3' }} {{ currency() }}</strong></p>
-            <p class="total">Total <strong>{{ rentSummary().total | number: '1.2-3' }} {{ currency() }}</strong></p>
-            @if (canCheckoutRent()) {
-              <a class="checkout" routerLink="/rentals/checkout">Checkout rentals</a>
-            } @else {
-              <button type="button" class="checkout" disabled>Checkout rentals</button>
-              <p class="small">Fix the lines marked in red to continue.</p>
-            }
-          </div>
         }
 
         <!-- AI SLOT: a card under the cart lines. The AI owner builds /ai/shopping-assistant. -->
         <app-ai-slot feature="shopping-assistant" label="Anything missing for your event?" />
+        </div>
+
+        <aside class="side-column" aria-label="Order summary">
+          <h2>Order summary</h2>
+          @if (buyEntries().length > 0) {
+            <div class="summary" aria-label="Purchases total">
+              <p>Subtotal <strong>{{ buySummary().subtotal | number: '1.2-3' }} {{ currency() }}</strong></p>
+              <p class="small">Delivery is chosen at checkout.</p>
+              @if (canCheckoutBuy()) {
+                <a class="checkout" routerLink="/shop/checkout">Checkout purchases</a>
+              } @else {
+                <button type="button" class="checkout" disabled>Checkout purchases</button>
+                <p class="small">Fix the lines marked in red to continue.</p>
+              }
+            </div>
+          }
+          @if (rentEntries().length > 0) {
+            <div class="summary" aria-label="Rentals total">
+              <p>Rent <strong>{{ rentSummary().subtotal | number: '1.2-3' }} {{ currency() }}</strong></p>
+              <p>Delivery <strong>{{ rentSummary().deliveryFee | number: '1.2-3' }} {{ currency() }}</strong></p>
+              <p>Deposit (refundable) <strong>{{ rentSummary().depositAmount | number: '1.2-3' }} {{ currency() }}</strong></p>
+              <p class="total">Total <strong>{{ rentSummary().total | number: '1.2-3' }} {{ currency() }}</strong></p>
+              @if (canCheckoutRent()) {
+                <a class="checkout" routerLink="/rentals/checkout">Checkout rentals</a>
+              } @else {
+                <button type="button" class="checkout" disabled>Checkout rentals</button>
+                <p class="small">Fix the lines marked in red to continue.</p>
+              }
+            </div>
+          }
+        </aside>
+        </div>
       </app-data-state>
 
       <app-confirm-dialog
@@ -111,12 +123,18 @@ const NO_EVENT = '';
 
   `,
   styles: `
-    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    .page { max-width: 64rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
     h2 { margin-block: var(--space-4) var(--space-2); color: var(--c-heading); }
-    .summary { text-align: end; margin-block: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
-    .summary p { margin: 0 0 var(--space-1); }
-    .total { font-size: 1.15rem; }
-    .checkout { display: inline-block; margin-block-start: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--c-accent); color: var(--c-on-accent); text-decoration: none; }
+    /* the lines on the left, the order summary stays in view on the right (below the lines on a phone) */
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: var(--space-4); align-items: start; }
+    .side-column { position: sticky; inset-block-start: var(--space-3); display: grid; gap: var(--space-3); }
+    .side-column h2 { margin-block: 0; font-size: 1.15rem; }
+    @media (max-width: 52rem) { .layout { grid-template-columns: 1fr; } .side-column { position: static; } }
+    .summary { padding: var(--space-3) var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
+    .summary p { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-1); }
+    .summary .small { display: block; }
+    .total { padding-block-start: var(--space-2); border-block-start: 1px solid var(--c-border); font-size: 1.15rem; }
+    .checkout { display: block; box-sizing: border-box; inline-size: 100%; margin-block-start: var(--space-3); padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius); background: var(--c-accent); color: var(--c-on-accent); font-size: 1rem; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
     .checkout:disabled { opacity: 0.5; cursor: not-allowed; }
     .small { color: var(--c-muted); font-size: 0.9rem; }
     .problem { color: var(--c-danger); }

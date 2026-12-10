@@ -37,7 +37,7 @@ const PAGE_SIZE = 4;
   ],
   template: `
     <main class="page">
-      <app-page-header title="UI kit" subtitle="Every shared component, with the theme and direction switches">
+      <app-page-header hero title="UI kit" subtitle="Every shared component, with the theme and direction switches">
         <button type="button" (click)="toggleTheme()">{{ isDark() ? '☀ Light' : '🌙 Dark' }}</button>
         <button type="button" (click)="toggleDirection()">{{ isRtl() ? 'LTR' : 'RTL' }}</button>
       </app-page-header>
