@@ -16,6 +16,7 @@ const MAX_ATTENDEES = 100_000;
 @Component({
   selector: 'app-create-event-page',
   imports: [ReactiveFormsModule, AiSlot, DataStateComponent, FormFieldComponent, PageHeaderComponent],
+  styleUrl: '../../raghad-palette.scss',
   template: `
     <section class="page">
       <app-page-header title="Create event" subtitle="A lovely event starts with a few thoughtful details." />

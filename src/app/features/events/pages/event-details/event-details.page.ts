@@ -24,6 +24,7 @@ import { AiSlot } from '@shared/ai-slot/ai-slot';
 @Component({
   selector: 'app-event-details-page',
   imports: [AiSlot, DatePipe, ReactiveFormsModule, RouterLink, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
+  styleUrl: '../../raghad-palette.scss',
   template: `
     <section style="max-width: 50rem; margin: 2rem auto">
       <app-page-header title="Event details"><a routerLink="/events">My events</a></app-page-header>

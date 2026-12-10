@@ -24,6 +24,7 @@ import { DataStateComponent, FormFieldComponent, PageHeaderComponent } from '@sh
 @Component({
   selector: 'app-event-dashboard-page',
   imports: [ReactiveFormsModule, RouterLink, DataStateComponent, FormFieldComponent, PageHeaderComponent],
+  styleUrl: './raghad-palette.scss',
   template: `
     <section style="max-width: 50rem; margin: 2rem auto">
       <app-page-header title="Event dashboard" />

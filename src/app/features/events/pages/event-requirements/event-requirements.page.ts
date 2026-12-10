@@ -18,6 +18,7 @@ import { AiSlot } from '@shared/ai-slot/ai-slot';
 @Component({
   selector: 'app-event-requirements-page',
   imports: [AiSlot, ReactiveFormsModule, RouterLink, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
+  styleUrl: '../../raghad-palette.scss',
   template: `
     <section style="max-width: 50rem; margin: 2rem auto">
       <app-page-header title="Event requirements"><a [routerLink]="['/events', eventId]">Event details</a></app-page-header>

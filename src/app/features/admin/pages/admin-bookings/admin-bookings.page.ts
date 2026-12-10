@@ -13,6 +13,7 @@ import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHea
 @Component({
   selector: 'app-admin-bookings-page',
   imports: [ReactiveFormsModule, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent],
+  styleUrl: '../../raghad-palette.scss',
   template: `
     <section style="max-width: 50rem; margin: 2rem auto">
       <app-page-header title="Manage bookings" />
