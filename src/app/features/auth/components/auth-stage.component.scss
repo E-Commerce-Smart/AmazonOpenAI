@@ -12,8 +12,8 @@
   --v-gold-line: rgb(244 190 130 / 0.3);
   --v-grad: linear-gradient(135deg, #fadcb4 0%, #f4be82 55%, #e6a868 100%);
   --v-gold-text: linear-gradient(180deg, #fde6c6 0%, #f4be82 45%, #c98f52 100%);
-  --lw: min(460px, 92vw);
-  --lh: min(730px, calc(100svh - 6rem));
+  --lw: min(580px, 94vw);
+  --lh: min(620px, calc(100svh - 7rem));
 
   // The shared form-field of the UI kit reads these tokens: here they must be light on dark.
   --c-text: var(--v-cream);
@@ -129,18 +129,18 @@
 .cover .logo-big { inline-size: 200px; block-size: 200px; margin-block-start: -40px; filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.5)); }
 .cover small { position: absolute; inset-block-end: 92px; padding-inline-start: 0.5em; font-size: 22px; letter-spacing: 0.5em; }
 
-.form-side { position: relative; z-index: 3; display: flex; flex-direction: column; block-size: 100%; padding: 40px 44px 32px; overflow: auto; scrollbar-width: none; }
+.form-side { position: relative; z-index: 3; display: flex; flex-direction: column; block-size: 100%; padding: 30px 52px 24px; overflow: auto; scrollbar-width: none; }
 .form-side::-webkit-scrollbar { display: none; }
 .form-side::before, .form-side::after { content: ''; flex: 1 0 0; }
 
-.brand { display: flex; align-items: center; justify-content: center; gap: 14px; margin-block-end: 22px; padding-block-end: 18px; border-block-end: 1px solid rgb(244 190 130 / 0.18); }
-.brand svg { inline-size: 38px; block-size: 38px; filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.45)); }
-.brand span { padding-inline-start: 0.34em; font-size: 20px; letter-spacing: 0.34em; }
+.brand { display: flex; align-items: center; justify-content: center; gap: 14px; margin-block-end: 12px; padding-block-end: 12px; border-block-end: 1px solid rgb(244 190 130 / 0.18); }
+.brand svg { inline-size: 32px; block-size: 32px; filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.45)); }
+.brand span { padding-inline-start: 0.34em; font-size: 18px; letter-spacing: 0.34em; }
 .cover small, .brand span { font-family: var(--serif); font-weight: 700; background: var(--v-gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 // ---------- after the opening: the card is a normal part of the page, so it can grow with its form ----------
-.stage.done { position: relative; padding: 2.5rem 1rem; }
-.stage.done .tilt { will-change: auto; transform: none; }
+.stage.done { position: relative; padding: 1.25rem 1rem; }
+.stage.done .tilt { inline-size: 100%; will-change: auto; transform: none; }
 .stage.done .envelope { inline-size: auto; block-size: auto; perspective: none; cursor: default; }
 .stage.done .letter { position: relative; inset: auto; margin: 0 auto; inline-size: min(var(--lw), 100%); block-size: auto; min-block-size: var(--lh); will-change: auto; transform: none; }
 .stage.done .letter-card { block-size: auto; min-block-size: var(--lh); }
@@ -148,7 +148,7 @@
 .stage.done :is(.env-back, .env-pocket, .env-flap, .env-shadow, .aura, .cover, .hint) { display: none; }
 
 @media (max-width: 520px) {
-  .form-side { padding: 32px 22px 26px; }
+  .form-side { padding: 24px 22px 22px; }
   .cover .logo-big { inline-size: 150px; block-size: 150px; }
   .cover small { inset-block-end: 70px; font-size: 16px; }
 }

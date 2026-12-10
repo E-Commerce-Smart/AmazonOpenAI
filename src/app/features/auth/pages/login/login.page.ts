@@ -90,16 +90,6 @@ type LoginMethod = 'password' | 'face' | 'passkey';
           }
         </form>
 
-        @if (savedAccountEmail()) {
-          <p class="saved-account">
-            Saved account: {{ savedAccountEmail() }}.
-            <button type="button" class="link" [disabled]="isBusy()" (click)="onUseAnotherAccountClick()">Use another account</button>
-            @if (canUnlockWithFace()) {
-              <button type="button" class="link" [disabled]="isBusy()" (click)="onRemoveFaceClick()">Turn off face unlock</button>
-            }
-          </p>
-        }
-
         <p class="divider">or</p>
 
         <button type="button" class="secondary" [disabled]="isBusy()" (click)="onGoogleClick()">Continue with Google</button>
@@ -116,17 +106,16 @@ type LoginMethod = 'password' | 'face' | 'passkey';
   styleUrl: '../../auth-shared.scss',
   styles: `
     /* The three ways to log in: one control with a pill that slides to the chosen way. */
-    .methods { margin: 18px 0 8px; padding: 0; border: 0; }
-    .methods legend { padding: 0; margin-block-end: 8px; font-size: 13px; color: var(--v-muted); }
+    .methods { margin: 12px 0 6px; padding: 0; border: 0; }
+    /* The label stays for screen readers; the three buttons explain themselves. */
+    .methods legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
     .seg { position: relative; display: grid; grid-template-columns: repeat(var(--count), 1fr); padding: 4px; background: var(--v-field); border: 1px solid var(--v-line); border-radius: 16px; box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.35); }
-    .seg button { position: relative; z-index: 1; block-size: 42px; padding: 0; font-size: 14px; font-weight: 600; color: var(--v-muted); background: none; border: 0; border-radius: 12px; transition: color 0.3s; }
+    .seg button { position: relative; z-index: 1; block-size: 40px; padding: 0; font-size: 14px; font-weight: 600; color: var(--v-muted); background: none; border: 0; border-radius: 12px; transition: color 0.3s; }
     .seg button.on { color: var(--v-gold); }
     .pill { position: absolute; inset-block: 4px; inset-inline-start: 4px; inline-size: calc((100% - 8px) / var(--count)); transform: translateX(calc(var(--index) * 100%)); background: linear-gradient(180deg, rgb(244 190 130 / 0.22), rgb(244 190 130 / 0.1)); border: 1px solid rgb(244 190 130 / 0.35); border-radius: 12px; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
     :host-context([dir='rtl']) .pill { transform: translateX(calc(var(--index) * -100%)); }
-    .method-help { margin: 16px 0 4px; font-size: 14px; color: var(--v-muted); }
-    .methods + .method-help, .methods + app-form-field { margin-block-start: 18px; }
-    .saved-account { margin: 16px 0 0; text-align: center; font-size: 14px; color: var(--v-muted); }
-    .saved-account .link { margin-inline-start: 8px; }
+    .method-help { margin: 12px 0 4px; font-size: 14px; color: var(--v-muted); }
+    .methods + .method-help, .methods + app-form-field { margin-block-start: 12px; }
     .link { display: block; margin-inline: auto; }
     form .link { margin-inline: 0; margin-block-start: 8px; }
     @media (prefers-reduced-motion: reduce) { .pill, .seg button { transition: none; } }
@@ -205,14 +194,6 @@ export class LoginPage {
   protected async onFaceUnlocked(profile: User | undefined): Promise<void> {
     this.isFaceScanOpen.set(false);
     await this.router.navigateByUrl(profile ? this.pickTargetUrl(profile) : '/');
-  }
-
-  protected async onRemoveFaceClick(): Promise<void> {
-    await this.auth.removeFaceUnlock();
-  }
-
-  protected async onUseAnotherAccountClick(): Promise<void> {
-    await this.auth.signOutCompletely();
   }
 
   protected async onForgotPasswordClick(): Promise<void> {

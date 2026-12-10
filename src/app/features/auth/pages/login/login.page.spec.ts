@@ -212,17 +212,6 @@ describe('LoginPage', () => {
 
       expect(page.querySelector('[role="alert"]')).toBeNull();
     });
-
-    it('shows the saved account and "Use another account" ends the saved session', async () => {
-      canUnlockWithPasskey.set(true);
-      authFake.signOutCompletely.mockResolvedValue(undefined);
-      await openLogin();
-      expect(page.textContent).toContain('Saved account: lina@example.com');
-
-      await click(buttonWithText('Use another account'));
-
-      expect(authFake.signOutCompletely).toHaveBeenCalled();
-    });
   });
 
   describe('email + face', () => {
@@ -299,15 +288,6 @@ describe('LoginPage', () => {
 
       expect(page.querySelector('app-face-scan-dialog')).toBeNull();
       expect(emailInput()).toBeTruthy();
-    });
-
-    it('shows a way to turn the face off, and it removes the face from this device', async () => {
-      authFake.removeFaceUnlock.mockResolvedValue(undefined);
-      await openLogin();
-
-      await click(buttonWithText('Turn off face unlock'));
-
-      expect(authFake.removeFaceUnlock).toHaveBeenCalled();
     });
 
     it('offers face login after a password login when the camera is available', async () => {
