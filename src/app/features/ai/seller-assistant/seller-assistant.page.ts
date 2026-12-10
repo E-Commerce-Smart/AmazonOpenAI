@@ -37,7 +37,7 @@ const SAVE_ERROR = 'We could not save the listing. Please try again.';
         } @else {
           @if (existingProduct(); as product) { <p class="note">Improving: <strong>{{ product.name }}</strong></p> }
 
-          <form (ngSubmit)="writeListing()" novalidate>
+          <form (submit)="onFormSubmit($event)" novalidate>
             <app-photo-field [required]="!existingProduct()" [isBusy]="isWriting()" (photoChosen)="onPhotoChosen($event)" />
             @if (hasTriedWithoutPhoto()) { <p class="problem" role="alert">Choose a photo of the product.</p> }
             <button type="submit" [disabled]="isWriting()">{{ isWriting() ? 'The AI is writing…' : draft() ? 'Write it again' : 'Write my listing' }}</button>
@@ -153,6 +153,12 @@ export class SellerAssistantPage {
   onPhotoChosen(file: File | null): void {
     this.photo.set(file);
     if (file) this.hasTriedWithoutPhoto.set(false);
+  }
+
+  /** This form has no [formGroup], so Angular's ngSubmit does not exist here: stop the browser's own submit, which would reload the page. */
+  onFormSubmit(submitEvent: Event): void {
+    submitEvent.preventDefault();
+    void this.writeListing();
   }
 
   async writeListing(): Promise<void> {
