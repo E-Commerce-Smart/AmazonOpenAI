@@ -9,7 +9,7 @@ import { EmailService } from '@core/email/email.service';
 import type { Company } from '@data/models/company.model';
 import type { User } from '@data/models/user.model';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
-import { NotificationsRepository } from '@data/repositories/notifications.repository';
+import { NotificationService } from '@core/notifications';
 import { UsersRepository } from '@data/repositories/users.repository';
 import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent } from '@shared/ui';
 import {
@@ -19,8 +19,8 @@ import {
   actionLabel,
   availableActions,
   buildDecisionEmail,
-  buildDecisionNotification,
   companiesInTab,
+  decisionMessage,
   needsReason,
   statusesAfter,
   type CompanyAction,
@@ -162,7 +162,7 @@ export class ManageCompaniesPage {
   private readonly auth = inject(AuthService);
   private readonly companiesRepository = inject(CompaniesRepository);
   private readonly usersRepository = inject(UsersRepository);
-  private readonly notificationsRepository = inject(NotificationsRepository);
+  private readonly notifications = inject(NotificationService);
   private readonly emailService = inject(EmailService);
 
   readonly tabs = COMPANY_TABS;
@@ -288,10 +288,10 @@ export class ManageCompaniesPage {
 
   /** The decision is already saved here; a failed message is a warning, not a reason to undo it. */
   private async tellOwner(owner: User, company: Company, action: CompanyAction, reason: string): Promise<void> {
-    try {
-      await firstValueFrom(this.notificationsRepository.create(buildDecisionNotification(owner, company, action, reason)));
-    } catch {
-      this.actionWarning.set('The decision was saved, but the in-app notification could not be created.');
+    // notify() never throws, and an admin is not told about their own action.
+    if (owner.id !== this.auth.profile()?.id) {
+      const message = decisionMessage(company, action, reason);
+      await this.notifications.notify(owner.id, 'system', message.title, message.body, message.link);
     }
     const emailResult = await this.emailService.send(buildDecisionEmail(owner, action, reason));
     if (!emailResult.ok) {

@@ -1,5 +1,4 @@
 // Page #52 Manage Users — the small pure functions of the page (easy to test).
-import type { AppNotification, NewAppNotification } from '@data/models/app-notification.model';
 import type { User } from '@data/models/user.model';
 
 export interface UserFilters {
@@ -41,17 +40,10 @@ export function statusAfter(action: UserAction): User['status'] {
   return action === 'suspend' ? 'suspended' : 'active';
 }
 
-/** The user has no field for the reason, so the reason travels in a notification. */
-export function buildStatusNotification(user: User, action: UserAction, reason: string): NewAppNotification {
-  const type: AppNotification['type'] = 'system';
+/** The user has no field for the reason, so the reason travels in the notification text. */
+export function statusMessage(action: UserAction, reason: string): { title: string; body: string } {
   if (action === 'reactivate') {
-    return { userId: user.id, type, title: 'Your account is active again', body: 'An administrator reactivated your account.', read: false };
+    return { title: 'Your account is active again', body: 'An administrator reactivated your account.' };
   }
-  return {
-    userId: user.id,
-    type,
-    title: 'Your account was suspended',
-    body: `An administrator suspended your account. Reason: ${reason.trim()}`,
-    read: false,
-  };
+  return { title: 'Your account was suspended', body: `An administrator suspended your account. Reason: ${reason.trim()}` };
 }

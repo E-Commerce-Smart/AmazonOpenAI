@@ -4,9 +4,9 @@ import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
 import type { User } from '@data/models/user.model';
-import { NotificationsRepository } from '@data/repositories/notifications.repository';
+import { NotificationService } from '@core/notifications';
 import { UsersRepository } from '@data/repositories/users.repository';
-import { availableAction, buildStatusNotification, filterUsers } from '../../services/manage-users.logic';
+import { availableAction, filterUsers, statusMessage } from '../../services/manage-users.logic';
 import { ManageUsersPage } from './manage-users.page';
 
 function makeUser(changes: Partial<User> = {}): User {
@@ -27,20 +27,20 @@ function makeUser(changes: Partial<User> = {}): User {
 
 const NO_FILTERS = { search: '', role: '' as const, status: '' as const };
 
-async function createPage(options: { users?: User[]; listResult?: unknown } = {}) {
+async function createPage(options: { users?: User[]; listResult?: unknown; notifySaved?: boolean } = {}) {
   const update = vi.fn().mockReturnValue(of({}));
-  const createNotification = vi.fn().mockReturnValue(of({}));
+  const notify = vi.fn().mockResolvedValue(options.notifySaved ?? true);
   TestBed.configureTestingModule({
     providers: [
       { provide: AuthService, useValue: { whenReady: () => Promise.resolve(), profile: () => ({ id: 'admin' }) } },
       { provide: UsersRepository, useValue: { list: () => options.listResult ?? of(options.users ?? []), update } },
-      { provide: NotificationsRepository, useValue: { create: createNotification } },
+      { provide: NotificationService, useValue: { notify } },
     ],
   });
   const fixture = TestBed.createComponent(ManageUsersPage);
   await fixture.whenStable();
   fixture.detectChanges();
-  return { fixture, page: fixture.componentInstance, update, createNotification, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
+  return { fixture, page: fixture.componentInstance, update, notify, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
 }
 
 describe('manage-users logic', () => {
@@ -70,10 +70,14 @@ describe('manage-users logic', () => {
     expect(availableAction(makeUser({ id: 'admin', role: 'admin' }), 'admin')).toBeNull();
   });
 
-  it('puts the reason in the notification of a suspended user', () => {
-    const notification = buildStatusNotification(makeUser(), 'suspend', ' Spam messages ');
-    expect(notification.userId).toBe('u1');
-    expect(notification.body).toContain('Reason: Spam messages');
+  it('puts the reason in the text of the suspended notification', () => {
+    const message = statusMessage('suspend', ' Spam messages ');
+    expect(message.title).toBe('Your account was suspended');
+    expect(message.body).toContain('Reason: Spam messages');
+  });
+
+  it('has a friendly text for a reactivated account', () => {
+    expect(statusMessage('reactivate', '').title).toBe('Your account is active again');
   });
 });
 
@@ -97,12 +101,13 @@ describe('ManageUsersPage', () => {
   });
 
   it('suspends a user with a reason and only changes the status', async () => {
-    const { page, update, createNotification } = await createPage({ users: [makeUser()] });
+    const { page, update, notify } = await createPage({ users: [makeUser()] });
     page.startSuspend(makeUser());
     page.reasonControl.setValue('Sent spam to other users');
     await page.confirmSuspend();
     expect(update).toHaveBeenCalledWith('u1', { status: 'suspended' });
-    expect(createNotification).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledWith('u1', 'system', 'Your account was suspended', expect.stringContaining('Sent spam to other users'), '/account/profile');
     expect(page.users()[0].status).toBe('suspended');
     expect(page.suspendTarget()).toBeNull();
   });
@@ -123,28 +128,42 @@ describe('ManageUsersPage', () => {
   });
 
   it('does not suspend without a reason', async () => {
-    const { page, update } = await createPage({ users: [makeUser()] });
+    const { page, update, notify } = await createPage({ users: [makeUser()] });
     page.startSuspend(makeUser());
     page.reasonControl.setValue('no');
     await page.confirmSuspend();
     expect(update).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
     expect(page.reasonControl.touched).toBe(true);
   });
 
   it('does not suspend the admin who is logged in', async () => {
     const admin = makeUser({ id: 'admin', role: 'admin' });
-    const { page, update } = await createPage({ users: [admin] });
+    const { page, update, notify } = await createPage({ users: [admin] });
     page.startSuspend(admin);
     page.reasonControl.setValue('A good enough reason');
     await page.confirmSuspend();
     expect(update).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
   });
 
   it('reactivates a suspended user after the confirmation', async () => {
     const suspended = makeUser({ status: 'suspended' });
-    const { page, update } = await createPage({ users: [suspended] });
+    const { page, update, notify } = await createPage({ users: [suspended] });
     page.reactivateTarget.set(suspended);
     await page.confirmReactivate();
     expect(update).toHaveBeenCalledWith('u1', { status: 'active' });
+    expect(notify).toHaveBeenCalledWith('u1', 'system', 'Your account is active again', expect.any(String), '/account/profile');
+  });
+
+  it('still finishes the suspend when the notification could not be saved', async () => {
+    const { page, fixture, update, text } = await createPage({ users: [makeUser()], notifySaved: false });
+    page.startSuspend(makeUser());
+    page.reasonControl.setValue('Sent spam to other users');
+    await page.confirmSuspend();
+    fixture.detectChanges();
+    expect(update).toHaveBeenCalledWith('u1', { status: 'suspended' });
+    expect(page.actionError()).toBeNull();
+    expect(text()).toContain('Sara Ali was suspended.');
   });
 });

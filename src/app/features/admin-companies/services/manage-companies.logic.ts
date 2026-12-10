@@ -1,6 +1,5 @@
 // Page #53 Manage Companies — the small pure functions of the page (easy to test).
 import type { EmailRequest } from '@core/email/email.service';
-import type { NewAppNotification } from '@data/models/app-notification.model';
 import type { Company } from '@data/models/company.model';
 import type { User } from '@data/models/user.model';
 
@@ -51,12 +50,13 @@ export function buildDecisionEmail(owner: User, action: CompanyAction, reason: s
   return { to: owner.email, template: 'account-rejected', data: { name: owner.displayName, reason: reason.trim(), lang } };
 }
 
-export function buildDecisionNotification(owner: User, company: Company, action: CompanyAction, reason: string): NewAppNotification {
+/** The text (and the page to open) of the in-app notification for the owner. */
+export function decisionMessage(company: Company, action: CompanyAction, reason: string): { title: string; body: string; link?: string } {
   if (action === 'approve' || action === 'reactivate') {
-    return { userId: owner.id, type: 'system', title: 'Your company was approved', body: `${company.name} is active. You can open your seller dashboard.`, link: '/seller', read: false };
+    return { title: 'Your company was approved', body: `${company.name} is active. You can open your seller dashboard.`, link: '/seller' };
   }
   const title = action === 'reject' ? 'Your company was not approved' : 'Your company was suspended';
-  return { userId: owner.id, type: 'system', title, body: `${company.name}: ${reason.trim()}`, read: false };
+  return { title, body: `${company.name}: ${reason.trim()}` };
 }
 
 export function actionLabel(action: CompanyAction): string {

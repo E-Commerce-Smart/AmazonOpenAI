@@ -6,7 +6,7 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import type { User } from '@data/models/user.model';
-import { NotificationsRepository } from '@data/repositories/notifications.repository';
+import { NotificationService } from '@core/notifications';
 import { UsersRepository } from '@data/repositories/users.repository';
 import {
   ConfirmDialogComponent,
@@ -21,9 +21,9 @@ import {
   MAX_REASON_LENGTH,
   MIN_REASON_LENGTH,
   availableAction,
-  buildStatusNotification,
   filterUsers,
   statusAfter,
+  statusMessage,
   type UserAction,
   type UserFilters,
 } from '../../services/manage-users.logic';
@@ -176,7 +176,7 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
 export class ManageUsersPage {
   private readonly auth = inject(AuthService);
   private readonly usersRepository = inject(UsersRepository);
-  private readonly notificationsRepository = inject(NotificationsRepository);
+  private readonly notifications = inject(NotificationService);
 
   readonly pageSize = PAGE_SIZE;
   readonly users = signal<User[]>([]);
@@ -273,7 +273,9 @@ export class ManageUsersPage {
       const status = statusAfter(action);
       await firstValueFrom(this.usersRepository.update(user.id, { status }));
       this.users.update((list) => list.map((item) => (item.id === user.id ? { ...item, status } : item)));
-      await firstValueFrom(this.notificationsRepository.create(buildStatusNotification(user, action, reason)));
+      // notify() never throws: the status is already saved, so a missing notification is not an error here.
+      const message = statusMessage(action, reason);
+      await this.notifications.notify(user.id, 'system', message.title, message.body, '/account/profile');
       this.actionMessage.set(action === 'suspend' ? `${user.displayName} was suspended.` : `${user.displayName} is active again.`);
     } catch {
       this.actionError.set(ACTION_ERROR);
