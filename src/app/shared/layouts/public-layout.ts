@@ -11,6 +11,8 @@ import {
 } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { NotificationBellComponent } from '@core/notifications';
+// The one place the shared layout loads a feature: the support chat bubble on every page (Alaa's request). It is lazy, see @defer in the html.
+import { CustomerSupportChatComponent } from '../../features/ai/customer-support/customer-support-chat.component';
 import { PUBLIC_NAV } from './nav.generated';
 
 interface SpaceLink {
@@ -31,7 +33,7 @@ const BUYER_LINKS: SpaceLink[] = [
 
 @Component({
   selector: 'app-public-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, CustomerSupportChatComponent],
   templateUrl: './public-layout.html',
   styleUrl: './public-layout.scss',
   host: {
