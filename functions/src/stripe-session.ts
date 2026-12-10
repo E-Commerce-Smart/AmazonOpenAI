@@ -1,7 +1,7 @@
 // OWNER: Eyad (eyad) — the createCheckoutSession rules: who may pay what, and what Stripe is asked to charge.
 // Everything that needs the outside world is given in (`deps`), so the tests use fakes.
 import { RateLimiter } from './rate-limit';
-import { encodeTargets, isSupportedCurrency, parseCheckoutRequest, toStripeAmount, type SupportedCurrency } from './stripe-rules';
+import { encodeTargets, isSupportedCurrency, parseCheckoutRequest, toStripeCharge, type SupportedCurrency } from './stripe-rules';
 import type { PayableItem } from './stripe-targets';
 import type { PayableType } from './stripe-rules';
 
@@ -63,12 +63,12 @@ export function buildSessionParams(input: {
   params.set('metadata[targets]', encodeTargets(items));
 
   for (const [index, item] of items.entries()) {
-    const unitAmount = toStripeAmount(item.amount, currency);
-    if (unitAmount === null) return null;
+    const charge = toStripeCharge(item.amount, currency);
+    if (charge === null) return null;
     const prefix = `line_items[${index}]`;
     params.set(`${prefix}[quantity]`, '1');
-    params.set(`${prefix}[price_data][currency]`, currency.toLowerCase());
-    params.set(`${prefix}[price_data][unit_amount]`, String(unitAmount));
+    params.set(`${prefix}[price_data][currency]`, charge.currency.toLowerCase());
+    params.set(`${prefix}[price_data][unit_amount]`, String(charge.amount));
     params.set(`${prefix}[price_data][product_data][name]`, item.label);
   }
   return params;

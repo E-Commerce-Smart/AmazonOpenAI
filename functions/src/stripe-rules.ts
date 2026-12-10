@@ -1,22 +1,33 @@
 // OWNER: Eyad (eyad) — the small, pure rules of the Stripe test-mode payment (no network, easy to test).
-// Stripe works in the SMALLEST unit of a currency (cents). This file turns our prices into that unit.
+// Stripe works in the SMALLEST unit of a currency (cents). This file turns our prices into what Stripe is asked to charge.
 
 /** Our currencies (same list as the `payments` entity). */
 export const SUPPORTED_CURRENCIES = ['JOD', 'USD', 'EUR', 'SAR', 'AED'] as const;
 export type SupportedCurrency = (typeof SUPPORTED_CURRENCIES)[number];
 
-/** Currencies with 3 decimals (1 dinar = 1000 fils). Stripe asks for amounts that end with 0 for them. */
-const THREE_DECIMAL_CURRENCIES: readonly string[] = ['JOD'];
-
 export function isSupportedCurrency(currency: unknown): currency is SupportedCurrency {
   return typeof currency === 'string' && (SUPPORTED_CURRENCIES as readonly string[]).includes(currency);
 }
 
-/** 12.5 JOD -> 12500 (fils, rounded to 10 fils). 12.5 USD -> 1250 (cents). Returns null for a price that cannot be charged. */
-export function toStripeAmount(price: number, currency: SupportedCurrency): number | null {
+/**
+ * Our shop shows prices in dinars, but a Stripe account can only charge a currency it has a bank account for, and ours
+ * cannot charge JOD ("Invalid currency: jod"). The dinar is tied to the US dollar (1 USD = 0.709 JOD), so a dinar price
+ * is charged in dollars at that fixed rate. Every other currency of the shop is charged as it is.
+ */
+export const JOD_PER_USD = 0.709;
+
+/** What Stripe is asked to take: a currency and an amount in its smallest unit (cents). */
+export interface StripeCharge {
+  currency: 'USD' | 'EUR' | 'SAR' | 'AED';
+  amount: number;
+}
+
+/** 42.5 JOD -> 5994 USD cents. 12.5 EUR -> 1250 EUR cents. Returns null for a price that cannot be charged. */
+export function toStripeCharge(price: number, currency: SupportedCurrency): StripeCharge | null {
   if (!Number.isFinite(price) || price <= 0) return null;
-  if (THREE_DECIMAL_CURRENCIES.includes(currency)) return Math.round(price * 100) * 10;
-  return Math.round(price * 100);
+  const charge: StripeCharge =
+    currency === 'JOD' ? { currency: 'USD', amount: Math.round((price / JOD_PER_USD) * 100) } : { currency, amount: Math.round(price * 100) };
+  return charge.amount > 0 ? charge : null;
 }
 
 /** Only TEST keys are accepted. A live key (sk_live_...) is refused, so no real money can ever move. */

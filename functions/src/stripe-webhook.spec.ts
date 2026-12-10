@@ -12,8 +12,8 @@ function eventBody(overrides: Record<string, unknown> = {}, type = 'checkout.ses
   const session = {
     id: 'cs_test_1',
     payment_status: 'paid',
-    amount_total: 42500,
-    currency: 'jod',
+    amount_total: 5994, // 42.5 JOD charged in dollars: 42.5 / 0.709 = 59.94 USD
+    currency: 'usd',
     metadata: { userId: 'user-row-1', targets: 'order:o1' },
     ...overrides,
   };
@@ -49,7 +49,7 @@ describe('handleStripeWebhook', () => {
 
   it('pays an order and a rental deposit in one go', async () => {
     const deps = makeDeps([ORDER, RENTAL]);
-    const body = eventBody({ amount_total: 62500, metadata: { userId: 'user-row-1', targets: 'order:o1,rental:r1' } });
+    const body = eventBody({ amount_total: 8815, metadata: { userId: 'user-row-1', targets: 'order:o1,rental:r1' } });
     expect((await handleStripeWebhook(signed(body), deps)).body.result).toBe('paid');
     expect(deps.markPaid).toHaveBeenCalledTimes(2);
   });
@@ -91,7 +91,9 @@ describe('handleStripeWebhook', () => {
 
   it('does not mark anything paid when the currency differs', async () => {
     const deps = makeDeps([ORDER]);
-    expect((await handleStripeWebhook(signed(eventBody({ currency: 'usd' })), deps)).body.result).toBe('amount-mismatch');
+    expect((await handleStripeWebhook(signed(eventBody({ currency: 'eur' })), deps)).body.result).toBe('amount-mismatch');
+    // The dinar is charged in dollars, so a session in dinars is not ours.
+    expect((await handleStripeWebhook(signed(eventBody({ currency: 'jod', amount_total: 42500 })), deps)).body.result).toBe('amount-mismatch');
     expect(deps.markPaid).not.toHaveBeenCalled();
   });
 

@@ -28,8 +28,8 @@ describe('handleCreateSession', () => {
     expect(result).toEqual({ status: 200, body: { ok: true, url: 'https://checkout.stripe.com/c/pay/cs_test_1', sessionId: 'cs_test_1' } });
 
     const params = (deps.createSession as ReturnType<typeof vi.fn>).mock.calls[0][0] as URLSearchParams;
-    expect(params.get('line_items[0][price_data][unit_amount]')).toBe('42500');
-    expect(params.get('line_items[0][price_data][currency]')).toBe('jod');
+    expect(params.get('line_items[0][price_data][unit_amount]')).toBe('5994');
+    expect(params.get('line_items[0][price_data][currency]')).toBe('usd');
     expect(params.get('metadata[targets]')).toBe('order:o1');
     expect(params.get('metadata[userId]')).toBe('user-row-1');
     expect(params.get('success_url')).toBe('https://shop.web.app/shop/confirmation?session_id={CHECKOUT_SESSION_ID}');
@@ -42,7 +42,7 @@ describe('handleCreateSession', () => {
     const result = await handleCreateSession(input(body), deps);
     expect(result.status).toBe(200);
     const params = (deps.createSession as ReturnType<typeof vi.fn>).mock.calls[0][0] as URLSearchParams;
-    expect(params.get('line_items[1][price_data][unit_amount]')).toBe('20000');
+    expect(params.get('line_items[1][price_data][unit_amount]')).toBe('2821');
     expect(params.get('metadata[targets]')).toBe('order:o1,rental:r1');
   });
 
@@ -50,7 +50,7 @@ describe('handleCreateSession', () => {
     const deps = makeDeps([ORDER]);
     await handleCreateSession(input({ ...BODY, amount: 1, total: 1, unit_amount: 1 }), deps);
     const params = (deps.createSession as ReturnType<typeof vi.fn>).mock.calls[0][0] as URLSearchParams;
-    expect(params.get('line_items[0][price_data][unit_amount]')).toBe('42500');
+    expect(params.get('line_items[0][price_data][unit_amount]')).toBe('5994');
   });
 
   it('ignores a currency, an owner or a user id sent by the browser', async () => {
@@ -59,7 +59,7 @@ describe('handleCreateSession', () => {
     const result = await handleCreateSession(input(body), deps);
     expect(result.status).toBe(200);
     const params = (deps.createSession as ReturnType<typeof vi.fn>).mock.calls[0][0] as URLSearchParams;
-    expect(params.get('line_items[0][price_data][currency]')).toBe('jod');
+    expect(params.get('line_items[0][price_data][currency]')).toBe('usd');
     expect(params.get('metadata[userId]')).toBe('user-row-1');
     expect(params.get('client_reference_id')).toBe('user-row-1');
   });
