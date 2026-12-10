@@ -11,6 +11,7 @@ import { inject } from '@angular/core';
 import { from, type Observable } from 'rxjs';
 import { databasePaths } from '@core/firebase/database-paths';
 import { RealtimeDbService } from '@core/firebase/realtime-db.service';
+import { dataChanges } from './data-changes';
 
 export type ListParams = Record<string, string | number | boolean>;
 
@@ -96,7 +97,12 @@ export abstract class MockApiRepository<T extends { id: string; createdAt: strin
   }
 
   delete(id: string): Observable<void> {
-    return from(this.database.remove(databasePaths.record(this.collection, id)));
+    return from(this.removeRow(id));
+  }
+
+  private async removeRow(id: string): Promise<void> {
+    await this.database.remove(databasePaths.record(this.collection, id));
+    dataChanges.next(this.collection);
   }
 
   private async loadList(params: ListParams): Promise<T[]> {
@@ -119,6 +125,7 @@ export abstract class MockApiRepository<T extends { id: string; createdAt: strin
     const id = this.database.newKey(databasePaths.collection(this.collection));
     const row = { ...data, id, createdAt: now, updatedAt: now } as T;
     await this.database.write(databasePaths.record(this.collection, id), withoutUndefined(row));
+    dataChanges.next(this.collection);
     return row;
   }
 
@@ -126,6 +133,7 @@ export abstract class MockApiRepository<T extends { id: string; createdAt: strin
     const current = await this.loadOne(id);
     const updated = { ...current, ...changes, id, updatedAt: new Date().toISOString() } as T;
     await this.database.update(databasePaths.record(this.collection, id), withoutUndefined({ ...changes, updatedAt: updated.updatedAt }));
+    dataChanges.next(this.collection);
     return updated;
   }
 }

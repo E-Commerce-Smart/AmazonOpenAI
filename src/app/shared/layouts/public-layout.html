@@ -7,6 +7,18 @@
       <span>Smart Event<span class="brand-caption">Platform</span></span>
     </a>
 
+    <!-- The cart sits outside the menu, so it is always one tap away (on a phone the menu is closed). -->
+    <a class="cart-link" routerLink="/shop/cart" [attr.aria-label]="cartLabel()">
+      <svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="9" cy="20" r="1.4" />
+        <circle cx="18" cy="20" r="1.4" />
+        <path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.1a2 2 0 0 0 2-1.5L21.5 8H6.2" />
+      </svg>
+      @if (cartCount() > 0) {
+        <span class="cart-badge" aria-hidden="true">{{ cartBadge() }}</span>
+      }
+    </a>
+
     <button
       #menuToggle
       class="menu-toggle"
