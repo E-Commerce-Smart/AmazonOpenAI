@@ -29,7 +29,7 @@ import type { CheckoutGroup, OrderTotals } from '../services/checkout.logic';
     </dl>
   `,
   styles: `
-    .group { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); padding: var(--space-2) var(--space-3); margin-block-end: var(--space-2); }
+    .group { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-2) var(--space-3); margin-block-end: var(--space-2); }
     h3 { margin: 0 0 var(--space-2); font-size: 1rem; }
     .item { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-1); }
     .note { color: var(--c-muted); font-size: 0.9rem; margin: 0 0 var(--space-1); }

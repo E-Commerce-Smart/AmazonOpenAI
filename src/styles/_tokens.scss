@@ -1,42 +1,67 @@
 // OWNER: Wadea (wadea) — design tokens. Use these CSS variables in component styles; do not add global CSS.
+// Palette from the UI/UX Design System board: Deep Mauve, Dark Plum, Champagne Gold, Warm Ivory.
 //
 // Dark mode follows the device setting. To force a mode (for example from a theme switch) put
 // data-theme="dark" or data-theme="light" on the <html> element.
 :root {
-  --c-bg: #f6f7f9;
-  --c-surface: #ffffff;
-  --c-text: #14171c;
-  --c-muted: #5b6573;
-  --c-border: #dde1e7;
-  --c-accent: #2f5bea;
-  --c-accent-soft: #e8edfd;
-  --c-on-accent: #ffffff; // text on a solid accent or danger button
-  --c-success: #1a7f4b;
-  --c-warning: #a35f00;
-  --c-danger: #c0392b;
-  --c-star: #e8a200;
-  --shadow: 0 1px 2px rgb(16 24 40 / .06), 0 4px 12px rgb(16 24 40 / .08);
-  --radius: .6rem;
+  // Surfaces
+  --c-bg: #faf5ee;              // Warm Ivory
+  --c-surface: #fffcf8;         // cards, inputs
+  --c-surface-2: #f1e8de;       // Ivory Shade: quiet panels, table headers
+  // Text
+  --c-text: #241b24;            // Dark Plum (Main Text)
+  --c-muted: #7a5e6b;           // Muted Text
+  --c-heading: #60344e;         // headings use the brand mauve
+  // Lines
+  --c-border: #d8c5cf;
+  // Brand
+  --c-accent: #60344e;          // Deep Mauve: primary buttons, links, active items
+  --c-accent-hover: #4b2740;
+  --c-accent-soft: #f3e6ec;     // light mauve wash (hover, selected)
+  --c-accent-tint: #c9a7b7;     // Mauve Tint
+  --c-on-accent: #ffffff;       // text on a solid accent or danger button
+  --c-gold: #f4be82;            // Champagne Gold: highlights, call-to-action on dark
+  --c-gold-soft: #fbe9d4;
+  --c-on-gold: #3a2230;
+  // Status
+  --c-success: #2f7d55;
+  --c-warning: #9a5b13;
+  --c-danger: #b3261e;
+  --c-star: #e0a03a;
+  // Shape and depth
+  --shadow: 0 1px 2px rgb(36 27 36 / .06), 0 6px 18px rgb(36 27 36 / .10);
+  --radius: .7rem;
+  --radius-lg: 1rem;
+  --radius-pill: 999px;
   --space-1: .25rem; --space-2: .5rem; --space-3: 1rem; --space-4: 1.5rem; --space-5: 2.5rem;
-  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  // Type: serif headings, clean UI text; Arabic has its own matching pair (see index.html for the font links)
+  --font-heading: 'Libre Baskerville', 'Noto Serif Arabic', Georgia, 'Times New Roman', serif;
+  --font: 'Manrope', 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   // Motion: one speed and one curve everywhere, so the whole app feels the same.
   --speed: 180ms;
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
 
 @mixin dark-colors {
-  --c-bg: #0f1216;
-  --c-surface: #171b21;
-  --c-text: #eef1f5;
-  --c-muted: #9aa5b4;
-  --c-border: #2a313b;
-  --c-accent: #6b8cff;
-  --c-accent-soft: #1e2845;
-  --c-on-accent: #0b1020;
-  --c-success: #4cc38a;
+  --c-bg: #1b141b;
+  --c-surface: #261c27;
+  --c-surface-2: #30232f;
+  --c-text: #f6efe9;
+  --c-muted: #c9a7b7;
+  --c-heading: #f4be82;
+  --c-border: #4a3a48;
+  --c-accent: #f4be82;          // on dark, the champagne gold carries the brand
+  --c-accent-hover: #ffd5a9;
+  --c-accent-soft: #3a2a38;
+  --c-accent-tint: #8f6a7e;
+  --c-on-accent: #2b1c25;
+  --c-gold: #f4be82;
+  --c-gold-soft: #3a2a38;
+  --c-on-gold: #2b1c25;
+  --c-success: #5cc58f;
   --c-warning: #f0b04a;
-  --c-danger: #ff7a6b;
-  --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 4px 12px rgb(0 0 0 / .45);
+  --c-danger: #ff8a7e;
+  --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 6px 18px rgb(0 0 0 / .45);
 }
 
 @media (prefers-color-scheme: dark) {

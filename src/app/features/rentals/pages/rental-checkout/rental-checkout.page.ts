@@ -110,7 +110,7 @@ const NEW_ADDRESS = '';
   `,
   styles: `
     .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    .line { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); padding: var(--space-2) var(--space-3); margin-block-end: var(--space-2); }
+    .line { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-2) var(--space-3); margin-block-end: var(--space-2); }
     .line h3, .line p { margin: 0 0 var(--space-1); }
     .small { color: var(--c-muted); font-size: 0.9rem; }
     .total { font-weight: 700; }

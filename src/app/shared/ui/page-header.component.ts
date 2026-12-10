@@ -17,7 +17,7 @@ import { Component, input } from '@angular/core';
   styles: `
     .head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; margin-block-end: var(--space-4); animation: slide-in var(--speed) var(--ease) backwards; }
     @keyframes slide-in { from { opacity: 0; transform: translateY(-8px); } }
-    h1 { margin: 0; font-size: 1.6rem; }
+    h1 { margin: 0; font-size: 1.75rem; color: var(--c-heading); }
     .sub { margin: var(--space-1) 0 0; color: var(--c-muted); }
     .actions { display: flex; gap: var(--space-2); align-items: center; }
   `,
