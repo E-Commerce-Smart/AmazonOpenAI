@@ -54,3 +54,6 @@ Thumbs.db
 docs/blueprint/data.js
 docs/blueprint/blueprint-standalone.html
 mock-data/database.json
+
+# demo account passwords (never commit)
+demo-data/accounts.local.json
