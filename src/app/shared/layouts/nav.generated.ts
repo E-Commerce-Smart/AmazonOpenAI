@@ -36,24 +36,16 @@ export const SELLER_NAV: NavItem[] = [
     "path": "/seller"
   },
   {
-    "label": "Manage Orders",
-    "path": "/seller/orders"
+    "label": "Manage Products",
+    "path": "/seller/products"
   },
   {
     "label": "Manage Rentals",
     "path": "/seller/rentals"
   },
   {
-    "label": "Financial Reports",
-    "path": "/seller/reports"
-  },
-  {
-    "label": "Company Profile Management",
-    "path": "/seller/profile"
-  },
-  {
-    "label": "Manage Products",
-    "path": "/seller/products"
+    "label": "Inventory Management",
+    "path": "/seller/inventory"
   },
   {
     "label": "Manage Services",
@@ -68,8 +60,16 @@ export const SELLER_NAV: NavItem[] = [
     "path": "/seller/calendar"
   },
   {
-    "label": "Inventory Management",
-    "path": "/seller/inventory"
+    "label": "Manage Orders",
+    "path": "/seller/orders"
+  },
+  {
+    "label": "Financial Reports",
+    "path": "/seller/reports"
+  },
+  {
+    "label": "Company Profile Management",
+    "path": "/seller/profile"
   }
 ];
 export const PROVIDER_NAV: NavItem[] = [
@@ -108,20 +108,16 @@ export const ADMIN_NAV: NavItem[] = [
     "path": "/admin/users"
   },
   {
-    "label": "Reports & Analytics",
-    "path": "/admin/reports"
+    "label": "Manage Companies",
+    "path": "/admin/companies"
   },
   {
     "label": "Manage Products (Admin)",
     "path": "/admin/products"
   },
   {
-    "label": "Manage Bookings (Admin)",
-    "path": "/admin/bookings"
-  },
-  {
-    "label": "Manage Companies",
-    "path": "/admin/companies"
+    "label": "Manage Services & Venues",
+    "path": "/admin/services-venues"
   },
   {
     "label": "Manage Categories",
@@ -132,7 +128,11 @@ export const ADMIN_NAV: NavItem[] = [
     "path": "/admin/orders-rentals"
   },
   {
-    "label": "Manage Services & Venues",
-    "path": "/admin/services-venues"
+    "label": "Manage Bookings (Admin)",
+    "path": "/admin/bookings"
+  },
+  {
+    "label": "Reports & Analytics",
+    "path": "/admin/reports"
   }
 ];

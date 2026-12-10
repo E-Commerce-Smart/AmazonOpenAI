@@ -10,6 +10,31 @@
   --sb-line: rgb(250 245 238 / 0.14);
   --sb-active: #241b24;
   --sb-gold: #f4be82;
+
+  // The dashboard pages (seller, provider, admin) are built on the light Warm Ivory board, so the whole
+  // dashboard area always uses the light colours, even when the device is in dark mode. Without this the
+  // shell turned dark while the pages stayed ivory, and the screen showed three different backgrounds.
+  --c-bg: #faf5ee;
+  --c-surface: #fffcf8;
+  --c-surface-2: #f1e8de;
+  --c-text: #241b24;
+  --c-muted: #7a5e6b;
+  --c-heading: #60344e;
+  --c-border: #d8c5cf;
+  --c-accent: #60344e;
+  --c-accent-hover: #4b2740;
+  --c-accent-soft: #f3e6ec;
+  --c-accent-tint: #c9a7b7;
+  --c-on-accent: #ffffff;
+  --c-gold: #f4be82;
+  --c-gold-soft: #fbe9d4;
+  --c-on-gold: #3a2230;
+  --c-success: #2f7d55;
+  --c-warning: #9a5b13;
+  --c-danger: #b3261e;
+  --shadow: 0 1px 2px rgb(36 27 36 / 0.06), 0 6px 18px rgb(36 27 36 / 0.1);
+  color-scheme: light;
+  color: var(--c-text);
 }
 
 .shell {
@@ -241,8 +266,14 @@ button {
     justify-content: center;
     padding-inline: 0;
   }
+  // In the rail the label leaves the layout completely. A zero-width label that is allowed to wrap
+  // used to break "Back to VELORA" into one letter per line and stretch the link 220px tall.
   .is-rail .nav-label {
-    inline-size: 0;
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
     opacity: 0;
   }
   .is-rail .nav-link {
