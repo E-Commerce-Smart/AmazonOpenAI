@@ -13,6 +13,7 @@ import { AuthService } from '@core/auth/auth.service';
 import { CartCountService } from '@core/cart/cart-count.service';
 import { NotificationBellComponent } from '@core/notifications';
 import { VeloraLogoComponent } from '../ui/velora-logo.component';
+import { HeaderPreferencesComponent } from './header-preferences.component';
 // The one place the shared layout loads a feature: the support chat bubble on every page (Alaa's request). It is lazy, see @defer in the html.
 import { CustomerSupportChatComponent } from '../../features/ai/customer-support/customer-support-chat.component';
 import { PUBLIC_NAV } from './nav.generated';
@@ -41,7 +42,15 @@ const BUYER_LINKS: SpaceLink[] = [
 
 @Component({
   selector: 'app-public-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, CustomerSupportChatComponent, NotificationBellComponent, VeloraLogoComponent],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    CustomerSupportChatComponent,
+    HeaderPreferencesComponent,
+    NotificationBellComponent,
+    VeloraLogoComponent,
+  ],
   templateUrl: './public-layout.html',
   styleUrls: ['./public-layout.scss', './public-layout-footer.scss'],
   host: {
