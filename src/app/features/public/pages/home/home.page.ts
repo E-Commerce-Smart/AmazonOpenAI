@@ -11,10 +11,13 @@ import { CategoriesRepository } from '@data/repositories/categories.repository';
 import { SiteContentRepository } from '@data/repositories/site-content.repository';
 import { PackagesRepository } from '@data/repositories/packages.repository';
 import { ReviewsRepository } from '@data/repositories/reviews.repository';
+import { HomeReviewsComponent } from '../../components/home-reviews.component';
+import { HomeDiscoveryComponent } from '../../components/home-discovery.component';
+import { FeaturedCompaniesComponent } from '../../components/featured-companies.component';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, ReactiveFormsModule, DataStateComponent, AiSlot],
+  imports: [RouterLink, ReactiveFormsModule, DataStateComponent, AiSlot, HomeReviewsComponent, HomeDiscoveryComponent, FeaturedCompaniesComponent],
   templateUrl: './home.page.html',
   styleUrl: './home.page.scss',
 })
@@ -68,7 +71,9 @@ export class HomePage {
   readonly categoriesState = signal({ loading: true, error: '' });
   private async loadcategories() {
     const rows = await firstValueFrom(this.categoriesRepository.list());
-    return rows;
+    return rows
+      .filter((row) => row.isActive && row.type === 'product')
+      .sort((first, second) => first.sortOrder - second.sortOrder);
   }
   async refreshcategories() {
     this.categoriesState.set({ loading: true, error: '' });
@@ -125,7 +130,7 @@ export class HomePage {
     return rows
       .filter((row) => row.status === 'visible')
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-      .slice(0, 3);
+      .slice(0, 9);
   }
   async refreshreviews() {
     this.reviewsState.set({ loading: true, error: '' });

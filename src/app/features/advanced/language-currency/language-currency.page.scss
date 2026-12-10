@@ -1,9 +1,15 @@
 :host {
   display: block;
-  color: #19272a;
+  color: #241B24;
   font-family: inherit;
-  --accent: #145c51;
-  --paper: #f3f8f5;
+  --ink: #241B24;
+  --muted: #7A5E6B;
+  --accent: #60344E;
+  --champagne: #F4BE82;
+  --mauve: #C9A7B7;
+  --paper: #FAF5EE;
+  --panel: #F1E8DE;
+  --line: #D8C5CF;
 }
 h1,
 h2,
@@ -41,9 +47,9 @@ section {
 article {
   align-content: start;
   padding: 1rem;
-  border: 1px solid #cfe0d9;
+  border: 1px solid var(--line);
   border-radius: 1rem;
-  background: #fff;
+  background: #FFFFFF;
 }
 img {
   max-width: 100%;
@@ -75,7 +81,7 @@ button,
 .button {
   border: 1px solid var(--accent);
   background: var(--accent);
-  color: white;
+  color: #FAF5EE;
   text-decoration: none;
   border-radius: 0.65rem;
   padding: 0.6rem 0.9rem;
@@ -84,7 +90,7 @@ button,
 }
 button.secondary,
 .secondary {
-  background: white;
+  background: #FFFFFF;
   color: var(--accent);
 }
 button:disabled {
@@ -104,11 +110,11 @@ select,
 textarea {
   min-width: 0;
   width: 100%;
-  border: 1px solid #939f9a;
+  border: 1px solid var(--line);
   border-radius: 0.55rem;
-  background: white;
+  background: #FAF5EE;
   padding: 0.6rem;
-  color: #172d29;
+  color: var(--ink);
   font: inherit;
   box-sizing: border-box;
 }
@@ -118,7 +124,7 @@ input[type='checkbox'] {
 }
 small,
 .muted {
-  color: #49645b;
+  color: var(--muted);
 }
 table {
   border-collapse: collapse;
@@ -128,7 +134,7 @@ table {
 th,
 td {
   text-align: start;
-  border-bottom: 1px solid #cfe0d9;
+  border-bottom: 1px solid var(--line);
   padding: 0.75rem;
   vertical-align: top;
 }
@@ -136,7 +142,7 @@ td {
   overflow: auto;
 }
 details {
-  border-bottom: 1px solid #cfe0d9;
+  border-bottom: 1px solid var(--line);
   padding: 1rem;
 }
 summary {
@@ -147,10 +153,10 @@ summary {
 }
 .hero {
   background:
-    linear-gradient(105deg, #103a33 8%, #103a33e8 48%, #103a3344),
+    linear-gradient(105deg, #241B24 8%, #241B24e8 48%, #241B2444),
     url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1600&q=85')
       center/cover;
-  color: white;
+  color: #FAF5EE;
   min-height: 24rem;
   align-content: center;
 }
@@ -158,7 +164,7 @@ summary {
   max-width: 40rem;
 }
 .hero a:not(.secondary) {
-  color: white;
+  color: #FAF5EE;
 }
 .hero input {
   max-width: 34rem;
@@ -182,7 +188,7 @@ summary {
   height: 3rem;
 }
 .best {
-  background: #dcf4df;
+  background: #F1E8DE;
 }
 .nested {
   margin-inline-start: 1.2rem;

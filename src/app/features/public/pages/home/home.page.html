@@ -1,15 +1,39 @@
 <div class="home">
   <header class="hero">
     <div class="hero-copy">
-      <p class="eyebrow">Event equipment &amp; venues</p>
+      <a class="velora-lockup" routerLink="/" aria-label="Velora home">
+        <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="home-velora-gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#fff0c4" />
+              <stop offset=".48" stop-color="#f4be82" />
+              <stop offset="1" stop-color="#c88342" />
+            </linearGradient>
+          </defs>
+          <path d="M4 7h12l12 21L40 7h8L32 39a5 5 0 0 1-9 0L4 7Z" fill="url(#home-velora-gold)" />
+          <path d="M17 7h11l7 11-6 10L17 7Z" fill="#60344e" opacity=".92" />
+        </svg>
+        <span>VELORA</span>
+      </a>
+      <p class="eyebrow">THE EVENT MARKETPLACE</p>
       @if (hero()?.title; as title) {
         <h1 id="home-title">{{ title }}</h1>
       } @else if (i18n.language() === 'ar') {
         <h1 id="home-title">{{ i18n.t('hero.title') }}</h1>
       } @else {
-        <h1 id="home-title">Set the scene.<br /><em>Make it yours.</em></h1>
+        <h1 id="home-title">Every occasion deserves<br />an <em>extraordinary</em> experience.</h1>
       }
       <p class="intro">{{ hero()?.body || i18n.t('hero.description') }}</p>
+
+      <nav class="hero-actions" aria-label="Equipment and event planning">
+        <a class="hero-primary" routerLink="/products" [queryParams]="{ offer: 'rent' }">
+          Rent equipment <span aria-hidden="true">↗</span>
+        </a>
+        <a class="hero-secondary" routerLink="/products" [queryParams]="{ offer: 'sale' }">
+          Shop equipment
+        </a>
+        <a class="hero-text-link" routerLink="/events/create">Plan an event</a>
+      </nav>
 
       <form class="search" role="search" (submit)="$event.preventDefault(); submit()">
         <label class="visually-hidden" for="home-search">{{ i18n.t('search.label') }}</label>
@@ -19,16 +43,10 @@
           [formControl]="search"
           placeholder="Chairs, lighting, venues…"
         />
-        <button type="submit">
-          {{ i18n.t('search.action') }} <span aria-hidden="true">↗</span>
+        <button type="submit" [attr.aria-label]="i18n.t('search.action')">
+          Search <span aria-hidden="true">↗</span>
         </button>
       </form>
-
-      <nav class="hero-actions" aria-label="Equipment and event planning">
-        <a routerLink="/products">Shop equipment</a>
-        <a routerLink="/products" [queryParams]="{ offer: 'rent' }">Rent equipment</a>
-        <a routerLink="/events/create">Plan an event <span aria-hidden="true">↗</span></a>
-      </nav>
     </div>
 
     <div class="hero-visual">
@@ -37,56 +55,22 @@
         alt="An evening reception among olive trees, with long tables and warm string lights"
         fetchpriority="high"
       />
+      <span class="velvet-curtain curtain-left" aria-hidden="true"></span>
+      <span class="velvet-curtain curtain-right" aria-hidden="true"></span>
       <a class="photo-link" routerLink="/venues">
-        <span><small>Find your setting</small><strong>Explore venues</strong></span>
-        <span class="photo-arrow" aria-hidden="true">↗</span>
+        Explore venues <span class="photo-arrow" aria-hidden="true">↗</span>
       </a>
     </div>
   </header>
 
-  <section class="section" aria-labelledby="browse-title">
-    <div class="section-head">
-      <h2 id="browse-title">Explore the marketplace</h2>
-      <a class="text-link" routerLink="/companies"
-        >Find suppliers <span aria-hidden="true">↗</span></a
-      >
-    </div>
-    <nav class="market-grid" aria-label="Marketplace sections">
-      <a class="market-tile equipment" routerLink="/products">
-        <span class="tile-icon" aria-hidden="true">▤</span
-        ><span><strong>Equipment</strong><small>Shop or rent</small></span
-        ><span class="tile-arrow" aria-hidden="true">↗</span>
-      </a>
-      <a class="market-tile venues" routerLink="/venues">
-        <span class="tile-icon" aria-hidden="true">⌂</span
-        ><span><strong>Venues</strong><small>Find a space</small></span
-        ><span class="tile-arrow" aria-hidden="true">↗</span>
-      </a>
-      <a class="market-tile services" routerLink="/services">
-        <span class="tile-icon" aria-hidden="true">✳</span
-        ><span><strong>Services</strong><small>Book event professionals</small></span
-        ><span class="tile-arrow" aria-hidden="true">↗</span>
-      </a>
-      <a class="market-tile catering" routerLink="/catering">
-        <span class="tile-icon" aria-hidden="true">◉</span
-        ><span><strong>Catering</strong><small>Explore food and menus</small></span
-        ><span class="tile-arrow" aria-hidden="true">↗</span>
-      </a>
-    </nav>
-    @if (categories().length) {
-      <nav class="chips" aria-label="Equipment categories">
-        @for (category of categories(); track category.id) {
-          <a routerLink="/products" [queryParams]="{ category: category.id }">{{
-            category.name
-          }}</a>
-        }
-      </nav>
-    }
-  </section>
+  <app-home-discovery [categories]="categories()" />
 
   <section class="section" aria-labelledby="equipment-title">
     <div class="section-head">
-      <h2 id="equipment-title">Featured equipment</h2>
+      <div class="heading-copy">
+        <p class="eyebrow">HANDPICKED FOR YOUR EVENT</p>
+        <h2 id="equipment-title">Featured equipment</h2>
+      </div>
       <a class="text-link" routerLink="/products">View catalog <span aria-hidden="true">↗</span></a>
     </div>
     <app-data-state
@@ -137,6 +121,9 @@
                   >
                 }
               </div>
+              <a class="hero-primary card-cta" [routerLink]="['/products', product.id]">
+                View product <span aria-hidden="true">↗</span>
+              </a>
             </div>
           </article>
         }
@@ -157,41 +144,11 @@
     </nav>
   </section>
 
-  <section class="section" aria-labelledby="suppliers-title">
-    <div class="section-head">
-      <h2 id="suppliers-title">Featured companies</h2>
-      <a class="text-link" routerLink="/companies"
-        >Browse companies <span aria-hidden="true">↗</span></a
-      >
-    </div>
-    <app-data-state
-      [loading]="companiesState().loading"
-      [error]="companiesState().error"
-      [empty]="!companies().length"
-      emptyTitle="No companies to feature yet"
-      (retry)="refreshcompanies()"
-    >
-      <div class="cards">
-        @for (company of companies(); track company.id) {
-          <article class="info-card supplier">
-            @if (company.logoUrl) {
-              <img [src]="company.logoUrl" alt="" loading="lazy" />
-            }
-            <div>
-              <h3>
-                <a [routerLink]="['/companies', company.id]">{{ company.name }}</a>
-              </h3>
-              <p>{{ company.location.city }} · ★ {{ company.rating.average }}</p>
-            </div>
-          </article>
-        }
-      </div>
-    </app-data-state>
-  </section>
+  <app-featured-companies [companies]="companies()" [loading]="companiesState().loading" [error]="companiesState().error" (retry)="refreshcompanies()" />
 
   @if (packages().length || packagesState().loading || packagesState().error) {
     <section class="section" aria-labelledby="offers-title">
-      <div class="section-head"><h2 id="offers-title">Offers and event packages</h2></div>
+      <div class="section-head"><div class="heading-copy"><p class="eyebrow">CURATED FOR YOUR OCCASION</p><h2 id="offers-title">Offers and event packages</h2></div></div>
       <app-data-state
         [loading]="packagesState().loading"
         [error]="packagesState().error"
@@ -214,23 +171,6 @@
   }
 
   @if (reviews().length || reviewsState().loading || reviewsState().error) {
-    <section class="section" aria-labelledby="reviews-title">
-      <div class="section-head"><h2 id="reviews-title">Customer reviews</h2></div>
-      <app-data-state
-        [loading]="reviewsState().loading"
-        [error]="reviewsState().error"
-        (retry)="refreshreviews()"
-      >
-        <div class="cards">
-          @for (review of reviews(); track review.id) {
-            <article class="info-card">
-              <small class="rating">★ {{ review.rating }}/5</small>
-              <blockquote>{{ review.body }}</blockquote>
-              <strong>{{ review.user.displayName }}</strong>
-            </article>
-          }
-        </div>
-      </app-data-state>
-    </section>
+    <app-home-reviews [reviews]="reviews()" [loading]="reviewsState().loading" [error]="reviewsState().error" (retry)="refreshreviews()" />
   }
 </div>

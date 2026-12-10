@@ -1,13 +1,13 @@
+@use '../../marketplace-design';
+
 :host {
   display: block;
-  color: #19272a;
+  color: var(--ink);
   font-family: inherit;
-  --accent: #145c51;
-  --paper: #f3f8f5;
+  --accent: #60344E;
 }
 h1,
 h2,
-h3,
 p {
   margin: 0;
 }
@@ -22,38 +22,27 @@ h2 {
 p {
   line-height: 1.6;
 }
-header,
 section,
 article,
 form {
   display: grid;
   gap: 1rem;
 }
-header {
-  padding: clamp(1.25rem, 4vw, 3rem);
-  border-radius: 1.5rem;
-  background: var(--paper);
-  margin-block-end: 1.5rem;
-}
 section {
   margin-block: 2rem;
 }
 article {
   align-content: start;
-  padding: 1rem;
-  border: 1px solid #cfe0d9;
+  padding: clamp(1rem, 2.4vw, 1.5rem);
+  border: 1px solid var(--line);
   border-radius: 1rem;
-  background: #fff;
+  background: var(--surface);
 }
 img {
   max-width: 100%;
   display: block;
   object-fit: cover;
   border-radius: 0.75rem;
-}
-article img {
-  width: 100%;
-  aspect-ratio: 16/10;
 }
 .grid {
   display: grid;
@@ -66,11 +55,7 @@ article img {
   gap: 0.65rem;
   align-items: center;
 }
-.split {
-  display: grid;
-  gap: 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-}
+.split { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(min(100%,24rem),.95fr); align-items:start; gap:clamp(1rem,2.5vw,2rem); }
 button,
 .button {
   border: 1px solid var(--accent);
@@ -104,21 +89,17 @@ select,
 textarea {
   min-width: 0;
   width: 100%;
-  border: 1px solid #939f9a;
+  border: 1px solid #D8C5CF;
   border-radius: 0.55rem;
   background: white;
   padding: 0.6rem;
-  color: #172d29;
+  color: #241B24;
   font: inherit;
   box-sizing: border-box;
 }
-input[type='checkbox'] {
-  width: 1rem;
-  height: 1rem;
-}
 small,
 .muted {
-  color: #49645b;
+  color: #7A5E6B;
 }
 table {
   border-collapse: collapse;
@@ -128,50 +109,15 @@ table {
 th,
 td {
   text-align: start;
-  border-bottom: 1px solid #cfe0d9;
+  border-bottom: 1px solid #D8C5CF;
   padding: 0.75rem;
   vertical-align: top;
 }
 .table {
   overflow: auto;
 }
-details {
-  border-bottom: 1px solid #cfe0d9;
-  padding: 1rem;
-}
-summary {
-  cursor: pointer;
-}
 .error {
   color: #9e231b;
-}
-.hero {
-  background:
-    linear-gradient(105deg, #103a33 8%, #103a33e8 48%, #103a3344),
-    url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1600&q=85')
-      center/cover;
-  color: white;
-  min-height: 24rem;
-  align-content: center;
-}
-.hero p {
-  max-width: 40rem;
-}
-.hero a:not(.secondary) {
-  color: white;
-}
-.hero input {
-  max-width: 34rem;
-}
-.hero form {
-  max-width: 44rem;
-}
-.badge {
-  padding: 0.18rem 0.55rem;
-  border-radius: 1rem;
-  background: var(--paper);
-  color: var(--accent);
-  width: fit-content;
 }
 .thumb {
   padding: 0.18rem;
@@ -181,27 +127,44 @@ summary {
   width: 4rem;
   height: 3rem;
 }
-.best {
-  background: #dcf4df;
-}
+.thumb.selected { outline: 2px solid var(--accent); outline-offset: 2px; }
 .nested {
   margin-inline-start: 1.2rem;
 }
-.preview {
-  position: relative;
-  max-width: 40rem;
-}
-.preview img {
-  width: 100%;
-}
-.preview img + img {
-  position: absolute;
-  inset: 0;
-  height: 100%;
-}
-.main-photo {
-  width: 100%;
-  max-height: 28rem;
-  object-fit: contain;
-  background: var(--paper);
-}
+.split > section { min-width: 0; }
+.main-photo { aspect-ratio:1 / .9; object-fit:contain; background:linear-gradient(145deg,#f2e8e9,#FAF5EE); }
+.photo-placeholder { display:grid; place-content:center; justify-items:center; gap:.65rem; padding:2rem; color:var(--muted); text-align:center; }
+.photo-placeholder strong { color:var(--ink); font-size:1.1rem; }
+.quote { display:grid; gap:.45rem; padding:1rem; border:1px solid var(--line); border-radius:.8rem; background:var(--panel); }
+.quote p { color:var(--muted); }
+.breadcrumb { display:inline-flex; margin-block-end:1.15rem; font-weight:650; }
+.product-layout { gap:clamp(1.5rem,4vw,3.5rem); }
+.product-layout > section { margin:0; }
+.gallery { position:sticky; inset-block-start:1.25rem; }
+.main-photo,.photo-placeholder { min-height:clamp(20rem,42vw,38rem); max-height:38rem; border:0; border-radius:1.4rem; box-shadow:0 1rem 3rem #432b3510; }
+.photo-placeholder { background:radial-gradient(circle at 50% 38%,#FAF5EE 0 2.2rem,transparent 2.25rem),linear-gradient(145deg,#f0e4e9,#FAF5EE); border:1px solid var(--line); }
+.product-info { align-content:start; gap:1rem; }
+.product-info h1 { max-inline-size:16ch; }
+.seller-line { display:flex; align-items:center; flex-wrap:wrap; gap:.4rem; color:var(--muted); }
+.seller-line a,.rating { color:var(--accent); font-weight:700; }
+.description { max-inline-size:62ch; font-size:1.05rem; }
+.availability { display:flex; align-items:center; gap:.5rem; color:#397357; font-weight:700; }
+.availability span { font-size:.7rem; }
+.commerce-card { gap:1rem; border:1px solid var(--line); border-radius:1.25rem; background:var(--surface); box-shadow:0 .8rem 2rem #432b350c; }
+.price-heading { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:.8rem; }
+.price-heading h2 { font-size:clamp(1.25rem,2.5vw,1.8rem); }
+.eyebrow { color:var(--accent); font-size:.72rem; font-weight:800; letter-spacing:.12em; }
+.unit-price { color:var(--accent); font-size:1.2rem; }
+.unit-price small { font-size:.78rem; font-weight:600; }
+.quantity-field { max-inline-size:12rem; }
+.purchase-total { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding-block:.85rem; border-block:1px solid var(--line); color:var(--muted); }
+.purchase-total strong { color:var(--ink); text-align:end; }
+.add-cart { width:100%; min-height:3.1rem; background:linear-gradient(100deg,#60344E,#60344E); border-color:transparent; color:#FAF5EE; }
+.add-cart:hover:not(:disabled) { filter:brightness(1.08); transform:translateY(-1px); }
+.cart-success { display:grid; gap:.45rem; color:#397357; font-weight:650; }
+.cart-success a { width:fit-content; }
+.feedback { color:var(--muted); }
+.checkout-note { color:var(--muted); }
+.rental-card { background:linear-gradient(145deg,var(--surface),var(--panel)); }
+@media (max-width: 52rem) { .split { grid-template-columns:minmax(0,1fr); } h1 { font-size:clamp(2rem,9vw,3.2rem); } }
+@media (max-width: 52rem) { .gallery { position:static; } .main-photo,.photo-placeholder { min-height:clamp(17rem,68vw,28rem); } }

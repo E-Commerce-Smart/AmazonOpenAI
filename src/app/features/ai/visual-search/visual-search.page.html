@@ -1,67 +1,97 @@
-<header>
-  <h1>Visual product search</h1>
-  <p>Upload or paste a photo to look for similar equipment in the marketplace.</p>
-</header>
-<div class="split">
-  <article>
-    <label
-      >Upload a reference photo<input
-        #file
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        [disabled]="loading()"
-        (change)="choose(file.files?.[0])" /></label
-    ><label
-      >Or paste an image<textarea
-        rows="2"
-        readonly
-        (paste)="paste($event)"
-        placeholder="Focus here and paste a copied image"
-      ></textarea>
-    </label>
-    <p class="error" role="alert">{{ uploadError() }}</p>
-    <button [disabled]="!preview() || loading()" (click)="run()">Find matching products</button>
-  </article>
-  @if (preview()) {
-    <article><img [src]="preview()" alt="Your reference image" /></article>
-  }
-</div>
-@if (attempted()) {
-  <section>
-    <app-data-state
-      [loading]="loading()"
-      [error]="error()"
-      [empty]="!matches().length"
-      emptyTitle="No matching catalog items"
-      (retry)="run()"
-    >
-      @if (mock()) {
-        <p>Sample matches from the demo provider.</p>
-      }
-      @if (title()) {
-        <h2>{{ title() }}</h2>
-      }
-      <div class="row">
-        @for (attribute of attributes(); track $index) {
-          <span class="badge">{{ attribute }}</span>
-        }
-      </div>
-      <div class="grid">
-        @for (item of matches(); track item.id) {
-          <article>
-            @if (item.images[0]; as image) {
-              <img [src]="image" [alt]="item.name" loading="lazy" />
-            }
-            <h3>
-              <a [routerLink]="['/products', item.id]">{{ item.name }}</a>
-            </h3>
-            <p>{{ item.company.name }}</p>
-            @if (item.salePrice != null) {
-              <p>{{ i18n.formatMoney(item.salePrice, item.currency) }}</p>
-            }
-          </article>
-        }
-      </div></app-data-state
-    >
+<main class="page">
+  <section class="hero">
+    <span class="eyebrow"><span aria-hidden="true">✦</span> SEARCH BY IMAGE</span>
+    <app-page-header
+      title="Find the look, not just the words."
+      subtitle="Upload a chair, light, or event setup photo. We’ll look for similar published products in the marketplace."
+    />
+    @if (productContext) { <p class="context-note">Opened from product <strong>{{ productContext }}</strong></p> }
   </section>
-}
+
+  <section class="search-workspace" aria-labelledby="upload-title">
+    <div class="upload-panel">
+      <div class="step-title"><span class="step">01</span><div><h2 id="upload-title">Add a reference photo</h2><p>Use a clear image of one main item for closer matches.</p></div></div>
+      <label class="upload-zone" for="visual-photo">
+        <span class="upload-icon" aria-hidden="true">↑</span>
+        <strong>{{ preview() ? 'Choose a different photo' : 'Choose a photo' }}</strong>
+        <span>JPEG, PNG, or WebP · up to 10 MB</span>
+        <input
+          id="visual-photo"
+          #file
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          [disabled]="loading()"
+          (change)="choose(file.files?.[0]); file.value = ''"
+        />
+      </label>
+      <div class="paste-area">
+        <span>Have an image copied?</span>
+        <textarea rows="2" (paste)="paste($event)" placeholder="Click here, then press Ctrl+V to paste an image"></textarea>
+      </div>
+      @if (uploadError()) { <p class="error" role="alert">{{ uploadError() }}</p> }
+      <button class="primary" type="button" [disabled]="!preview() || loading()" (click)="run()">
+        @if (loading()) { <span class="spinner" aria-hidden="true"></span> Finding similar products… }
+        @else { Find matching products <span aria-hidden="true">↗</span> }
+      </button>
+      <p class="note">AI identifies visual details; results are matched to actual published listings. Prices and stock come from those listings.</p>
+    </div>
+
+    <aside class="reference-panel" aria-label="Reference image preview">
+      <div class="preview-heading"><h2>Your reference</h2>@if (preview()) { <span class="preview-tag">READY TO SEARCH</span> }</div>
+      @if (preview()) {
+        <img class="reference-image" [src]="preview()" alt="Uploaded reference image" />
+        <p class="reference-caption">This image is sent to the configured AI service for visual analysis.</p>
+      } @else {
+        <div class="reference-empty"><span aria-hidden="true">▧</span><p>Your selected photo will appear here.</p></div>
+      }
+    </aside>
+  </section>
+
+  @if (attempted()) {
+    <section class="results" aria-labelledby="results-title">
+      <div class="section-heading">
+        <div><span class="eyebrow">MARKETPLACE MATCHES</span><h2 id="results-title">Similar products</h2></div>
+        @if (matches().length) { <span class="result-count">{{ matches().length }} listings found</span> }
+      </div>
+      <app-data-state
+        [loading]="loading()"
+        [error]="error()"
+        [empty]="!matches().length"
+        emptyTitle="No similar product found"
+        emptyMessage="Try a brighter photo, a closer view, or a different angle."
+        (retry)="run()"
+      >
+        @if (mock()) { <p class="demo-note">Demo results use sample visual terms and are matched to real listings.</p> }
+        @if (title()) { <p class="detected-label">We identified: <strong>{{ title() }}</strong></p> }
+        @if (attributes().length) {
+          <div class="attributes" aria-label="Detected visual attributes">
+            @for (attribute of attributes(); track $index) { <span>{{ attribute }}</span> }
+          </div>
+        }
+        <div class="product-grid">
+          @for (match of matches(); track match.product.id) {
+            <article class="product-card">
+              <a class="product-image" [routerLink]="['/products', match.product.id]" [attr.aria-label]="'View ' + match.product.name">
+                @if (match.product.images[0]; as image) {
+                  <img [src]="image" [alt]="match.product.name" loading="lazy" />
+                } @else { <span class="image-placeholder" aria-hidden="true">✦</span> }
+                <span class="offer-badge">{{ match.product.offerType === 'both' ? 'BUY OR RENT' : match.product.offerType === 'sale' ? 'FOR SALE' : 'FOR RENT' }}</span>
+              </a>
+              <div class="product-content">
+                <p class="supplier">{{ match.product.company.name }} <span>· {{ match.product.location.city }}</span></p>
+                <h3><a [routerLink]="['/products', match.product.id]">{{ match.product.name }}</a></h3>
+                <p class="description">{{ match.product.description }}</p>
+                <p class="stock">{{ match.product.quantity.total - match.product.quantity.sold }} available <span>·</span> ★ {{ match.product.rating.average }}</p>
+                <div class="prices">
+                  @if (match.product.salePrice != null) { <p><strong>{{ i18n.formatMoney(match.product.salePrice, match.product.currency) }}</strong><small>Buy</small></p> }
+                  @if (match.product.rentPriceDaily != null) { <p><strong>{{ i18n.formatMoney(match.product.rentPriceDaily, match.product.currency) }}</strong><small>Rent / day</small></p> }
+                </div>
+                <a class="view-link" [routerLink]="['/products', match.product.id]">View purchase and rental options <span aria-hidden="true">↗</span></a>
+              </div>
+            </article>
+          }
+        </div>
+      </app-data-state>
+    </section>
+  }
+</main>

@@ -1,2 +1,13 @@
 @use '../../marketplace-design';
-header form{max-inline-size:42rem}header .row button{background:#e2f5e9;color:#10372b;border-color:transparent}.search-options{padding:1rem;border:1px solid var(--line);border-radius:1rem;background:var(--surface);margin-block-end:1rem}.search-options label.row{padding:.35rem .6rem;border:1px solid var(--line);border-radius:4rem;display:flex}
+header form{max-inline-size:42rem}header .row button{background:#F1E8DE;color:#241B24;border-color:transparent}.search-options{padding:1rem;border:1px solid var(--line);border-radius:1rem;background:var(--surface);margin-block-end:1rem}.search-options label.row{padding:.35rem .6rem;border:1px solid var(--line);border-radius:4rem;display:flex}
+@supports (animation-timeline: view()) {
+  :is(article, app-product-card, .company-card, .product-card, .info-card, .feature-card) {
+    animation: card-enter linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 38%;
+  }
+  @keyframes card-enter { from { opacity: .35; translate: 0 1rem; } to { opacity: 1; translate: 0 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(article, app-product-card, .company-card, .product-card, .info-card, .feature-card) { animation: none !important; scroll-behavior: auto !important; }
+}

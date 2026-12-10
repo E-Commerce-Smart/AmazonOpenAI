@@ -6,6 +6,8 @@ import { DataStateComponent } from '@shared/ui';
 
 import { CompaniesRepository } from '@data/repositories/companies.repository';
 
+const COMPANIES_PER_PAGE = 12;
+
 @Component({
   selector: 'app-companies-listing',
   imports: [RouterLink, DataStateComponent],
@@ -36,12 +38,13 @@ export class CompaniesListingPage {
   readonly city = signal('');
   readonly kind = signal('');
   readonly minRating = signal(0);
+  readonly sort = signal<'rating' | 'name'>('rating');
   readonly page = signal(1);
   readonly cities = computed(() =>
     [...new Set(this.companies().map((company) => company.location.city))].sort(),
   );
-  readonly filtered = computed(() =>
-    this.companies().filter(
+  readonly filtered = computed(() => {
+    const rows = this.companies().filter(
       (company) =>
         (!this.city() || company.location.city === this.city()) &&
         (!this.kind() || company.kinds.some((kind) => kind === this.kind())) &&
@@ -49,12 +52,31 @@ export class CompaniesListingPage {
         (company.name + ' ' + company.description + ' ' + company.businessType)
           .toLowerCase()
           .includes(this.query().trim().toLowerCase()),
+    );
+    return rows.sort((first, second) =>
+      this.sort() === 'name'
+        ? first.name.localeCompare(second.name)
+        : second.rating.average - first.rating.average,
+    );
+  });
+  readonly visible = computed(() =>
+    this.filtered().slice(
+      (this.page() - 1) * COMPANIES_PER_PAGE,
+      this.page() * COMPANIES_PER_PAGE,
     ),
   );
-  readonly visible = computed(() =>
-    this.filtered().slice((this.page() - 1) * 12, this.page() * 12),
+  readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.filtered().length / COMPANIES_PER_PAGE)),
   );
   constructor() {
     void this.refreshcompanies();
+  }
+  clearFilters() {
+    this.query.set('');
+    this.city.set('');
+    this.kind.set('');
+    this.minRating.set(0);
+    this.sort.set('rating');
+    this.page.set(1);
   }
 }
