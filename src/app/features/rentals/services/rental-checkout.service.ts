@@ -61,8 +61,9 @@ export function buildRental(input: {
   address: DeliveryAddress;
   rentalNo: string;
   nowIso: string;
+  eventId?: string;
 }): NewRental {
-  const { checkoutLine, userId, address, rentalNo, nowIso } = input;
+  const { checkoutLine, userId, address, rentalNo, nowIso, eventId } = input;
   const { line, product, check } = checkoutLine;
   const quote = check.quote;
   if (!product || !quote) throw new RentalUnavailableError(unavailableMessage([checkoutLine]));
@@ -72,6 +73,8 @@ export function buildRental(input: {
     userId,
     companyId: line.companyId,
     productId: line.itemId,
+    // The cart saves "no event" as an empty text; the rental keeps the field out instead.
+    eventId: eventId || undefined,
     product: { name: line.nameSnapshot, imageUrl: line.imageSnapshot },
     quantity: line.quantity,
     startDate: line.rentStart ?? '',
@@ -144,7 +147,7 @@ export class RentalCheckoutService {
     const createdRentals: Rental[] = [];
     for (const [index, checkoutLine] of checkedLines.entries()) {
       const rentalNo = `RN-${rentalNumberBase}-${index + 1}`;
-      const rental = buildRental({ checkoutLine, userId, address, rentalNo, nowIso });
+      const rental = buildRental({ checkoutLine, userId, address, rentalNo, nowIso, eventId: cart.eventId });
       createdRentals.push(await firstValueFrom(this.rentals.create(rental)));
     }
 

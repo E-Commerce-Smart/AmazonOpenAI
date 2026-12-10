@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { addDays } from '@core/rental-engine';
 import { CartsRepository } from '@data/repositories/carts.repository';
+import { EventsRepository } from '@data/repositories/events.repository';
 import { ProductsRepository } from '@data/repositories/products.repository';
 import { RentalsRepository } from '@data/repositories/rentals.repository';
 import type { CartLine } from './cart.logic';
@@ -37,7 +38,7 @@ function makeLine(changes: Partial<CartLine> = {}): CartLine {
   };
 }
 
-function createService(options: { carts?: unknown[]; product?: unknown } = {}) {
+function createService(options: { carts?: unknown[]; product?: unknown; events?: unknown[] } = {}) {
   const update = vi.fn().mockReturnValue(of({}));
   const listRentals = vi.fn().mockReturnValue(of([]));
   TestBed.configureTestingModule({
@@ -45,6 +46,7 @@ function createService(options: { carts?: unknown[]; product?: unknown } = {}) {
       { provide: CartsRepository, useValue: { list: () => of(options.carts ?? []), update } },
       { provide: ProductsRepository, useValue: { get: () => of(options.product === undefined ? product : options.product) } },
       { provide: RentalsRepository, useValue: { list: listRentals } },
+      { provide: EventsRepository, useValue: { list: () => of(options.events ?? []) } },
     ],
   });
   return { service: TestBed.inject(ShopCartService), update, listRentals };
@@ -76,5 +78,20 @@ describe('ShopCartService', () => {
     const { service, update } = createService();
     await service.saveLines('cart1', []);
     expect(update).toHaveBeenCalledWith('cart1', { items: [] });
+  });
+
+  it('lists the events of the user as id and name, also when there are none', async () => {
+    const { service } = createService({ events: [{ id: 'e1', name: 'Wedding', userId: 'u1' }] });
+    expect(await service.loadMyEvents('u1')).toEqual([{ id: 'e1', name: 'Wedding' }]);
+    TestBed.resetTestingModule();
+    expect(await createService().service.loadMyEvents('u1')).toEqual([]);
+  });
+
+  it('links the cart to an event, and an empty text removes the link', async () => {
+    const { service, update } = createService();
+    await service.saveEvent('cart1', 'e1');
+    expect(update).toHaveBeenCalledWith('cart1', { eventId: 'e1' });
+    await service.saveEvent('cart1', '');
+    expect(update).toHaveBeenLastCalledWith('cart1', { eventId: '' });
   });
 });

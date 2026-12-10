@@ -17,10 +17,11 @@ import {
   type CartEntry,
   type CartLine,
 } from '../../services/cart.logic';
-import { ShopCartService } from '../../services/shop-cart.service';
+import { ShopCartService, type EventChoice } from '../../services/shop-cart.service';
 
 const LOAD_ERROR = 'We could not load your cart. Please try again.';
 const SAVE_ERROR = 'We could not save your cart. Please try again.';
+const NO_EVENT = '';
 
 @Component({
   selector: 'app-shopping-cart-page',
@@ -43,6 +44,19 @@ const SAVE_ERROR = 'We could not save your cart. Please try again.';
         emptyMessage="Find equipment in the shop and add it to your cart."
         (retry)="load()"
       >
+        @if (events().length > 0) {
+          <div class="event-link">
+            <label for="cart-event">Link this cart to an event (optional)</label>
+            <select id="cart-event" [value]="eventId()" [disabled]="isSaving()" (change)="chooseEvent($any($event.target).value)">
+              <option value="">No event</option>
+              @for (event of events(); track event.id) {
+                <option [value]="event.id" [selected]="event.id === eventId()">{{ event.name }}</option>
+              }
+            </select>
+            <p class="small">Purchases and rentals of this cart will show up in that event.</p>
+          </div>
+        }
+
         @if (buyEntries().length > 0) {
           <h2>Purchases</h2>
           @for (entry of buyEntries(); track entry.line.lineId) {
@@ -106,6 +120,9 @@ const SAVE_ERROR = 'We could not save your cart. Please try again.';
     .checkout:disabled { opacity: 0.5; cursor: not-allowed; }
     .small { color: var(--c-muted); font-size: 0.9rem; }
     .problem { color: var(--c-danger); }
+    .event-link { display: grid; gap: var(--space-1); margin-block: var(--space-3); padding: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); }
+    .event-link label { font-weight: 600; }
+    .event-link p { margin: 0; }
   `,
 })
 export class ShoppingCartPage {
@@ -120,6 +137,8 @@ export class ShoppingCartPage {
   readonly loadError = signal<string | null>(null);
   readonly saveError = signal<string | null>(null);
   readonly removeTarget = signal<CartEntry | null>(null);
+  readonly events = signal<EventChoice[]>([]);
+  readonly eventId = signal(NO_EVENT);
 
   readonly buyEntries = computed(() => this.entries().filter((entry) => entry.line.mode === 'buy'));
   readonly rentEntries = computed(() => this.entries().filter((entry) => entry.line.mode === 'rent'));
@@ -142,11 +161,38 @@ export class ShoppingCartPage {
       const userId = this.auth.profile()?.id ?? '';
       const cart = await this.cartService.loadCart(userId);
       this.cart.set(cart);
+      this.eventId.set(cart?.eventId ?? NO_EVENT);
       this.entries.set(await this.cartService.loadEntries(cart?.items ?? []));
+      await this.loadEvents(userId);
     } catch {
       this.loadError.set(LOAD_ERROR);
     } finally {
       this.isLoading.set(false);
+    }
+  }
+
+  /** The event list only adds a choice: if it cannot be read, the cart still works without it. */
+  private async loadEvents(userId: string): Promise<void> {
+    try {
+      this.events.set(await this.cartService.loadMyEvents(userId));
+    } catch {
+      this.events.set([]);
+    }
+  }
+
+  async chooseEvent(eventId: string): Promise<void> {
+    const cart = this.cart();
+    if (!cart) return;
+    this.isSaving.set(true);
+    this.saveError.set(null);
+    try {
+      await this.cartService.saveEvent(cart.id, eventId);
+      this.cart.set({ ...cart, eventId });
+      this.eventId.set(eventId);
+    } catch {
+      this.saveError.set(SAVE_ERROR);
+    } finally {
+      this.isSaving.set(false);
     }
   }
 

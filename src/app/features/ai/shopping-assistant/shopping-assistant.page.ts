@@ -79,6 +79,14 @@ interface PendingAction {
               <button type="button" [disabled]="!selectedEventId()" (click)="askToConfirm('requirement', card)">Add to event requirements</button>
             }
           </div>
+          @if (card.alternatives?.length) {
+            <p class="alternatives small">
+              Other options:
+              @for (other of card.alternatives; track other.id) {
+                <a [routerLink]="['/products', other.id]">{{ other.name }} · {{ other.priceText }}</a>
+              }
+            </p>
+          }
         </article>
       }
       <p class="small">AI suggestion — check before you rely on it. You pay only in the normal checkout.</p>
@@ -98,7 +106,8 @@ interface PendingAction {
     .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
     .quick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
     .event { display: block; margin-block: var(--space-3); }
-    .card { display: flex; justify-content: space-between; gap: var(--space-3); align-items: center; border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-3); margin-block-end: var(--space-2); }
+    .card { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); align-items: center; border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-3); margin-block-end: var(--space-2); }
+    .alternatives { flex-basis: 100%; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
     .card h3 { margin: 0 0 var(--space-1); font-size: 1.05rem; }
     .card p { margin: 0; }
     .actions { display: grid; gap: var(--space-2); justify-items: end; }

@@ -1,8 +1,10 @@
 // OWNER: Wadea (wadea) — tests of the prompt and the plain functions of the AI Shopping Assistant.
 import type { Product } from '@data/models/product.model';
 import {
+  MAX_ALTERNATIVES,
   MAX_CARDS,
   addBuyLine,
+  alternativesFor,
   buyLineFor,
   canBuy,
   canRent,
@@ -134,5 +136,38 @@ describe('uniqueCards', () => {
     const many = Array.from({ length: 10 }, (_, index) => card(`p${index}`));
     expect(uniqueCards([card('a'), card('a'), card('b')]).map((item) => item.id)).toEqual(['a', 'b']);
     expect(uniqueCards(many)).toHaveLength(MAX_CARDS);
+  });
+});
+
+describe('alternativesFor', () => {
+  const chair = makeProduct({ id: 'chair', categoryId: 'furniture', status: 'published', salePrice: 20 });
+  const other = (id: string, changes: Record<string, unknown> = {}) => makeProduct({ id, categoryId: 'furniture', status: 'published', salePrice: 20, ...changes });
+
+  it('offers other published products of the same category, closest price first', () => {
+    const far = other('far', { salePrice: 90 });
+    const near = other('near', { salePrice: 22 });
+    expect(alternativesFor(chair, [far, near]).map((product) => product.id)).toEqual(['near', 'far']);
+  });
+
+  it('never offers the product itself, another category, an unpublished product or a sold-out one', () => {
+    const candidates = [
+      chair,
+      other('sound', { categoryId: 'sound' }),
+      other('draft', { status: 'draft' }),
+      other('soldOut', { quantity: { total: 3, sold: 3 } }),
+    ];
+    expect(alternativesFor(chair, candidates)).toEqual([]);
+  });
+
+  it('keeps rent products with rent products', () => {
+    const rentOnly = makeProduct({ id: 'rentOnly', categoryId: 'furniture', status: 'published', offerType: 'rent', salePrice: undefined, rentPriceDaily: 5 });
+    const saleOnly = other('saleOnly', { offerType: 'sale', rentPriceDaily: undefined });
+    const rentAlternative = other('rentAlt', { offerType: 'rent', salePrice: undefined, rentPriceDaily: 6 });
+    expect(alternativesFor(rentOnly, [saleOnly, rentAlternative]).map((product) => product.id)).toEqual(['rentAlt']);
+  });
+
+  it('gives no more than MAX_ALTERNATIVES', () => {
+    const many = ['a', 'b', 'c', 'd'].map((id) => other(id));
+    expect(alternativesFor(chair, many)).toHaveLength(MAX_ALTERNATIVES);
   });
 });

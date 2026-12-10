@@ -124,6 +124,13 @@ describe('RentalCheckoutService', () => {
     expect(rentals[0].paymentId).toBe('pay1');
   });
 
+  it('confirm links the rental to the event of the cart, and leaves an empty event out', async () => {
+    await service.confirm({ cart: { ...cart, eventId: 'e1' } as never, userId: 'u1', address });
+    expect(rentalsCreate.mock.calls[0][0].eventId).toBe('e1');
+    await service.confirm({ cart: { ...cart, eventId: '' } as never, userId: 'u1', address });
+    expect(rentalsCreate.mock.calls[1][0].eventId).toBeUndefined();
+  });
+
   it('confirm tells the customer and the company owner about the request', async () => {
     await service.confirm({ cart: cart as never, userId: 'u1', address });
     expect(notify).toHaveBeenCalledWith('u1', 'rental', 'Rental request sent', expect.stringMatching(/RN-/), '/rentals/r1');

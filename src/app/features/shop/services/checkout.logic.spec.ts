@@ -113,6 +113,13 @@ describe('buildOrder', () => {
     expect(order.statusHistory).toEqual([{ status: 'pending', at: nowIso, byUserId: 'u1' }]);
   });
 
+  it('keeps the event of the cart, and leaves an empty event out', () => {
+    const linked = buildOrder({ group, userId: 'u1', orderNo: 'ON-1-1', method: 'delivery', details, eventId: 'e1', nowIso });
+    expect(linked.eventId).toBe('e1');
+    const notLinked = buildOrder({ group, userId: 'u1', orderNo: 'ON-1-1', method: 'delivery', details, eventId: '', nowIso });
+    expect(notLinked.eventId).toBeUndefined();
+  });
+
   it('does not store the typed address for pick-up, and leaves an empty note out', () => {
     const order = buildOrder({ group, userId: 'u1', orderNo: 'ON-1-1', method: 'pickup', details: { ...details, notes: '   ' }, nowIso });
     expect(order.delivery.method).toBe('pickup');
