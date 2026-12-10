@@ -17,8 +17,8 @@ const create = (p, c) => {
   created++;
 };
 const q = (s) => `'${String(s).replace(/'/g, "\\'")}'`;
-const prefixOf = (layout) => (layout === 'seller' ? 'seller' : layout === 'admin' ? 'admin' : '');
-const guardFor = (access) => (access === 'authenticated' ? ', canActivate: [authGuard]' : access === 'company' ? ", canActivate: [roleGuard('company', 'provider')]" : access === 'admin' ? ", canActivate: [roleGuard('admin')]" : '');
+const prefixOf = (layout) => (layout === 'seller' ? 'seller' : layout === 'admin' ? 'admin' : layout === 'provider' ? 'provider' : '');
+const guardFor = (access) => (access === 'authenticated' ? ', canActivate: [authGuard]' : access === 'company' ? ", canActivate: [roleGuard('company', 'provider')]" : access === 'admin' ? ", canActivate: [roleGuard('admin')]" : access === 'provider' ? ", canActivate: [roleGuard('provider')]" : '');
 const lazy = (rel, cls) => `() => import('${rel}').then((m) => m.${cls})`;
 
 // A page is one tiny component. The owner replaces the template with the real page.
@@ -48,7 +48,8 @@ export class ${cls} {}
 // ── pages + one routes file per feature ──
 for (const f of features) {
   const dashboard = f.layout !== 'public';
-  const list = pages.filter((p) => p.feature === f.key).sort((a, b) => (a.route.includes(':') - b.route.includes(':')) || b.route.length - a.route.length);
+  // A page with `reuse` is another feature's page shown inside this layout: no file is created, app.routes.ts mounts it.
+  const list = pages.filter((p) => p.feature === f.key && !p.reuse).sort((a, b) => (a.route.includes(':') - b.route.includes(':')) || b.route.length - a.route.length);
   const lines = list.map((p) => {
     const cls = `${pascal(p.slug)}Page`;
     create(`${featureDir(f)}/pages/${p.slug}/${p.slug}.page.ts`, pageFile({
@@ -96,6 +97,7 @@ if (WITH_ROUTES || isDefault) {
     const guard = x.access === 'authenticated' ? ', canActivate: [authGuard]' : x.access === 'company' ? ", canActivate: [roleGuard('company', 'provider')]" : '';
     return `{ path: '${x.kind === 'ai' ? 'ai' : 'modules'}/${x.slug}'${guard}, loadChildren: () => import('./features/${folder}/${x.slug}/${x.slug}.routes').then((m) => m.${upperSnake(x.slug)}_ROUTES) }`;
   };
+  const reusedPages = pages.filter((p) => p.reuse);
   const home = features.find((f) => f.layout === 'public' && f.base === '');
   const publicFeatures = features.filter((f) => f.layout === 'public' && f.base !== '');
   const adminFeatures = features.filter((f) => f.layout === 'admin').sort((a, b) => b.base.length - a.base.length);
@@ -103,17 +105,30 @@ if (WITH_ROUTES || isDefault) {
 // Nobody else edits this file: add your own pages in your feature's *.routes.ts instead.
 import { Routes } from '@angular/router';
 import { authGuard, roleGuard } from '@core/auth/guards';
+import { providerRedirectGuard } from '@shared/guards/provider-redirect.guard';
 import { DashboardLayout } from '@shared/layouts/dashboard-layout';
 import { PublicLayout } from '@shared/layouts/public-layout';
 
 export const routes: Routes = [
-  // Company / service-provider dashboard
+  // Company dashboard (equipment: products, rentals, inventory, orders). A provider who opens an old /seller link is sent to /provider.
   {
     path: 'seller',
     component: DashboardLayout,
     data: { area: 'seller' },
-    canActivate: [roleGuard('company', 'provider')],
+    canActivate: [providerRedirectGuard, roleGuard('company')],
     children: [${mount(features.find((f) => f.layout === 'seller'), '')}],
+  },
+
+  // Service-provider dashboard (venues, catering, services). Some pages are the seller pages (team/pages.json "reuse").
+  {
+    path: 'provider',
+    component: DashboardLayout,
+    data: { area: 'provider' },
+    canActivate: [roleGuard('provider')],
+    children: [
+${reusedPages.map((p) => `      { path: '${p.route}', title: ${q(p.name)}, loadComponent: ${lazy(`./features/${p.reuse.file}`, p.reuse.cls)} },`).join('\n')}
+      ${mount(features.find((f) => f.layout === 'provider'), '')},
+    ],
   },
 
   // Admin dashboard
@@ -136,6 +151,9 @@ ${publicFeatures.map((f) => '      ' + mount(f, f.base) + ',').join('\n')}
 
       // AI features and advanced modules
 ${modules.map((x) => '      ' + moduleRoute(x) + ',').join('\n')}
+
+      // Style guide of the shared UI kit (Wadea)
+      { path: 'ui-kit', loadComponent: () => import('@shared/ui-demo/ui-demo.page').then((m) => m.UiDemoPage) },
 
       // Home, About, Contact (must stay last)
       ${mount(home, '')},

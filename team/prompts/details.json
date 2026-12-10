@@ -700,6 +700,70 @@
         "Email through Alaa's EmailService",
         "Admin dashboard #51 links here"
       ]
+    },
+    "provider-home": {
+      "minimum": "Stat cards and the two lists with real data of the logged-in provider, plus the quick links.",
+      "test": [
+        "Log in as a provider with offers and bookings: counts match the Manage Offers page.",
+        "A pending booking shows in \"New requests\" and the card is highlighted.",
+        "A provider without a company sees the \"not linked to a company\" message."
+      ],
+      "connects": [
+        "Provider sidebar entry /provider",
+        "Links to #61 My Offers, #62 Bookings, #63 Calendar, #64 Reports, #65 Profile",
+        "Entities: bookings, services, venues, catering"
+      ]
+    },
+    "provider-offers": {
+      "minimum": "The provider can add, edit and delete services, venues, catering offers and packages (the four tabs of the seller page).",
+      "test": [
+        "Add a venue: it appears in the Venues tab and in /venues when published.",
+        "Edit a catering offer and reload: the change is saved."
+      ],
+      "connects": [
+        "Same page as /seller/services (#45) (Sara Alrjoub)",
+        "Provider sidebar: /provider"
+      ]
+    },
+    "provider-bookings": {
+      "minimum": "The provider sees the booking requests for their offers and can accept or reject them.",
+      "test": [
+        "Accept a pending booking: status changes and the customer is notified."
+      ],
+      "connects": [
+        "Same page as /seller/bookings (#46) (Sara Alrjoub)",
+        "Provider sidebar: /provider"
+      ]
+    },
+    "provider-calendar": {
+      "minimum": "The provider sees booked days and can block dates of their offers.",
+      "test": [
+        "Block a date: customers cannot book it."
+      ],
+      "connects": [
+        "Same page as /seller/calendar (#47) (Sara Alrjoub)",
+        "Provider sidebar: /provider"
+      ]
+    },
+    "provider-reports": {
+      "minimum": "Booking income by period for the provider.",
+      "test": [
+        "Accepted and completed bookings appear in the totals."
+      ],
+      "connects": [
+        "Same page as /seller/reports (#49) (Sara Alrjoub)",
+        "Provider sidebar: /provider"
+      ]
+    },
+    "provider-profile": {
+      "minimum": "The provider edits company name, logo, contact and description.",
+      "test": [
+        "Change the description, reload: it is saved and shown on /companies/:id."
+      ],
+      "connects": [
+        "Same page as /seller/profile (#50) (Sara Alrjoub)",
+        "Provider sidebar: /provider"
+      ]
     }
   },
   "modules": {

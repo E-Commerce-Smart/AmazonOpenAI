@@ -6,12 +6,13 @@ const ACCESS_TEXT = {
   public: 'public — anybody can open it (the route is already wired; do not add guards).',
   authenticated: 'logged-in users — the route guard is ALREADY set in the frozen routes; never write login/guard code yourself, read the current user with AuthService.profile().',
   company: 'company / provider users — the route guard is ALREADY set; never write role checks yourself.',
+  provider: 'service-provider users (venues, catering, services) — the route guard is ALREADY set; never write role checks yourself.',
   admin: 'admins — the route guard is ALREADY set; never write role checks yourself.',
 };
 
 const pageUrl = (team, p) => {
   const f = team.features.find((x) => x.key === p.feature);
-  const prefix = f.layout === 'seller' ? 'seller' : f.layout === 'admin' ? 'admin' : '';
+  const prefix = f.layout === 'seller' ? 'seller' : f.layout === 'admin' ? 'admin' : f.layout === 'provider' ? 'provider' : '';
   return '/' + [prefix, f.base, p.route].filter(Boolean).join('/');
 };
 const moduleUrl = (x) => `/${x.kind === 'ai' ? 'ai' : 'modules'}/${x.slug}`;

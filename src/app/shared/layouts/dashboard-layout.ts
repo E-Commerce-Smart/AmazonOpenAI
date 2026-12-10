@@ -1,7 +1,14 @@
-// OWNER: Wadea (wadea) — sidebar shell for /seller (company dashboard) and /admin. Menu comes from nav.generated.ts.
+// OWNER: Wadea (wadea) — sidebar shell for /seller (company dashboard), /provider (service-provider dashboard) and /admin. Menu comes from nav.generated.ts.
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { ADMIN_NAV, SELLER_NAV } from './nav.generated';
+import { ADMIN_NAV, PROVIDER_NAV, SELLER_NAV } from './nav.generated';
+
+/** What the sidebar shows for each area (app.routes.ts sets data: { area }). */
+const AREAS = {
+  seller: { title: 'Company dashboard', menu: SELLER_NAV },
+  provider: { title: 'Provider dashboard', menu: PROVIDER_NAV },
+  admin: { title: 'Admin', menu: ADMIN_NAV },
+};
 
 @Component({
   selector: 'app-dashboard-layout',
@@ -10,7 +17,7 @@ import { ADMIN_NAV, SELLER_NAV } from './nav.generated';
     <div class="shell">
       <aside>
         <a class="back" routerLink="/">← Smart Event Platform</a>
-        <h2>{{ isAdmin ? 'Admin' : 'Company dashboard' }}</h2>
+        <h2>{{ area.title }}</h2>
         <nav>
           @for (item of menu; track item.path) {
             <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ item.label }}</a>
@@ -35,8 +42,7 @@ import { ADMIN_NAV, SELLER_NAV } from './nav.generated';
   `,
 })
 export class DashboardLayout {
-  // app.routes.ts sets data: { area: 'seller' } or { area: 'admin' }
-  private readonly area = inject(ActivatedRoute).snapshot.data['area'];
-  protected readonly isAdmin = this.area === 'admin';
-  protected readonly menu = this.isAdmin ? ADMIN_NAV : SELLER_NAV;
+  private readonly areaKey: keyof typeof AREAS = inject(ActivatedRoute).snapshot.data['area'] ?? 'seller';
+  protected readonly area = AREAS[this.areaKey];
+  protected readonly menu = this.area.menu;
 }

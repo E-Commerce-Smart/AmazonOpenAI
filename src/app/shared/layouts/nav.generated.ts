@@ -72,6 +72,32 @@ export const SELLER_NAV: NavItem[] = [
     "path": "/seller/inventory"
   }
 ];
+export const PROVIDER_NAV: NavItem[] = [
+  {
+    "label": "Provider Home",
+    "path": "/provider"
+  },
+  {
+    "label": "My Offers",
+    "path": "/provider/services"
+  },
+  {
+    "label": "Bookings",
+    "path": "/provider/bookings"
+  },
+  {
+    "label": "Calendar",
+    "path": "/provider/calendar"
+  },
+  {
+    "label": "Reports",
+    "path": "/provider/reports"
+  },
+  {
+    "label": "Profile",
+    "path": "/provider/profile"
+  }
+];
 export const ADMIN_NAV: NavItem[] = [
   {
     "label": "Admin Dashboard Home",

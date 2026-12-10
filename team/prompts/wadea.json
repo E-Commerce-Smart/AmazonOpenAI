@@ -210,6 +210,69 @@
       "rules": [
         "Owner-only view."
       ]
+    },
+    "provider-home": {
+      "goal": "The first page of a service provider: how many offers are published, new booking requests, what is coming up and the rating.",
+      "build": [
+        "Read the provider companyId from AuthService.profile() and load services, venues, catering and bookings of that company through the repositories.",
+        "Show 6 stat cards (services, venues, catering published/total; new requests; coming up; rating) and two short lists (new requests, coming up).",
+        "Quick links to /provider/services, /bookings, /calendar, /reports, /profile.",
+        "All numbers come from provider-home.logic.ts (plain functions with unit tests)."
+      ],
+      "rules": [
+        "Loading, error and \"no company yet\" states through <app-data-state>.",
+        "No role checks in the page: the route guard is already set."
+      ]
+    },
+    "provider-offers": {
+      "goal": "My Offers for a service provider (venues, catering, services). It is the seller page /seller/services (#45), shown inside the provider dashboard.",
+      "build": [
+        "Nothing to build: check that /seller/services (#45) works for a user with role provider (companyId of the provider) and report problems to Sara Alrjoub in a request file."
+      ],
+      "rules": [
+        "Do NOT create a file for this page: it is the seller page of the same name, mounted under /provider by app.routes.ts (see \"reuse\" in team/pages.json).",
+        "The seller page owner (Sara Alrjoub) keeps its links relative or to /provider-safe URLs; a provider reaches it from the provider sidebar."
+      ]
+    },
+    "provider-bookings": {
+      "goal": "Bookings for a service provider (venues, catering, services). It is the seller page /seller/bookings (#46), shown inside the provider dashboard.",
+      "build": [
+        "Nothing to build: check that /seller/bookings (#46) works for a user with role provider (companyId of the provider) and report problems to Sara Alrjoub in a request file."
+      ],
+      "rules": [
+        "Do NOT create a file for this page: it is the seller page of the same name, mounted under /provider by app.routes.ts (see \"reuse\" in team/pages.json).",
+        "The seller page owner (Sara Alrjoub) keeps its links relative or to /provider-safe URLs; a provider reaches it from the provider sidebar."
+      ]
+    },
+    "provider-calendar": {
+      "goal": "Calendar for a service provider (venues, catering, services). It is the seller page /seller/calendar (#47), shown inside the provider dashboard.",
+      "build": [
+        "Nothing to build: check that /seller/calendar (#47) works for a user with role provider (companyId of the provider) and report problems to Sara Alrjoub in a request file."
+      ],
+      "rules": [
+        "Do NOT create a file for this page: it is the seller page of the same name, mounted under /provider by app.routes.ts (see \"reuse\" in team/pages.json).",
+        "The seller page owner (Sara Alrjoub) keeps its links relative or to /provider-safe URLs; a provider reaches it from the provider sidebar."
+      ]
+    },
+    "provider-reports": {
+      "goal": "Reports for a service provider (venues, catering, services). It is the seller page /seller/reports (#49), shown inside the provider dashboard.",
+      "build": [
+        "Nothing to build: check that /seller/reports (#49) works for a user with role provider (companyId of the provider) and report problems to Sara Alrjoub in a request file."
+      ],
+      "rules": [
+        "Do NOT create a file for this page: it is the seller page of the same name, mounted under /provider by app.routes.ts (see \"reuse\" in team/pages.json).",
+        "The seller page owner (Sara Alrjoub) keeps its links relative or to /provider-safe URLs; a provider reaches it from the provider sidebar."
+      ]
+    },
+    "provider-profile": {
+      "goal": "Profile for a service provider (venues, catering, services). It is the seller page /seller/profile (#50), shown inside the provider dashboard.",
+      "build": [
+        "Nothing to build: check that /seller/profile (#50) works for a user with role provider (companyId of the provider) and report problems to Sara Alrjoub in a request file."
+      ],
+      "rules": [
+        "Do NOT create a file for this page: it is the seller page of the same name, mounted under /provider by app.routes.ts (see \"reuse\" in team/pages.json).",
+        "The seller page owner (Sara Alrjoub) keeps its links relative or to /provider-safe URLs; a provider reaches it from the provider sidebar."
+      ]
     }
   },
   "modules": {
