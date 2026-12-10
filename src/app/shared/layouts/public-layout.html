@@ -30,6 +30,8 @@
         </nav>
 
         <div class="header-account">
+          <!-- On a phone this box is the drop-down menu, so the pickers sit inside it. -->
+          <app-header-preferences />
           @if (auth.isAuthenticated()) {
             <div class="my-space">
               <button

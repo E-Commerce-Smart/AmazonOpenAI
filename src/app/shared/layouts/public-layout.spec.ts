@@ -64,6 +64,18 @@ describe('PublicLayout support chat bubble', () => {
   });
 });
 
+describe('PublicLayout language and currency', () => {
+  it('puts both pickers in the navbar for a visitor and for a logged-in person', () => {
+    for (const profile of [null, { role: 'customer', displayName: 'Lina' }]) {
+      TestBed.resetTestingModule();
+      const fixture = createLayout(profile);
+      const header = fixture.nativeElement.querySelector('.site-header') as HTMLElement;
+      expect(header.querySelector('select[aria-label="Language"]')).not.toBeNull();
+      expect(header.querySelector('select[aria-label="Currency"]')).not.toBeNull();
+    }
+  });
+});
+
 describe('PublicLayout cart icon', () => {
   const cartLink = (fixture: ReturnType<typeof createLayout>) => fixture.nativeElement.querySelector('a.cart-link') as HTMLAnchorElement;
 
