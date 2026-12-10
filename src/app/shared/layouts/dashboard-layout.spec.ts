@@ -141,3 +141,10 @@ describe('iconForPath', () => {
     }
   });
 });
+
+describe('dashboard menus', () => {
+  it('list the pages in the order of their page numbers, not by the length of the address', () => {
+    expect(SELLER_NAV.slice(0, 4).map((item) => item.label)).toEqual(['Dashboard Home', 'Manage Products', 'Manage Rentals', 'Inventory Management']);
+    expect(ADMIN_NAV[0].label).toBe('Admin Dashboard Home');
+  });
+});
