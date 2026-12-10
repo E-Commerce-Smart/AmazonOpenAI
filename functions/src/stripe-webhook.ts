@@ -1,6 +1,6 @@
 // OWNER: Eyad (eyad) — the Stripe webhook rules. ONLY here an order becomes "paid" (never in the browser).
 // Everything that needs the outside world is given in (`deps`), so the tests use fakes.
-import { decodeTargets, isSupportedCurrency, toStripeAmount, type PayableType } from './stripe-rules';
+import { decodeTargets, isSupportedCurrency, toStripeCharge, type PayableType } from './stripe-rules';
 import { verifyStripeSignature } from './stripe-signature';
 import type { PayableItem } from './stripe-targets';
 
@@ -102,8 +102,10 @@ export async function handleStripeWebhook(input: WebhookInput, deps: WebhookDepe
   // What Stripe took must be exactly what the database says (an extra safety net).
   const currency = items[0].currency;
   if (!isSupportedCurrency(currency) || items.some((item) => item.currency !== currency)) return answer(200, true, 'currency-mismatch');
-  const expected = items.reduce((sum, item) => sum + (toStripeAmount(item.amount, currency) ?? Number.NaN), 0);
-  const sameCurrency = typeof session.currency === 'string' && session.currency.toLowerCase() === currency.toLowerCase();
+  const charges = items.map((item) => toStripeCharge(item.amount, currency));
+  const chargeCurrency = charges[0]?.currency.toLowerCase();
+  const expected = charges.reduce((sum, charge) => sum + (charge?.amount ?? Number.NaN), 0);
+  const sameCurrency = typeof session.currency === 'string' && session.currency.toLowerCase() === chargeCurrency;
   if (!sameCurrency || session.amount_total !== expected) {
     console.error('Stripe webhook: amount or currency does not match the database', { sessionId });
     return answer(200, true, 'amount-mismatch');

@@ -45,7 +45,7 @@ firebase functions:secrets:set STRIPE_WEBHOOK_SECRET    # whsec_...  (shown afte
 1. Alaa adds to `functions/src/index.ts`: `export { createCheckoutSession, stripeWebhook } from './stripe-checkout';`
 2. Deploy: `npm --prefix functions run deploy` (it asks for the parameter `APP_BASE_URL`, e.g. `https://<project>.web.app`, or `http://localhost:4200` for local tests).
 3. In the Stripe dashboard (test mode) → Developers → Webhooks → add the URL of `stripeWebhook`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
-4. Test card: `4242 4242 4242 4242`, any future date, any CVC.
+4. Test card: `4242 4242 4242 4242`, any future date, any CVC. The Stripe page shows the price in US dollars (see Currency).
 
 ## Safety rules (all tested)
 - TEST keys only (`sk_test_`); a live key makes the function refuse to work.
@@ -55,18 +55,12 @@ firebase functions:secrets:set STRIPE_WEBHOOK_SECRET    # whsec_...  (shown afte
 - The browser only follows an address on `https://checkout.stripe.com`. Return paths must stay inside our site.
 - No new npm package: the server calls Stripe's REST API with `fetch`.
 
-## Currency (open point — NOT yet confirmed)
-Orders are in JOD (a 3-decimal currency: Stripe wants the amount in fils, ending with 0, e.g. 12.5 JOD = `12500`). The code does this conversion (`toStripeAmount`). **It has not been confirmed against a real Stripe test account** that `jod` is accepted (nobody has a test key in the build environment, and the Stripe docs are not reachable from it).
+## Currency (confirmed: the test account cannot charge JOD)
+Stripe answered `Invalid currency: jod` for our test account (it can only charge currencies it has a bank account for). The dinar is tied to the US dollar, so a dinar price is **charged in US dollars at the fixed rate 1 USD = 0.709 JOD**: 42.5 JOD becomes 59.94 USD (`5994` cents). The shop and our database keep showing and storing dinars; only the Stripe page shows dollars. The `payments` row still records the amount in JOD. Orders in USD, EUR, SAR or AED are charged as they are.
 
-Check it in one minute, in YOUR OWN terminal, with your own test key (never paste the key anywhere else):
-```bash
-export STRIPE_SECRET_KEY=sk_test_...      # your test key, typed only in your own shell
-curl -s https://api.stripe.com/v1/checkout/sessions -u "$STRIPE_SECRET_KEY:" \
-  -d mode=payment -d success_url=https://example.com/ok \
-  -d "line_items[0][quantity]=1" -d "line_items[0][price_data][currency]=jod" \
-  -d "line_items[0][price_data][unit_amount]=12500" -d "line_items[0][price_data][product_data][name]=test"
-```
-A JSON with `"url": "https://checkout.stripe.com/..."` = JOD works. An `error` mentioning the currency = it does not: then Wadea decides which currency to charge (the conversion is one rule in `functions/src/stripe-rules.ts`). If Stripe refuses JOD, the function answers "The payment page could not be opened." and the server log shows Stripe's status code.
+- The rule is one function, `toStripeCharge` in `functions/src/stripe-rules.ts` (the rate is `JOD_PER_USD`). The webhook uses the same function, so the amount Stripe took is checked in dollars.
+- To change the rate or the currency, change only that file and its tests.
+- A real shop would use a live exchange rate or add a JOD bank account in the Stripe dashboard; the fixed rate is fine for test mode.
 
 ## Files
 `stripe.logic.ts` (rules) · `stripe.service.ts` (the service) · server: `functions/src/stripe-*.ts`

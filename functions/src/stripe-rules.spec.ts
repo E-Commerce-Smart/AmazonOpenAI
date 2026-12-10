@@ -7,24 +7,26 @@ import {
   isValidBaseUrl,
   isWebhookSecret,
   parseCheckoutRequest,
-  toStripeAmount,
+  toStripeCharge,
 } from './stripe-rules';
 
-describe('toStripeAmount', () => {
-  it('uses cents for two-decimal currencies', () => {
-    expect(toStripeAmount(12.5, 'USD')).toBe(1250);
-    expect(toStripeAmount(0.1 + 0.2, 'EUR')).toBe(30);
+describe('toStripeCharge', () => {
+  it('keeps the other currencies and uses cents', () => {
+    expect(toStripeCharge(12.5, 'USD')).toEqual({ currency: 'USD', amount: 1250 });
+    expect(toStripeCharge(0.1 + 0.2, 'EUR')).toEqual({ currency: 'EUR', amount: 30 });
   });
 
-  it('uses fils ending with 0 for the dinar', () => {
-    expect(toStripeAmount(12.5, 'JOD')).toBe(12500);
-    expect(toStripeAmount(1.234, 'JOD')).toBe(1230);
+  it('charges the dinar in dollars at the fixed rate (1 USD = 0.709 JOD)', () => {
+    expect(toStripeCharge(42.5, 'JOD')).toEqual({ currency: 'USD', amount: 5994 });
+    expect(toStripeCharge(20, 'JOD')).toEqual({ currency: 'USD', amount: 2821 });
+    expect(toStripeCharge(0.709, 'JOD')).toEqual({ currency: 'USD', amount: 100 });
   });
 
   it('refuses a price that cannot be charged', () => {
-    expect(toStripeAmount(0, 'JOD')).toBeNull();
-    expect(toStripeAmount(-5, 'USD')).toBeNull();
-    expect(toStripeAmount(Number.NaN, 'USD')).toBeNull();
+    expect(toStripeCharge(0, 'JOD')).toBeNull();
+    expect(toStripeCharge(-5, 'USD')).toBeNull();
+    expect(toStripeCharge(Number.NaN, 'USD')).toBeNull();
+    expect(toStripeCharge(0.0001, 'JOD')).toBeNull();
   });
 });
 
