@@ -12,12 +12,12 @@ describe('StripeService', () => {
   let currentUser: { getIdToken: () => Promise<string> } | null;
   let assign: ReturnType<typeof vi.fn>;
 
-  function setup(checkoutApiUrl: string): StripeService {
+  function setup(checkoutApiUrl: string, hostname?: string): StripeService {
     TestBed.configureTestingModule({
       providers: [
         { provide: FirebaseService, useValue: { auth: { get currentUser() { return currentUser; } } } },
         { provide: STRIPE_SETTINGS, useValue: { checkoutApiUrl, publishableKey: '' } },
-        { provide: DOCUMENT, useValue: { location: { assign } } },
+        { provide: DOCUMENT, useValue: { location: { assign, hostname } } },
       ],
     });
     return TestBed.inject(StripeService);
@@ -88,5 +88,37 @@ describe('StripeService', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
     const result = await setup(FUNCTION_URL).startCheckout(INPUT);
     expect(result).toEqual({ ok: false, error: 'The payment service is not reachable.' });
+  });
+
+  describe('local test server', () => {
+    it('turns on when the website runs on this computer and the test server answers', async () => {
+      const fetchSpy = vi.fn().mockResolvedValue({ ok: true });
+      vi.stubGlobal('fetch', fetchSpy);
+      const service = setup('https://REPLACE_ME/createCheckoutSession', 'localhost');
+      await vi.waitFor(() => expect(service.isEnabled()).toBe(true));
+      expect(fetchSpy.mock.calls[0][0]).toBe('http://127.0.0.1:4242/health');
+    });
+
+    it('stays off when the test server is not running', async () => {
+      const fetchSpy = vi.fn().mockRejectedValue(new Error('refused'));
+      vi.stubGlobal('fetch', fetchSpy);
+      const service = setup('', 'localhost');
+      await vi.waitFor(() => expect(fetchSpy).toHaveBeenCalled());
+      expect(service.isEnabled()).toBe(false);
+    });
+
+    it('is never looked for on a deployed website', () => {
+      const fetchSpy = vi.fn();
+      vi.stubGlobal('fetch', fetchSpy);
+      expect(setup('', 'shop.web.app').isEnabled()).toBe(false);
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('is not looked for when a real function address is set', () => {
+      const fetchSpy = vi.fn();
+      vi.stubGlobal('fetch', fetchSpy);
+      expect(setup(FUNCTION_URL, 'localhost').isEnabled()).toBe(true);
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
   });
 });

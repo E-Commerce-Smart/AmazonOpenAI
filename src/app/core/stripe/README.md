@@ -47,6 +47,26 @@ firebase functions:secrets:set STRIPE_WEBHOOK_SECRET    # whsec_...  (shown afte
 3. In the Stripe dashboard (test mode) → Developers → Webhooks → add the URL of `stripeWebhook`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
 4. Test card: `4242 4242 4242 4242`, any future date, any CVC. The Stripe page shows the price in US dollars (see Currency).
 
+## Test on your own computer (no Firebase Functions, no Blaze plan, no webhook)
+For trying the card flow with the fake card only. A small server on your computer does the job of the two cloud functions: it opens the Stripe page and, instead of a webhook, **asks Stripe every 3 seconds** until the page is paid, then writes the payment once (same safety rules as the webhook: amount and currency checked against the database, one payment per Stripe session, TEST mode only).
+
+1. Put your Stripe TEST key in the git-ignored `.env` file of the project (never in chat, never in the repo): `STRIPE_SECRET_KEY=sk_test_...`
+2. Build and start the server (leave this terminal open):
+```bash
+npm --prefix functions run build
+node --env-file=.env functions/lib/stripe-local-server.js
+```
+3. Start the website in another terminal (`npm start`) and open it on `http://localhost:4200`.
+4. Log in, put something in the cart, choose card, pay on the Stripe page with `4242 4242 4242 4242` (any future date, any CVC).
+5. Stay logged in and keep the server running until the confirmation page shows the order as confirmed (a few seconds after paying).
+
+Good to know:
+- The website finds the server by itself (`http://127.0.0.1:4242/health`), **only** when it is opened from `localhost` / `127.0.0.1` and `stripeCheckoutApiUrl` is not set. A deployed site never does this.
+- The server listens only on `127.0.0.1`, accepts only `sk_test_` keys and only calls from `localhost`.
+- It writes to the database with **your login token** (the same rights the website has), so it needs you logged in. It watches a payment for up to 20 minutes.
+- It reads the Firebase web settings from `src/environments/environment.ts` (they are public). `FIREBASE_API_KEY`, `FIREBASE_DATABASE_URL` and `APP_BASE_URL` (default `http://localhost:4200`) can override them in `.env`.
+- It is for developing. For the real deployed site use the cloud functions above.
+
 ## Safety rules (all tested)
 - TEST keys only (`sk_test_`); a live key makes the function refuse to work.
 - Only the logged-in owner can pay his own unpaid orders/rentals; "not found" and "not yours" answer the same.
