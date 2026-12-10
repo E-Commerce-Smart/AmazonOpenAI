@@ -153,7 +153,8 @@ describe('PaymentPage', () => {
 
     it('says the card is typed on the Stripe page', async () => {
       const { text } = await createPage({ stripeEnabled: true });
-      expect(text()).toContain("You will enter your card on Stripe's secure page");
+      expect(text()).toContain('Secure payment by Stripe (test mode)');
+      expect(text()).toContain("You enter your card on Stripe's page");
       expect(text()).not.toContain('This is a demo shop');
     });
 

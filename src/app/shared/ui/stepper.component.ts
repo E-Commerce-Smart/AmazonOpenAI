@@ -19,11 +19,11 @@ import { Component, input } from '@angular/core';
     .steps { display: flex; margin: 0 0 var(--space-4); padding: 0; list-style: none; }
     li { flex: 1; display: grid; justify-items: center; gap: var(--space-1); position: relative; color: var(--c-muted); font-size: .85rem; font-weight: 600; }
     /* the line between two circles */
-    li:not(:first-child)::before { content: ''; position: absolute; inset-block-start: 1.05rem; inset-inline-end: 50%; inline-size: 100%; block-size: 2px; background: var(--c-border); }
+    li:not(:first-child)::before { content: ''; position: absolute; inset-block-start: 1.25rem; inset-inline-end: 50%; inline-size: 100%; block-size: 3px; border-radius: 3px; background: var(--c-border); }
     li.done:not(:first-child)::before, li.current:not(:first-child)::before { background: var(--c-accent); }
-    .mark { position: relative; z-index: 1; display: grid; place-items: center; inline-size: 2.1rem; block-size: 2.1rem; border-radius: 50%; border: 2px solid var(--c-border); background: var(--c-surface); font-family: var(--font-heading); }
+    .mark { position: relative; z-index: 1; display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 50%; border: 2px solid var(--c-border); background: var(--c-surface); font-family: var(--font-heading); }
     .done .mark { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-on-accent); }
-    .current .mark { border-color: var(--c-gold); background: var(--c-gold-soft); color: var(--c-heading); box-shadow: 0 0 0 4px var(--c-accent-soft); }
+    .current .mark { border-color: var(--c-gold); background: var(--c-gold); color: #241b24; box-shadow: 0 0 0 5px var(--c-accent-soft); }
     .done, .current { color: var(--c-text); }
   `,
 })

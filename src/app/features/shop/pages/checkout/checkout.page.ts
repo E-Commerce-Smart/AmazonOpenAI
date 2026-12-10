@@ -36,7 +36,7 @@ const MAX_NOTES_LENGTH = 300;
   imports: [ReactiveFormsModule, RouterLink, DataStateComponent, DeliveryChoiceComponent, FormFieldComponent, OrderSummaryComponent, PageHeaderComponent, StepperComponent],
   template: `
     <section class="page">
-      <app-page-header title="Checkout" subtitle="Check your order and tell us where to send it." />
+      <app-page-header hero title="Checkout" subtitle="Check your order and tell us where to send it." />
       <app-stepper [steps]="steps" [current]="2" />
 
       <app-data-state
