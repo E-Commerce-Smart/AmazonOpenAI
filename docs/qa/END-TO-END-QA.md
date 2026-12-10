@@ -27,13 +27,13 @@ Source prompt: `End-to-End-QA` handoff dated 10 Dec 2026 (reference brief `Smart
 | Verdict | Rows |
 |---|---|
 | PASS | 0 |
-| PARTIAL | 26 |
+| PARTIAL | 25 |
 | FAIL | 2 |
 | BLOCKED | 0 |
-| NOT RUN | 62 |
+| NOT RUN | 63 |
 | APPROVED DEVIATION | 0 |
 
-Severity of the rows with a finding: P0 1 · P1 3 · P2 21 · P3 9. Plus 19 variant, whole-brief and workflow rows below.
+Severity of the rows with a finding: P0 1 · P1 3 · P2 20 · P3 9. Plus 19 variant, whole-brief and workflow rows below.
 
 ## 4. Defects, most severe first
 
@@ -53,7 +53,6 @@ Severity of the rows with a finding: P0 1 · P1 3 · P2 21 · P3 9. Plus 19 vari
 | P01 | PARTIAL | P2 | Taimaa | Live: hero, categories, how it works, featured equipment, AI help, featured companies and reviews render, 13 images, none broken. Not seen live: venues, services, catering, packages and offers sections (they may be hidden when empty). No contact links on the page body. Browser tab title is "VenueKit / Event Equipment & Venues".… |
 | P05 | PARTIAL | P2 | Taimaa | Live (demo-company-5, a venue company): only a "Products" heading shows. The page code has no venue or catering section, so a venue or catering company shows none of its listings. The kicker text still reads "VENUEKIT · SUPPLIER PROFILE". |
 | P10 | PARTIAL | P2 | Taimaa | Static (advanced-search.page.html lines 49-52): the sort offers only "Name" and "Lowest price"; the brief asks for price, rating and popularity, and there is no rating filter. Also item.tags.join() is not guarded, so a product without tags can crash the results (found in the earlier audit). |
-| P11 | PARTIAL | P2 | Wadea | Static: dates, days, quantity, cost and terms are shown. Delivery fee and security deposit lines are not on this page (they appear only at checkout and in the order details). |
 | P12 | PARTIAL | P2 | Wadea | Static: review, address, delivery, terms, total and confirm exist, and the service re-runs the rental check on submit. No event can be attached to a rental (eventId is not used under features/rentals). |
 | P16 | PARTIAL | P2 | Sara Aldoulat | Live: 12 services; service types planning, decoration, photography, technical, transport, other. Data is inconsistent: categories "photography" and "Photography & Video" both exist, junk names ("aaaaaaa", an Arabic letter run, "Cooking", "Exercitationem quibu") and junk cities ("4444...", "fdjsdlkfs"). Venues and catering are s… |
 | P18 | PARTIAL | P2 | Sara Aldoulat | Static: fields event, date, location, guests, package and notes exist. The availability check uses only the listing's blockedDates; unlike venue and catering it does not look at other customers' accepted bookings, so two customers can take the same day. |
@@ -83,7 +82,7 @@ Findings on rows still marked NOT RUN:
 
 ## 5. Work per owner
 
-**Wadea**: W4 (P0), A28 (P2), P11 (P2), P12 (P2), P31 (P2), A06 (P3)
+**Wadea**: W4 (P0), A28 (P2), P12 (P2), P31 (P2), A06 (P3)
 
 **Alaa**: A26 (P2), A04 (P3), A14 (P2)
 
@@ -111,7 +110,7 @@ Findings on rows still marked NOT RUN:
 | P08 | Compare Products | NOT RUN | S | guest · /products/compare |  | Taimaa |
 | P09 | Wishlist | NOT RUN | S | customer A and B · /products/wishlist |  | Taimaa |
 | P10 | Advanced Search | PARTIAL | S | guest · /products/search | P2 | Taimaa |
-| P11 | Rental Details | PARTIAL | S | customer A and B · /rentals/details/:productId | P2 | Wadea |
+| P11 | Rental Details | NOT RUN | S | customer A and B · /rentals/details/:productId |  | Wadea |
 | P12 | Rental Checkout | PARTIAL | S | customer A and B · /rentals/checkout | P2 | Wadea |
 | P13 | Rental Confirmation | NOT RUN | S | customer A and B · /rentals/confirmation/:id |  | Wadea |
 | P14 | My Rentals | NOT RUN | S | customer A and B · /rentals |  | Wadea |
@@ -233,6 +232,10 @@ What each row found is in section 4 and in the `Actual` column of the CSV.
 
 ## 8. Retest log
 
-| Date | New SHA | Rows retested | Result |
-|---|---|---|---|
-| 2026-12-10 | 71f591b | none | baseline recorded |
+| Date | Row | Result |
+|---|---|---|
+| 2026-12-10 | all | baseline recorded at 71f591b |
+| 2026-12-10 | P11 | Finding withdrawn after a re-check (static) |
+| 2026-12-10 | P12 | Fixed on branch wadea/fix-qa-findings (b9cc1b2), static re-check only; live retest NOT RUN |
+| 2026-12-10 | P31 | Fixed on branch wadea/fix-qa-findings (b9cc1b2), static re-check only; live retest NOT RUN |
+| 2026-12-10 | A06 | Fixed on branch wadea/fix-qa-findings (b9cc1b2), static re-check only; live retest NOT RUN |
