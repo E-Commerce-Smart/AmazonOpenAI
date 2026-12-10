@@ -32,7 +32,8 @@ button {
   position: fixed;
   inset-block: var(--sidebar-gap);
   inset-inline-start: var(--sidebar-gap);
-  z-index: 60;
+  /* Below the pop-up forms of the pages (they use 20 to 30), so a form is never covered by the sidebar. */
+  z-index: 10;
   display: flex;
   flex-direction: column;
   inline-size: var(--sidebar-w);
@@ -182,7 +183,7 @@ button {
 
 .rail-tooltip {
   position: fixed;
-  z-index: 70;
+  z-index: 11;
   padding: 0.45rem 0.8rem;
   border: 1px solid rgb(244 190 130 / 0.4);
   border-radius: 0.7rem;
@@ -255,6 +256,9 @@ button {
 /* ------------------------------------------------------------ Phone and tablet: off-canvas drawer */
 
 @media (max-width: 63.99rem) {
+  .sidebar {
+    z-index: 15;
+  }
   .icon-button.collapse-button {
     display: none;
   }
@@ -264,7 +268,7 @@ button {
   .mobile-bar {
     position: sticky;
     inset-block-start: 0;
-    z-index: 40;
+    z-index: 10;
     display: flex;
     align-items: center;
     gap: 0.9rem;
@@ -301,7 +305,7 @@ button {
   .backdrop {
     position: fixed;
     inset: 0;
-    z-index: 50;
+    z-index: 12;
     display: block;
     border: 0;
     background: rgb(36 27 36 / 0.55);

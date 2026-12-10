@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
 import { DashboardLayout, SIDEBAR_COLLAPSED_KEY } from './dashboard-layout';
@@ -115,6 +115,15 @@ describe('DashboardLayout sidebar', () => {
     const logoutButton = [...root(fixture).querySelectorAll('.sidebar-utility button.nav-link')][0] as HTMLElement;
     logoutButton.click();
     expect(logout).toHaveBeenCalledTimes(1);
+  });
+
+  it('goes to the home page after logging out', async () => {
+    const fixture = createLayout('seller', vi.fn().mockResolvedValue(undefined));
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    const logoutButton = [...root(fixture).querySelectorAll('.sidebar-utility button.nav-link')][0] as HTMLElement;
+    logoutButton.click();
+    await fixture.whenStable();
+    expect(navigate).toHaveBeenCalledWith('/');
   });
 });
 

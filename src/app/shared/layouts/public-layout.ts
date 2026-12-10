@@ -79,8 +79,10 @@ export class PublicLayout {
   });
   private readonly menuToggle = viewChild<ElementRef<HTMLButtonElement>>('menuToggle');
 
+  private readonly router = inject(Router);
+
   constructor() {
-    const router = inject(Router);
+    const router = this.router;
     this.isHome.set(isHomeUrl(router.url));
     this.updateScrolled();
     router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
@@ -102,10 +104,12 @@ export class PublicLayout {
     }
   }
 
-  protected logout(): void {
+  protected async logout(): Promise<void> {
     this.menuOpen.set(false);
     this.isSpaceOpen.set(false);
-    void this.auth.logout();
+    await this.auth.logout();
+    // A private page (cart, orders, rentals) must not stay open after logging out.
+    await this.router.navigateByUrl('/');
   }
 
   protected closeMenuFromKeyboard(): void {

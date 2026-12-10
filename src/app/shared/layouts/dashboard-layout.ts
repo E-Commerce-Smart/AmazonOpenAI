@@ -54,6 +54,7 @@ function saveCollapsedPreference(isCollapsed: boolean): void {
 })
 export class DashboardLayout {
   private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   private readonly areaKey: keyof typeof AREAS = inject(ActivatedRoute).snapshot.data['area'] ?? 'seller';
   protected readonly area = AREAS[this.areaKey];
   protected readonly menu = this.area.menu;
@@ -67,8 +68,8 @@ export class DashboardLayout {
   private readonly drawerToggle = viewChild<ElementRef<HTMLButtonElement>>('drawerToggle');
 
   constructor() {
-    inject(Router)
-      .events.pipe(takeUntilDestroyed())
+    this.router.events
+      .pipe(takeUntilDestroyed())
       .subscribe((event) => {
         // After the person picks a page, the phone drawer closes by itself.
         if (event instanceof NavigationEnd) this.isDrawerOpen.set(false);
@@ -101,7 +102,9 @@ export class DashboardLayout {
     this.tooltip.set(null);
   }
 
-  protected logout(): void {
-    void this.auth.logout();
+  protected async logout(): Promise<void> {
+    await this.auth.logout();
+    // A dashboard page is private, so after logging out the person goes to the home page.
+    await this.router.navigateByUrl('/');
   }
 }
