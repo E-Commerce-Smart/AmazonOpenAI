@@ -30,7 +30,7 @@ import type { AiSuggestedItem } from '../ai.contract';
     </section>
   `,
   styles: `
-    .card { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); padding: var(--space-3); }
+    .card { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-3); }
     ul { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
     li { display: flex; justify-content: space-between; gap: var(--space-2); align-items: center; }
     .note { color: var(--c-muted); font-size: 0.85em; }

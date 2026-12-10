@@ -21,14 +21,17 @@ import { ADMIN_NAV, SELLER_NAV } from './nav.generated';
     </div>
   `,
   styles: `
-    .shell { display: grid; grid-template-columns: 16rem 1fr; min-height: 100vh; }
-    aside { background: var(--c-surface); border-inline-end: 1px solid var(--c-border); padding: 1rem; }
-    .back { color: var(--c-muted); text-decoration: none; font-size: .85rem; }
-    h2 { margin: .75rem 0; font-size: 1rem; }
-    nav { display: grid; gap: .15rem; }
-    nav a { padding: .4rem .6rem; border-radius: .4rem; color: var(--c-text); text-decoration: none; }
-    nav a.active { background: var(--c-accent); color: #fff; }
-    main { padding: 1.25rem; }
+    .shell { display: grid; grid-template-columns: 16.5rem 1fr; min-height: 100vh; background: var(--c-bg); }
+    /* The sidebar is Dark Plum with ivory links; the active link is Deep Mauve with a Champagne edge. */
+    aside { background: linear-gradient(180deg, #241b24 0%, #2f2030 100%); color: #faf5ee; border-inline-end: 3px solid var(--c-gold); padding: 1.25rem 1rem; }
+    .back { color: #c9a7b7; text-decoration: none; font-size: .85rem; }
+    .back:hover { color: var(--c-gold); }
+    h2 { margin: 1rem 0 .85rem; font-size: 1.15rem; color: var(--c-gold); }
+    nav { display: grid; gap: .2rem; }
+    nav a { padding: .55rem .75rem; border-radius: .6rem; border-inline-start: 3px solid transparent; color: #faf5ee; text-decoration: none; font-weight: 500; transition: background-color var(--speed) var(--ease); }
+    nav a:hover { background: #3a2a38; }
+    nav a.active { background: #60344e; border-inline-start-color: var(--c-gold); color: #fff; font-weight: 700; }
+    main { padding: 1.5rem; min-width: 0; }
   `,
 })
 export class DashboardLayout {

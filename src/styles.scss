@@ -6,20 +6,32 @@ html, body { margin: 0; }
 body { font-family: var(--font); background: var(--c-bg); color: var(--c-text); line-height: 1.5; transition: background-color var(--speed) var(--ease), color var(--speed) var(--ease); }
 a { color: var(--c-accent); }
 
-// Plain buttons look the same everywhere and move a little when you use them.
+// Headings use the serif of the design system. The colour is NOT set here (a heading inside a dark hero must keep its
+// own colour); components that want the brand colour use color: var(--c-heading).
+h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; font-weight: 700; }
+:lang(ar) h1, :lang(ar) h2, :lang(ar) h3 { font-weight: 600; }
+
+// Plain buttons: outline style (design system "Outline Button"). Add class="primary" for the filled mauve button,
+// class="accent" for the champagne one, and class="danger" for destructive actions.
 button {
   font: inherit;
-  color: var(--c-text);
+  font-weight: 600;
+  color: var(--c-accent);
   background: var(--c-surface);
-  border: 1px solid var(--c-border);
+  border: 1px solid var(--c-accent);
   border-radius: var(--radius);
-  padding: .45rem .9rem;
+  padding: .5rem 1rem;
   cursor: pointer;
-  transition: transform var(--speed) var(--ease), box-shadow var(--speed) var(--ease), border-color var(--speed) var(--ease), background-color var(--speed) var(--ease);
+  transition: transform var(--speed) var(--ease), box-shadow var(--speed) var(--ease), border-color var(--speed) var(--ease), background-color var(--speed) var(--ease), color var(--speed) var(--ease);
 }
-button:hover:not(:disabled) { border-color: var(--c-accent); box-shadow: var(--shadow); transform: translateY(-1px); }
+button:hover:not(:disabled) { background: var(--c-accent-soft); box-shadow: var(--shadow); transform: translateY(-1px); }
 button:active:not(:disabled) { transform: translateY(0); box-shadow: none; }
 button:disabled { opacity: .5; cursor: not-allowed; }
+button.primary, a.button-primary { color: var(--c-on-accent); background: var(--c-accent); border-color: var(--c-accent); }
+button.primary:hover:not(:disabled) { background: var(--c-accent-hover); border-color: var(--c-accent-hover); }
+button.accent { color: var(--c-on-gold); background: var(--c-gold); border-color: var(--c-gold); }
+button.accent:hover:not(:disabled) { background: #ffd5a9; border-color: #ffd5a9; }
+button.danger { color: var(--c-on-accent); background: var(--c-danger); border-color: var(--c-danger); }
 :focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 
 input, select, textarea {
@@ -28,10 +40,12 @@ input, select, textarea {
   background: var(--c-surface);
   border: 1px solid var(--c-border);
   border-radius: var(--radius);
-  padding: .45rem .7rem;
+  padding: .55rem .8rem;
   transition: border-color var(--speed) var(--ease), box-shadow var(--speed) var(--ease);
 }
+input::placeholder, textarea::placeholder { color: var(--c-muted); opacity: .8; }
 input:focus, select:focus, textarea:focus { outline: none; border-color: var(--c-accent); box-shadow: 0 0 0 3px var(--c-accent-soft); }
+input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color: var(--c-accent); }
 
 // People who ask their device for less motion get none.
 @media (prefers-reduced-motion: reduce) {

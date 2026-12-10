@@ -60,7 +60,7 @@ const LOAD_ERROR = 'We could not load your orders. Please try again.';
     .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-end: var(--space-3); }
     .filters button { text-transform: capitalize; }
     .filters .selected { background: var(--c-accent); color: var(--c-on-accent); }
-    .order { display: flex; justify-content: space-between; gap: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); padding: var(--space-3); margin-block-end: var(--space-2); }
+    .order { display: flex; justify-content: space-between; gap: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-3); margin-block-end: var(--space-2); }
     .order h2 { font-size: 1.1rem; margin: 0 0 var(--space-1); }
     .order p { margin: 0 0 var(--space-1); }
     .small { color: var(--c-muted); font-size: 0.9rem; }

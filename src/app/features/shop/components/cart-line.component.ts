@@ -34,7 +34,7 @@ import { canDecrease, canIncrease, type CartEntry } from '../services/cart.logic
     </article>
   `,
   styles: `
-    .line { display: flex; align-items: center; gap: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); padding: var(--space-3); margin-block-end: var(--space-2); }
+    .line { display: flex; align-items: center; gap: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-3); margin-block-end: var(--space-2); }
     .line.has-problem { border-color: var(--c-danger); }
     img { border-radius: var(--radius); object-fit: cover; }
     .info { flex: 1; }

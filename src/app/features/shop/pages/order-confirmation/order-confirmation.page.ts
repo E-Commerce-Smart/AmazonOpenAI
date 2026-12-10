@@ -61,7 +61,7 @@ const LOAD_ERROR = 'We could not load your order. Please try again.';
   `,
   styles: `
     .page { max-width: 40rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    .order { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); padding: var(--space-3); margin-block-end: var(--space-2); }
+    .order { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-3); margin-block-end: var(--space-2); }
     .order h2 { font-size: 1.1rem; margin: 0 0 var(--space-2); }
     .order p, ul { margin: 0 0 var(--space-1); }
     .note { font-weight: 600; }

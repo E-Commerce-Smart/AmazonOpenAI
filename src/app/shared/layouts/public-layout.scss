@@ -1,21 +1,13 @@
 :host {
   display: block;
-  --shell-bg: #fff9f1;
-  --shell-ink: #30232d;
-  --shell-muted: #665762;
-  --shell-line: #e8dcd8;
-  --shell-active: #f1e3e9;
+  // The shell is always Dark Plum with Warm Ivory text and Champagne Gold accents, in light and dark mode.
+  --shell-bg: #241b24;
+  --shell-ink: #faf5ee;
+  --shell-muted: #c9a7b7;
+  --shell-line: #4a3a48;
+  --shell-active: #60344e;
   --shell-accent: #f4be82;
-}
-
-@media (prefers-color-scheme: dark) {
-  :host {
-    --shell-bg: #211923;
-    --shell-ink: #fff3eb;
-    --shell-muted: #d9c7d0;
-    --shell-line: #493946;
-    --shell-active: #3c2b3b;
-  }
+  --shell-on-accent: #3a2230;
 }
 
 a {
@@ -23,7 +15,7 @@ a {
   text-decoration: none;
 }
 :where(a, button):focus-visible {
-  outline: 2px solid #a46687;
+  outline: 2px solid var(--shell-accent);
   outline-offset: 4px;
 }
 main {
@@ -41,7 +33,7 @@ main:focus {
   padding: 0.55rem 0.85rem;
   border-radius: 0.5rem;
   background: var(--shell-accent);
-  color: #2b1c25;
+  color: var(--shell-on-accent);
   transform: translateY(-150%);
 }
 .skip-link:focus {
@@ -51,8 +43,8 @@ main:focus {
 .site-header {
   position: relative;
   z-index: 10;
-  border-block-end: 1px solid var(--shell-line);
-  background: var(--shell-bg);
+  border-block-end: 3px solid var(--shell-accent);
+  background: linear-gradient(100deg, #241b24 0%, #3a2236 100%);
   color: var(--shell-ink);
 }
 
@@ -91,8 +83,9 @@ main:focus {
   align-items: center;
   gap: 0.58rem;
   color: inherit;
+  font-family: var(--font-heading);
   font-size: 1.13rem;
-  font-weight: 730;
+  font-weight: 700;
   line-height: 1.08;
   flex: 0 0 auto;
 }
@@ -104,7 +97,8 @@ main:focus {
   block-size: 2.25rem;
   border-radius: 0.7rem;
   background: var(--shell-accent);
-  color: #342329;
+  color: var(--shell-on-accent);
+  font-family: var(--font-heading);
   font-size: 1.26rem;
 }
 
@@ -155,12 +149,14 @@ main:focus {
   text-overflow: ellipsis;
 }
 .signup {
-  padding-inline: 0.85rem;
+  padding-inline: 0.95rem;
+  border-radius: 999px;
   background: var(--shell-accent);
-  color: #2b1c25;
+  color: var(--shell-on-accent);
 }
 .signup:hover {
   background: #ffd5a9;
+  color: var(--shell-on-accent);
 }
 button {
   font-family: inherit;
@@ -192,10 +188,9 @@ button {
 }
 
 .site-footer {
-  background: #241a26;
-  color: #fff3eb;
-  border-block-start: 1px solid #513d4d;
-  --shell-muted: #d7c5ce;
+  background: #241b24;
+  color: var(--shell-ink);
+  border-block-start: 3px solid var(--shell-accent);
 }
 .footer-inner {
   display: grid;
@@ -217,6 +212,7 @@ button {
 }
 .footer-group h2 {
   margin: 0 0 0.3rem;
+  font-family: var(--font-heading);
   font-size: 1rem;
   color: var(--shell-accent);
 }
@@ -225,7 +221,7 @@ button {
   line-height: 1.5;
 }
 .footer-group a:hover {
-  color: #fff3eb;
+  color: var(--shell-ink);
   text-decoration: underline;
   text-underline-offset: 0.22em;
 }
@@ -242,9 +238,9 @@ button {
   min-inline-size: 12rem;
   padding: 0.35rem;
   border: 1px solid var(--shell-line);
-  border-radius: 0.7rem;
-  background: var(--shell-bg);
-  box-shadow: 0 0.8rem 1.4rem #200e2426;
+  border-radius: 0.9rem;
+  background: #2f2230;
+  box-shadow: 0 0.8rem 1.4rem #1008154d;
 }
 .space-menu a {
   padding: 0.55rem 0.7rem;

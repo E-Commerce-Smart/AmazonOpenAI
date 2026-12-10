@@ -13,7 +13,7 @@ import { Component, input, output } from '@angular/core';
   `,
   styles: `
     /* a short side-to-side shake tells the user something went wrong */
-    .box { text-align: center; padding: var(--space-4) var(--space-3); border: 1px solid var(--c-danger); border-radius: var(--radius); animation: shake .4s var(--ease) backwards; }
+    .box { text-align: center; padding: var(--space-4) var(--space-3); border: 1px solid var(--c-danger); border-radius: var(--radius-lg); background: var(--c-surface); animation: shake .4s var(--ease) backwards; }
     .title { margin: 0; font-weight: 600; color: var(--c-danger); }
     @keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
     .msg { margin: var(--space-2) 0 var(--space-3); color: var(--c-muted); }
