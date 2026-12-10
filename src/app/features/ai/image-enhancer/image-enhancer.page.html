@@ -1,63 +1,98 @@
-<header>
-  <h1>Product image enhancer</h1>
-  <p>Preview adjustments to your equipment photos before adding them to a listing.</p>
-</header>
-<div class="split">
-  <article>
-    <label
-      >Product photo<input
-        #file
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        [disabled]="loading()"
-        (change)="choose(file.files?.[0])" /></label
-    ><label
-      >Adjustments<select
-        #adjust
-        [value]="mode()"
-        [disabled]="loading()"
-        (change)="mode.set(adjust.value)"
-      >
-        <option value="both">Remove background and enhance lighting</option>
-        <option value="background">Remove background</option>
-        <option value="lighting">Enhance lighting</option>
-      </select></label
-    ><button [disabled]="!original() || loading()" (click)="run()">
-      {{ loading() ? 'Processing…' : 'Enhance image' }}
-    </button>
-    <p class="error" role="alert">{{ error() }}</p>
-  </article>
-  <article>
-    @if (original()) {
-      <div class="preview">
-        <img [src]="original()" alt="Original product photo" />
-        @if (enhanced()) {
-          <img
-            [src]="enhanced()"
-            alt="Enhanced comparison preview"
-            [class.demo]="mock()"
-            [style.clip-path]="'inset(0 ' + (100 - position()) + '% 0 0)'"
-          />
-        }
+<main class="page">
+  <section class="hero">
+    <span class="eyebrow"><span aria-hidden="true">✦</span> AI PRODUCT STUDIO</span>
+    <app-page-header
+      title="Give your product photo a polished finish."
+      subtitle="Improve lighting or create a cleaner backdrop while keeping the original image untouched."
+    />
+    <p class="hero-note"><span aria-hidden="true">⌁</span> Upload one product image. Review the result before using it in a listing.</p>
+  </section>
+
+  <section class="workspace">
+    <div class="controls">
+      <div class="step-title"><span class="step">01</span><div><h2>Choose your image</h2><p>JPEG, PNG, or WebP · up to 10 MB</p></div></div>
+      <label class="upload-zone" for="product-photo">
+        <span class="upload-icon" aria-hidden="true">↑</span>
+        <strong>{{ original() ? 'Choose a different image' : 'Choose a product photo' }}</strong>
+        <span>Select an image from your device</span>
+        <input
+          id="product-photo"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          [disabled]="loading()"
+          (change)="choose(file.files?.[0]); file.value = ''"
+          #file
+        />
+      </label>
+      @if (uploadError()) { <p class="error" role="alert">{{ uploadError() }}</p> }
+
+      <app-form-field label="Enhancement style" hint="Pick the change that best fits your listing.">
+        <select #style [value]="mode()" [disabled]="loading()" (change)="setMode(style.value)">
+          <option value="both">Clean background and improve lighting</option>
+          <option value="background">Clean the background</option>
+          <option value="lighting">Improve lighting</option>
+        </select>
+      </app-form-field>
+
+      <button class="primary" type="button" [disabled]="!original() || loading()" (click)="run()">
+        @if (loading()) { <span class="spinner" aria-hidden="true"></span> Enhancing your image… }
+        @else { Enhance image <span aria-hidden="true">↗</span> }
+      </button>
+      <p class="fine-print">AI output can change small visual details. Check the result carefully before publishing.</p>
+    </div>
+
+    <section class="preview-panel" aria-labelledby="preview-title">
+      <div class="preview-heading">
+        <div class="step-title"><span class="step">02</span><div><h2 id="preview-title">Compare your result</h2><p>Slide to inspect the original and enhanced versions.</p></div></div>
+        <span class="preview-tag">BEFORE / AFTER</span>
       </div>
-    } @else {
-      <p>Upload a photo to start the preview.</p>
-    }
-    @if (enhanced()) {
-      <label
-        >Before and after<input
-          #slider
-          type="range"
-          min="0"
-          max="100"
-          [value]="position()"
-          (input)="position.set(+slider.value)"
-      /></label>
-      @if (mock()) {
-        <p>Demo lighting preview. Background removal requires the live provider.</p>
-      }
-      <button (click)="copy()">Use this image</button>
-    }
-    <p role="status">{{ feedback() }}</p>
-  </article>
-</div>
+
+      <app-data-state
+        [loading]="loading()"
+        [error]="attempted() ? error() : ''"
+        [empty]="!original()"
+        emptyTitle="Your preview will appear here"
+        emptyMessage="Upload a product photo to begin."
+        (retry)="run()"
+      >
+        <div class="comparison">
+          <img class="before-image" [src]="original()" alt="Original product photo" />
+          @if (enhanced()) {
+            <img
+              class="after-image"
+              [src]="enhanced()"
+              alt="Enhanced product photo preview"
+              [style.clip-path]="'inset(0 ' + (100 - position()) + '% 0 0)'"
+            />
+            <span class="image-label before-label">Original</span>
+            <span class="image-label after-label">{{ mock() ? 'Demo preview' : 'Enhanced' }}</span>
+          } @else {
+            <span class="waiting-label">Run an enhancement to see the comparison</span>
+          }
+        </div>
+        @if (enhanced()) {
+          <div class="result-tools">
+            <app-form-field label="Comparison position" hint="Move the control to reveal more of each image.">
+              <input
+                #slider
+                type="range"
+                min="0"
+                max="100"
+                [value]="position()"
+                [attr.aria-valuetext]="position() + '% enhanced image visible'"
+                (input)="position.set(+slider.value)"
+              />
+            </app-form-field>
+            @if (description()) { <p class="description">{{ description() }}</p> }
+            @if (mock()) { <p class="demo-note">Demo mode uses a lighting preview only; it does not create a new image.</p> }
+            <div class="result-actions">
+              <button class="primary" type="button" (click)="downloadImage()">Download image <span aria-hidden="true">↓</span></button>
+              <button class="secondary" type="button" (click)="useImage()">Use this image <span aria-hidden="true">↗</span></button>
+            </div>
+            <p class="feedback" role="status">{{ feedback() }}</p>
+          </div>
+        }
+      </app-data-state>
+    </section>
+  </section>
+</main>

@@ -1,29 +1,21 @@
 :host {
+  min-block-size: 100vh;
+  inline-size: 100%;
+  max-inline-size: none;
+  margin-inline: 0;
+  background: #faf5ee;
   display: block;
-  max-inline-size: 70rem;
-  margin-inline: auto;
-  padding: clamp(1rem, 3vw, 2.75rem) 0 4rem;
-  color: #28212a;
-  --ink: #28212a;
-  --muted: #706570;
-  --surface: #fffaf6;
-  --panel: #f4edf1;
-  --line: #e3d6df;
-  --accent: #80566d;
-  --gold: #edbd87;
+  padding: clamp(1rem, 3vw, 2.75rem) clamp(1rem, 3vw, 2.75rem) 4rem;
+  color: #241B24;
+  --ink: #241B24;
+  --muted: #7A5E6B;
+  --surface: #FAF5EE;
+  --panel: #F1E8DE;
+  --line: #D8C5CF;
+  --accent: #60344E;
+  --gold: #F4BE82;
 }
 
-@media (prefers-color-scheme: dark) {
-  :host {
-    color: #f4edf2;
-    --ink: #f4edf2;
-    --muted: #c7b9c3;
-    --surface: #241e25;
-    --panel: #302730;
-    --line: #51424f;
-    --accent: #edbd87;
-  }
-}
 
 h1,
 h2,
@@ -45,21 +37,29 @@ button {
 .back-link {
   display: inline-flex;
   align-items: center;
+  inline-size: min(100%, 82rem);
+  margin-inline: auto;
   margin-block-end: 1rem;
   font-weight: 700;
   text-decoration: none;
+}
+
+app-data-state {
+  display: block;
+  inline-size: min(100%, 82rem);
+  margin-inline: auto;
 }
 
 .profile-hero {
   display: block;
   overflow: hidden;
   padding: 0;
-  border: 1px solid #b88d7a55;
+  border: 1px solid #60344E55;
   border-radius: 1.5rem;
-  color: #fff8f1;
+  color: #FAF5EE;
   background:
-    radial-gradient(ellipse at 90% 100%, #80566d 0, transparent 42%),
-    linear-gradient(132deg, #35232f, #725064);
+    radial-gradient(ellipse at 90% 100%, #60344E 0, transparent 42%),
+    linear-gradient(132deg, #241B24, #60344E);
   box-shadow: 0 1.25rem 3.5rem #120d141f;
 }
 
@@ -70,8 +70,8 @@ button {
   aspect-ratio: 3.25 / 1;
   overflow: hidden;
   background:
-    radial-gradient(circle at 75% 20%, #edbd8740, transparent 35%),
-    linear-gradient(120deg, #35232f, #80566d 62%, #9c7052);
+    radial-gradient(circle at 75% 20%, #F4BE8240, transparent 35%),
+    linear-gradient(120deg, #241B24, #60344E 62%, #60344E);
 }
 
 .cover {
@@ -93,7 +93,7 @@ button {
 .cover-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #21192288, transparent 75%), linear-gradient(0deg, #21192255, transparent 70%);
+  background: linear-gradient(90deg, #241B2488, transparent 75%), linear-gradient(0deg, #241B2455, transparent 70%);
 }
 
 .profile-hero .kicker {
@@ -127,9 +127,9 @@ button {
   flex: 0 0 4.5rem;
   inline-size: 4.5rem;
   block-size: 4.5rem;
-  border: 3px solid #fff8f1;
+  border: 3px solid #FAF5EE;
   border-radius: 1rem;
-  background: #fff8f1;
+  background: #FAF5EE;
   object-fit: cover;
   box-shadow: 0 0 0 1px #ffffff35;
 }
@@ -149,14 +149,14 @@ button {
 
 .provider-type {
   margin-block-end: 0.25rem;
-  color: #f0d9c9;
+  color: #F1E8DE;
   font-size: 0.9rem;
   font-weight: 650;
 }
 
 .identity-copy h1 {
   max-inline-size: 20ch;
-  color: #fff8f1;
+  color: #FAF5EE;
   font-size: clamp(2rem, 5vw, 3.8rem);
   line-height: 1;
   letter-spacing: -0.055em;
@@ -169,9 +169,9 @@ button {
   align-items: center;
   column-gap: 0.4rem;
   padding: 0.8rem 1rem;
-  border: 1px solid #f1bd8466;
+  border: 1px solid #F4BE8266;
   border-radius: 0.9rem;
-  background: #241e2533;
+  background: #241B2433;
   white-space: nowrap;
 }
 
@@ -187,7 +187,7 @@ button {
 
 .description {
   max-inline-size: 60rem;
-  color: #f1e5ea;
+  color: #F1E8DE;
   font-size: 1.02rem;
   line-height: 1.7;
 }
@@ -197,7 +197,7 @@ button {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  color: #eadde4;
+  color: #F1E8DE;
   font-size: 0.92rem;
 }
 
@@ -223,16 +223,16 @@ button {
   padding: 0.65rem 0.85rem;
   border: 1px solid #f0d7c344;
   border-radius: 0.75rem;
-  background: #241e252b;
+  background: #241B242b;
 }
 
 .stat strong {
-  color: #fff8f1;
+  color: #FAF5EE;
   font-size: 1.25rem;
 }
 
 .stat span {
-  color: #eadde4;
+  color: #F1E8DE;
   font-size: 0.78rem;
 }
 
@@ -247,9 +247,9 @@ button {
   justify-content: center;
   gap: 0.45rem;
   padding: 0.55rem 0.8rem;
-  border: 1px solid #fff8f16b;
+  border: 1px solid #FAF5EE6b;
   border-radius: 99rem;
-  color: #fff8f1;
+  color: #FAF5EE;
   font-size: 0.85rem;
   font-weight: 700;
   text-decoration: none;
@@ -258,7 +258,7 @@ button {
 .primary-contact {
   border-color: var(--gold);
   background: var(--gold);
-  color: #2a2028;
+  color: #241B24;
 }
 
 .profile-tabs {
@@ -288,16 +288,8 @@ button {
 .profile-tabs button[aria-selected='true'] {
   border-color: var(--gold);
   background: var(--gold);
-  color: #2a2028;
-  box-shadow: 0 0.35rem 1rem #edbd8726;
-}
-
-.profile-tabs button:focus-visible,
-.contact-button:focus-visible,
-.back-link:focus-visible,
-a:focus-visible {
-  outline: 3px solid var(--gold);
-  outline-offset: 3px;
+  color: #241B24;
+  box-shadow: 0 0.35rem 1rem #F4BE8226;
 }
 
 .tab-panel {
@@ -361,7 +353,7 @@ a:focus-visible {
   aspect-ratio: 1.55;
   overflow: hidden;
   place-items: center;
-  background: linear-gradient(135deg, #382a37, #80566d 65%, #a8785b);
+  background: linear-gradient(135deg, #241B24, #60344E 65%, #60344E);
 }
 
 .catalog-photo img,
@@ -378,8 +370,8 @@ a:focus-visible {
   inset-inline-start: 0.65rem;
   padding: 0.3rem 0.6rem;
   border-radius: 99rem;
-  background: #241e25e8;
-  color: #fff8f1;
+  background: #241B24e8;
+  color: #FAF5EE;
   font-size: 0.75rem;
   font-weight: 750;
 }
@@ -465,7 +457,7 @@ a:focus-visible {
 .review-rating {
   display: flex;
   gap: 0.15rem;
-  color: #dc9d3b;
+  color: #F4BE82;
 }
 
 .review-card blockquote {

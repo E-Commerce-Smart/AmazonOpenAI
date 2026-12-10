@@ -1,4 +1,4 @@
-<a routerLink="/products">← Equipment marketplace</a>
+<a class="breadcrumb" routerLink="/products">← Equipment marketplace</a>
 <app-data-state
   [loading]="loading()"
   [error]="error()"
@@ -7,54 +7,97 @@
   (retry)="load()"
 >
   @if (product(); as p) {
-    <div class="split">
-      <section aria-label="Product photos">
-        @if (p.images[photo()]; as image) {
+    <div class="split product-layout">
+      <section class="gallery" aria-label="Product photos">
+        @if (currentPhoto(); as image) {
           <img class="main-photo" [src]="image" [alt]="p.name" />
         } @else {
-          <p>No product photos available.</p>
+          <div class="photo-placeholder" role="img" [attr.aria-label]="'No verified product photo for ' + p.name">
+            <span class="placeholder-icon" aria-hidden="true">✳</span>
+            <strong>Product photo needed</strong>
+            <span>The sample listing has no verified product photo yet.</span>
+          </div>
         }
         <div class="row">
-          @for (image of p.images; track $index) {
+          @for (image of photos(); track image; let index = $index) {
             <button
               class="thumb"
-              [attr.aria-label]="'View photo ' + ($index + 1)"
-              [attr.aria-pressed]="photo() === $index"
-              (click)="photo.set($index)"
+              [class.selected]="photo() === index"
+              [attr.aria-label]="'View photo ' + (index + 1)"
+              [attr.aria-pressed]="photo() === index"
+              (click)="photo.set(index)"
             >
               <img [src]="image" alt="" />
             </button>
           }
         </div>
       </section>
-      <section>
+      <section class="product-info">
         <span class="badge">{{ p.offerType }} · {{ p.condition }}</span>
         <h1>{{ p.name }}</h1>
-        <p>
-          <a [routerLink]="['/companies', p.companyId]">{{ p.company.name }}</a> ·
-          {{ p.location.city }} · ★ {{ p.rating.average }}/5
+        <p class="seller-line">
+          <a [routerLink]="['/companies', p.companyId]">{{ p.company.name }}</a>
+          <span aria-hidden="true">·</span> {{ p.location.city }}
+          <span class="rating">★ {{ displayedRating()?.average ?? p.rating.average }}/5</span>
+          <span class="muted">({{ displayedRating()?.count ?? p.rating.count }} reviews)</span>
         </p>
-        <p>{{ p.description }}</p>
-        <p>{{ stock() }} units in stock</p>
+        <p class="description">{{ p.description }}</p>
+        <p class="availability"><span aria-hidden="true">●</span> {{ stock() }} units available</p>
         @if (p.salePrice != null) {
-          <article>
-            <h2>Buy · {{ i18n.formatMoney(p.salePrice, p.currency) }}</h2>
-            <label
-              >Quantity<input
+          <article class="commerce-card purchase-card">
+            <div class="price-heading">
+              <div>
+                <span class="eyebrow">PURCHASE</span>
+                <h2>Buy this item</h2>
+              </div>
+              <strong class="unit-price">{{ i18n.formatMoney(p.salePrice, p.currency) }} <small>each</small></strong>
+            </div>
+            <label class="quantity-field"
+              >Quantity
+              <input
                 #quantityBox
                 type="number"
                 min="1"
                 [max]="stock()"
                 [value]="quantity()"
-                (input)="quantity.set(+quantityBox.value)" /></label
-            ><button [disabled]="busy() || quantity() < 1 || quantity() > stock()" (click)="buy(p)">
-              Add to cart
-            </button>
+                [attr.aria-invalid]="saleTotal() === null"
+                (input)="quantity.set(+quantityBox.value); cartAdded.set(false)" />
+            </label>
+            <div class="purchase-total">
+              <span>Subtotal for this quantity</span>
+              @if (saleTotal() != null) {
+                <strong>{{ i18n.formatMoney(saleTotal()!, p.currency) }}</strong>
+              } @else {
+                <strong>Choose a valid quantity</strong>
+              }
+            </div>
+            @if (stock() > 0) {
+              <button class="add-cart" [disabled]="busy() || saleTotal() === null" (click)="buy(p)">
+                {{ auth.profile() ? 'Add to cart' : 'Log in to add to cart' }} <span aria-hidden="true">↗</span>
+              </button>
+            } @else {
+              <p class="error">Currently out of stock.</p>
+            }
+            @if (cartAdded()) {
+              <div class="cart-success" role="status">
+                <span>{{ feedback() }}</span>
+                <a routerLink="/shop/cart">View cart and continue checkout <span aria-hidden="true">→</span></a>
+              </div>
+            } @else if (feedback()) {
+              <p class="feedback" role="status">{{ feedback() }}</p>
+            }
+            <small class="checkout-note">Add the item here, then review your order in the cart before checkout.</small>
           </article>
         }
         @if (p.rentPriceDaily != null) {
-          <article>
-            <h2>Rent · {{ i18n.formatMoney(p.rentPriceDaily, p.currency) }} / day</h2>
+          <article class="commerce-card rental-card">
+            <div class="price-heading">
+              <div>
+                <span class="eyebrow">RENTAL</span>
+                <h2>Rent for your dates</h2>
+              </div>
+              <strong class="unit-price">{{ i18n.formatMoney(p.rentPriceDaily, p.currency) }} <small>/ day</small></strong>
+            </div>
             @if (p.rentPriceWeekly != null) {
               <p>{{ i18n.formatMoney(p.rentPriceWeekly, p.currency) }} / week</p>
             }
@@ -85,17 +128,23 @@
                 (input)="rentQuantity.set(+qty.value)"
             /></label>
             @if (dateQuote(); as quote) {
-              <p>
-                {{ quote.days }} days · {{ quote.available }} available ·
-                {{ i18n.formatMoney(quote.totalDue, p.currency) }} due
-              </p>
+              <div class="quote" aria-label="Rental price breakdown">
+                <p>{{ quote.days }} rental days · {{ quote.available }} units available for these dates</p>
+                <p>Rental {{ i18n.formatMoney(quote.rentCost, p.currency) }}</p>
+                <p>Delivery {{ i18n.formatMoney(quote.deliveryFee, p.currency) }}</p>
+                <p>Refundable deposit {{ i18n.formatMoney(quote.depositAmount, p.currency) }}</p>
+                <strong>Total due {{ i18n.formatMoney(quote.totalDue, p.currency) }}</strong>
+              </div>
               @if (quote.available >= rentQuantity()) {
-                <a
-                  class="button"
-                  [routerLink]="['/rentals/details', p.id]"
-                  [queryParams]="{ startDate: start(), endDate: end(), quantity: rentQuantity() }"
-                  >Rent now</a
-                >
+                @if (auth.profile()) {
+                  <a class="button" [routerLink]="['/rentals/details', p.id]"
+                    [queryParams]="{ startDate: start(), endDate: end(), quantity: rentQuantity() }">Continue to rental</a>
+                } @else {
+                  <a class="button" [routerLink]="['/auth/login']"
+                    [queryParams]="{ returnUrl: '/rentals/details/' + p.id }">Log in to rent</a>
+                }
+              } @else {
+                <p class="error">Not enough units are available for these dates.</p>
               }
             } @else if (start() && end()) {
               <p>Choose an available date range and a valid quantity.</p>
@@ -116,7 +165,6 @@
         {{ relatedError() }} <button class="secondary" (click)="load()">Retry</button>
       </p>
     }
-    <p role="status">{{ feedback() }}</p>
     <section>
       <h2>Specifications</h2>
       @if (p.specifications.length) {

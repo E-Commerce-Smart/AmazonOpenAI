@@ -21,6 +21,8 @@ import { RentalsRepository } from '@data/repositories/rentals.repository';
 import { CommentsRepository } from '@data/repositories/comments.repository';
 import { ReactionsRepository } from '@data/repositories/reactions.repository';
 import { ProductCartService } from '../../services/product-cart.service';
+import { productPhotos } from '../../components/product-photo.logic';
+import { ratingFromVisibleReviews } from './product-details.logic';
 
 @Component({
   selector: 'app-product-details',
@@ -51,6 +53,7 @@ export class ProductDetailsPage {
   readonly rentalsReady = signal(false);
   readonly busy = signal(false);
   readonly feedback = signal('');
+  readonly cartAdded = signal(false);
   readonly quantity = signal(1);
   readonly rentQuantity = signal(1);
   readonly start = signal('');
@@ -79,6 +82,24 @@ export class ProductDetailsPage {
   readonly stock = computed(() => {
     const product = this.product();
     return product ? Math.max(0, product.quantity.total - product.quantity.sold) : 0;
+  });
+  readonly saleTotal = computed(() => {
+    const item = this.product();
+    const quantity = this.quantity();
+    if (
+      item?.salePrice == null ||
+      !Number.isInteger(quantity) ||
+      quantity < 1 ||
+      quantity > this.stock()
+    )
+      return null;
+    return item.salePrice * quantity;
+  });
+  readonly photos = computed(() => productPhotos(this.product()?.images ?? []));
+  readonly currentPhoto = computed(() => this.photos()[this.photo()] ?? '');
+  readonly displayedRating = computed(() => {
+    const product = this.product();
+    return product ? ratingFromVisibleReviews(product.rating, this.reviews()) : null;
   });
   readonly dateQuote = computed(() => {
     const p = this.product(),
@@ -128,6 +149,7 @@ export class ProductDetailsPage {
     this.error.set('');
     this.relatedError.set('');
     this.feedback.set('');
+    this.cartAdded.set(false);
     this.product.set(null);
     this.rentalsReady.set(false);
     this.photo.set(0);
@@ -203,12 +225,16 @@ export class ProductDetailsPage {
       quantity = this.quantity(),
       price = item.salePrice;
     if (!user) {
-      await this.router.navigate(['/auth/login']);
+      await this.router.navigate(['/auth/login'], {
+        queryParams: { returnUrl: `/products/${item.id}` },
+      });
       return;
     }
     if (price == null || !Number.isInteger(quantity) || quantity < 1 || quantity > this.stock())
       return;
+    this.cartAdded.set(false);
     await this.act(() => this.carts.add(user.id, item, quantity), 'Added to your cart.');
+    this.cartAdded.set(this.feedback() === 'Added to your cart.');
   }
   async postReview(item: Product) {
     const user = this.auth.profile(),

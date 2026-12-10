@@ -1,40 +1,81 @@
-<header><p class="kicker">About this platform</p>
-  <h1>About the marketplace</h1>
-  <p>Find equipment, venues and event services in one place.</p>
-</header>
-<section class="split">
-  <img class="about-photo" src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Tables set for an event" loading="lazy">
-  <article class="about-panel"><h2>From first idea to event day</h2><p>Find local suppliers, shortlist what fits your space and budget, then compare equipment for buying or renting.</p><div class="row"><a class="button" routerLink="/products">Browse equipment</a><a routerLink="/companies">Find a supplier</a></div></article>
-</section>
-<section class="grid">
-  <article>
-    <h2>For organizers</h2>
-    <p>Compare suppliers, buy or rent equipment, and coordinate services around your event.</p>
-  </article>
-  <article>
-    <h2>For suppliers</h2>
-    <p>Showcase your equipment, services, venues and packages to people planning events.</p>
-  </article>
-  <article>
-    <h2>Planning tools</h2>
-    <p>Get equipment suggestions or upload a reference photo to start your search.</p>
-    <a routerLink="/ai/equipment-recommendation">Explore equipment recommendations</a>
-  </article>
-</section>
-@if (localized().length || contentState().loading || contentState().error) {
-  <app-data-state
-    [loading]="contentState().loading"
-    [error]="contentState().error"
-    [empty]="localized().length === 0"
-    (retry)="refreshcontent()"
-    ><section>
-      @for (item of localized(); track item.id) {
-        <article>
-          <h2>{{ item.title }}</h2>
-          <p>{{ item.body }}</p>
-        </article>
-      }
-    </section></app-data-state
-  >
-}
-<a class="button" routerLink="/products">Explore equipment</a>
+<main class="about-page">
+  <header class="about-hero">
+    <div class="hero-orbit orbit-one" aria-hidden="true"></div>
+    <div class="hero-orbit orbit-two" aria-hidden="true"></div>
+    <p class="kicker"><span aria-hidden="true">✦</span> ABOUT VELORA</p>
+    <h1>Good events begin with a little <em>connection.</em></h1>
+    <p class="hero-lede">We bring event equipment, venues and trusted local professionals into one thoughtful marketplace—so planning feels clearer from the very first idea.</p>
+    <div class="hero-actions">
+      <a class="button" routerLink="/products">Explore the marketplace <span aria-hidden="true">↗</span></a>
+      <a class="text-action" routerLink="/contact">Talk to our team</a>
+    </div>
+    <div class="hero-image" role="img" aria-label="A warmly lit outdoor celebration beneath olive trees"></div>
+  </header>
+
+  <section class="story" aria-labelledby="story-title">
+    <div class="story-label"><span>OUR PURPOSE</span><i aria-hidden="true"></i></div>
+    <div class="story-copy">
+      <h2 id="story-title">Less searching.<br /><em>More celebrating.</em></h2>
+      <p>Planning an event often means juggling different suppliers, timelines and details. Velora makes it easier to discover what is available, compare your options and bring the right people together.</p>
+      <p>From a small gathering to a milestone celebration, the marketplace helps you move from scattered ideas to a plan that feels like yours.</p>
+    </div>
+  </section>
+
+  <section class="audiences" aria-labelledby="audience-title">
+    <div class="section-heading">
+      <p class="kicker">MADE FOR THE PEOPLE WHO MAKE IT HAPPEN</p>
+      <h2 id="audience-title">A place for every side of the celebration.</h2>
+    </div>
+    <div class="audience-grid">
+      <article class="audience-card">
+        <span class="card-mark" aria-hidden="true">01</span>
+        <span class="card-icon" aria-hidden="true">✧</span>
+        <h3>Event organizers</h3>
+        <p>Find and compare equipment, venues, catering and event services in one place.</p>
+        <a routerLink="/products">Start exploring <span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="audience-card">
+        <span class="card-mark" aria-hidden="true">02</span>
+        <span class="card-icon" aria-hidden="true">⌂</span>
+        <h3>Local suppliers</h3>
+        <p>Showcase your products and help more people discover what your business offers.</p>
+        <a routerLink="/companies">Meet our suppliers <span aria-hidden="true">↗</span></a>
+      </article>
+      <article class="audience-card">
+        <span class="card-mark" aria-hidden="true">03</span>
+        <span class="card-icon" aria-hidden="true">✦</span>
+        <h3>Planning, with a little help</h3>
+        <p>Use smart tools to explore equipment ideas and find products that fit your plans.</p>
+        <a routerLink="/ai/equipment-recommendation">Explore planning tools <span aria-hidden="true">↗</span></a>
+      </article>
+    </div>
+  </section>
+
+  <section class="promise" aria-label="Velora promise">
+    <span class="promise-star" aria-hidden="true">✦</span>
+    <p>Thoughtful planning starts with finding the right people, places and details.</p>
+    <a routerLink="/events/create">Bring your event to life <span aria-hidden="true">↗</span></a>
+  </section>
+
+  @if (localized().length || contentState().loading || contentState().error) {
+    <section class="editorial" aria-label="More about Velora">
+      <p class="kicker">THE DETAILS THAT MATTER</p>
+      <app-data-state
+        [loading]="contentState().loading"
+        [error]="contentState().error"
+        [empty]="localized().length === 0"
+        (retry)="refreshcontent()"
+      >
+        <div class="editorial-grid">
+          @for (item of localized(); track item.id) {
+            <article class="editorial-card">
+              <span aria-hidden="true">✧</span>
+              <h2>{{ item.title }}</h2>
+              <p>{{ item.body }}</p>
+            </article>
+          }
+        </div>
+      </app-data-state>
+    </section>
+  }
+</main>

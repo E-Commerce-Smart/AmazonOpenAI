@@ -148,6 +148,7 @@ export class ProductsListingPage {
   }
   async save(product: Product) {
     if (this.saving()) return;
+    await this.auth.whenReady();
     const user = this.auth.profile();
     if (!user) {
       this.guestWishlist.save(product.id);

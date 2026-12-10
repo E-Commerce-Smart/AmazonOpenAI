@@ -1,0 +1,106 @@
+:host {
+  display: block;
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 1000;
+}
+
+.preview-nav,
+.brand,
+.links,
+.actions {
+  display: flex;
+  align-items: center;
+}
+
+.preview-nav {
+  inline-size: 100%;
+  box-sizing: border-box;
+  justify-content: space-between;
+  gap: 1rem;
+  min-block-size: 5.2rem;
+  padding: 0.8rem clamp(1rem, 3vw, 2rem);
+  color: #FAF5EE;
+  background: #241B24;
+  border-block-end: 1px solid #D8C5CF3d;
+}
+
+.brand {
+  flex: 0 0 auto;
+  gap: 0.65rem;
+  color: #F4BE82;
+  font-size: 1.1rem;
+  font-weight: 760;
+  letter-spacing: 0.29em;
+  text-decoration: none;
+}
+
+.brand svg {
+  inline-size: 2.65rem;
+  block-size: 2.25rem;
+}
+
+.links,
+.actions {
+  gap: clamp(0.4rem, 1.2vw, 1.1rem);
+}
+
+.links a,
+.login {
+  color: #F1E8DE;
+  font-size: 0.9rem;
+  font-weight: 620;
+  text-decoration: none;
+}
+
+.links a {
+  padding: 0.6rem 0.55rem;
+  border-radius: 0.7rem;
+}
+
+.links .active {
+  color: #F4BE82;
+  background: #ffffff0d;
+}
+
+.links a:hover,
+.login:hover {
+  color: #F4BE82;
+}
+
+.actions {
+  flex: 0 0 auto;
+  gap: 0.8rem;
+}
+
+.signup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.7rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.75rem;
+  color: #291d22;
+  background: #F4BE82;
+  font-size: 0.9rem;
+  font-weight: 760;
+  text-decoration: none;
+}
+
+.signup:hover {
+  background: #F4BE82;
+}
+
+@media (max-width: 64rem) {
+  .links a {
+    padding-inline: 0.4rem;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 49rem) {
+  .links {
+    display: none;
+  }
+}
