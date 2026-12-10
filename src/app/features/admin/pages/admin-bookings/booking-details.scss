@@ -1,0 +1,19 @@
+.booking-details {
+  inline-size: min(42rem, calc(100% - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  overflow-y: auto;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid var(--c-border);
+  border-radius: 1rem;
+  background: var(--c-surface);
+  color: var(--c-text);
+  box-shadow: 0 1.5rem 5rem #241b2440;
+}
+.booking-details::backdrop { background: #241b2499; }
+.details-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+.details-heading button { flex-shrink: 0; }
+.details-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding-block: 1rem; border-block: 1px solid var(--c-border); }
+dt { color: var(--c-muted); font-size: .8rem; }
+dd { margin: .35rem 0 0; overflow-wrap: anywhere; }
+.booking-notes { white-space: pre-wrap; }
+@media (max-width: 480px) { .details-grid { grid-template-columns: 1fr; } }

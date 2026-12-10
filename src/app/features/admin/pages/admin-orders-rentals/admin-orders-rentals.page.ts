@@ -18,29 +18,49 @@ interface TransactionRow { id: string; number: string; userId: string; companyId
 @Component({
   selector: 'app-admin-orders-rentals-page',
   imports: [RouterLink, ReactiveFormsModule, ConfirmDialogComponent, FormFieldComponent, DataStateComponent, PageHeaderComponent, StatusBadgeComponent],
-  styleUrl: '../../raghad-palette.scss',
+  styleUrls: ['../../raghad-palette.scss', './transaction-table.scss'],
   template: `
-    <section style="max-width: 50rem; margin: 2rem auto">
-      <app-page-header title="Orders and rentals" />
-      <label>Type <select #kindInput (change)="kind.set(kindInput.value)"><option value="order">Orders</option><option value="rental">Rentals</option></select></label>
-      <label>Search number <input #searchInput (input)="search.set(searchInput.value)" /></label>
-      <label>Company id <input #companyInput (input)="company.set(companyInput.value)" /></label>
-      <label>Status <input #statusInput (input)="status.set(statusInput.value)" /></label>
-      <label>From <input type="date" #fromInput (change)="from.set(fromInput.value)" /></label>
-      <label>To <input type="date" #toInput (change)="to.set(toInput.value)" /></label>
+    <section class="admin-page">
+      <header class="admin-hero">
+        <p class="eyebrow">ADMINISTRATION <span aria-hidden="true">✦</span> Marketplace activity</p>
+        <app-page-header title="Orders and rentals" subtitle="Follow every purchase and rental, from first request to final detail." />
+      </header>
+      <div class="filters" role="group" aria-label="Filter results">
+        <label>Type <select #kindInput (change)="kind.set(kindInput.value)"><option value="order">Orders</option><option value="rental">Rentals</option></select></label>
+        <label>Search number <input #searchInput (input)="search.set(searchInput.value)" /></label>
+        <label>Company id <input #companyInput (input)="company.set(companyInput.value)" /></label>
+        <label>Status <input #statusInput (input)="status.set(statusInput.value)" /></label>
+        <label>From <input type="date" #fromInput (change)="from.set(fromInput.value)" /></label>
+        <label>To <input type="date" #toInput (change)="to.set(toInput.value)" /></label>
+      </div>
       @if (from() && to() && from() > to()) { <p role="alert">End date must not precede start date.</p> }
       <app-data-state [loading]="isLoading()" [error]="error()" [empty]="filtered().length === 0" emptyTitle="No transactions found" (retry)="load()">
-        @for (item of filtered(); track item.id) {
-          <article><h2>{{ item.number }}</h2><p>Customer {{ item.userId }} · Company {{ item.companyId }} · {{ item.date }}</p>
-            <p>{{ item.total }} {{ item.currency }}</p><app-status-badge [status]="item.status" />
-            <a [routerLink]="kind() === 'order' ? ['/shop/orders', item.id] : ['/rentals', item.id]">Open details</a>
-            <button type="button" (click)="selected.set(item)">View transaction</button>
-            @if (kind() === 'order' && item.status === 'pending') {
-              <button type="button" (click)="requestCancellation(item.id)" [disabled]="isSaving()">Cancel order</button>
-            }
-          </article>
-        }
-        @for (total of totals(); track total.currency) { <p>Total {{ total.amount }} {{ total.currency }}</p> }
+        <div class="transaction-table-wrap" role="region" aria-label="Transactions" tabindex="0">
+          <table class="transaction-table">
+            <caption class="sr-only">Purchase and rental transactions with totals, statuses, and actions</caption>
+            <colgroup><col class="col-transaction" /><col class="col-customer" /><col class="col-date" /><col class="col-total" /><col class="col-status" /><col class="col-actions" /></colgroup>
+            <thead><tr><th scope="col">Transaction</th><th scope="col">Customer / Company</th><th scope="col">Date</th><th scope="col">Total</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+            <tbody>
+              @for (item of filtered(); track item.id) {
+                <tr>
+                  <th scope="row"><strong>{{ item.number }}</strong><small>{{ kind() === 'order' ? 'Order' : 'Rental' }}</small></th>
+                  <td data-label="Customer / Company"><span class="transaction-id" [title]="item.userId">{{ item.userId }}</span><small class="transaction-id" [title]="item.companyId">{{ item.companyId }}</small></td>
+                  <td data-label="Date" class="transaction-date">{{ item.date }}</td>
+                  <td data-label="Total" class="transaction-total">{{ item.total }} {{ item.currency }}</td>
+                  <td data-label="Status"><app-status-badge [status]="item.status" /></td>
+                  <td data-label="Actions"><div class="row-actions">
+                    <a [routerLink]="kind() === 'order' ? ['/shop/orders', item.id] : ['/rentals', item.id]" [attr.aria-label]="'Open details for ' + item.number">Open details</a>
+                    <button class="primary" type="button" (click)="selected.set(item)" [attr.aria-label]="'View transaction ' + item.number">View transaction</button>
+                    @if (kind() === 'order' && item.status === 'pending') {
+                      <button class="danger-outline" type="button" (click)="requestCancellation(item.id)" [disabled]="isSaving()" [attr.aria-label]="'Cancel order ' + item.number">Cancel order</button>
+                    }
+                  </div></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="transaction-totals">@for (total of totals(); track total.currency) { <p>Total <strong>{{ total.amount }} {{ total.currency }}</strong></p> }</div>
       </app-data-state>
       @if (selected(); as item) {
         <section aria-label="Transaction details"><h2>{{ item.number }}</h2><p>Customer {{ item.userId }} · Company {{ item.companyId }}</p>
@@ -51,7 +71,7 @@ interface TransactionRow { id: string; number: string; userId: string; companyId
       @if (cancellingOrder()) {
         <section aria-label="Cancel order">
           <app-form-field label="Cancellation reason" [control]="reason"><textarea [formControl]="reason"></textarea></app-form-field>
-          <button type="button" (click)="confirmCancellation()" [disabled]="isSaving()">Continue cancellation</button>
+          <button class="primary" type="button" (click)="confirmCancellation()" [disabled]="isSaving()">Continue cancellation</button>
           <button type="button" (click)="cancellingOrder.set(null)" [disabled]="isSaving()">Keep order</button>
         </section>
       }

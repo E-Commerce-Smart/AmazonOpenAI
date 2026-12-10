@@ -7,7 +7,7 @@ import { CateringRepository } from '@data/repositories/catering.repository';
 import { AdminServicesVenuesPage } from './admin-services-venues.page';
 
 describe('AdminServicesVenuesPage', () => {
-  const services = { list: vi.fn() };
+  const services = { list: vi.fn(), update: vi.fn(), delete: vi.fn() };
   const venues = { list: vi.fn() };
   const catering = { list: vi.fn() };
   beforeEach(() => {
@@ -16,6 +16,27 @@ describe('AdminServicesVenuesPage', () => {
     TestBed.configureTestingModule({ providers: [
       { provide: ServicesRepository, useValue: services }, { provide: VenuesRepository, useValue: venues }, { provide: CateringRepository, useValue: catering },
     ] });
+  });
+  it('renders listing rows and keeps moderation, filters and delete confirmation working', async () => {
+    const listing = { id: 'photo', name: 'Event photography', companyId: 'studio', company: { name: 'Studio' }, description: 'Full event coverage', images: [], status: 'published' };
+    services.list.mockReturnValue(of([listing]));
+    services.update.mockReturnValue(of({ ...listing, status: 'hidden' }));
+    const fixture = TestBed.createComponent(AdminServicesVenuesPage);
+    await fixture.whenStable();
+    const table = fixture.nativeElement.querySelector('table') as HTMLTableElement;
+    expect(Array.from(table.querySelectorAll('thead th')).map(cell => cell.textContent?.trim())).toEqual(['Listing', 'Company', 'Status', 'Actions']);
+    const row = table.querySelector('tbody tr')!;
+    expect(row.textContent).toContain('Event photography');
+    expect(row.textContent).toContain('Studio');
+    (row.querySelector('[aria-label="Hide Event photography"]') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(services.update).toHaveBeenCalledWith('photo', { status: 'hidden' });
+    (table.querySelector('[aria-label="Delete Event photography"]') as HTMLButtonElement).click();
+    expect(fixture.componentInstance.pendingDelete()?.id).toBe('photo');
+    expect(services.delete).not.toHaveBeenCalled();
+    fixture.componentInstance.status.set('hidden');
+    await fixture.whenStable();
+    expect(fixture.nativeElement.textContent).toContain('No listings found');
   });
   it('loads each tab from its own repository', async () => {
     const fixture = TestBed.createComponent(AdminServicesVenuesPage);

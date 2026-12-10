@@ -27,29 +27,66 @@ export function csvCell(value: string | number): string {
 @Component({
   selector: 'app-admin-reports-page',
   imports: [DataStateComponent, PageHeaderComponent],
-  styleUrl: '../../raghad-palette.scss',
+  styleUrls: ['../../raghad-palette.scss', './reports-layout.scss'],
   template: `
-    <section style="max-width: 50rem; margin: 2rem auto">
-      <app-page-header title="Reports and analytics" />
-      <label>From <input type="date" #fromInput (change)="from.set(fromInput.value)" /></label>
-      <label>To <input type="date" #toInput (change)="to.set(toInput.value)" /></label>
-      @if (invalidRange()) { <p role="alert">End date must not precede start date.</p> }
+    <section class="admin-page">
+      <header class="admin-hero">
+        <p class="eyebrow">ADMINISTRATION <span aria-hidden="true">✦</span> Insights and performance</p>
+        <app-page-header title="Reports and analytics" subtitle="Turn marketplace activity into a clearer picture of growth." />
+      </header>
+      <form class="filters date-range" (submit)="$event.preventDefault(); applyRange()">
+        <h2>Date range</h2>
+        <label>From <input type="date" #fromInput [value]="draftFrom()" (input)="draftFrom.set(fromInput.value)" /></label>
+        <label>To <input type="date" #toInput [value]="draftTo()" (input)="draftTo.set(toInput.value)" /></label>
+        <button class="primary" type="submit" [disabled]="invalidDraftRange()">Apply</button>
+      </form>
+      @if (invalidRange() || invalidDraftRange()) { <p role="alert">End date must not precede start date.</p> }
       <app-data-state [loading]="isLoading()" [error]="error()" [empty]="false" (retry)="load()">
-        <p>New users {{ newUsers() }} · New companies {{ newCompanies() }}</p>
-        <p>Orders {{ visibleOrders().length }} · Rentals {{ visibleRentals().length }} · Bookings {{ visibleBookings().length }}</p>
-        <h2>Paid revenue</h2>
-        @for (total of revenue(); track total.currency) { <p>{{ total.amount }} {{ total.currency }}</p> } @empty { <p>No paid revenue in this range.</p> }
-        <h2>Companies by transaction value</h2>
-        <p>Transaction values include confirmed records; paid revenue is shown separately above.</p>
-        <button type="button" (click)="exportCsv()" [disabled]="invalidRange() || companyTotals().length === 0">Export visible company totals</button>
-        <table><thead><tr><th>Company</th><th>Currency</th><th>Value</th></tr></thead><tbody>
-          @for (company of companyTotals(); track company.id + company.currency) { <tr><td>{{ company.name }}</td><td>{{ company.currency }}</td><td>{{ company.amount }}</td></tr> }
-        </tbody></table>
-        <h2>Bookings by kind</h2>
-        <h2>Top products by units</h2>
-        @for (product of topProducts(); track product.id) { <p>{{ product.name }} · sold {{ product.sold }} · rented {{ product.rented }}</p> }
-        @empty { <p>No product activity in this range.</p> }
-        @for (kind of bookingCounts(); track kind.kind) { <p>{{ kind.kind }}: {{ kind.count }}</p> }
+        <div class="stat-grid">
+          <article class="stat-card"><h2>New users</h2><p class="stat-value">{{ newUsers() }}</p></article>
+          <article class="stat-card"><h2>New companies</h2><p class="stat-value">{{ newCompanies() }}</p></article>
+          <article class="stat-card"><h2>Orders</h2><p class="stat-value">{{ visibleOrders().length }}</p></article>
+          <article class="stat-card"><h2>Rentals</h2><p class="stat-value">{{ visibleRentals().length }}</p></article>
+          <article class="stat-card"><h2>Bookings</h2><p class="stat-value">{{ visibleBookings().length }}</p></article>
+        </div>
+        <div class="overview-grid summary-grid">
+          <section class="panel revenue-panel">
+            <h2>Paid revenue</h2>
+            @for (total of revenue(); track total.currency) { <p class="revenue-value">{{ total.amount }} <span>{{ total.currency }}</span></p> }
+            @empty { <p class="empty-note">No paid revenue in this range.</p> }
+          </section>
+          <section class="panel"><h2>Bookings by kind</h2>
+            <div class="booking-bars">
+              @for (kind of bookingCounts(); track kind.kind) {
+                <div class="booking-row"><span>{{ kind.kind }}</span><div class="bar-track"><div class="bar-fill" [style.width.%]="kind.count / maxBookingCount() * 100"></div></div><strong>{{ kind.count }}</strong></div>
+              }
+            </div>
+          </section>
+        </div>
+        <section class="panel companies-panel">
+          <div class="company-heading"><div><h2>Companies by transaction value</h2><p class="section-note">Transaction values include confirmed records; paid revenue is shown separately above.</p></div>
+          <button class="outline" type="button" (click)="exportCsv()" [disabled]="invalidRange() || companyTotals().length === 0">Export visible company totals</button></div>
+          <div class="table-scroll" role="region" aria-label="Company transaction values" tabindex="0"><table><thead><tr><th scope="col">Company</th><th scope="col">Currency</th><th scope="col">Value</th></tr></thead><tbody>
+            @for (company of companyTotals(); track company.id + company.currency) { <tr><td>{{ company.name }}</td><td>{{ company.currency }}</td><td>{{ company.amount }}</td></tr> }
+            @empty { <tr><td colspan="3" class="empty-note">No company transactions in this range.</td></tr> }
+          </tbody></table></div>
+        </section>
+        <div class="overview-grid detail-grid">
+          <section class="panel"><h2>Top products by units</h2>
+            <div class="product-list">
+              @for (product of topProducts(); track product.id) {
+                <div class="product-row"><strong>{{ product.name }}</strong><span>sold: {{ product.sold }} · rented: {{ product.rented }}</span><div class="bar-track"><div class="bar-fill" [style.width.%]="(product.sold + product.rented) / maxProductUnits() * 100"></div></div></div>
+              } @empty { <p class="empty-note">No product activity in this range.</p> }
+            </div>
+          </section>
+          <section class="panel"><h2>Orders by month</h2>
+            <div class="monthly-chart">
+              @for (month of monthlyOrders(); track month.month) {
+                <div class="month-column"><strong>{{ month.count }}</strong><div class="column-track"><div class="column-fill" [style.height.%]="month.count / maxMonthlyCount() * 100"></div></div><span>{{ month.month }}</span></div>
+              } @empty { <p class="empty-note">No orders in this range.</p> }
+            </div>
+          </section>
+        </div>
       </app-data-state>
 
     </section>
@@ -68,6 +105,9 @@ export class AdminReportsPage {
   readonly rentals = signal<Rental[]>([]);
   readonly bookings = signal<Booking[]>([]);
   readonly payments = signal<Payment[]>([]);
+  readonly draftFrom = signal('');
+  readonly draftTo = signal('');
+  readonly invalidDraftRange = computed(() => !!this.draftFrom() && !!this.draftTo() && this.draftFrom() > this.draftTo());
   readonly from = signal('');
   readonly to = signal('');
   readonly isLoading = signal(true);
@@ -110,7 +150,23 @@ export class AdminReportsPage {
     }
     return Array.from(totals.values()).sort((first, second) => second.sold + second.rented - first.sold - first.rented);
   });
+  readonly maxBookingCount = computed(() => Math.max(1, ...this.bookingCounts().map(item => item.count)));
+  readonly maxProductUnits = computed(() => Math.max(1, ...this.topProducts().map(item => item.sold + item.rented)));
+  readonly monthlyOrders = computed(() => {
+    const months = new Map<string, number>();
+    for (const order of this.visibleOrders()) {
+      const month = order.createdAt.slice(0, 7);
+      months.set(month, (months.get(month) ?? 0) + 1);
+    }
+    return Array.from(months, ([month, count]) => ({ month, count })).sort((first, second) => first.month.localeCompare(second.month));
+  });
+  readonly maxMonthlyCount = computed(() => Math.max(1, ...this.monthlyOrders().map(item => item.count)));
   constructor() { void this.load(); }
+  applyRange(): void {
+    if (this.invalidDraftRange()) return;
+    this.from.set(this.draftFrom());
+    this.to.set(this.draftTo());
+  }
   inRange(timestamp: string): boolean {
     const date = timestamp.slice(0, 10);
     return !this.invalidRange() && (!this.from() || date >= this.from()) && (!this.to() || date <= this.to());

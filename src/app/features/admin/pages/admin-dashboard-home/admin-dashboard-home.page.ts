@@ -18,23 +18,60 @@ import { DataStateComponent, PageHeaderComponent } from '@shared/ui';
 @Component({
   selector: 'app-admin-dashboard-home-page',
   imports: [RouterLink, DataStateComponent, PageHeaderComponent],
-  styleUrl: '../../raghad-palette.scss',
+  styleUrls: ['../../raghad-palette.scss', './dashboard-overview.scss'],
   template: `
-    <section style="max-width: 50rem; margin: 2rem auto">
-      <app-page-header title="Admin dashboard" />
-      <nav>@for (link of links; track link.path) { <a [routerLink]="link.path">{{ link.title }}</a> }</nav>
+    <section class="admin-page">
+      <header class="admin-hero">
+        <p class="eyebrow">ADMINISTRATION <span aria-hidden="true">✦</span> Platform overview</p>
+        <app-page-header title="Admin dashboard" subtitle="A thoughtful overview of your marketplace, all in one place." />
+      </header>
       <app-data-state [loading]="isLoading()" [error]="error()" [empty]="counts().length === 0" (retry)="load()">
-        <div class="cards">@for (card of counts(); track card.label) { <article><h2>{{ card.label }}</h2><p>{{ card.count }}</p></article> }</div>
-        <h2>Pending companies</h2>
-        @for (total of revenue(); track total.currency) { <p>Paid revenue {{ total.amount }} {{ total.currency }}</p> }
-        @for (company of pendingCompanies(); track company.id) { <p><a routerLink="/admin/companies">{{ company.name }}</a></p> } @empty { <p>No pending companies.</p> }
-        <h2>Orders by month</h2>
-        @for (month of months(); track month.month) { <p>{{ month.month }}: {{ month.count }}</p><meter min="0" [max]="maxMonthlyCount()" [value]="month.count" [attr.aria-label]="month.month" ></meter> }
-        @empty { <p>No orders yet.</p> }
+        <div class="stat-grid">
+          @for (card of counts(); track card.label) {
+            <article class="stat-card"><h2>{{ card.label }}</h2><p class="stat-value">{{ card.count }}</p><p class="stat-note">Platform total</p></article>
+          }
+          <article class="stat-card revenue-card">
+            <h2>Paid revenue</h2>
+            @for (total of revenue(); track total.currency) {
+              <p class="stat-value"><small>{{ total.currency }}</small> {{ total.amount }}</p>
+            } @empty { <p class="stat-note">No paid revenue yet.</p> }
+            <p class="stat-note">Completed payments</p>
+          </article>
+        </div>
+        <div class="overview-grid">
+          <section class="panel monthly-panel">
+            <div class="panel-heading"><div><p class="section-kicker">PERFORMANCE</p><h2>Orders by month</h2></div><a routerLink="/admin/reports">View reports →</a></div>
+            <div class="monthly-orders">
+              @for (month of months(); track month.month) {
+                <div class="month-column">
+                  <strong>{{ month.count }}</strong>
+                  <div class="bar-track"><div class="month-bar" [style.height.%]="month.count / maxMonthlyCount() * 100"></div></div>
+                  <span>{{ month.month }}</span>
+                </div>
+              } @empty { <p class="empty-note">No orders yet.</p> }
+            </div>
+          </section>
+          <section class="panel attention-panel">
+            <div class="panel-heading"><div><p class="section-kicker">ACTION CENTRE</p><h2>Needs attention</h2></div><span class="attention-count">{{ pendingCompanies().length }}</span></div>
+            <p class="empty-note">Pending company approvals</p>
+            <ul class="pending-list">
+              @for (company of pendingCompanies(); track company.id) {
+                <li><a routerLink="/admin/companies">{{ company.name }}<span aria-hidden="true">↗</span></a></li>
+              } @empty { <li class="empty-note">No pending companies. Everything is on track.</li> }
+            </ul>
+          </section>
+        </div>
+        <section class="panel access-panel">
+          <div class="panel-heading"><div><p class="section-kicker">WORKSPACE</p><h2>Manage your platform</h2></div></div>
+          <nav class="quick-links" aria-label="Quick access">@for (link of links; track link.path) { <a [routerLink]="link.path">{{ link.title }} <span aria-hidden="true">↗</span></a> }</nav>
+        </section>
+        <section class="panel insights-panel">
+          <div><p class="section-kicker">PLATFORM INSIGHTS</p><h2>A closer look at your marketplace</h2><p class="empty-note">Review performance, bookings, and revenue in your reports.</p></div>
+          <a class="insights-link" routerLink="/admin/reports">Explore reports →</a>
+        </section>
       </app-data-state>
     </section>
   `,
-  styles: `nav { display: flex; flex-wrap: wrap; gap: var(--space-3); } .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-3); } article { padding: var(--space-3); border: 1px solid var(--c-border); } meter { inline-size: 100%; }`,
 })
 export class AdminDashboardHomePage {
   private readonly users = inject(UsersRepository);
