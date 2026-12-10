@@ -32,8 +32,9 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
 // A password field with the eye button inside its end.
 .password-box { position: relative; }
 .password-box input { padding-inline-end: 48px; }
-.eye { position: absolute; inset-block-start: 50%; inset-inline-end: 6px; transform: translateY(-50%); display: grid; place-items: center; inline-size: 38px; block-size: 38px; padding: 0; color: #6b4a5e; background: none; border: 0; border-radius: 10px; transition: background 0.2s, color 0.2s; }
-.eye:hover { background: rgb(96 52 78 / 0.1); color: #60344e; }
+// No transform here: the site's global button rule moves every button 1px up on hover, so the eye is centred with margins instead.
+.eye { position: absolute; inset-block: 0; inset-inline-end: 6px; margin-block: auto; display: grid; place-items: center; inline-size: 38px; block-size: 38px; min-block-size: 0; padding: 0; color: #6b4a5e; background: none; border: 0; border-radius: 10px; box-shadow: none; transition: background 0.2s, color 0.2s; }
+.eye:hover:not(:disabled), .eye:active:not(:disabled) { transform: none; box-shadow: none; background: rgb(96 52 78 / 0.1); color: #60344e; }
 .eye svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 button { font: inherit; font-weight: 700; cursor: pointer; border-radius: 14px; }
