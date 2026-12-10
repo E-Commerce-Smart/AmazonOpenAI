@@ -40,7 +40,7 @@ const CONTEXT_WARNING = 'We could not load the help texts. I can still try to an
     .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
     .muted { color: var(--c-muted); font-size: 0.9rem; }
     .problem { color: var(--c-danger); }
-    .button { display: inline-block; padding: var(--space-1) var(--space-3); border-radius: var(--radius); background: var(--c-accent); color: var(--c-on-accent); text-decoration: none; }
+    .button { display: inline-block; padding: 0.45rem 1.1rem; border-radius: 999px; font-weight: 600; background: var(--c-accent); color: var(--c-on-accent); text-decoration: none; }
   `,
 })
 export class CustomerSupportPage {

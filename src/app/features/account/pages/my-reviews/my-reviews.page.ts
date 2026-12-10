@@ -17,6 +17,7 @@ import {
   RatingStarsComponent,
   StatusBadgeComponent,
 } from '@shared/ui';
+import { ACCOUNT_PAGE_STYLES } from '../../components/account-page.styles';
 import { AccountTabsComponent } from '../../components/account-tabs.component';
 import { MAX_REVIEW_LENGTH, MIN_REVIEW_LENGTH, buildReviewChanges, ownReviews, targetLink } from '../../services/my-reviews.logic';
 
@@ -64,7 +65,7 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
                   <textarea rows="4" [formControl]="form.controls.body"></textarea>
                 </app-form-field>
                 <div class="buttons">
-                  <button type="button" (click)="cancelEdit()">Cancel</button>
+                  <button type="button" class="outline" (click)="cancelEdit()">Cancel</button>
                   <button type="submit" class="primary" [disabled]="isSaving()">{{ isSaving() ? 'Saving…' : 'Save review' }}</button>
                 </div>
               </form>
@@ -75,9 +76,9 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
                 <span class="muted">{{ review.createdAt | date: 'mediumDate' }}</span>
               </header>
               <p class="muted">About a {{ review.targetType }} · <a [routerLink]="link(review)">View it</a></p>
-              <p>{{ review.body }}</p>
+              <p class="review-body">{{ review.body }}</p>
               <div class="buttons">
-                <button type="button" (click)="startEdit(review)">Edit</button>
+                <button type="button" class="outline" (click)="startEdit(review)">Edit</button>
                 <button type="button" class="danger" (click)="reviewToDelete.set(review)">Delete</button>
               </div>
             }
@@ -96,17 +97,15 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
       />
     </section>
   `,
-  styles: `
-    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    .panel { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); padding: var(--space-3); margin-block-end: var(--space-3); }
-    .top { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
-    .buttons { display: flex; gap: var(--space-2); justify-content: flex-end; }
-    .muted { color: var(--c-muted); font-size: 0.9rem; }
-    .ok { color: var(--c-success); }
-    .problem { color: var(--c-danger); }
-    .primary { background: var(--c-accent); color: var(--c-on-accent); border-color: transparent; }
-    .danger { color: var(--c-danger); }
-  `,
+  styles: [
+    ACCOUNT_PAGE_STYLES,
+    `
+      .top { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-block-end: var(--space-2); }
+      .top .muted { margin-inline-start: auto; }
+      .review-body { margin: var(--space-2) 0 var(--space-3); line-height: 1.6; }
+      .buttons { justify-content: flex-end; }
+    `,
+  ],
 })
 export class MyReviewsPage {
   private readonly auth = inject(AuthService);

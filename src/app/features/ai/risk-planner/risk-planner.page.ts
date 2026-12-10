@@ -82,10 +82,13 @@ const SAVE_ERROR = 'We could not save the plan. Please try again.';
   `,
   styles: `
     .page { max-width: 64rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    .panel { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); padding: var(--space-3); margin-block-end: var(--space-3); }
-    .table-wrap { overflow-x: auto; }
+    .panel { border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-4); margin-block-end: var(--space-4); }
+    .panel h2 { margin: 0 0 var(--space-2); font-size: 1.35rem; }
+    button { border-radius: 999px; font-weight: 600; padding: 0.45rem 1.1rem; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: 1rem; }
     table { inline-size: 100%; border-collapse: collapse; }
-    th, td { text-align: start; padding: var(--space-2); border-block-end: 1px solid var(--c-border); vertical-align: top; }
+    th { background: var(--c-accent-soft); color: var(--c-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    th, td { text-align: start; padding: var(--space-3); border-block-end: 1px solid var(--c-border); vertical-align: top; }
     .muted { color: var(--c-muted); font-size: 0.9rem; }
     .ok { color: var(--c-success); }
     .problem { color: var(--c-danger); }
