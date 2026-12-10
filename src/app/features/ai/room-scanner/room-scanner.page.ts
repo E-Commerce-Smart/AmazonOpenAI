@@ -32,7 +32,7 @@ type PendingAction = 'cart' | 'requirements' | null;
       }
 
       @if (!result()) {
-        <form (ngSubmit)="scan()" novalidate>
+        <form (submit)="onFormSubmit($event)" novalidate>
           <app-photo-uploader [isBusy]="isScanning()" (photosChosen)="onPhotosChosen($event)" />
           @if (hasTriedWithoutPhotos()) { <p class="problem" role="alert">Choose at least one photo.</p> }
           <button type="submit" [disabled]="isScanning()">{{ isScanning() ? 'The AI is looking at your photos…' : 'Scan the room' }}</button>
@@ -137,6 +137,12 @@ export class RoomScannerPage {
   onPhotosChosen(files: File[]): void {
     this.photos.set(files);
     if (files.length > 0) this.hasTriedWithoutPhotos.set(false);
+  }
+
+  /** This form has no [formGroup], so Angular's ngSubmit does not exist here: stop the browser's own submit, which would reload the page. */
+  onFormSubmit(submitEvent: Event): void {
+    submitEvent.preventDefault();
+    void this.scan();
   }
 
   async scan(): Promise<void> {

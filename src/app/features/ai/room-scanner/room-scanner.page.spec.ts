@@ -89,6 +89,18 @@ describe('RoomScannerPage', () => {
     expect(page.eventsError()).toBe('');
   });
 
+  it('handles the browser submit of the form without reloading the page', async () => {
+    const { fixture, text } = await createPage();
+    const form = (fixture.nativeElement as HTMLElement).querySelector('form') as HTMLFormElement;
+    const submitEvent = new Event('submit', { cancelable: true });
+
+    form.dispatchEvent(submitEvent);
+    fixture.detectChanges();
+
+    expect(submitEvent.defaultPrevented).toBe(true);
+    expect(text()).toContain('Choose at least one photo');
+  });
+
   it('asks for a photo and does not call the AI without one', async () => {
     const { page, runJson, fixture, text } = await createPage();
 
