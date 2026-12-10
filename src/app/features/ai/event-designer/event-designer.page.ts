@@ -6,7 +6,7 @@ import { ActivatedRoute } from '@angular/router';
 import { AiError, AiGateway, prepareImage } from '@core/ai';
 import { AuthService } from '@core/auth/auth.service';
 import type { EventPlan } from '@data/models/event-plan.model';
-import { ConfirmDialogComponent, PageHeaderComponent } from '@shared/ui';
+import { ConfirmDialogComponent } from '@shared/ui';
 import { DesignResultComponent, type ModeChange } from './components/design-result.component';
 import { DesignWizardComponent, type DesignRequest } from './components/design-wizard.component';
 import { eventDays, pricedItems, withMode, type DesignZone } from './event-designer.logic';
@@ -22,22 +22,34 @@ type PendingAction = 'cart' | 'requirements' | null;
 
 @Component({
   selector: 'app-event-designer-page',
-  imports: [ConfirmDialogComponent, PageHeaderComponent, DesignWizardComponent, DesignResultComponent],
+  imports: [ConfirmDialogComponent, DesignWizardComponent, DesignResultComponent],
   template: `
     <section class="page">
-      <app-page-header title="AI Event Designer" subtitle="Tell us about your event and get a layout with real products." />
+      <header class="hero">
+        <span class="badge">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9l-5.6 1.9L12 16.5l-1.9-5.6L4.5 9l5.6-1.4L12 2zm7 11l.9 2.6 2.6.9-2.6.9L19 20l-.9-2.6-2.6-.9 2.6-.9L19 13z" fill="currentColor" /></svg>
+          AI powered
+        </span>
+        <h1>AI Event Designer</h1>
+        <p class="lead">Tell us about your event and get a layout with real products.</p>
+        <ul class="perks">
+          <li>Real products and prices</li>
+          <li>Buy or rent</li>
+          <li>Nothing is added until you confirm</li>
+        </ul>
+      </header>
 
-      @if (isLoadingEvents()) { <p role="status">Loading your events…</p> }
+      @if (isLoadingEvents()) { <p class="banner" role="status">Loading your events…</p> }
       @if (eventsError()) {
-        <p class="problem" role="alert">{{ eventsError() }} <button type="button" class="link" (click)="loadEvents()">Try again</button></p>
+        <p class="banner problem" role="alert">{{ eventsError() }} <button type="button" class="link" (click)="loadEvents()">Try again</button></p>
       }
 
       <app-design-wizard [events]="events()" [preselectedEventId]="linkedEventId" [isBusy]="isDesigning()" (submitted)="design($event)" />
 
-      @if (isDesigning()) { <p role="status">The AI is designing your layout…</p> }
-      @if (aiError()) { <p class="problem" role="alert">{{ aiError() }}</p> }
-      @if (actionError()) { <p class="problem" role="alert">{{ actionError() }}</p> }
-      @if (doneMessage()) { <p class="saved" role="status">{{ doneMessage() }}</p> }
+      @if (isDesigning()) { <p class="banner working" role="status"><span class="spinner" aria-hidden="true"></span>The AI is designing your layout…</p> }
+      @if (aiError()) { <p class="banner problem" role="alert">{{ aiError() }}</p> }
+      @if (actionError()) { <p class="banner problem" role="alert">{{ actionError() }}</p> }
+      @if (doneMessage()) { <p class="banner saved" role="status">{{ doneMessage() }}</p> }
 
       @if (request(); as lastRequest) {
         @if (zones().length > 0) {
@@ -55,7 +67,7 @@ type PendingAction = 'cart' | 'requirements' | null;
 
           @if (events().length > 0) {
             <label class="event-choice">
-              Event for the requirements
+              <span>Event for the requirements</span>
               <select [value]="requirementEventId()" (change)="onRequirementEventChange($event)">
                 <option value="">Choose an event…</option>
                 @for (event of events(); track event.id) { <option [value]="event.id">{{ event.name }}</option> }
@@ -77,11 +89,30 @@ type PendingAction = 'cart' | 'requirements' | null;
     </section>
   `,
   styles: `
-    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    .event-choice { display: grid; gap: var(--space-1); margin-block-start: var(--space-3); max-inline-size: 22rem; font-weight: 600; }
-    .problem { color: var(--c-danger); }
-    .saved { color: var(--c-success); }
-    .link { background: none; border: 0; color: var(--c-accent); text-decoration: underline; cursor: pointer; padding: 0; }
+    :host { display: block; }
+    .page { max-width: 52rem; margin: var(--space-4) auto var(--space-5); padding-inline: var(--space-3); }
+    /* The top banner is always dark plum with gold, in light and in dark mode. */
+    .hero {
+      position: relative; overflow: hidden; margin-block-end: var(--space-4); padding: var(--space-5) var(--space-4);
+      border-radius: var(--radius-lg); color: #fff8f0; box-shadow: var(--shadow);
+      background: radial-gradient(circle at 90% 0%, rgb(244 190 130 / .35), transparent 55%), linear-gradient(135deg, #3a2230, #60344e);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: var(--space-1); padding: .25rem .7rem; border-radius: var(--radius-pill);
+      background: rgb(244 190 130 / .18); color: var(--c-gold); font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    }
+    h1 { margin: var(--space-3) 0 var(--space-1); font-family: var(--font-heading); font-size: clamp(1.7rem, 4vw, 2.3rem); color: #fff8f0; }
+    .lead { margin: 0; max-inline-size: 36rem; color: #ead9e1; font-size: 1.05rem; }
+    .perks { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+    .perks li { padding: .3rem .8rem; border: 1px solid rgb(244 190 130 / .4); border-radius: var(--radius-pill); font-size: .85rem; color: #ffe7cc; }
+    .banner { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--c-surface-2); color: var(--c-text); }
+    .banner.problem { background: color-mix(in srgb, var(--c-danger) 12%, var(--c-surface)); color: var(--c-danger); }
+    .banner.saved { background: color-mix(in srgb, var(--c-success) 14%, var(--c-surface)); color: var(--c-success); font-weight: 600; }
+    .spinner { inline-size: 1rem; block-size: 1rem; border: 2px solid var(--c-accent-tint); border-top-color: var(--c-accent); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .event-choice { display: grid; gap: var(--space-1); margin-block-start: var(--space-3); max-inline-size: 22rem; font-weight: 600; font-size: .9rem; }
+    .link { background: none; border: 0; box-shadow: none; padding: 0; color: var(--c-accent); text-decoration: underline; cursor: pointer; }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
   `,
 })
 export class EventDesignerPage {
