@@ -34,6 +34,23 @@ describe('MyEventsPage', () => {
     expect(fixture.nativeElement.textContent).toContain('Create your first event');
   });
 
+  it('shows a Details link and opens the edit form in a dialog', async () => {
+    const event = sampleEvent();
+    repository.list.mockReturnValue(of([event]));
+    const fixture = TestBed.createComponent(MyEventsPage);
+    await fixture.whenStable();
+    fixture.componentInstance.events.set([event]);
+    fixture.componentInstance.isLoading.set(false);
+    fixture.detectChanges();
+    const detailsLink = fixture.nativeElement.querySelector('.event-card a.button-primary') as HTMLAnchorElement;
+    expect(detailsLink.textContent).toContain('Details');
+    expect(detailsLink.getAttribute('href')).toBe('/events/event');
+    fixture.nativeElement.querySelector('.event-card button')?.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Basic information');
+  });
+
   it('renders loading and errors, and retries', async () => {
     const pending = new Subject<EventPlan[]>();
     repository.list.mockReturnValue(pending);
