@@ -12,6 +12,7 @@ const URL_PATTERN = /^https:\/\/.+/i;
 
 @Component({
   selector: 'app-company-profile-management-page',
+  styleUrls: ['../../seller-theme.scss'],
   imports: [ReactiveFormsModule, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <section class="page">

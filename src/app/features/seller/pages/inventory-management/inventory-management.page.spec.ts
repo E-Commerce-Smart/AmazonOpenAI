@@ -20,6 +20,32 @@ const product = {
 } as Product;
 
 describe('InventoryManagementPage', () => {
+  it('accepts Arabic digits and activates a valid quantity', async () => {
+    const products = { list: vi.fn(() => of([product])), update: vi.fn(), get: vi.fn() };
+    await TestBed.configureTestingModule({
+      imports: [InventoryManagementPage],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { whenReady: vi.fn().mockResolvedValue(undefined), profile: () => ({ companyId: 'company-1' }) } },
+        { provide: ProductsRepository, useValue: products },
+        { provide: RentalsRepository, useValue: { list: vi.fn(() => of([])) } },
+        { provide: InventoryItemsRepository, useValue: { list: vi.fn(() => of([])) } },
+      ],
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(InventoryManagementPage);
+    await fixture.whenStable();
+    const page = fixture.componentInstance;
+    page.startEdit(page.rows()[0]);
+    const input = document.createElement('input');
+    input.value = '١٢';
+    page.setTotalQuantity({ target: input } as unknown as Event);
+
+    expect(input.value).toBe('12');
+    expect(page.totalQuantity.value).toBe(12);
+    expect(page.totalQuantity.valid).toBe(true);
+  });
+
   it('writes the new total, reads it back, and shows the persisted quantity', async () => {
     const persisted = { ...product, quantity: { total: 12, sold: 0 } };
     const products = {

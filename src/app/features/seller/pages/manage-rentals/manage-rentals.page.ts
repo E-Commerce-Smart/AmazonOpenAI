@@ -14,6 +14,7 @@ const LOAD_ERROR = 'We could not load rental requests. Please try again.';
 
 @Component({
   selector: 'app-manage-rentals-page',
+  styleUrls: ['../../seller-theme.scss'],
   imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, AiSlot, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <section class="page">
