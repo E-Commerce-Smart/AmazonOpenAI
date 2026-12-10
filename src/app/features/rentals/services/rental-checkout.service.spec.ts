@@ -118,7 +118,7 @@ describe('RentalCheckoutService', () => {
       delivery: { address },
       return: { dueDate: end, earlyReturn: false },
     });
-    expect(paymentsCreate.mock.calls[0][0]).toMatchObject({ amount: 20, mock: true, status: 'paid', targets: [{ type: 'rental', id: 'r1' }] });
+    expect(paymentsCreate.mock.calls[0][0]).toMatchObject({ amount: 20, method: 'card', mock: true, status: 'paid', targets: [{ type: 'rental', id: 'r1' }] });
     expect(rentalsUpdate).toHaveBeenCalledWith('r1', { paymentId: 'pay1' });
     expect(cartsUpdate).toHaveBeenCalledWith('cart1', { items: [buyLine] });
     expect(rentals[0].paymentId).toBe('pay1');

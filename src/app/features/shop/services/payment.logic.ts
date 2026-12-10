@@ -3,6 +3,7 @@
 import type { Order } from '@data/models/order.model';
 import type { NewPayment, Payment } from '@data/models/payment.model';
 
+// The shop pays only by card (Visa through Stripe). 'cash-on-delivery' and 'wallet' stay in the type so old payments still show.
 export type PaymentMethod = 'card' | 'cash-on-delivery' | 'wallet';
 
 export interface PaymentMethodOption {
@@ -11,10 +12,9 @@ export interface PaymentMethodOption {
   hint: string;
 }
 
+/** The only way to pay. Without Stripe (local development) the same card choice runs the demo payment. */
 export const PAYMENT_METHODS: PaymentMethodOption[] = [
-  { value: 'card', label: 'Credit / debit card', hint: 'Test payment: no card details are asked for.' },
-  { value: 'wallet', label: 'Wallet', hint: 'Test payment from a demo wallet.' },
-  { value: 'cash-on-delivery', label: 'Cash on delivery', hint: 'You pay the courier when the order arrives.' },
+  { value: 'card', label: 'Visa / credit card', hint: 'Demo payment: no card details are asked for.' },
 ];
 
 const round3 = (value: number): number => Math.round(value * 1000) / 1000;

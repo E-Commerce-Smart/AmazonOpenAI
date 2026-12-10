@@ -1,6 +1,6 @@
 // Page #32   |   Owner: Wadea   |   URL: /shop/payment?order=<id>[,<id>]
-// Choose a method and pay. Cards go to Stripe's own page (TEST mode) when it is set up; otherwise, and for the other methods, the
-// payment is a MOCK. There is no card number field on our page and no card is ever saved.
+// Pay the order by card. The card goes to Stripe's own page (TEST mode) when it is set up; without Stripe (local development)
+// the payment is a MOCK. There is no card number field on our page and no card is ever saved.
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -29,7 +29,7 @@ const PAY_ERROR = 'We could not complete the payment. Please try again.';
   imports: [DecimalPipe, RouterLink, DataStateComponent, PageHeaderComponent, StepperComponent],
   template: `
     <section class="page">
-      <app-page-header title="Payment" subtitle="Choose how you want to pay." />
+      <app-page-header title="Payment" subtitle="Pay your order by card." />
       <app-stepper [steps]="steps" [current]="3" />
 
       <app-data-state
@@ -53,15 +53,11 @@ const PAY_ERROR = 'We could not complete the payment. Please try again.';
           }
           <p class="total">Total to pay: <strong>{{ total() | number: '1.2-3' }} {{ currency() }}</strong></p>
 
-          <fieldset [disabled]="isPaying()">
-            <legend>Payment method</legend>
+          <div class="method" role="group" aria-label="Payment method">
             @for (option of methods; track option.value) {
-              <label class="method">
-                <input type="radio" name="method" [value]="option.value" [checked]="method() === option.value" (change)="method.set(option.value)" />
-                <span><strong>{{ option.label }}</strong><br /><span class="small">{{ hintOf(option) }}</span></span>
-              </label>
+              <span><strong>{{ option.label }}</strong><br /><span class="small">{{ hintOf(option) }}</span></span>
             }
-          </fieldset>
+          </div>
           @if (usesStripe()) {
             <p class="small">You will enter your card on Stripe's secure page (test mode). No card number is asked for or saved here.</p>
           } @else {
@@ -86,12 +82,7 @@ const PAY_ERROR = 'We could not complete the payment. Please try again.';
     .order { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-bottom: 0; background: var(--c-surface); }
     .order:first-of-type { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
     .total { display: flex; justify-content: space-between; margin: 0 0 var(--space-3); padding: var(--space-3); border: 1px solid var(--c-border); border-radius: 0 0 var(--radius-lg) var(--radius-lg); background: var(--c-gold-soft); font-size: 1.15rem; }
-    fieldset { border: 0; margin-block: var(--space-3); padding: 0; display: grid; gap: var(--space-2); }
-    legend { padding: 0; margin-block-end: var(--space-2); font-family: var(--font-heading); font-weight: 700; color: var(--c-heading); }
-    /* each payment method is a card; the chosen one gets the mauve border */
-    .method { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); cursor: pointer; transition: border-color var(--speed) var(--ease), box-shadow var(--speed) var(--ease); }
-    .method:hover { border-color: var(--c-accent-tint); }
-    .method:has(input:checked) { border-color: var(--c-accent); box-shadow: 0 0 0 3px var(--c-accent-soft); }
+    .method { margin-block: var(--space-3); padding: var(--space-3); border: 1px solid var(--c-accent); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: 0 0 0 3px var(--c-accent-soft); }
     .small { color: var(--c-muted); font-size: 0.9rem; }
     .problem { color: var(--c-danger); }
   `,
@@ -108,21 +99,22 @@ export class PaymentPage {
   readonly methods = PAYMENT_METHODS;
 
   readonly orders = signal<Order[]>([]);
-  readonly method = signal<PaymentMethod>('card');
+  // Card is the only method of the shop.
+  private readonly method: PaymentMethod = 'card';
   readonly isLoading = signal(true);
   readonly isPaying = signal(false);
   readonly loadError = signal<string | null>(null);
   readonly payError = signal<string | null>(null);
   readonly problem = signal<string | null>(null);
 
-  /** Cards go through Stripe when it is set up. Wallet and cash on delivery stay as they are. */
-  readonly usesStripe = computed(() => this.method() === 'card' && this.stripe.isEnabled());
+  /** Card is the only method. It goes through Stripe when it is set up; without Stripe the demo payment runs. */
+  readonly usesStripe = computed(() => this.stripe.isEnabled());
   readonly total = computed(() => totalToPay(this.orders()));
   readonly currency = computed(() => currencyOf(this.orders()));
   readonly buttonLabel = computed(() => {
     if (this.isPaying()) return 'Paying…';
     const prefix = this.payError() ? 'Try again: ' : '';
-    return this.method() === 'cash-on-delivery' ? `${prefix}Place order` : `${prefix}Pay ${this.total().toFixed(3)} ${this.currency()}`;
+    return `${prefix}Pay ${this.total().toFixed(3)} ${this.currency()}`;
   });
 
   // Demo switch: opening the page with `?fail=1` makes the FIRST payment fail, to see the "try again" path.
@@ -134,7 +126,7 @@ export class PaymentPage {
 
   /** The card hint changes when Stripe is on, because then the card is typed on Stripe's page. */
   protected hintOf(option: { value: PaymentMethod; hint: string }): string {
-    return option.value === 'card' && this.stripe.isEnabled() ? "Test mode: you type the card on Stripe's own page." : option.hint;
+    return this.stripe.isEnabled() ? "Test mode: you type the card on Stripe's own page." : option.hint;
   }
 
   async load(): Promise<void> {
@@ -169,7 +161,7 @@ export class PaymentPage {
     const forceFail = this.forceNextFailure;
     this.forceNextFailure = false; // a retry can succeed
     try {
-      const result = await this.paymentService.pay({ orders: this.orders(), userId, method: this.method(), forceFail });
+      const result = await this.paymentService.pay({ orders: this.orders(), userId, method: this.method, forceFail });
       this.sendEmails(result.orders);
       const orderIds = result.orders.map((order) => order.id).join(',');
       await this.router.navigate(['/shop/confirmation', result.orders[0].id], { queryParams: { order: orderIds } });
