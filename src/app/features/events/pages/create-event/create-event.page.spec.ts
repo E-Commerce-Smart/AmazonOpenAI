@@ -20,6 +20,16 @@ describe('CreateEventPage', () => {
   function fillForm(page: CreateEventPage): void {
     page.form.setValue({ name: 'Conference', type: 'conference', date: '2099-01-01', venueName: 'Hall', address: 'Main street', city: 'Amman', attendees: 50, budget: 1000, description: 'Team conference', venuePhotoUrl: '' });
   }
+  it('shows the event form in clear sections with planning summaries', () => {
+    const fixture = TestBed.createComponent(CreateEventPage);
+    fixture.detectChanges();
+    const pageText = fixture.nativeElement.textContent;
+    expect(pageText).toContain('Let’s make it memorable');
+    expect(pageText).toContain('Event details');
+    expect(pageText).toContain('Guests & budget');
+    expect(pageText).toContain('A few more details');
+    expect(pageText).toContain('Your starting budget');
+  });
   it('rejects past dates, zero attendees, negative budget and blank names', async () => {
     const fixture = TestBed.createComponent(CreateEventPage);
     const page = fixture.componentInstance;
