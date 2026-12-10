@@ -13,6 +13,7 @@ import { AuthStageComponent } from '../../components/auth-stage.component';
 import { BiometricOfferComponent } from '../../components/biometric-offer.component';
 import { OPTIONAL_WEB_URL, passwordsMatch } from '../../services/auth-validators';
 import { PASSWORD_RULE, passwordStrength, type PasswordStrength } from '../../services/password-strength';
+import { RegisterNotificationsService } from '../../services/register-notifications.service';
 
 interface AccountTypeOption {
   value: SelfServiceRole;
@@ -187,6 +188,7 @@ const STRENGTH_LABELS: Record<PasswordStrength, string> = { weak: 'Weak', medium
 export class RegisterPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly registerNotifications = inject(RegisterNotificationsService);
 
   protected readonly accountTypes = ACCOUNT_TYPES;
 
@@ -274,7 +276,7 @@ export class RegisterPage {
     const company = this.companyForm.getRawValue();
     const role = this.accountType();
 
-    await this.auth.register({
+    const newUser = await this.auth.register({
       email: account.email,
       password: account.password,
       displayName: account.fullName,
@@ -282,6 +284,9 @@ export class RegisterPage {
       role,
       company: this.needsCompany() ? { name: company.companyName, city: company.city, description: company.description, logoUrl: company.logoUrl } : undefined,
     });
+
+    // Right now the sign-up session is still open, so the new account may write its own notification.
+    await this.registerNotifications.afterSignUp(newUser);
 
     if (this.auth.passkeySupported() || this.auth.faceSupported()) {
       this.isOfferingBiometrics.set(true); // every role: the sign-up session is still open, so offer the passkey and the face before they leave

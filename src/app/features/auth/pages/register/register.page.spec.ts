@@ -4,6 +4,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthError } from '@core/auth/auth-error';
 import { AuthService } from '@core/auth/auth.service';
+import { RegisterNotificationsService } from '../../services/register-notifications.service';
 import { RegisterPage } from './register.page';
 
 const authFake = {
@@ -16,6 +17,8 @@ const authFake = {
   canUnlockWithPasskey: vi.fn(),
   canUnlockWithFace: vi.fn(),
 };
+
+const notificationsFake = { afterSignUp: vi.fn() };
 
 function setValue(element: Element | null, value: string): void {
   const field = element as HTMLInputElement | HTMLTextAreaElement;
@@ -83,8 +86,13 @@ describe('RegisterPage', () => {
     authFake.canUnlockWithPasskey.mockReturnValue(false);
     authFake.canUnlockWithFace.mockReturnValue(false);
     authFake.finishSetup.mockResolvedValue(undefined);
+    notificationsFake.afterSignUp.mockResolvedValue(undefined);
     TestBed.configureTestingModule({
-      providers: [provideRouter([{ path: 'auth/register', component: RegisterPage }]), { provide: AuthService, useValue: authFake }],
+      providers: [
+        provideRouter([{ path: 'auth/register', component: RegisterPage }]),
+        { provide: AuthService, useValue: authFake },
+        { provide: RegisterNotificationsService, useValue: notificationsFake },
+      ],
     });
   });
 
@@ -198,6 +206,30 @@ describe('RegisterPage', () => {
         company: undefined,
       });
       expect(navigateSpy).toHaveBeenCalledWith('/');
+    });
+
+    it('sends the sign-up notifications for the new account', async () => {
+      const newUser = { id: 'u1', role: 'customer' };
+      authFake.register.mockResolvedValue(newUser);
+      await openRegister();
+      await click('Next');
+      await fillDetails({});
+
+      await click('Create account');
+
+      expect(notificationsFake.afterSignUp).toHaveBeenCalledWith(newUser);
+      expect(navigateSpy).toHaveBeenCalledWith('/');
+    });
+
+    it('does not send notifications when the sign-up fails', async () => {
+      authFake.register.mockRejectedValue(new AuthError('email-in-use'));
+      await openRegister();
+      await click('Next');
+      await fillDetails({});
+
+      await click('Create account');
+
+      expect(notificationsFake.afterSignUp).not.toHaveBeenCalled();
     });
 
     it('offers fingerprint / Face ID after sign-up when the device supports it', async () => {
