@@ -103,7 +103,8 @@ export function buildOrder(input: {
     orderNo,
     userId,
     companyId: group.companyId,
-    eventId,
+    // The cart saves "no event" as an empty text; the order keeps the field out instead.
+    eventId: eventId || undefined,
     contactEmail: details.email,
     notes: notes === '' ? undefined : notes,
     items: group.items.map((item) => ({

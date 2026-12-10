@@ -42,18 +42,20 @@ function rentLine(): CartLine {
   return buyLine({ lineId: 'rent-p1', mode: 'rent', rentStart: addDays(today, 5), rentEnd: addDays(today, 8), unitPriceSnapshot: 4 });
 }
 
-async function createPage(options: { lines?: CartLine[]; loadCartError?: boolean; saveError?: boolean } = {}) {
+async function createPage(options: { lines?: CartLine[]; loadCartError?: boolean; saveError?: boolean; events?: { id: string; name: string }[]; eventsError?: boolean; cartEventId?: string } = {}) {
   const saveLines = vi.fn().mockImplementation(() => (options.saveError ? Promise.reject(new Error('offline')) : Promise.resolve()));
   const cartService = {
     loadCart: vi.fn().mockImplementation(() => {
       if (options.loadCartError) return Promise.reject(new Error('offline'));
-      return Promise.resolve(options.lines ? { id: 'cart1', userId: 'u1', items: options.lines } : null);
+      return Promise.resolve(options.lines ? { id: 'cart1', userId: 'u1', items: options.lines, eventId: options.cartEventId } : null);
     }),
     // Same logic as the real service, but the product comes from the test.
     loadEntries: vi.fn().mockImplementation((lines: CartLine[]) =>
       Promise.resolve(lines.map((line) => buildEntry({ line, product, productRentals: [], today }))),
     ),
     saveLines,
+    loadMyEvents: vi.fn().mockImplementation(() => (options.eventsError ? Promise.reject(new Error('offline')) : Promise.resolve(options.events ?? []))),
+    saveEvent: vi.fn().mockImplementation(() => (options.saveError ? Promise.reject(new Error('offline')) : Promise.resolve())),
   };
   TestBed.configureTestingModule({
     providers: [
@@ -156,5 +158,49 @@ describe('ShoppingCartPage', () => {
   it('links to checkout when everything is fine', async () => {
     const { element } = await createPage({ lines: [buyLine()] });
     expect(element.querySelector('a[href="/shop/checkout"]')).not.toBeNull();
+  });
+
+  describe('link to an event', () => {
+    const events = [{ id: 'e1', name: 'Wedding' }, { id: 'e2', name: 'Conference' }];
+
+    it('offers the events of the user and shows the saved choice', async () => {
+      const { element } = await createPage({ lines: [buyLine()], events, cartEventId: 'e2' });
+      const select = element.querySelector('#cart-event') as HTMLSelectElement;
+      expect([...select.options].map((option) => option.textContent?.trim())).toEqual(['No event', 'Wedding', 'Conference']);
+      expect(select.value).toBe('e2');
+    });
+
+    it('shows no event choice when the user has no event', async () => {
+      const { element } = await createPage({ lines: [buyLine()], events: [] });
+      expect(element.querySelector('#cart-event')).toBeNull();
+    });
+
+    it('saves the chosen event on the cart', async () => {
+      const { page, cartService } = await createPage({ lines: [buyLine()], events });
+      await page.chooseEvent('e1');
+      expect(cartService.saveEvent).toHaveBeenCalledWith('cart1', 'e1');
+      expect(page.eventId()).toBe('e1');
+    });
+
+    it('removes the link with an empty choice', async () => {
+      const { page, cartService } = await createPage({ lines: [buyLine()], events, cartEventId: 'e1' });
+      await page.chooseEvent('');
+      expect(cartService.saveEvent).toHaveBeenCalledWith('cart1', '');
+      expect(page.eventId()).toBe('');
+    });
+
+    it('keeps the old choice and shows a message when saving fails', async () => {
+      const { page } = await createPage({ lines: [buyLine()], events, cartEventId: 'e1', saveError: true });
+      await page.chooseEvent('e2');
+      expect(page.eventId()).toBe('e1');
+      expect(page.saveError()).toBeTruthy();
+    });
+
+    it('still shows the cart when the events cannot be read', async () => {
+      const { element, page } = await createPage({ lines: [buyLine()], eventsError: true });
+      expect(page.loadError()).toBeNull();
+      expect(element.querySelector('#cart-event')).toBeNull();
+      expect(page.buyEntries()).toHaveLength(1);
+    });
   });
 });

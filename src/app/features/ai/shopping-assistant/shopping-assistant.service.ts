@@ -11,6 +11,7 @@ import { ProductsRepository } from '@data/repositories/products.repository';
 import {
   MAX_CARDS,
   addBuyLine,
+  alternativesFor,
   buyLineFor,
   priceTextOf,
   quantityToAdd,
@@ -31,6 +32,8 @@ export class ShoppingAssistantService {
   /** Searches the real catalog for every search word. Only items that exist can become a card. */
   async findCards(searchTerms: string[]): Promise<ShoppingCard[]> {
     const cards: ShoppingCard[] = [];
+    // One read per category is enough, even when several cards share it.
+    const categoryProducts = new Map<string, Product[]>();
     for (const term of searchTerms) {
       const hits = await this.catalog.search(term, ['product', 'service'], MAX_CARDS);
       for (const hit of hits) {
@@ -39,10 +42,25 @@ export class ShoppingAssistantService {
           continue;
         }
         const product = await this.loadProduct(hit.id);
-        if (product) cards.push({ type: 'product', id: product.id, name: product.name, priceText: priceTextOf(product), product });
+        if (!product) continue;
+        const alternatives = await this.findAlternatives(product, categoryProducts);
+        cards.push({ type: 'product', id: product.id, name: product.name, priceText: priceTextOf(product), product, alternatives });
       }
     }
     return uniqueCards(cards);
+  }
+
+  /** Real products of the same category. A failed read only means "no alternatives", never a failed search. */
+  private async findAlternatives(product: Product, categoryProducts: Map<string, Product[]>): Promise<ShoppingCard['alternatives']> {
+    try {
+      if (!categoryProducts.has(product.categoryId)) {
+        categoryProducts.set(product.categoryId, (await firstValueFrom(this.products.list({ categoryId: product.categoryId }))) ?? []);
+      }
+      const candidates = categoryProducts.get(product.categoryId) ?? [];
+      return alternativesFor(product, candidates).map((other) => ({ id: other.id, name: other.name, priceText: priceTextOf(other) }));
+    } catch {
+      return [];
+    }
   }
 
   async loadProduct(productId: string): Promise<Product | null> {

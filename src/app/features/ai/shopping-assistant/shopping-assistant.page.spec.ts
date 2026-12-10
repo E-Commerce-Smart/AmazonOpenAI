@@ -75,6 +75,23 @@ describe('ShoppingAssistantPage', () => {
     expect(text()).toContain('AI suggestion — check before you rely on it');
   });
 
+  it('shows the real alternatives under a product card and links to them', async () => {
+    const withAlternatives: ShoppingCard = { ...productCard, alternatives: [{ id: 'p2', name: 'Silver chair', priceText: '18.000 JOD' }] };
+    const { page, element, fixture } = await createPage({ cards: [withAlternatives] });
+    await page.ask('chairs');
+    fixture.detectChanges();
+    const link = element.querySelector('.alternatives a');
+    expect(link?.textContent).toContain('Silver chair');
+    expect(link?.getAttribute('href')).toBe('/products/p2');
+  });
+
+  it('shows no "Other options" line when a card has no alternatives', async () => {
+    const { page, element, fixture } = await createPage({ cards: [productCard] });
+    await page.ask('chairs');
+    fixture.detectChanges();
+    expect(element.querySelector('.alternatives')).toBeNull();
+  });
+
   it('says so when the catalog has nothing', async () => {
     const { page } = await createPage({ cards: [] });
     await page.ask('unicorns');

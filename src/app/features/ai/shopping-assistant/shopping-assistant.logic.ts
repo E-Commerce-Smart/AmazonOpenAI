@@ -7,6 +7,7 @@ import type { Product } from '@data/models/product.model';
 export type CartLine = Cart['items'][number];
 
 export const MAX_CARDS = 6;
+export const MAX_ALTERNATIVES = 2;
 export const QUICK_REPLIES = ['Show cheaper options', 'I want to rent it', 'Show more options'];
 
 /** One result card on the page. Services only link to their page; products can also be added. */
@@ -16,6 +17,14 @@ export interface ShoppingCard {
   name: string;
   priceText: string;
   product: Product | null;
+  /** Other real products of the same category, shown under a product card. */
+  alternatives?: Alternative[];
+}
+
+export interface Alternative {
+  id: string;
+  name: string;
+  priceText: string;
 }
 
 export function stockOf(product: Product): number {
@@ -88,4 +97,23 @@ export function uniqueCards(cards: ShoppingCard[]): ShoppingCard[] {
     unique.push(card);
   }
   return unique.slice(0, MAX_CARDS);
+}
+
+/** The price the customer compares: the sale price when the product can be bought, else the daily rent. */
+function comparePriceOf(product: Product): number {
+  return canBuy(product) ? (product.salePrice ?? 0) : (product.rentPriceDaily ?? 0);
+}
+
+/**
+ * Other published products of the same category that work the same way (buy or rent).
+ * The closest price comes first, so the customer sees real options and never invented ones.
+ */
+export function alternativesFor(product: Product, candidates: Product[]): Product[] {
+  const wantsToBuy = canBuy(product);
+  const ownPrice = comparePriceOf(product);
+  return candidates
+    .filter((candidate) => candidate.id !== product.id && candidate.status === 'published' && candidate.categoryId === product.categoryId)
+    .filter((candidate) => (wantsToBuy ? canBuy(candidate) : canRent(candidate)))
+    .sort((first, second) => Math.abs(comparePriceOf(first) - ownPrice) - Math.abs(comparePriceOf(second) - ownPrice))
+    .slice(0, MAX_ALTERNATIVES);
 }
