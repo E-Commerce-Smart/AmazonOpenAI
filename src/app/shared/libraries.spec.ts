@@ -1,7 +1,10 @@
 // OWNER: Wadea (wadea). Proves that every library we installed can be loaded, so a broken install is found by `npm test`.
 import { describe, expect, it } from 'vitest';
 
-describe('installed libraries', () => {
+// Loading a big library is slow while the whole suite runs in parallel: 5 s (the default) timed out on @zxing/browser.
+const LIBRARY_LOAD_TIMEOUT_MS = 30_000;
+
+describe('installed libraries', { timeout: LIBRARY_LOAD_TIMEOUT_MS }, () => {
   it('firebase (login only) loads', async () => {
     const auth = await import('firebase/auth');
     expect(typeof auth.getAuth).toBe('function');

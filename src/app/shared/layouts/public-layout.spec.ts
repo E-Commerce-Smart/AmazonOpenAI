@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockBehavior, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
@@ -43,5 +43,18 @@ describe('PublicLayout "My space" menu', () => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.space-menu')).toBeNull();
+  });
+});
+
+describe('PublicLayout support chat bubble', () => {
+  it('is a lazy (deferred) block, so the chat is not part of the first paint', async () => {
+    TestBed.configureTestingModule({
+      deferBlockBehavior: DeferBlockBehavior.Manual,
+      providers: [provideRouter([]), { provide: AuthService, useValue: { isAuthenticated: () => false, profile: () => null, logout: () => undefined } }],
+    });
+    const fixture = TestBed.createComponent(PublicLayout);
+    fixture.detectChanges();
+    expect((await fixture.getDeferBlocks()).length).toBe(1);
+    expect(fixture.nativeElement.querySelector('app-customer-support-chat')).toBeNull();
   });
 });
