@@ -1,6 +1,9 @@
+import { DOCUMENT } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom, timeout } from 'rxjs';
+import { AuthService } from '@core/auth/auth.service';
+import { FavoritesRepository } from '@data/repositories/favorites.repository';
 import { CateringRepository } from '@data/repositories/catering.repository';
 import type { CateringOffer } from '@data/models/catering-offer.model';
 import { DataStateComponent } from '@shared/ui/data-state.component';
@@ -16,6 +19,7 @@ const READ_TIMEOUT_MS = 10000;
   template: `
     <main class="catering-page">
       <app-page-header title="Catering" subtitle="Explore menus and food services for your event." />
+      @if (favoriteMessage()) { <p class="favorite-message" role="status">{{ favoriteMessage() }}</p> }
       <section class="filters" aria-label="Filter catering">
         <label>Search catering
           <input type="search" [value]="search()" (input)="updateSearch($event)" placeholder="Name, provider, or description" />
@@ -50,8 +54,19 @@ const READ_TIMEOUT_MS = 10000;
         <section class="offer-grid" aria-label="Catering offers">
           @for (offer of pagedOffers(); track offer.id) {
             <article class="offer-card">
-              @if (offer.images?.[0]) { <img [src]="offer.images[0]" [alt]="offer.name" loading="lazy" /> }
-              @else { <div class="image-placeholder" aria-hidden="true">Catering</div> }
+              <div class="card-image">
+                @if (offer.images?.[0]) { <img [src]="offer.images[0]" [alt]="offer.name" loading="lazy" /> }
+                @else { <div class="image-placeholder" aria-hidden="true">Catering</div> }
+                <button
+                  type="button"
+                  class="wishlist-heart"
+                  [class.is-saved]="isFavorite(offer.id)"
+                  [attr.aria-pressed]="isFavorite(offer.id)"
+                  [attr.aria-label]="isFavorite(offer.id) ? 'Remove from favorites' : 'Add to favorites'"
+                  [disabled]="isSavingFavorite(offer.id)"
+                  (click)="toggleFavorite(offer.id)"
+                ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z" /></svg></button>
+              </div>
               <div class="offer-content">
                 <p class="eyebrow">{{ offer.kind }} · {{ offer.company?.name || 'Catering provider' }}</p>
                 <h2>{{ offer.name }}</h2>
@@ -104,7 +119,17 @@ const READ_TIMEOUT_MS = 10000;
     .offer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4); align-items:stretch; }
     .offer-card { overflow: hidden; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
     .offer-card { display:flex; flex-direction:column; height:100%; }
-    .offer-card img, .image-placeholder { width: 100%; height: 12rem; object-fit: cover; background: var(--c-bg); }
+    .card-image { position:relative; width:100%; height:12rem; background:var(--c-bg); }
+    .card-image img, .image-placeholder { display:block; width:100%; height:100%; object-fit:cover; background:var(--c-bg); }
+    .wishlist-heart { position:absolute; inset-block-start:.75rem; inset-inline-end:.75rem; display:grid; place-items:center; width:3rem; height:3rem; padding:0; border:1px solid rgb(96 52 78 / .12); border-radius:50%; background:#fffaf4; color:#60344e; box-shadow:0 3px 10px rgb(36 27 36 / .2); font-family:Arial,sans-serif; font-size:1.25rem; line-height:1; cursor:pointer; transition:transform 180ms ease,background-color 180ms ease,color 180ms ease,box-shadow 180ms ease; }
+    .wishlist-heart svg { width:1.25rem; height:1.25rem; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .wishlist-heart:hover { transform:scale(1.08); box-shadow:0 5px 14px rgb(36 27 36 / .24); }
+    .wishlist-heart:active { transform:scale(.92); }
+    .wishlist-heart.is-saved { border-color:#60344e; background:#60344e; color:#fff; }
+    .wishlist-heart.is-saved svg { fill:currentColor; }
+    .wishlist-heart:disabled { cursor:wait; opacity:.72; }
+    .wishlist-heart:focus-visible { outline:3px solid #60344e; outline-offset:3px; }
+    .favorite-message { min-height:1.4rem; color:var(--c-accent); }
     .image-placeholder { display: grid; place-items: center; color: var(--c-muted); }
     .offer-content { display: flex; flex:1; flex-direction:column; gap: var(--space-2); padding: var(--space-3); }
     .offer-content h2, .offer-content p { margin: 0; }
@@ -118,12 +143,17 @@ const READ_TIMEOUT_MS = 10000;
     .pagination { display: flex; justify-content: center; align-items: center; gap: var(--space-3); margin-block-start: var(--space-5); }
     .pagination button { padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; cursor: pointer; }
     .pagination button:disabled { opacity: .55; cursor: not-allowed; }
+    @media (prefers-reduced-motion: reduce) { .wishlist-heart { transition:none; } }
   `,
 })
 export class CateringListingPage {
   private readonly cateringRepository = inject(CateringRepository);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  private readonly favorites = inject(FavoritesRepository);
+  private readonly document = inject(DOCUMENT);
+  private readonly guestStorageKey = 'marketplace-guest-catering-wishlist';
 
   readonly pageSize = PAGE_SIZE;
   readonly offers = signal<CateringOffer[]>([]);
@@ -136,6 +166,9 @@ export class CateringListingPage {
   readonly dietaryTag = signal('');
   readonly sortBy = signal<CateringSort>('newest');
   readonly page = signal(1);
+  readonly favoriteIds = signal<string[]>([]);
+  readonly savingFavoriteIds = signal<string[]>([]);
+  readonly favoriteMessage = signal('');
   readonly kinds = computed(() => [...new Set(this.offers().map((offer) => offer.kind))].sort());
   readonly dietaryTags = computed(() => [...new Set(this.offers().flatMap((offer) => this.offerDietaryTags(offer)))].sort());
   readonly filteredOffers = computed(() => this.offers().filter((offer) => {
@@ -163,6 +196,110 @@ export class CateringListingPage {
       this.page.set(Math.max(1, Number(params.get('page')) || 1));
     });
     void this.loadOffers();
+    void this.loadFavoriteIds();
+  }
+
+  isFavorite(itemId: string): boolean {
+    return this.favoriteIds().includes(itemId);
+  }
+
+  isSavingFavorite(itemId: string): boolean {
+    return this.savingFavoriteIds().includes(itemId);
+  }
+
+  async toggleFavorite(itemId: string): Promise<void> {
+    if (this.isSavingFavorite(itemId)) return;
+    this.savingFavoriteIds.update((ids) => [...ids, itemId]);
+    let previousState: boolean | null = null;
+
+    try {
+      await this.auth.whenReady();
+      const user = this.auth.profile();
+      if (!user) {
+        const guestIds = this.isFavorite(itemId)
+          ? this.favoriteIds().filter((id) => id !== itemId)
+          : [...this.favoriteIds(), itemId];
+        this.favoriteIds.set(guestIds);
+        this.writeGuestIds(guestIds);
+        this.favoriteMessage.set(guestIds.includes(itemId) ? 'Added to favorites.' : 'Removed from favorites.');
+        return;
+      }
+
+      previousState = this.isFavorite(itemId);
+      const wasSaved = previousState;
+      this.favoriteIds.update((ids) =>
+        wasSaved ? ids.filter((id) => id !== itemId) : [...ids, itemId],
+      );
+      const rows = await firstValueFrom(
+        this.favorites.list({ userId: user.id, itemId, itemType: 'catering' }),
+      );
+      const ownRows = rows.filter(
+        (row) => row.userId === user.id && row.itemId === itemId && row.itemType === 'catering',
+      );
+
+      if (wasSaved) {
+        await Promise.all(ownRows.map((row) => firstValueFrom(this.favorites.delete(row.id))));
+      } else if (!ownRows.length) {
+        await firstValueFrom(this.favorites.create({ userId: user.id, itemId, itemType: 'catering' }));
+      }
+      this.favoriteMessage.set(wasSaved ? 'Removed from favorites.' : 'Added to favorites.');
+    } catch {
+      if (previousState !== null) {
+        const wasSaved = previousState;
+        this.favoriteIds.update((ids) =>
+          wasSaved ? [...ids, itemId] : ids.filter((id) => id !== itemId),
+        );
+      }
+      this.favoriteMessage.set('Could not update favorites. Please try again.');
+    } finally {
+      this.savingFavoriteIds.update((ids) => ids.filter((id) => id !== itemId));
+    }
+  }
+
+  private async loadFavoriteIds(): Promise<void> {
+    await this.auth.whenReady();
+    const user = this.auth.profile();
+    const guestIds = this.readGuestIds();
+    if (!user) {
+      this.favoriteIds.set(guestIds);
+      return;
+    }
+
+    try {
+      const rows = await firstValueFrom(this.favorites.list({ userId: user.id, itemType: 'catering' }));
+      const savedIds = new Set(rows
+        .filter((row) => row.userId === user.id && row.itemType === 'catering')
+        .map((row) => row.itemId));
+      for (const itemId of guestIds) {
+        if (savedIds.has(itemId)) continue;
+        await firstValueFrom(this.favorites.create({ userId: user.id, itemId, itemType: 'catering' }));
+        savedIds.add(itemId);
+      }
+      this.favoriteIds.set([...savedIds]);
+      this.writeGuestIds([]);
+    } catch {
+      this.favoriteMessage.set('Could not load your saved catering offers.');
+    }
+  }
+
+  private readGuestIds(): string[] {
+    try {
+      const data: unknown = JSON.parse(
+        this.document.defaultView?.localStorage.getItem(this.guestStorageKey) ?? '[]',
+      );
+      if (!Array.isArray(data)) return [];
+      return [...new Set(data.filter((id): id is string => typeof id === 'string' && !!id))];
+    } catch {
+      return [];
+    }
+  }
+
+  private writeGuestIds(ids: string[]): void {
+    try {
+      this.document.defaultView?.localStorage.setItem(this.guestStorageKey, JSON.stringify(ids));
+    } catch {
+      // Browser storage may be unavailable; keep the current page state.
+    }
   }
 
   offerDietaryTags(offer: CateringOffer): string[] {
