@@ -57,14 +57,15 @@ async function createPage(options: Options = {}) {
 }
 
 describe('PaymentPage', () => {
-  it('shows the orders, the total and the three methods', async () => {
+  it('shows the orders, the total and card as the only payment method', async () => {
     const { text } = await createPage();
     expect(text()).toContain('ON-o1');
     expect(text()).toContain('ON-o2');
     expect(text()).toContain('86.00'); // total of both orders
-    expect(text()).toContain('Credit / debit card');
-    expect(text()).toContain('Wallet');
-    expect(text()).toContain('Cash on delivery');
+    expect(text()).toContain('Visa / credit card');
+    expect(text()).not.toContain('Wallet');
+    expect(text()).not.toContain('Cash on delivery');
+    expect(text()).not.toContain('Place order');
   });
 
   it('never asks for card data', async () => {
@@ -100,11 +101,10 @@ describe('PaymentPage', () => {
     expect(navigate).toHaveBeenCalledWith(['/shop/confirmation', 'o1'], { queryParams: { order: 'o1,o2' } });
   });
 
-  it('pays with the method the customer chose', async () => {
-    const { page, pay } = await createPage();
-    page.method.set('cash-on-delivery');
-    await page.pay();
-    expect(pay).toHaveBeenCalledWith(expect.objectContaining({ method: 'cash-on-delivery' }));
+  it('offers no choice of method and always says "Pay"', async () => {
+    const { text, fixture } = await createPage();
+    expect((fixture.nativeElement as HTMLElement).querySelector('input[type="radio"]')).toBeNull();
+    expect(text()).toContain('Pay 86.000 JOD');
   });
 
   it('shows the failure with a retry button and does not leave the page', async () => {
@@ -157,12 +157,11 @@ describe('PaymentPage', () => {
       expect(text()).not.toContain('This is a demo shop');
     });
 
-    it('keeps the mock payment for the wallet and for cash on delivery', async () => {
-      const { page, pay, startCheckout } = await createPage({ stripeEnabled: true });
-      page.method.set('wallet');
+    it('uses the demo payment by card only when Stripe is not set up', async () => {
+      const { page, pay, startCheckout } = await createPage({ stripeEnabled: false });
       await page.pay();
       expect(startCheckout).not.toHaveBeenCalled();
-      expect(pay).toHaveBeenCalledWith(expect.objectContaining({ method: 'wallet' }));
+      expect(pay).toHaveBeenCalledWith(expect.objectContaining({ method: 'card' }));
     });
 
     it('shows the answer of the server when Stripe could not start, and lets the customer try again', async () => {

@@ -182,7 +182,7 @@ export class RentalCheckoutService {
       userId,
       amount: Math.round(depositTotal * 1000) / 1000,
       currency: createdRentals[0].currency,
-      method: 'wallet',
+      method: 'card',
       status: 'paid',
       mock: true,
       reference: `MOCK-${createdRentals[0].rentalNo}`,

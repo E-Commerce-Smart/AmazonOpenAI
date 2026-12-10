@@ -95,7 +95,7 @@ describe('buildPayment', () => {
   it('has no field for card data', () => {
     const payment = buildPayment({ orders: [makeOrder()], userId: 'u1', method: 'card', reference: 'MOCK-3', nowIso });
     expect(Object.keys(payment)).not.toContain('cardLast4');
-    expect(PAYMENT_METHODS.map((option) => option.value)).toEqual(['card', 'wallet', 'cash-on-delivery']);
+    expect(PAYMENT_METHODS.map((option) => option.value)).toEqual(['card']);
   });
 });
 

@@ -843,7 +843,7 @@ Mock payment: choose method, wait 1.5 s, create paid payment record and mark the
 MOCK payment.
 
 #### What to build
-1. Choose method (card, cash on delivery, wallet) — display only; no card numbers are ever entered or stored.
+1. Pay by card only (Visa through Stripe test mode; without Stripe the demo payment runs). No card numbers are ever entered or stored by us.
 2. Pay button simulates a 1.5 s delay, then creates a payment record (status paid, reference) and marks the order paid.
 3. Handle the 'fail' case with a Retry button (random 10% failure or a debug switch).
 4. Email (optional, only if `EmailService` from `@core/email/email.service` exists in your copy): after the action succeeds call `this.email.send({ to, template: 'order-confirmation', data: {...} })` and do NOT block the page on it; if it fails just log it. You never write email text or SMTP code (Alaa's job).
