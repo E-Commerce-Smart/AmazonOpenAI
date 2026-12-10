@@ -11,6 +11,7 @@ import { ContractsRepository } from '@data/repositories/contracts.repository';
 import { PaymentsRepository } from '@data/repositories/payments.repository';
 import { ProductsRepository } from '@data/repositories/products.repository';
 import { RentalsRepository } from '@data/repositories/rentals.repository';
+import { ContractNotifier } from './contract-notifier.service';
 import { ContractDetailsPage } from './contract-details.page';
 import {
   buildContract,
@@ -19,6 +20,10 @@ import {
   canDecideDeposit,
   canRecordCondition,
   canSign,
+  contractCreatedMessage,
+  contractLink,
+  contractSignedMessage,
+  depositDecisionMessage,
   isSignatureDataUrl,
   parsePhotoLinks,
   reasonProblem,
@@ -139,6 +144,16 @@ describe('digital-contracts logic', () => {
     expect(reasonProblem('Broken leg on a chair')).toBeNull();
   });
 
+  it('writes the contract notification texts and the link', () => {
+    expect(contractLink(makeContract())).toBe('/modules/digital-contracts/contract-123456');
+    expect(contractCreatedMessage(makeContract()).body).toContain('deposit of 50');
+    expect(contractCreatedMessage(makeContract({ deposit: { amount: 0, status: 'none' } })).body).not.toContain('deposit');
+    expect(contractSignedMessage('active').title).toBe('The contract is active');
+    expect(contractSignedMessage('awaiting-signature').title).toBe('The other side signed the contract');
+    expect(depositDecisionMessage(makeContract(), 'release', '').title).toBe('Your deposit was released');
+    expect(depositDecisionMessage(makeContract(), 'keep', ' Broken chairs ').body).toContain('Reason: Broken chairs');
+  });
+
   it('builds a mock refund payment for the customer', () => {
     const payment = buildDepositRefund(makeContract(), RENTAL, '2026-01-05T00:00:00Z');
     expect(payment).toMatchObject({ userId: 'u1', amount: 50, currency: 'USD', mock: true, status: 'refunded' });
@@ -158,6 +173,7 @@ async function createDetails(setup: Setup = {}) {
   const contract = setup.contract ?? makeContract();
   const update = vi.fn().mockImplementation(() => (setup.updateFails ? throwError(() => new Error('offline')) : of({})));
   const createPayment = vi.fn().mockImplementation(() => (setup.paymentFails ? throwError(() => new Error('offline')) : of({})));
+  const notifier = { contractSigned: vi.fn().mockResolvedValue(undefined), depositDecided: vi.fn().mockResolvedValue(undefined) };
   TestBed.configureTestingModule({
     providers: [
       { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => contract.id } } } },
@@ -165,12 +181,13 @@ async function createDetails(setup: Setup = {}) {
       { provide: ContractsRepository, useValue: { get: () => (setup.getFails ? throwError(() => new Error('offline')) : of(contract)), update } },
       { provide: RentalsRepository, useValue: { get: () => of(RENTAL) } },
       { provide: PaymentsRepository, useValue: { create: createPayment } },
+      { provide: ContractNotifier, useValue: notifier },
     ],
   });
   const fixture = TestBed.createComponent(ContractDetailsPage);
   await fixture.whenStable();
   fixture.detectChanges();
-  return { fixture, page: fixture.componentInstance, update, createPayment, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
+  return { fixture, page: fixture.componentInstance, update, createPayment, notifier, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
 }
 
 describe('ContractDetailsPage', () => {
@@ -199,17 +216,29 @@ describe('ContractDetailsPage', () => {
     expect(changes.status).toBe('active');
   });
 
+  it('tells the notifier about the new signature after it is saved', async () => {
+    const { page, notifier } = await createDetails({ contract: makeContract({ signatures: [SIGNED_BY_SELLER] }) });
+    await page.sign(PNG);
+    expect(notifier.contractSigned).toHaveBeenCalledTimes(1);
+    const [saved, side, signerId] = notifier.contractSigned.mock.calls[0];
+    expect(saved.status).toBe('active');
+    expect(side).toBe('customer');
+    expect(signerId).toBe('u1');
+  });
+
   it('does not store a bad signature', async () => {
-    const { page, update } = await createDetails();
+    const { page, update, notifier } = await createDetails();
     await page.sign('not-a-png');
     expect(update).not.toHaveBeenCalled();
+    expect(notifier.contractSigned).not.toHaveBeenCalled();
     expect(page.noticeError()).toContain('not valid');
   });
 
   it('shows an error when saving the signature fails', async () => {
-    const { page } = await createDetails({ updateFails: true });
+    const { page, notifier } = await createDetails({ updateFails: true });
     await page.sign(PNG);
     expect(page.noticeError()).toContain('We could not save the change.');
+    expect(notifier.contractSigned).not.toHaveBeenCalled();
   });
 
   it('does not save a condition report without notes', async () => {
@@ -245,26 +274,30 @@ describe('ContractDetailsPage', () => {
   const READY = makeContract({ status: 'active', signatures: [SIGNED_BY_CUSTOMER, SIGNED_BY_SELLER], conditionReports: [REPORT('before-delivery'), REPORT('after-return')] });
 
   it('releases the deposit and creates a refund payment', async () => {
-    const { page, update, createPayment } = await createDetails({ user: SELLER, contract: READY });
+    const { page, update, createPayment, notifier } = await createDetails({ user: SELLER, contract: READY });
     await page.confirmRelease();
+    expect(notifier.depositDecided).toHaveBeenCalledTimes(1);
+    expect(notifier.depositDecided.mock.calls[0].slice(1)).toEqual(['release', '', 'u2']);
     expect(createPayment).toHaveBeenCalledTimes(1);
     expect(createPayment.mock.calls[0][0]).toMatchObject({ amount: 50, mock: true });
     expect((update.mock.calls[0][1] as Pick<Contract, 'deposit'>).deposit.status).toBe('released');
   });
 
   it('keeps the deposit as it was when the refund payment fails', async () => {
-    const { page, update } = await createDetails({ user: SELLER, contract: READY, paymentFails: true });
+    const { page, update, notifier } = await createDetails({ user: SELLER, contract: READY, paymentFails: true });
     await page.confirmRelease();
     expect(update).not.toHaveBeenCalled();
+    expect(notifier.depositDecided).not.toHaveBeenCalled();
     expect(page.noticeError()).toContain('We could not save the change.');
   });
 
   it('keeps the deposit only with a reason, and creates no payment', async () => {
-    const { page, update, createPayment } = await createDetails({ user: SELLER, contract: READY });
+    const { page, update, createPayment, notifier } = await createDetails({ user: SELLER, contract: READY });
     page.startKeep();
     page.reasonControl.setValue('no');
     await page.confirmKeep();
     expect(update).not.toHaveBeenCalled();
+    expect(notifier.depositDecided).not.toHaveBeenCalled();
     expect(page.reasonError()).toContain('at least');
 
     page.reasonControl.setValue('Two chairs were broken');
@@ -273,6 +306,8 @@ describe('ContractDetailsPage', () => {
     expect(changes.deposit.status).toBe('forfeited');
     expect(changes.terms.notes).toContain('Two chairs were broken');
     expect(createPayment).not.toHaveBeenCalled();
+    expect(notifier.depositDecided).toHaveBeenCalledTimes(1);
+    expect(notifier.depositDecided.mock.calls[0].slice(1)).toEqual(['keep', 'Two chairs were broken', 'u2']);
   });
 
   it('submits the keep-deposit and condition forms from the screen without reloading the page', async () => {
@@ -303,7 +338,8 @@ describe('ContractDetailsPage', () => {
 });
 
 async function createList(options: { contractsResult?: unknown; createFails?: boolean } = {}) {
-  const create = vi.fn().mockImplementation(() => (options.createFails ? throwError(() => new Error('offline')) : of({ id: 'new1' })));
+  const create = vi.fn().mockImplementation(() => (options.createFails ? throwError(() => new Error('offline')) : of({ ...makeContract(), id: 'new1' })));
+  const notifier = { contractCreated: vi.fn().mockResolvedValue(undefined) };
   const rentalUpdate = vi.fn().mockReturnValue(of({}));
   TestBed.configureTestingModule({
     providers: [
@@ -312,13 +348,14 @@ async function createList(options: { contractsResult?: unknown; createFails?: bo
       { provide: ContractsRepository, useValue: { list: () => options.contractsResult ?? of([makeContract()]), create } },
       { provide: RentalsRepository, useValue: { list: () => of([RENTAL]), update: rentalUpdate } },
       { provide: ProductsRepository, useValue: { get: () => of({ id: 'p1' }) } },
+      { provide: ContractNotifier, useValue: notifier },
     ],
   });
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
   const fixture = TestBed.createComponent(DigitalContractsPage);
   await fixture.whenStable();
   fixture.detectChanges();
-  return { fixture, page: fixture.componentInstance, create, rentalUpdate, navigate, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
+  return { fixture, page: fixture.componentInstance, create, rentalUpdate, navigate, notifier, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
 }
 
 describe('DigitalContractsPage', () => {
@@ -342,9 +379,20 @@ describe('DigitalContractsPage', () => {
     expect(navigate).toHaveBeenCalled();
   });
 
+  it('tells the notifier about the new contract with the side of the creator', async () => {
+    const { page, notifier } = await createList();
+    await page.createContract(RENTAL);
+    expect(notifier.contractCreated).toHaveBeenCalledTimes(1);
+    const [created, side, creatorId] = notifier.contractCreated.mock.calls[0];
+    expect(created.id).toBe('new1');
+    expect(side).toBe('customer');
+    expect(creatorId).toBe('u1');
+  });
+
   it('shows an error when the contract cannot be created', async () => {
-    const { page } = await createList({ createFails: true });
+    const { page, notifier } = await createList({ createFails: true });
     await page.createContract(RENTAL);
     expect(page.problem()).toContain('We could not create the contract.');
+    expect(notifier.contractCreated).not.toHaveBeenCalled();
   });
 });

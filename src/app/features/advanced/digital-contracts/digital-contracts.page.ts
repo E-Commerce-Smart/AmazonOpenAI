@@ -10,7 +10,8 @@ import { ContractsRepository } from '@data/repositories/contracts.repository';
 import { ProductsRepository } from '@data/repositories/products.repository';
 import { RentalsRepository } from '@data/repositories/rentals.repository';
 import { DataStateComponent, PageHeaderComponent, StatusBadgeComponent } from '@shared/ui';
-import { buildContract, rentalsWithoutContract, signedSides } from './digital-contracts.logic';
+import { ContractNotifier } from './contract-notifier.service';
+import { buildContract, rentalsWithoutContract, sideOf, signedSides } from './digital-contracts.logic';
 
 const LOAD_ERROR = 'We could not load your contracts. Please try again.';
 const CREATE_ERROR = 'We could not create the contract. Please try again.';
@@ -82,6 +83,7 @@ export class DigitalContractsPage {
   private readonly contractsRepository = inject(ContractsRepository);
   private readonly rentalsRepository = inject(RentalsRepository);
   private readonly productsRepository = inject(ProductsRepository);
+  private readonly notifier = inject(ContractNotifier);
 
   readonly contracts = signal<Contract[]>([]);
   readonly newRentals = signal<Rental[]>([]);
@@ -129,6 +131,8 @@ export class DigitalContractsPage {
       const product = await firstValueFrom(this.productsRepository.get(rental.productId)).catch(() => null);
       const created = await firstValueFrom(this.contractsRepository.create(buildContract(rental, product)));
       await firstValueFrom(this.rentalsRepository.update(rental.id, { contractId: created.id }));
+      const user = this.auth.profile();
+      if (user) await this.notifier.contractCreated(created, sideOf(created, user), user.id);
       await this.router.navigate(['/modules/digital-contracts', created.id]);
     } catch {
       this.problem.set(CREATE_ERROR);

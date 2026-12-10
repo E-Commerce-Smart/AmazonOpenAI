@@ -13,6 +13,7 @@ import { PaymentsRepository } from '@data/repositories/payments.repository';
 import { RentalsRepository } from '@data/repositories/rentals.repository';
 import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent } from '@shared/ui';
 import { SignatureCanvasComponent } from './components/signature-canvas.component';
+import { ContractNotifier } from './contract-notifier.service';
 import {
   CHECKLIST_ITEMS,
   MIN_NOTES_LENGTH,
@@ -190,6 +191,7 @@ export class ContractDetailsPage {
   private readonly contractsRepository = inject(ContractsRepository);
   private readonly rentalsRepository = inject(RentalsRepository);
   private readonly paymentsRepository = inject(PaymentsRepository);
+  private readonly notifier = inject(ContractNotifier);
 
   readonly sides: Side[] = ['customer', 'company'];
   readonly phases = PHASES;
@@ -270,6 +272,8 @@ export class ContractDetailsPage {
     const signatures = [...contract.signatures, { userId: user.id, signedAt: new Date().toISOString(), signatureDataUrl: dataUrl }];
     const status = statusAfterSigning({ ...contract, signatures });
     await this.save({ signatures, status }, status === 'active' ? 'Both sides signed: the contract is active.' : 'Your signature was saved.');
+    const saved = this.contract();
+    if (saved && this.noticeError() === null) await this.notifier.contractSigned(saved, sideOf(contract, user), user.id);
   }
 
   // ---------------------------------------------------------------- condition reports
@@ -330,6 +334,7 @@ export class ContractDetailsPage {
         status: statusAfterDeposit(contract),
       });
       this.notice.set('The deposit was released and a refund payment was created.');
+      await this.notifier.depositDecided(this.contract() ?? contract, 'release', '', user.id);
     } catch {
       this.noticeError.set(ACTION_ERROR);
     } finally {
@@ -359,6 +364,8 @@ export class ContractDetailsPage {
       },
       'The deposit was kept. The reason is written in the contract notes.',
     );
+    const saved = this.contract();
+    if (saved && this.noticeError() === null) await this.notifier.depositDecided(saved, 'keep', this.reasonControl.value, user.id);
     this.isKeeping.set(false);
   }
 
