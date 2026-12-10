@@ -10,6 +10,7 @@ import {
   PaginationComponent,
   RatingStarsComponent,
   StatusBadgeComponent,
+  StepperComponent,
   errorMessage,
   filledStars,
   pageSlice,
@@ -175,5 +176,37 @@ describe('components', () => {
     fixture.componentInstance.rowClick.subscribe((r) => (clicked = r));
     (el.querySelectorAll('tbody tr')[1] as HTMLElement).click();
     expect(clicked).toEqual(rows[1]);
+  });
+});
+
+describe('stepper and status icons', () => {
+  it('stepper marks done, current and upcoming steps', () => {
+    const fixture = TestBed.createComponent(StepperComponent);
+    fixture.componentRef.setInput('steps', ['Cart', 'Details', 'Payment', 'Confirm']);
+    fixture.componentRef.setInput('current', 3);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('li.done').length).toBe(2);
+    expect(fixture.nativeElement.querySelectorAll('li.current').length).toBe(1);
+    expect(fixture.nativeElement.querySelector('li.current').getAttribute('aria-current')).toBe('step');
+    expect(fixture.nativeElement.querySelector('li.done .mark').textContent.trim()).toBe('✓');
+  });
+
+  it('stepper shows every step as done when current is past the last step', () => {
+    const fixture = TestBed.createComponent(StepperComponent);
+    fixture.componentRef.setInput('steps', ['Cart', 'Confirm']);
+    fixture.componentRef.setInput('current', 3);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('li.done').length).toBe(2);
+  });
+
+  it('status-badge shows a check for good and a cross for stopped statuses', () => {
+    const good = TestBed.createComponent(StatusBadgeComponent);
+    good.componentRef.setInput('status', 'confirmed');
+    good.detectChanges();
+    expect(good.nativeElement.querySelector('.icon').textContent.trim()).toBe('✓');
+    const bad = TestBed.createComponent(StatusBadgeComponent);
+    bad.componentRef.setInput('status', 'cancelled');
+    bad.detectChanges();
+    expect(bad.nativeElement.querySelector('.icon').textContent.trim()).toBe('✕');
   });
 });

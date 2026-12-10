@@ -9,17 +9,19 @@ import type { Order } from '@data/models/order.model';
 import type { Payment } from '@data/models/payment.model';
 import { OrdersRepository } from '@data/repositories/orders.repository';
 import { PaymentsRepository } from '@data/repositories/payments.repository';
-import { DataStateComponent, PageHeaderComponent, StatusBadgeComponent } from '@shared/ui';
+import { DataStateComponent, PageHeaderComponent, StatusBadgeComponent, StepperComponent } from '@shared/ui';
+import { SHOP_STEPS } from '../../shop-steps';
 import { nextSteps, orderIdsOf, ownOrders, paymentNote } from '../../services/order-confirmation.logic';
 
 const LOAD_ERROR = 'We could not load your order. Please try again.';
 
 @Component({
   selector: 'app-order-confirmation-page',
-  imports: [DecimalPipe, RouterLink, DataStateComponent, PageHeaderComponent, StatusBadgeComponent],
+  imports: [DecimalPipe, RouterLink, DataStateComponent, PageHeaderComponent, StatusBadgeComponent, StepperComponent],
   template: `
     <section class="page">
       <app-page-header title="Thank you for your order!" subtitle="We sent the details to the seller." />
+      <app-stepper [steps]="progressSteps" [current]="5" />
 
       <app-data-state
         [loading]="isLoading()"
@@ -65,10 +67,18 @@ const LOAD_ERROR = 'We could not load your order. Please try again.';
     .order h2 { font-size: 1.1rem; margin: 0 0 var(--space-2); }
     .order p, ul { margin: 0 0 var(--space-1); }
     .note { font-weight: 600; }
+    h2 { color: var(--c-heading); }
+    /* "What happens next": numbered gold circles */
+    ol { list-style: none; counter-reset: next; padding: 0; display: grid; gap: var(--space-2); }
+    ol li { counter-increment: next; display: flex; gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--c-surface-2); }
+    ol li::before { content: counter(next); display: grid; place-items: center; flex: none; inline-size: 1.8rem; block-size: 1.8rem; border-radius: 50%; background: var(--c-gold); color: var(--c-on-gold); font-weight: 700; }
+    .buttons a { display: inline-block; padding: .5rem 1rem; border: 1px solid var(--c-accent); border-radius: var(--radius); text-decoration: none; font-weight: 600; }
+    .buttons a.primary { background: var(--c-accent); color: var(--c-on-accent); }
     .buttons { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-block-start: var(--space-4); }
   `,
 })
 export class OrderConfirmationPage {
+  protected readonly progressSteps = SHOP_STEPS;
   private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(AuthService);
   private readonly ordersRepository = inject(OrdersRepository);

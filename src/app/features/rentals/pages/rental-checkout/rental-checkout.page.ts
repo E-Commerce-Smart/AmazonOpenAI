@@ -11,7 +11,8 @@ import { phone } from '@core/validation/validators';
 import type { Address } from '@data/models/address.model';
 import type { Cart } from '@data/models/cart.model';
 import { AddressesRepository } from '@data/repositories/addresses.repository';
-import { DataStateComponent, FormFieldComponent, PageHeaderComponent } from '@shared/ui';
+import { DataStateComponent, FormFieldComponent, PageHeaderComponent, StepperComponent } from '@shared/ui';
+import { RENTAL_STEPS } from '../../rental-steps';
 import {
   RentalCheckoutService,
   RentalUnavailableError,
@@ -28,10 +29,11 @@ const NEW_ADDRESS = '';
 
 @Component({
   selector: 'app-rental-checkout-page',
-  imports: [DecimalPipe, ReactiveFormsModule, RouterLink, DataStateComponent, FormFieldComponent, PageHeaderComponent],
+  imports: [DecimalPipe, ReactiveFormsModule, RouterLink, DataStateComponent, FormFieldComponent, PageHeaderComponent, StepperComponent],
   template: `
     <section class="page">
       <app-page-header title="Rental checkout" subtitle="Review your rental and choose where it should be delivered." />
+      <app-stepper [steps]="steps" [current]="2" />
 
       <app-data-state
         [loading]="isLoading()"
@@ -120,6 +122,7 @@ const NEW_ADDRESS = '';
   `,
 })
 export class RentalCheckoutPage {
+  protected readonly steps = RENTAL_STEPS;
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly email = inject(EmailService);
