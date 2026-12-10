@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
+import { NotificationService } from '@core/notifications';
 import { BookingsRepository } from '@data/repositories/bookings.repository';
 import { EventsRepository } from '@data/repositories/events.repository';
 import { FavoritesRepository } from '@data/repositories/favorites.repository';
@@ -13,11 +14,15 @@ import { MyDashboardPage } from './my-dashboard.page';
 const ORDER = { id: 'o1', orderNo: 'ORD-1001', status: 'shipped', createdAt: '2026-12-01T10:00:00Z', totals: { total: 45, currency: 'JOD' } };
 const EVENT = { id: 'e1', name: 'Launch party', status: 'planning', startDate: '2099-01-10', endDate: '2099-01-11' };
 
+const createRemindersOnce = vi.fn();
+
 function setup(options: { orders?: unknown[]; events?: unknown[]; fail?: boolean } = {}) {
+  createRemindersOnce.mockReset().mockResolvedValue(0);
   const read = (rows: unknown[]) => ({ list: () => (options.fail ? throwError(() => new Error('network')) : of(rows)) });
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
+      { provide: NotificationService, useValue: { createRemindersOnce } },
       { provide: AuthService, useValue: { whenReady: () => Promise.resolve(), profile: () => ({ id: 'u1', displayName: 'Lina Haddad' }) } },
       { provide: OrdersRepository, useValue: read(options.orders ?? [ORDER]) },
       { provide: RentalsRepository, useValue: read([]) },
@@ -66,5 +71,17 @@ describe('MyDashboardPage', () => {
   it('shows an error when loading fails', async () => {
     const page = await render(setup({ fail: true }));
     expect(page.textContent).toContain('We could not load your dashboard');
+  });
+
+  it('asks for the reminders of the customer once the data is loaded', async () => {
+    const unpaidOrder = { ...ORDER, status: 'pending', createdAt: '2020-01-01T10:00:00Z' };
+    await render(setup({ orders: [unpaidOrder] }));
+    expect(createRemindersOnce).toHaveBeenCalledTimes(1);
+    expect(createRemindersOnce).toHaveBeenCalledWith('u1', [expect.objectContaining({ title: 'Payment waiting' })]);
+  });
+
+  it('asks for no reminders when loading fails', async () => {
+    await render(setup({ fail: true }));
+    expect(createRemindersOnce).not.toHaveBeenCalled();
   });
 });

@@ -24,6 +24,7 @@ export const SIDEBAR_ACTION_ICONS = {
   close: ['M6 6l12 12', 'M18 6L6 18'],
   backToSite: ['M10 4H5v16h5', 'M20 12H9', 'M13 8l-4 4 4 4'],
   logout: ['M10 4H5v16h5', 'M14 8l4 4-4 4', 'M18 12H9'],
+  bell: ['M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z', 'M10 20a2 2 0 0 0 4 0'],
 };
 
 /** "/seller/orders" -> orders. The three dashboard home links ("/seller", "/provider", "/admin") get the home icon. */

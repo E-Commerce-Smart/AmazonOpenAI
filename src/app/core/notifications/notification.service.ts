@@ -7,6 +7,7 @@ import type { AppNotification } from '@data/models/app-notification.model';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { NotificationsRepository } from '@data/repositories/notifications.repository';
 import { POLL_INTERVAL_MS, buildNotification, newestFirst, unreadCount, type NotificationType } from './notifications.logic';
+import { newRemindersOnly, type Reminder } from './reminders.logic';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
@@ -35,19 +36,22 @@ export class NotificationService {
   }
 
   /**
-   * Tells the owner of a company (an order, a rental or a booking of that company needs them). Orders and
-   * rentals only carry the `companyId`, so this looks the owner up first. Like notify(), it never throws.
+   * Creates the reminders the person does not have yet (same title and same text). It reads the saved notifications first,
+   * so opening the dashboard twice never makes a second copy. When the list cannot be read it creates nothing.
+   * Returns how many were created. It never throws.
    */
-  async notifyCompanyOwner(companyId: string, type: NotificationType, title: string, body: string, link?: string): Promise<boolean> {
+  async createRemindersOnce(userId: string, reminders: Reminder[]): Promise<number> {
+    if (reminders.length === 0 || userId !== this.auth.profile()?.id) return 0;
     try {
-      // The repository is read here, not in the constructor, so a page that never notifies a company does not need it.
-      const company = await firstValueFrom(this.injector.get(CompaniesRepository).get(companyId));
-      if (!company?.ownerUserId) return false;
-      return await this.notify(company.ownerUserId, type, title, body, link);
+      await this.refresh();
     } catch {
-      console.warn('The owner of the company could not be found.');
-      return false;
+      return 0;
     }
+    let createdCount = 0;
+    for (const reminder of newRemindersOnly(reminders, this.items())) {
+      if (await this.notify(userId, reminder.type, reminder.title, reminder.body, reminder.link)) createdCount += 1;
+    }
+    return createdCount;
   }
 
   /** Loads the notifications of the signed-in user. Throws when the database cannot be read. */

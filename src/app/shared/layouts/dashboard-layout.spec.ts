@@ -3,13 +3,19 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
+import { NotificationService } from '@core/notifications';
 import { DashboardLayout, SIDEBAR_COLLAPSED_KEY } from './dashboard-layout';
 import { iconForPath } from './nav-icons';
 import { ADMIN_NAV, PROVIDER_NAV, SELLER_NAV } from './nav.generated';
 
+const unread = signal(0);
+const startPolling = vi.fn();
+const stopPolling = vi.fn();
+
 function createLayout(area: 'seller' | 'provider' | 'admin' = 'seller', logout = vi.fn()) {
   TestBed.configureTestingModule({
     providers: [
+      { provide: NotificationService, useValue: { unread, startPolling, stopPolling } },
       provideRouter([]),
       { provide: ActivatedRoute, useValue: { snapshot: { data: { area } } } },
       { provide: AuthService, useValue: { profile: signal({ displayName: 'Rami Haddad' }), logout } },
@@ -146,5 +152,36 @@ describe('dashboard menus', () => {
   it('list the pages in the order of their page numbers, not by the length of the address', () => {
     expect(SELLER_NAV.slice(0, 4).map((item) => item.label)).toEqual(['Dashboard Home', 'Manage Products', 'Manage Rentals', 'Inventory Management']);
     expect(ADMIN_NAV[0].label).toBe('Admin Dashboard Home');
+  });
+});
+
+describe('dashboard notifications', () => {
+  beforeEach(() => {
+    unread.set(0);
+    startPolling.mockClear();
+    stopPolling.mockClear();
+  });
+
+  const bellLink = (fixture: ReturnType<typeof createLayout>) => root(fixture).querySelector('.sidebar-utility a[href="/modules/notifications"]') as HTMLElement;
+
+  it('has a Notifications link that goes to the notification page', () => {
+    const fixture = createLayout();
+    expect(bellLink(fixture)).not.toBeNull();
+    expect(bellLink(fixture).textContent).toContain('Notifications');
+    expect(bellLink(fixture).querySelector('.nav-badge')).toBeNull();
+  });
+
+  it('shows the number of unread notifications and says it to a screen reader', () => {
+    unread.set(3);
+    const fixture = createLayout();
+    expect(bellLink(fixture).querySelector('.nav-badge')?.textContent?.trim()).toBe('3');
+    expect(bellLink(fixture).getAttribute('aria-label')).toBe('Notifications, 3 unread');
+  });
+
+  it('checks for new notifications while the dashboard is open, and stops when it closes', () => {
+    const fixture = createLayout();
+    expect(startPolling).toHaveBeenCalledTimes(1);
+    fixture.destroy();
+    expect(stopPolling).toHaveBeenCalledTimes(1);
   });
 });

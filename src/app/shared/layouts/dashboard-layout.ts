@@ -1,9 +1,10 @@
 // OWNER: Wadea (wadea) — sidebar shell for /seller (company dashboard), /provider (service-provider dashboard) and /admin. Menu comes from nav.generated.ts.
 // A floating rounded sidebar: it collapses to an icon rail on a wide screen and is an off-canvas drawer on a phone.
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
+import { NotificationService } from '@core/notifications';
 import { VeloraLogoComponent } from '../ui/velora-logo.component';
 import { iconForPath, SIDEBAR_ACTION_ICONS } from './nav-icons';
 import { ADMIN_NAV, PROVIDER_NAV, SELLER_NAV } from './nav.generated';
@@ -52,14 +53,16 @@ function saveCollapsedPreference(isCollapsed: boolean): void {
     '(document:keydown.escape)': 'closeDrawerFromKeyboard()',
   },
 })
-export class DashboardLayout {
+export class DashboardLayout implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
+  private readonly notificationService = inject(NotificationService);
   private readonly router = inject(Router);
   private readonly areaKey: keyof typeof AREAS = inject(ActivatedRoute).snapshot.data['area'] ?? 'seller';
   protected readonly area = AREAS[this.areaKey];
   protected readonly menu = this.area.menu;
   protected readonly userName = () => this.auth.profile()?.displayName ?? '';
   protected readonly icons = SIDEBAR_ACTION_ICONS;
+  protected readonly unreadCount = this.notificationService.unread;
   protected readonly iconFor = iconForPath;
 
   protected readonly isCollapsed = signal(readCollapsedPreference());
@@ -74,6 +77,15 @@ export class DashboardLayout {
         // After the person picks a page, the phone drawer closes by itself.
         if (event instanceof NavigationEnd) this.isDrawerOpen.set(false);
       });
+  }
+
+  // The dashboards are for signed-in people only, so the sidebar can check for new notifications every 30 seconds.
+  ngOnInit(): void {
+    this.notificationService.startPolling();
+  }
+
+  ngOnDestroy(): void {
+    this.notificationService.stopPolling();
   }
 
   protected toggleCollapsed(): void {
