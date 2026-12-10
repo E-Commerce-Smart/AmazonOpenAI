@@ -1,107 +1,84 @@
-// Shared look of the login and register pages (Eyad): a card with the picture on one side and the form on the other.
-// The colours are the ones of the home page and the site header (plum, peach, warm paper), with the same dark mode.
-:host {
-  --auth-ink: #261b23;
-  --auth-muted: #62525d;
-  --auth-paper: #faf5ee;
-  --auth-card: #fffaf4;
-  --auth-line: #e3d8d0;
-  --auth-brand: #60344e;
-  --auth-soft: #f1e3e9;
-  --auth-peach: #f4be82;
-  --auth-button: linear-gradient(135deg, #60344e, #7d4968);
-  --auth-button-text: #fff7ef;
-}
+// Shared look of the form inside the velvet card of the login and register pages (Eyad).
+// The colours (--v-...) and the light-on-dark tokens come from <app-auth-stage>, which wraps the page.
 
-@media (prefers-color-scheme: dark) {
-  :host {
-    --auth-ink: #f7eee8;
-    --auth-muted: #c9b8c2;
-    --auth-paper: #1c171e;
-    --auth-card: #2a222b;
-    --auth-line: #493b47;
-    --auth-brand: #efb6ce;
-    --auth-soft: #3d2b39;
-    --auth-button: linear-gradient(135deg, #f4be82, #efb6ce);
-    --auth-button-text: #261b23;
-  }
-}
+.auth-panel { display: block; }
 
-.auth-page { display: grid; place-items: center; padding: var(--space-4) var(--space-3); }
+.auth-header { margin-block-end: 22px; text-align: center; }
+.auth-header h1 { margin: 0; font-family: var(--serif); font-size: 30px; font-weight: 700; letter-spacing: -0.01em; color: var(--v-cream); }
+.auth-sub { margin: 6px 0 0; font-size: 15px; color: var(--v-muted); }
 
-.auth-split {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  inline-size: min(100%, 64rem);
-  min-block-size: 36rem;
-  overflow: hidden;
-  background: var(--auth-card);
-  border: 1px solid var(--auth-line);
-  border-radius: 1.5rem;
-  box-shadow: 0 24px 60px -28px color-mix(in srgb, var(--auth-brand) 55%, transparent), var(--shadow);
-  animation: card-in 0.5s var(--ease) backwards;
-}
-
-.auth-panel { display: flex; flex-direction: column; justify-content: center; min-inline-size: 0; padding: clamp(1.25rem, 4vw, 3rem); }
-
-.auth-header { margin-block-end: var(--space-4); }
-.auth-header h1 { margin: 0 0 var(--space-1); font-size: 1.75rem; line-height: 1.2; }
-.auth-sub { margin: 0; color: var(--auth-muted); }
-
-/* Text inputs. Radio buttons are styled by their own card. */
 input:not([type='radio']), textarea {
   box-sizing: border-box;
   inline-size: 100%;
-  min-block-size: 2.9rem;
-  padding: 0 var(--space-3);
+  min-block-size: 52px;
+  padding: 0 16px;
   font: inherit;
-  color: var(--auth-ink);
-  background: var(--auth-paper);
-  border: 1px solid var(--auth-line);
-  border-radius: 0.75rem;
-  transition: border-color var(--speed) var(--ease), box-shadow var(--speed) var(--ease);
+  color: var(--v-cream);
+  background: var(--v-field);
+  border: 1px solid var(--v-line);
+  border-radius: 14px;
+  outline: none;
+  box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.35);
+  transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
 }
-textarea { padding-block: 0.7rem; resize: vertical; }
-input:not([type='radio']):focus, textarea:focus { outline: none; border-color: var(--auth-brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--auth-peach) 55%, transparent); }
+textarea { padding-block: 14px; resize: vertical; }
+input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--v-muted) 70%, transparent); }
+input:not([type='radio']):hover, textarea:hover { border-color: rgb(244 190 130 / 0.35); }
+input:not([type='radio']):focus, textarea:focus { border-color: rgb(244 190 130 / 0.85); background: rgb(36 27 36 / 0.72); box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.35), 0 0 0 4px rgb(244 190 130 / 0.16); }
+// The browser paints saved passwords light blue: keep the dark field.
+input:-webkit-autofill { -webkit-text-fill-color: var(--v-cream); box-shadow: inset 0 0 0 1000px #3b2a38; caret-color: var(--v-cream); }
 
-button {
-  min-block-size: 2.9rem;
-  padding: 0 var(--space-4);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  border-radius: 0.75rem;
-  transition: transform var(--speed) var(--ease), box-shadow var(--speed) var(--ease), background var(--speed) var(--ease);
-}
+button { font: inherit; font-weight: 700; cursor: pointer; border-radius: 14px; }
 button:disabled { opacity: 0.6; cursor: not-allowed; }
-button:focus-visible, a:focus-visible { outline: 3px solid var(--auth-peach); outline-offset: 2px; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--v-gold); outline-offset: 3px; }
 
 .primary {
+  position: relative;
+  overflow: hidden;
   inline-size: 100%;
-  color: var(--auth-button-text);
+  block-size: 52px;
+  margin-block-start: 4px;
+  font-weight: 800;
+  font-size: 15px;
+  color: #241b24;
+  background: var(--v-grad);
   border: 0;
-  background: var(--auth-button);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.55);
+  transition: transform 0.25s, box-shadow 0.35s, filter 0.3s;
 }
-.primary:not(:disabled):hover { transform: translateY(-1px); box-shadow: 0 8px 20px -8px var(--auth-brand); }
-.secondary { inline-size: 100%; color: var(--auth-ink); background: transparent; border: 1px solid var(--auth-line); }
-.secondary:not(:disabled):hover { background: var(--auth-paper); }
-.link { min-block-size: 0; padding: var(--space-2) 0; font-weight: 500; color: var(--auth-brand); background: none; border: 0; }
+.primary:not(:disabled):hover { transform: translateY(-2px); filter: saturate(1.08); box-shadow: 0 14px 34px rgb(244 190 130 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.55); }
+.primary:not(:disabled):active { transform: scale(0.99); }
+// A band of light slides over the button on hover.
+.primary::after { content: ''; position: absolute; inset-block: 0; inset-inline-start: -90px; inline-size: 60px; transform: skewX(-20deg); background: rgb(255 255 255 / 0.45); transition: inset-inline-start 0.8s; }
+.primary:not(:disabled):hover::after { inset-inline-start: calc(100% + 40px); }
 
-.error, .notice { margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); border-radius: 0.6rem; border-inline-start: 4px solid; }
-.error { color: var(--c-danger); background: color-mix(in srgb, var(--c-danger) 10%, transparent); }
-.notice { color: var(--c-success); background: color-mix(in srgb, var(--c-success) 10%, transparent); }
+.secondary { inline-size: 100%; block-size: 52px; font-weight: 600; color: var(--v-cream); background: rgb(36 27 36 / 0.25); border: 1px solid rgb(244 190 130 / 0.28); transition: background 0.25s, border-color 0.25s, transform 0.25s; }
+.secondary:not(:disabled):hover { background: rgb(244 190 130 / 0.1); border-color: rgb(244 190 130 / 0.55); transform: translateY(-1px); }
 
-.divider { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-3) 0; color: var(--auth-muted); }
-.divider::before, .divider::after { content: ''; flex: 1; block-size: 1px; background: var(--auth-line); }
-.switch { margin: var(--space-3) 0 0; text-align: center; color: var(--auth-muted); }
-.switch a { font-weight: 600; color: var(--auth-brand); }
+.link { padding: 8px 0; font-size: 14px; color: var(--v-gold); background: none; border: 0; }
+.link:hover { text-decoration: underline; }
 
-@keyframes card-in { from { opacity: 0; transform: translateY(14px); } }
+.error, .notice { margin: 0 0 16px; padding: 10px 14px; font-size: 14px; border-radius: 12px; border-inline-start: 4px solid; }
+.error { color: #ffc4bb; background: rgb(192 57 43 / 0.22); }
+.notice { color: #b8f0d2; background: rgb(26 127 75 / 0.22); }
 
-@media (max-width: 52rem) {
-  .auth-split { grid-template-columns: 1fr; min-block-size: 0; border-radius: 1.1rem; }
-}
+.divider { display: flex; align-items: center; gap: 14px; margin: 20px 0; font-size: 14px; color: var(--v-muted); }
+.divider::before, .divider::after { content: ''; flex: 1; block-size: 1px; background: var(--v-line); }
+.switch { margin: 18px 0 0; text-align: center; font-size: 15px; color: var(--v-muted); }
+.switch a { font-weight: 700; color: var(--v-gold); text-decoration: none; }
+.switch a:hover { text-decoration: underline; }
+
+// The parts of the form come in one after the other when the card is ready.
+.auth-panel > *:not(app-face-scan-dialog) { animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.auth-panel > :nth-child(2) { animation-delay: 60ms; }
+.auth-panel > :nth-child(3) { animation-delay: 120ms; }
+.auth-panel > :nth-child(4) { animation-delay: 180ms; }
+.auth-panel > :nth-child(5) { animation-delay: 240ms; }
+.auth-panel > :nth-child(n + 6) { animation-delay: 300ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .auth-split { animation: none; }
-  button { transition: none; }
+  .auth-panel > * { animation: none; }
+  .primary, .secondary, input, textarea { transition: none; }
+  .primary::after { display: none; }
 }

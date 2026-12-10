@@ -2,14 +2,14 @@
 // Three ways in, all start with the email: (1) email + password, (2) email + face scan, (3) email + passkey (fingerprint / Face ID).
 // Google stays as an extra button. The face and passkey choices are hidden when the browser cannot do them.
 // The page only calls AuthService: it never stores a password or a token.
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { toAuthError } from '@core/auth/auth-error';
 import type { User } from '@data/models/user.model';
 import { FormFieldComponent } from '@shared/ui';
-import { AuthShowcaseComponent } from '../../components/auth-showcase.component';
+import { AuthStageComponent } from '../../components/auth-stage.component';
 import { BiometricOfferComponent } from '../../components/biometric-offer.component';
 import { FaceScanDialogComponent } from '../../components/face-scan-dialog.component';
 import { roleHomeUrl, safeReturnUrl } from '../../services/auth-redirect';
@@ -28,11 +28,9 @@ type LoginMethod = 'password' | 'face' | 'passkey';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, RouterLink, FormFieldComponent, AuthShowcaseComponent, BiometricOfferComponent, FaceScanDialogComponent],
+  imports: [ReactiveFormsModule, RouterLink, FormFieldComponent, AuthStageComponent, BiometricOfferComponent, FaceScanDialogComponent],
   template: `
-    <div class="auth-page">
-    <div class="auth-split">
-    <app-auth-showcase />
+    <app-auth-stage>
     <section class="auth-panel">
       <header class="auth-header">
         <h1>Log in</h1>
@@ -56,14 +54,15 @@ type LoginMethod = 'password' | 'face' | 'passkey';
 
           <fieldset class="methods">
             <legend>Log in with</legend>
-            <div class="method-buttons">
-            <button type="button" [class.selected]="method() === 'password'" [attr.aria-pressed]="method() === 'password'" (click)="onMethodClick('password')">Password</button>
-            @if (faceSupported()) {
-              <button type="button" [class.selected]="method() === 'face'" [attr.aria-pressed]="method() === 'face'" (click)="onMethodClick('face')">Face</button>
-            }
-            @if (passkeySupported()) {
-              <button type="button" [class.selected]="method() === 'passkey'" [attr.aria-pressed]="method() === 'passkey'" (click)="onMethodClick('passkey')">Passkey</button>
-            }
+            <div class="seg" [style.--count]="methodCount()" [style.--index]="methodIndex()">
+              <span class="pill" aria-hidden="true"></span>
+              <button type="button" [class.on]="method() === 'password'" [attr.aria-pressed]="method() === 'password'" (click)="onMethodClick('password')">Password</button>
+              @if (faceSupported()) {
+                <button type="button" [class.on]="method() === 'face'" [attr.aria-pressed]="method() === 'face'" (click)="onMethodClick('face')">Face</button>
+              }
+              @if (passkeySupported()) {
+                <button type="button" [class.on]="method() === 'passkey'" [attr.aria-pressed]="method() === 'passkey'" (click)="onMethodClick('passkey')">Passkey</button>
+              }
             </div>
           </fieldset>
 
@@ -112,22 +111,25 @@ type LoginMethod = 'password' | 'face' | 'passkey';
         <app-face-scan-dialog mode="unlock" (succeeded)="onFaceUnlocked($event)" (closed)="isFaceScanOpen.set(false)" />
       }
     </section>
-    </div>
-    </div>
+    </app-auth-stage>
   `,
   styleUrl: '../../auth-shared.scss',
   styles: `
-    /* The three ways to log in: one segmented control. */
-    .methods { margin: 0 0 var(--space-3); padding: 0; border: 0; }
-    .method-buttons { display: flex; gap: var(--space-1); padding: var(--space-1); background: var(--auth-paper); border: 1px solid var(--auth-line); border-radius: 0.9rem; }
-    .methods legend { padding: 0; margin-block-end: var(--space-1); color: var(--auth-muted); font-size: 0.9rem; }
-    .methods button { flex: 1; min-block-size: 2.4rem; padding: 0 var(--space-2); color: var(--auth-muted); background: transparent; border: 0; }
-    .methods button.selected { color: var(--auth-brand); background: var(--auth-soft); box-shadow: var(--shadow); }
-    .method-help { margin: 0 0 var(--space-3); color: var(--auth-muted); }
-    .saved-account { margin: var(--space-3) 0 0; text-align: center; color: var(--auth-muted); }
-    .saved-account .link { margin-inline-start: var(--space-2); }
+    /* The three ways to log in: one control with a pill that slides to the chosen way. */
+    .methods { margin: 18px 0 8px; padding: 0; border: 0; }
+    .methods legend { padding: 0; margin-block-end: 8px; font-size: 13px; color: var(--v-muted); }
+    .seg { position: relative; display: grid; grid-template-columns: repeat(var(--count), 1fr); padding: 4px; background: var(--v-field); border: 1px solid var(--v-line); border-radius: 16px; box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.35); }
+    .seg button { position: relative; z-index: 1; block-size: 42px; padding: 0; font-size: 14px; font-weight: 600; color: var(--v-muted); background: none; border: 0; border-radius: 12px; transition: color 0.3s; }
+    .seg button.on { color: var(--v-gold); }
+    .pill { position: absolute; inset-block: 4px; inset-inline-start: 4px; inline-size: calc((100% - 8px) / var(--count)); transform: translateX(calc(var(--index) * 100%)); background: linear-gradient(180deg, rgb(244 190 130 / 0.22), rgb(244 190 130 / 0.1)); border: 1px solid rgb(244 190 130 / 0.35); border-radius: 12px; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+    :host-context([dir='rtl']) .pill { transform: translateX(calc(var(--index) * -100%)); }
+    .method-help { margin: 16px 0 4px; font-size: 14px; color: var(--v-muted); }
+    .methods + .method-help, .methods + app-form-field { margin-block-start: 18px; }
+    .saved-account { margin: 16px 0 0; text-align: center; font-size: 14px; color: var(--v-muted); }
+    .saved-account .link { margin-inline-start: 8px; }
     .link { display: block; margin-inline: auto; }
-    form .link { margin-inline: 0; margin-block-start: var(--space-1); }
+    form .link { margin-inline: 0; margin-block-start: 8px; }
+    @media (prefers-reduced-motion: reduce) { .pill, .seg button { transition: none; } }
   `,
 })
 export class LoginPage {
@@ -148,6 +150,14 @@ export class LoginPage {
 
   /** Which of the three ways in is selected. Only the password works on every browser, so it is the first. */
   protected readonly method = signal<LoginMethod>('password');
+  /** How many ways are shown, and the place of the chosen one: the sliding pill uses both numbers. */
+  protected readonly methodCount = computed(() => 1 + (this.faceSupported() ? 1 : 0) + (this.passkeySupported() ? 1 : 0));
+  protected readonly methodIndex = computed(() => {
+    if (this.method() === 'password') return 0;
+    if (this.method() === 'face') return 1;
+    return this.faceSupported() ? 2 : 1;
+  });
+
   protected readonly isBusy = signal(false);
   /** True while the face scan window is open. */
   protected readonly isFaceScanOpen = signal(false);
