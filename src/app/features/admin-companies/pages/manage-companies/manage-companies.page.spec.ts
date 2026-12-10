@@ -4,12 +4,12 @@ import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
 import { EmailService } from '@core/email/email.service';
+import { NotificationService } from '@core/notifications';
 import type { Company } from '@data/models/company.model';
 import type { User } from '@data/models/user.model';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
-import { NotificationsRepository } from '@data/repositories/notifications.repository';
 import { UsersRepository } from '@data/repositories/users.repository';
-import { availableActions, buildDecisionEmail, companiesInTab, needsReason, statusesAfter } from '../../services/manage-companies.logic';
+import { availableActions, buildDecisionEmail, companiesInTab, decisionMessage, needsReason, statusesAfter } from '../../services/manage-companies.logic';
 import { ManageCompaniesPage } from './manage-companies.page';
 
 function makeCompany(changes: Partial<Company> = {}): Company {
@@ -51,7 +51,9 @@ function makeOwner(changes: Partial<User> = {}): User {
   };
 }
 
-async function createPage(options: { companies?: Company[]; listResult?: unknown; emailResult?: { ok: boolean; error?: string }; userUpdateFails?: boolean } = {}) {
+async function createPage(
+  options: { companies?: Company[]; listResult?: unknown; emailResult?: { ok: boolean; error?: string }; userUpdateFails?: boolean; notifySaved?: boolean; adminId?: string } = {},
+) {
   const order: string[] = [];
   const userUpdate = vi.fn().mockImplementation(() => {
     order.push('user');
@@ -61,24 +63,30 @@ async function createPage(options: { companies?: Company[]; listResult?: unknown
     order.push('company');
     return of({});
   });
-  const createNotification = vi.fn().mockReturnValue(of({}));
+  const notify = vi.fn().mockResolvedValue(options.notifySaved ?? true);
   const send = vi.fn().mockResolvedValue(options.emailResult ?? { ok: true });
   TestBed.configureTestingModule({
     providers: [
-      { provide: AuthService, useValue: { whenReady: () => Promise.resolve() } },
+      { provide: AuthService, useValue: { whenReady: () => Promise.resolve(), profile: () => ({ id: options.adminId ?? 'admin' }) } },
       { provide: CompaniesRepository, useValue: { list: () => options.listResult ?? of(options.companies ?? []), update: companyUpdate } },
       { provide: UsersRepository, useValue: { list: () => of([makeOwner()]), get: () => of(makeOwner()), update: userUpdate } },
-      { provide: NotificationsRepository, useValue: { create: createNotification } },
+      { provide: NotificationService, useValue: { notify } },
       { provide: EmailService, useValue: { send } },
     ],
   });
   const fixture = TestBed.createComponent(ManageCompaniesPage);
   await fixture.whenStable();
   fixture.detectChanges();
-  return { fixture, page: fixture.componentInstance, order, userUpdate, companyUpdate, createNotification, send, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
+  return { fixture, page: fixture.componentInstance, order, userUpdate, companyUpdate, notify, send, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
 }
 
 describe('manage-companies logic', () => {
+  it('writes the text of the owner notification for each decision', () => {
+    expect(decisionMessage(makeCompany(), 'approve', '')).toMatchObject({ title: 'Your company was approved', link: '/seller' });
+    expect(decisionMessage(makeCompany(), 'reject', ' No papers ')).toEqual({ title: 'Your company was not approved', body: 'Gold Events: No papers' });
+    expect(decisionMessage(makeCompany(), 'suspend', 'Spam').title).toBe('Your company was suspended');
+  });
+
   it('puts every company in the tab of its status', () => {
     const list = [makeCompany({ id: 'a' }), makeCompany({ id: 'b', status: 'approved' })];
     expect(companiesInTab(list, 'pending').map((company) => company.id)).toEqual(['a']);
@@ -134,14 +142,15 @@ describe('ManageCompaniesPage', () => {
   });
 
   it('approves: user first, then company, then notification and e-mail', async () => {
-    const { page, order, userUpdate, companyUpdate, createNotification, send } = await createPage({ companies: [makeCompany()] });
+    const { page, order, userUpdate, companyUpdate, notify, send } = await createPage({ companies: [makeCompany()] });
     page.startDecision(makeCompany(), 'approve');
     expect(userUpdate).not.toHaveBeenCalled();
     await page.confirmWithoutReason();
     expect(order).toEqual(['user', 'company']);
     expect(userUpdate).toHaveBeenCalledWith('u1', { status: 'active' });
     expect(companyUpdate.mock.calls[0][1].status).toBe('approved');
-    expect(createNotification).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledWith('u1', 'system', 'Your company was approved', expect.stringContaining('Gold Events'), '/seller');
     expect(send.mock.calls[0][0].template).toBe('account-approved');
     expect(page.companies()[0].status).toBe('approved');
   });
@@ -183,6 +192,40 @@ describe('ManageCompaniesPage', () => {
     expect(companyUpdate).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
     expect(text()).toContain('We could not save the change.');
+  });
+
+  it('notifies the owner with the reason when a company is rejected', async () => {
+    const { page, notify } = await createPage({ companies: [makeCompany()] });
+    page.startDecision(makeCompany(), 'reject');
+    page.reasonControl.setValue('The documents are missing');
+    await page.confirmWithReason();
+    expect(notify).toHaveBeenCalledWith('u1', 'system', 'Your company was not approved', 'Gold Events: The documents are missing', undefined);
+  });
+
+  it('does not notify anybody when the owner update fails', async () => {
+    const { page, notify } = await createPage({ companies: [makeCompany()], userUpdateFails: true });
+    page.startDecision(makeCompany(), 'approve');
+    await page.confirmWithoutReason();
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it('does not notify the admin about their own action', async () => {
+    const { page, notify, send } = await createPage({ companies: [makeCompany()], adminId: 'u1' });
+    page.startDecision(makeCompany(), 'approve');
+    await page.confirmWithoutReason();
+    expect(notify).not.toHaveBeenCalled();
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it('still finishes the decision and sends the e-mail when the notification could not be saved', async () => {
+    const { page, fixture, send, text } = await createPage({ companies: [makeCompany()], notifySaved: false });
+    page.startDecision(makeCompany(), 'approve');
+    await page.confirmWithoutReason();
+    fixture.detectChanges();
+    expect(page.companies()[0].status).toBe('approved');
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(page.actionError()).toBeNull();
+    expect(text()).toContain('Gold Events: approve done.');
   });
 
   it('keeps the decision and warns when the e-mail fails', async () => {

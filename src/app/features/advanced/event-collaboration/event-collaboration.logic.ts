@@ -5,7 +5,6 @@
 //   editor  -> role 'organizer'
 //   manager -> role 'organizer' + permission 'manage-team'
 // The invitation state is a permission too: 'invited' until the user accepts, then 'accepted'.
-import type { NewAppNotification } from '@data/models/app-notification.model';
 import type { EventPlan } from '@data/models/event-plan.model';
 
 export type Role = 'viewer' | 'editor' | 'manager';
@@ -90,14 +89,12 @@ export function buildInvitation(userId: string, email: string, role: Role): Team
   return { userId, email: email.trim().toLowerCase(), role: storedRole(role), permissions: permissionsFor(role, 'invited') };
 }
 
-export function buildInviteNotification(event: EventPlan, userId: string, role: Role): NewAppNotification {
+/** The text and the page of the notification for the invited person (the page is where they accept). */
+export function inviteMessage(event: EventPlan, role: Role): { title: string; body: string; link: string } {
   return {
-    userId,
-    type: 'system',
     title: `You were invited to ${event.name}`,
     body: `You can join the team of this event as ${role}. Open the page to accept.`,
     link: `/modules/event-collaboration?event=${event.id}`,
-    read: false,
   };
 }
 

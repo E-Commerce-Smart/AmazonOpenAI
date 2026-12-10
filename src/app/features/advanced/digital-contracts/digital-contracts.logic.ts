@@ -153,3 +153,30 @@ export function notesWithDepositReason(contract: Contract, action: DepositAction
 export function statusAfterDeposit(contract: Contract): Contract['status'] {
   return contract.status === 'active' ? 'completed' : contract.status;
 }
+
+// ------------------------------------------------------------------ notifications (text only; the sending is in ContractNotifier)
+
+/** Every contract notification opens the contract page. */
+export function contractLink(contract: Contract): string {
+  return `/modules/digital-contracts/${contract.id}`;
+}
+
+/** A new contract waits for the other side. A held deposit is told in the same message (one notification per event). */
+export function contractCreatedMessage(contract: Contract): { title: string; body: string } {
+  const deposit = contract.deposit.status === 'held' ? ` A deposit of ${contract.deposit.amount} will be held until the equipment is returned and checked.` : '';
+  return { title: 'A contract waits for your signature', body: `Open the contract, read the terms and sign it.${deposit}` };
+}
+
+/** After a signature: the first one asks the other side to sign, the second one activates the contract. */
+export function contractSignedMessage(status: Contract['status']): { title: string; body: string } {
+  if (status === 'active') return { title: 'The contract is active', body: 'Both sides signed the contract.' };
+  return { title: 'The other side signed the contract', body: 'Your signature is the last step to activate it.' };
+}
+
+/** What the customer reads after the company decides about the deposit. Keeping it needs a reason, releasing does not. */
+export function depositDecisionMessage(contract: Contract, action: DepositAction, reason: string): { title: string; body: string } {
+  if (action === 'release') {
+    return { title: 'Your deposit was released', body: `Your deposit of ${contract.deposit.amount} is refunded. The contract is completed.` };
+  }
+  return { title: 'Your deposit was kept', body: `The company kept your deposit of ${contract.deposit.amount}. Reason: ${reason.trim()}` };
+}
