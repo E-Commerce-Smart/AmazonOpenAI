@@ -154,9 +154,11 @@ button {
   color: var(--sb-ink);
 }
 .nav-label {
+  // A long name wraps to a second line (cutting it with "..." also cut the wrong end in Arabic RTL).
+  min-inline-size: 0;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
   transition: opacity 0.18s ease;
 }
 
@@ -275,17 +277,19 @@ button {
     display: inline-flex;
   }
   .sidebar {
+    --hidden-shift: calc(-100% - 1.5rem);
     inset-block: 0.75rem;
     inset-inline-start: 0.75rem;
     inline-size: min(19rem, calc(100vw - 1.5rem));
     visibility: hidden;
-    transform: translateX(calc(-100% - 1.5rem));
+    // Where the closed drawer waits: off the left edge, or off the right edge in Arabic (RTL).
+    transform: translateX(var(--hidden-shift));
     transition:
       transform var(--sidebar-speed) ease,
       visibility 0s linear var(--sidebar-speed);
   }
   :host-context([dir='rtl']) .sidebar {
-    transform: translateX(calc(100% + 1.5rem));
+    --hidden-shift: calc(100% + 1.5rem);
   }
   .is-drawer-open .sidebar {
     visibility: visible;
