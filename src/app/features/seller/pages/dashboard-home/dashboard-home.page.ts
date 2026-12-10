@@ -23,6 +23,7 @@ interface AttentionItem { label: string; detail: string; status: string; link: s
 
 @Component({
   selector: 'app-dashboard-home-page',
+  styleUrls: ['../../seller-theme.scss'],
   imports: [CurrencyPipe, RouterLink, AiSlot, DataStateComponent, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <section class="page">

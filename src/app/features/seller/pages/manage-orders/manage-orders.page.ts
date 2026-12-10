@@ -12,6 +12,7 @@ const PAGE_SIZE = 10;
 
 @Component({
   selector: 'app-manage-orders-page',
+  styleUrls: ['../../seller-theme.scss'],
   imports: [CurrencyPipe, DatePipe, ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent],
   template: `
     <section class="page">

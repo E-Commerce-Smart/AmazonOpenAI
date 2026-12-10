@@ -19,6 +19,7 @@ type OfferType = Product['offerType'];
 
 @Component({
   selector: 'app-manage-products-page',
+  styleUrls: ['../../seller-theme.scss'],
   imports: [CurrencyPipe, ReactiveFormsModule, AiSlot, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent],
   template: `
     <section class="page">

@@ -14,6 +14,7 @@ import { BOOKING_STATUS_TRANSITIONS, canTransition, type BookingStatus } from '.
 
 @Component({
   selector: 'app-manage-bookings-page',
+  styleUrls: ['../../seller-theme.scss'],
   imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <section class="page">

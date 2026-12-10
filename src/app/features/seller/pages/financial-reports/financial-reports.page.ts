@@ -19,6 +19,7 @@ import { addDays, revenueRows, revenueRowsToCsv, revenueSummary, todayKey } from
 
 @Component({
   selector: 'app-financial-reports-page',
+  styleUrls: ['../../seller-theme.scss'],
   imports: [CurrencyPipe, ReactiveFormsModule, AiSlot, DataStateComponent, FormFieldComponent, PageHeaderComponent],
   template: `
     <section class="page">

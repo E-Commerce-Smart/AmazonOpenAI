@@ -17,6 +17,7 @@ type UnitAction = 'handover' | 'return';
 
 @Component({
   selector: 'app-inventory-tracking-page',
+  styleUrls: ['../../seller/seller-theme.scss'],
   imports: [DatePipe, ReactiveFormsModule, AiSlot, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <section class="page"><app-page-header title="Smart inventory tracking" subtitle="Identify, hand over, and return every physical unit with a unique QR code."><button class="primary" type="button" (click)="showAddForm.set(true)">Add units</button></app-page-header>
