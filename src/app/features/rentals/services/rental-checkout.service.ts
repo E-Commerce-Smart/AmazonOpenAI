@@ -1,6 +1,8 @@
 // OWNER: Wadea (wadea) — checks the rent lines of the cart and turns them into rental requests.
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { NotificationService } from '@core/notifications';
+import { newRentalRequestText, rentalRequestedText } from '@core/notifications/notification-messages';
 import { checkRentalRequest, type RentalCheck } from '@core/rental-engine';
 import type { Cart } from '@data/models/cart.model';
 import type { NewPayment } from '@data/models/payment.model';
@@ -99,6 +101,7 @@ export class RentalCheckoutService {
   private readonly products = inject(ProductsRepository);
   private readonly rentals = inject(RentalsRepository);
   private readonly payments = inject(PaymentsRepository);
+  private readonly notifications = inject(NotificationService);
 
   async loadCart(userId: string): Promise<Cart | null> {
     const userCarts = await firstValueFrom(this.carts.list({ userId }));
@@ -153,7 +156,18 @@ export class RentalCheckoutService {
     // The rent lines are done; lines for buying stay in the cart.
     const remainingItems = (cart.items ?? []).filter((item) => item.mode !== 'rent');
     await firstValueFrom(this.carts.update(cart.id, { items: remainingItems }));
+    await this.notifyAboutRentals(createdRentals);
     return rentalsWithPayment;
+  }
+
+  /** The customer gets a receipt, and the owner of each company is told about the new request. */
+  private async notifyAboutRentals(rentals: Rental[]): Promise<void> {
+    for (const rental of rentals) {
+      const requested = rentalRequestedText(rental);
+      await this.notifications.notify(rental.userId, 'rental', requested.title, requested.body, `/rentals/${rental.id}`);
+      const newRequest = newRentalRequestText(rental);
+      await this.notifications.notifyCompanyOwner(rental.companyId, 'rental', newRequest.title, newRequest.body, '/seller/rentals');
+    }
   }
 
   /** MOCK payment (no card data). Only created when a deposit is due. */

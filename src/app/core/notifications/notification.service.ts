@@ -1,9 +1,10 @@
 // OWNER: Wadea (wadea) — the notification centre of one user: notify(), unread count, 30-second polling.
 // Other features call notify(); they never write the `notifications` collection by hand (see README.md).
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, Injector, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import type { AppNotification } from '@data/models/app-notification.model';
+import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { NotificationsRepository } from '@data/repositories/notifications.repository';
 import { POLL_INTERVAL_MS, buildNotification, newestFirst, unreadCount, type NotificationType } from './notifications.logic';
 
@@ -11,6 +12,7 @@ import { POLL_INTERVAL_MS, buildNotification, newestFirst, unreadCount, type Not
 export class NotificationService {
   private readonly repository = inject(NotificationsRepository);
   private readonly auth = inject(AuthService);
+  private readonly injector = inject(Injector);
   private timerId: ReturnType<typeof setInterval> | null = null;
 
   /** The notifications of the signed-in user, newest first. */
@@ -28,6 +30,22 @@ export class NotificationService {
       return true;
     } catch {
       console.warn('Notification could not be saved.');
+      return false;
+    }
+  }
+
+  /**
+   * Tells the owner of a company (an order, a rental or a booking of that company needs them). Orders and
+   * rentals only carry the `companyId`, so this looks the owner up first. Like notify(), it never throws.
+   */
+  async notifyCompanyOwner(companyId: string, type: NotificationType, title: string, body: string, link?: string): Promise<boolean> {
+    try {
+      // The repository is read here, not in the constructor, so a page that never notifies a company does not need it.
+      const company = await firstValueFrom(this.injector.get(CompaniesRepository).get(companyId));
+      if (!company?.ownerUserId) return false;
+      return await this.notify(company.ownerUserId, type, title, body, link);
+    } catch {
+      console.warn('The owner of the company could not be found.');
       return false;
     }
   }

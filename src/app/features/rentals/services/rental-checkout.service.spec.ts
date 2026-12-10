@@ -1,6 +1,7 @@
 // OWNER: Wadea (wadea) — tests of the rental checkout service.
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
+import { NotificationService } from '@core/notifications';
 import { addDays } from '@core/rental-engine';
 import { CartsRepository } from '@data/repositories/carts.repository';
 import { PaymentsRepository } from '@data/repositories/payments.repository';
@@ -64,9 +65,13 @@ describe('RentalCheckoutService', () => {
   const rentalsUpdate = vi.fn();
   const paymentsCreate = vi.fn();
   const cartsUpdate = vi.fn();
+  const notify = vi.fn();
+  const notifyCompanyOwner = vi.fn();
   let service: RentalCheckoutService;
 
   beforeEach(() => {
+    notify.mockReset().mockResolvedValue(true);
+    notifyCompanyOwner.mockReset().mockResolvedValue(true);
     productsGet.mockReset().mockReturnValue(of(product));
     rentalsList.mockReset().mockReturnValue(of([]));
     rentalsCreate.mockReset().mockImplementation((data) => of({ id: 'r1', ...data }));
@@ -79,6 +84,7 @@ describe('RentalCheckoutService', () => {
         { provide: ProductsRepository, useValue: { get: productsGet } },
         { provide: RentalsRepository, useValue: { list: rentalsList, create: rentalsCreate, update: rentalsUpdate } },
         { provide: PaymentsRepository, useValue: { create: paymentsCreate } },
+        { provide: NotificationService, useValue: { notify, notifyCompanyOwner } },
       ],
     });
     service = TestBed.inject(RentalCheckoutService);
@@ -116,6 +122,19 @@ describe('RentalCheckoutService', () => {
     expect(rentalsUpdate).toHaveBeenCalledWith('r1', { paymentId: 'pay1' });
     expect(cartsUpdate).toHaveBeenCalledWith('cart1', { items: [buyLine] });
     expect(rentals[0].paymentId).toBe('pay1');
+  });
+
+  it('confirm tells the customer and the company owner about the request', async () => {
+    await service.confirm({ cart: cart as never, userId: 'u1', address });
+    expect(notify).toHaveBeenCalledWith('u1', 'rental', 'Rental request sent', expect.stringMatching(/RN-/), '/rentals/r1');
+    expect(notifyCompanyOwner).toHaveBeenCalledWith('c1', 'rental', 'New rental request', expect.stringMatching(/RN-/), '/seller/rentals');
+  });
+
+  it('confirm sends no notification when the dates are taken', async () => {
+    rentalsList.mockReturnValue(of([{ productId: 'p1', status: 'approved', startDate: start, endDate: end, quantity: 10 }]));
+    await expect(service.confirm({ cart: cart as never, userId: 'u1', address })).rejects.toBeInstanceOf(RentalUnavailableError);
+    expect(notify).not.toHaveBeenCalled();
+    expect(notifyCompanyOwner).not.toHaveBeenCalled();
   });
 
   it('confirm creates no payment when the product has no deposit', async () => {

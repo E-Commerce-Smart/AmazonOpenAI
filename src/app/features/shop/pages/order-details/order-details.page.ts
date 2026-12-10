@@ -5,6 +5,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
+import { NotificationService } from '@core/notifications';
+import { orderCancelledForSellerText } from '@core/notifications/notification-messages';
 import type { Order } from '@data/models/order.model';
 import type { Payment } from '@data/models/payment.model';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
@@ -121,6 +123,7 @@ export class OrderDetailsPage {
   private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(AuthService);
   private readonly ordersRepository = inject(OrdersRepository);
+  private readonly notifications = inject(NotificationService);
   private readonly companiesRepository = inject(CompaniesRepository);
   private readonly paymentsRepository = inject(PaymentsRepository);
 
@@ -186,6 +189,8 @@ export class OrderDetailsPage {
       const changes = cancelOrderChanges(order, this.auth.profile()?.id ?? '', new Date().toISOString());
       const updated = await firstValueFrom(this.ordersRepository.update(order.id, changes));
       this.order.set({ ...order, ...updated });
+      const message = orderCancelledForSellerText(order);
+      await this.notifications.notifyCompanyOwner(order.companyId, 'order', message.title, message.body, '/seller/orders');
     } catch {
       this.actionError.set(CANCEL_ERROR);
     }

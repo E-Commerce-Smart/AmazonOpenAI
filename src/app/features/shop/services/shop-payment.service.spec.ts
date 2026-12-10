@@ -1,6 +1,7 @@
 // OWNER: Wadea (wadea) — tests of the payment service of page #32.
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
+import { NotificationService } from '@core/notifications';
 import type { Order } from '@data/models/order.model';
 import { OrdersRepository } from '@data/repositories/orders.repository';
 import { PaymentsRepository } from '@data/repositories/payments.repository';
@@ -29,18 +30,48 @@ function createService(options: { chargeError?: Error; productError?: boolean } 
     options.productError ? throwError(() => new Error('offline')) : of({ id: 'p1', quantity: { total: 10, sold: 4 } }),
   );
   const updateProduct = vi.fn().mockReturnValue(of({}));
+  const notify = vi.fn().mockResolvedValue(true);
   TestBed.configureTestingModule({
     providers: [
+      { provide: NotificationService, useValue: { notify } },
       { provide: ProductsRepository, useValue: { get: getProduct, update: updateProduct } },
       { provide: MockPaymentGateway, useValue: { charge } },
       { provide: PaymentsRepository, useValue: { create: createPayment } },
       { provide: OrdersRepository, useValue: { get: getOrder, update: updateOrder } },
     ],
   });
-  return { service: TestBed.inject(ShopPaymentService), charge, createPayment, updateOrder, getOrder, updateProduct };
+  return { service: TestBed.inject(ShopPaymentService), charge, createPayment, updateOrder, getOrder, updateProduct, notify };
 }
 
 describe('ShopPaymentService', () => {
+  it('tells the customer when the payment was received', async () => {
+    const { service, notify } = createService();
+    await service.pay({ orders: [makeOrder('o1')], userId: 'u1', method: 'card', forceFail: false });
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledWith('u1', 'payment', 'Payment received', expect.stringContaining('43.00 JOD'), '/shop/orders/o1');
+  });
+
+  it('links to the list of orders when several orders were paid together', async () => {
+    const { service, notify } = createService();
+    await service.pay({ orders: [makeOrder('o1'), makeOrder('o2')], userId: 'u1', method: 'card', forceFail: false });
+    expect(notify).toHaveBeenCalledWith('u1', 'payment', 'Payment received', expect.any(String), '/shop/orders');
+  });
+
+  it('tells the customer when the payment failed, and still shows the error to the page', async () => {
+    const { service, notify, createPayment } = createService({ chargeError: new PaymentFailedError() });
+    await expect(service.pay({ orders: [makeOrder('o1')], userId: 'u1', method: 'card', forceFail: true })).rejects.toBeInstanceOf(PaymentFailedError);
+    expect(createPayment).not.toHaveBeenCalled();
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledWith('u1', 'payment', 'Payment failed', expect.any(String), '/shop/orders/o1');
+  });
+
+  it('finishes the payment even when the notification cannot be saved', async () => {
+    const { service, notify } = createService();
+    notify.mockResolvedValue(false);
+    const result = await service.pay({ orders: [makeOrder('o1')], userId: 'u1', method: 'card', forceFail: false });
+    expect(result.payment.id).toBe('pay1');
+  });
+
   it('loads every order of the list', async () => {
     const { service, getOrder } = createService();
     const orders = await service.loadOrders(['o1', 'o2']);
