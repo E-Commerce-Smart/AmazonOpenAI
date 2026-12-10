@@ -15,6 +15,7 @@ import {
   type CheckoutItem,
   type CustomerDetails,
   type DeliveryMethod,
+  type GroupDelivery,
 } from './checkout.logic';
 import { ShopCartService } from './shop-cart.service';
 
@@ -37,8 +38,8 @@ export class ShopCheckoutService {
    * Checks the cart one last time, creates one pending order per company and takes the bought lines out
    * of the cart (rent lines stay: they are paid in the rental checkout). Returns the new orders.
    */
-  async placeOrders(input: { cart: Cart; userId: string; method: DeliveryMethod; details: CustomerDetails }): Promise<Order[]> {
-    const { cart, userId, method, details } = input;
+  async placeOrders(input: { cart: Cart; userId: string; method: DeliveryMethod; details: CustomerDetails; deliveries?: GroupDelivery[] }): Promise<Order[]> {
+    const { cart, userId, method, details, deliveries } = input;
     const items = await this.loadItems(cart);
     if (items.length === 0) throw new OrderUnavailableError('Your cart has no purchases.');
     const problems = problemsOf(items);
@@ -49,7 +50,7 @@ export class ShopCheckoutService {
     const groups = groupByCompany(items);
     const createdOrders: Order[] = [];
     for (const [index, group] of groups.entries()) {
-      const newOrder = buildOrder({ group, userId, orderNo: `ON-${orderNumberBase}-${index + 1}`, method, details, eventId: cart.eventId, nowIso });
+      const newOrder = buildOrder({ group, userId, orderNo: `ON-${orderNumberBase}-${index + 1}`, method, details, eventId: cart.eventId, delivery: deliveries?.[index], nowIso });
       createdOrders.push(await firstValueFrom(this.orders.create(newOrder)));
     }
 

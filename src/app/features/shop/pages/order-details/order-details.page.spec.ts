@@ -89,6 +89,18 @@ describe('OrderDetailsPage', () => {
     expect(text()).not.toContain('Cancel order');
   });
 
+  it('shows the Aramex tracking of an order that has a shipment', async () => {
+    const { text } = await createPage({ order: makeOrder({ shipping: { carrier: 'aramex', price: 2.5, trackingNo: 'AWB1234567890', status: 'in-transit' } }) });
+    expect(text()).toContain('AWB1234567890');
+    expect(text()).toContain('In transit');
+  });
+
+  it('shows no tracking box when the order has no shipment', async () => {
+    const { text } = await createPage();
+    expect(text()).not.toContain('Shipment tracking');
+    expect(text()).not.toContain('No shipment yet');
+  });
+
   it('shows pick-up instead of an address', async () => {
     const { text } = await createPage({ order: makeOrder({ delivery: { address: { recipientName: 'Sam', phone: '079', line1: 'Pick-up from the seller', city: '' }, method: 'pickup' } }) });
     expect(text()).toContain('Pick-up from the seller. Contact: Sam');

@@ -12,6 +12,7 @@ import type { Payment } from '@data/models/payment.model';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { OrdersRepository } from '@data/repositories/orders.repository';
 import { PaymentsRepository } from '@data/repositories/payments.repository';
+import { ShipmentTrackingComponent } from '@shared/delivery';
 import { ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, StatusBadgeComponent } from '@shared/ui';
 import { canCancelOrder, canPayOrder, cancelOrderChanges } from '../../services/order-details.logic';
 
@@ -21,7 +22,7 @@ const CANCEL_ERROR = 'We could not cancel the order. Please try again.';
 
 @Component({
   selector: 'app-order-details-page',
-  imports: [DecimalPipe, RouterLink, ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, StatusBadgeComponent],
+  imports: [DecimalPipe, RouterLink, ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, ShipmentTrackingComponent, StatusBadgeComponent],
   template: `
     <section class="page">
       <app-page-header title="Order details" />
@@ -71,6 +72,9 @@ const CANCEL_ERROR = 'We could not cancel the order. Please try again.';
               {{ item.delivery.address.recipientName }}, {{ item.delivery.address.phone }}<br />
               {{ item.delivery.address.line1 }}, {{ item.delivery.address.city }}
             </p>
+          }
+          @if (item.shipping) {
+            <app-shipment-tracking [order]="item" />
           }
           @if (item.delivery.expectedDate) { <p class="small">Expected on {{ item.delivery.expectedDate }}</p> }
           @if (item.notes) { <p class="small">Your note: {{ item.notes }}</p> }
