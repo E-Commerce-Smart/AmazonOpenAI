@@ -61,6 +61,8 @@ async function createPage(options: Options = {}) {
   return { fixture, page: fixture.componentInstance, placeOrders, createAddress, navigate, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
 }
 
+const PICKUP = { method: 'pickup', price: 0, shipping: null } as const;
+
 function fillDeliveryAddress(page: CheckoutPage): void {
   page.form.patchValue({ line1: 'Street 5', city: 'Amman' });
 }
@@ -70,7 +72,7 @@ describe('CheckoutPage', () => {
     const { text } = await createPage({ lines: [buyLine()] });
     expect(text()).toContain('2 × Gold chair');
     expect(text()).toContain('40.00');
-    expect(text()).toContain('43.00'); // 40 + delivery 3
+    expect(text()).toContain('45.00'); // 40 + Aramex delivery to a city we do not know yet (5)
   });
 
   it('starts the form with the name, phone and email of the account', async () => {
@@ -109,6 +111,29 @@ describe('CheckoutPage', () => {
     expect(navigate).toHaveBeenCalledWith(['/shop/payment'], { queryParams: { order: 'o1,o2' } });
   });
 
+  describe('Aramex delivery', () => {
+    it('prices the delivery by city and weight and sends one shipment with every order', async () => {
+      const { fixture, page, placeOrders } = await createPage({ lines: [buyLine()] });
+      fillDeliveryAddress(page); // Amman, 2 units = 2 kg
+      fixture.detectChanges(); // the delivery choice reads the new city and tells the page its price
+      expect(page.totalWeightKg()).toBe(2);
+      expect(page.totals().deliveryFee).toBe(2.5);
+      expect(page.totals().total).toBe(42.5);
+      await page.placeOrder();
+      const deliveries = placeOrders.mock.calls[0][0].deliveries;
+      expect(deliveries).toHaveLength(1);
+      expect(deliveries[0].fee).toBe(2.5);
+      expect(deliveries[0].shipping).toMatchObject({ carrier: 'aramex', price: 2.5, status: 'created' });
+    });
+
+    it('takes no delivery fee and no shipment for pick-up', async () => {
+      const { page, placeOrders } = await createPage({ lines: [buyLine()] });
+      page.onDeliveryChosen(PICKUP);
+      await page.placeOrder();
+      expect(placeOrders.mock.calls[0][0].deliveries).toEqual([{ fee: 0, shipping: null }]);
+    });
+  });
+
   it('saves a new delivery address for next time', async () => {
     const { page, createAddress } = await createPage({ lines: [buyLine()] });
     fillDeliveryAddress(page);
@@ -118,7 +143,7 @@ describe('CheckoutPage', () => {
 
   it('pick-up needs no address and costs no delivery', async () => {
     const { fixture, page, placeOrders, createAddress, text } = await createPage({ lines: [buyLine()] });
-    page.chooseMethod('pickup');
+    page.onDeliveryChosen(PICKUP);
     fixture.detectChanges();
     expect(page.totals().total).toBe(40);
     await page.placeOrder();
@@ -129,8 +154,8 @@ describe('CheckoutPage', () => {
 
   it('asks for the address again when the customer goes back to delivery', async () => {
     const { page, placeOrders } = await createPage({ lines: [buyLine()] });
-    page.chooseMethod('pickup');
-    page.chooseMethod('delivery');
+    page.onDeliveryChosen(PICKUP);
+    page.onDeliveryChosen({ method: 'delivery', price: 2.5, shipping: null });
     await page.placeOrder();
     expect(placeOrders).not.toHaveBeenCalled();
   });

@@ -95,6 +95,7 @@ export const routes: Routes = [
       { path: 'modules/supplier-score', loadChildren: () => import('./features/advanced/supplier-score/supplier-score.routes').then((m) => m.SUPPLIER_SCORE_ROUTES) },
       { path: 'modules/post-event-analytics', canActivate: [authGuard], loadChildren: () => import('./features/advanced/post-event-analytics/post-event-analytics.routes').then((m) => m.POST_EVENT_ANALYTICS_ROUTES) },
       { path: 'modules/language-currency', loadChildren: () => import('./features/advanced/language-currency/language-currency.routes').then((m) => m.LANGUAGE_CURRENCY_ROUTES) },
+      { path: 'modules/aramex-shipping', canActivate: [authGuard], loadChildren: () => import('./features/advanced/aramex-shipping/aramex-shipping.routes').then((m) => m.ARAMEX_SHIPPING_ROUTES) },
 
       // Style guide of the shared UI kit (Wadea)
       { path: 'ui-kit', loadComponent: () => import('@shared/ui-demo/ui-demo.page').then((m) => m.UiDemoPage) },

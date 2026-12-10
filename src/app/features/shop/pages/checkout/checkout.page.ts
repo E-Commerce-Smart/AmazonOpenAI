@@ -1,6 +1,7 @@
 // Page #31   |   Owner: Wadea   |   URL: /shop/checkout
 // Order summary, customer details, delivery address or pick-up, final costs. Creates the pending orders and opens payment.
 import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -9,8 +10,10 @@ import { phone } from '@core/validation/validators';
 import type { Address } from '@data/models/address.model';
 import type { Cart } from '@data/models/cart.model';
 import { AddressesRepository } from '@data/repositories/addresses.repository';
+import { DeliveryChoiceComponent, orderWeightKg, type DeliveryChoice } from '@shared/delivery';
 import { DataStateComponent, FormFieldComponent, PageHeaderComponent, StepperComponent } from '@shared/ui';
 import { SHOP_STEPS } from '../../shop-steps';
+import { deliveriesFor } from '../../services/delivery.logic';
 import { OrderSummaryComponent } from '../../components/order-summary.component';
 import {
   checkoutTotals,
@@ -30,7 +33,7 @@ const MAX_NOTES_LENGTH = 300;
 
 @Component({
   selector: 'app-checkout-page',
-  imports: [ReactiveFormsModule, RouterLink, DataStateComponent, FormFieldComponent, OrderSummaryComponent, PageHeaderComponent, StepperComponent],
+  imports: [ReactiveFormsModule, RouterLink, DataStateComponent, DeliveryChoiceComponent, FormFieldComponent, OrderSummaryComponent, PageHeaderComponent, StepperComponent],
   template: `
     <section class="page">
       <app-page-header title="Checkout" subtitle="Check your order and tell us where to send it." />
@@ -62,10 +65,7 @@ const MAX_NOTES_LENGTH = 300;
 
           <section class="card">
           <h2>Delivery</h2>
-          <div class="methods" role="radiogroup" aria-label="Delivery method">
-            <label><input type="radio" name="method" [checked]="method() === 'delivery'" (change)="chooseMethod('delivery')" /> Delivery to my address</label>
-            <label><input type="radio" name="method" [checked]="method() === 'pickup'" (change)="chooseMethod('pickup')" /> I will pick it up (free)</label>
-          </div>
+          <app-delivery-choice [city]="cityText()" [weightKg]="totalWeightKg()" (chosen)="onDeliveryChosen($event)" />
 
           @if (method() === 'delivery') {
             @if (addresses().length > 0) {
@@ -120,7 +120,6 @@ const MAX_NOTES_LENGTH = 300;
     .card { display: grid; gap: var(--space-2); }
     .summary-card { position: sticky; inset-block-start: var(--space-3); }
     @media (max-width: 52rem) { .layout { grid-template-columns: 1fr; } .summary-card { position: static; order: -1; } }
-    .methods { display: grid; gap: var(--space-1); }
     .check { display: flex; gap: var(--space-2); align-items: center; }
     .problem { color: var(--c-danger); }
   `,
@@ -137,13 +136,22 @@ export class CheckoutPage {
   readonly items = signal<CheckoutItem[]>([]);
   readonly addresses = signal<Address[]>([]);
   readonly method = signal<DeliveryMethod>('delivery');
+  // What the delivery choice (Aramex or pick-up) told us last: it sets the delivery fee and the shipment of every order.
+  private readonly deliveryChoice = signal<DeliveryChoice | null>(null);
   readonly isLoading = signal(true);
   readonly isSaving = signal(false);
   readonly loadError = signal<string | null>(null);
   readonly placeError = signal<string | null>(null);
 
   readonly groups = computed(() => groupByCompany(this.items()));
-  readonly totals = computed(() => checkoutTotals(this.groups(), this.method()));
+  readonly groupWeightsKg = computed(() => this.groups().map((group) => orderWeightKg(group.items.map((item) => ({ quantity: item.entry.line.quantity })))));
+  readonly totalWeightKg = computed(() => this.groupWeightsKg().reduce((sum, weight) => sum + weight, 0));
+  // Until the delivery choice has spoken (the first moment of the page), the orders use the flat fee.
+  readonly deliveries = computed(() => {
+    const choice = this.deliveryChoice();
+    return choice ? deliveriesFor(choice, this.groupWeightsKg()) : undefined;
+  });
+  readonly totals = computed(() => checkoutTotals(this.groups(), this.method(), this.deliveries()));
   readonly hasProblems = computed(() => problemsOf(this.items()).length > 0);
   readonly canPlaceOrder = computed(() => this.items().length > 0 && !this.hasProblems() && !this.isSaving());
   // The shop sells in the currency of its products (JOD by default).
@@ -159,6 +167,9 @@ export class CheckoutPage {
     saveAddress: new FormControl(true, { nonNullable: true }),
     notes: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(MAX_NOTES_LENGTH)] }),
   });
+
+  /** The city typed in the form, so the delivery choice can price it. */
+  readonly cityText = toSignal(this.form.controls.city.valueChanges, { initialValue: '' });
 
   constructor() {
     void this.load();
@@ -201,8 +212,14 @@ export class CheckoutPage {
     this.form.patchValue({ recipientName: chosen.recipientName, phone: chosen.phone, line1: chosen.line1, city: chosen.city });
   }
 
+  /** The delivery choice tells us again whenever the city or the weight changes. Only a new method touches the form. */
+  onDeliveryChosen(choice: DeliveryChoice): void {
+    this.deliveryChoice.set(choice);
+    if (choice.method !== this.method()) this.chooseMethod(choice.method);
+  }
+
   /** Pick-up needs no address, so the address fields are only required for delivery. */
-  chooseMethod(method: DeliveryMethod): void {
+  private chooseMethod(method: DeliveryMethod): void {
     this.method.set(method);
     const addressControls = [this.form.controls.line1, this.form.controls.city];
     for (const control of addressControls) {
@@ -221,7 +238,7 @@ export class CheckoutPage {
     this.placeError.set(null);
     try {
       const formValue = this.form.getRawValue();
-      const orders = await this.checkout.placeOrders({ cart, userId, method: this.method(), details: formValue });
+      const orders = await this.checkout.placeOrders({ cart, userId, method: this.method(), details: formValue, deliveries: this.deliveries() });
       await this.saveNewAddress(userId);
       // One payment can settle several orders (one per company), so the ids go in one list.
       const orderIds = orders.map((order) => order.id).join(',');

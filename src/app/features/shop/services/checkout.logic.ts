@@ -1,6 +1,6 @@
 // OWNER: Wadea (wadea) — pure checkout maths for page #31 (no Angular, easy to unit test).
 // A cart with products of several companies becomes one order per company (see the Order model).
-import type { NewOrder } from '@data/models/order.model';
+import type { NewOrder, Order } from '@data/models/order.model';
 import type { CartEntry } from './cart.logic';
 
 export type DeliveryMethod = 'delivery' | 'pickup';
@@ -72,15 +72,22 @@ export function problemsOf(items: CheckoutItem[]): string[] {
   return items.filter((item) => item.entry.problem).map((item) => `${item.entry.line.nameSnapshot}: ${item.entry.problem}`);
 }
 
-export function orderTotals(group: CheckoutGroup, method: DeliveryMethod): OrderTotals {
+/** What one order pays for delivery and its shipment (Aramex). Without it the flat fee is used. */
+export interface GroupDelivery {
+  fee: number;
+  shipping: Order['shipping'] | null;
+}
+
+export function orderTotals(group: CheckoutGroup, method: DeliveryMethod, delivery?: GroupDelivery): OrderTotals {
   const subtotal = round3(group.items.reduce((sum, item) => sum + item.lineTotal, 0));
-  const deliveryFee = method === 'delivery' ? DELIVERY_FEE_PER_ORDER : 0;
+  const flatFee = method === 'delivery' ? DELIVERY_FEE_PER_ORDER : 0;
+  const deliveryFee = delivery ? delivery.fee : flatFee;
   return { subtotal, deliveryFee, discount: 0, total: round3(subtotal + deliveryFee) };
 }
 
-/** The totals of the whole checkout = the totals of all its orders added up. */
-export function checkoutTotals(groups: CheckoutGroup[], method: DeliveryMethod): OrderTotals {
-  const all = groups.map((group) => orderTotals(group, method));
+/** The totals of the whole checkout = the totals of all its orders added up. `deliveries` has one entry per group. */
+export function checkoutTotals(groups: CheckoutGroup[], method: DeliveryMethod, deliveries?: GroupDelivery[]): OrderTotals {
+  const all = groups.map((group, index) => orderTotals(group, method, deliveries?.[index]));
   const sum = (field: keyof OrderTotals): number => round3(all.reduce((total, totals) => total + totals[field], 0));
   return { subtotal: sum('subtotal'), deliveryFee: sum('deliveryFee'), discount: sum('discount'), total: sum('total') };
 }
@@ -93,9 +100,10 @@ export function buildOrder(input: {
   method: DeliveryMethod;
   details: CustomerDetails;
   eventId?: string;
+  delivery?: GroupDelivery;
   nowIso: string;
 }): NewOrder {
-  const { group, userId, orderNo, method, details, eventId, nowIso } = input;
+  const { group, userId, orderNo, method, details, eventId, delivery, nowIso } = input;
   const isPickup = method === 'pickup';
   const notes = details.notes.trim();
 
@@ -115,7 +123,7 @@ export function buildOrder(input: {
       unitPrice: item.unitPrice,
       lineTotal: item.lineTotal,
     })),
-    totals: { ...orderTotals(group, method), currency: group.items[0]?.entry.product?.currency ?? 'JOD' },
+    totals: { ...orderTotals(group, method, delivery), currency: group.items[0]?.entry.product?.currency ?? 'JOD' },
     delivery: {
       address: {
         recipientName: details.recipientName,
@@ -125,6 +133,7 @@ export function buildOrder(input: {
       },
       method,
     },
+    shipping: delivery?.shipping ?? undefined,
     status: 'pending',
     statusHistory: [{ status: 'pending', at: nowIso, byUserId: userId }],
   };

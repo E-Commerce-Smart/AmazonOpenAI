@@ -65,6 +65,17 @@ describe('ShopCheckoutService', () => {
     expect(saveLines).toHaveBeenCalledWith('cart1', [expect.objectContaining({ lineId: 'rent-p9' })]);
   });
 
+  it('saves the delivery fee and the shipment of every order', async () => {
+    const { service, create } = createService();
+    const cart = makeCart([makeLine(), makeLine({ lineId: 'buy-p2', itemId: 'p2', companyId: 'c2' })]);
+    const shipping = { carrier: 'aramex', price: 2.5, trackingNo: 'AWB1234567890', status: 'in-transit' } as const;
+    await service.placeOrders({ cart, userId: 'u1', method: 'delivery', details, deliveries: [{ fee: 2, shipping }, { fee: 3, shipping: null }] });
+    expect(create.mock.calls[0][0].totals.deliveryFee).toBe(2);
+    expect(create.mock.calls[0][0].shipping).toEqual(shipping);
+    expect(create.mock.calls[1][0].totals.deliveryFee).toBe(3);
+    expect(create.mock.calls[1][0].shipping).toBeUndefined();
+  });
+
   it('tells the customer and the company owner about every new order', async () => {
     const { service, notify, notifyCompanyOwner } = createService();
     const cart = makeCart([makeLine(), makeLine({ lineId: 'buy-p2', itemId: 'p2', companyId: 'c2' })]);

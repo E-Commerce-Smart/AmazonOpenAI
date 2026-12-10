@@ -120,11 +120,39 @@ describe('buildOrder', () => {
     expect(notLinked.eventId).toBeUndefined();
   });
 
+  it('uses the delivery fee and the shipment of the Aramex choice instead of the flat fee', () => {
+    const shipping = { carrier: 'aramex', price: 2.5, trackingNo: 'AWB1234567890', status: 'in-transit' } as const;
+    const order = buildOrder({ group, userId: 'u1', orderNo: 'ON-1-1', method: 'delivery', details, delivery: { fee: 2.5, shipping }, nowIso });
+    expect(order.totals).toEqual({ subtotal: 40, deliveryFee: 2.5, discount: 0, total: 42.5, currency: 'JOD' });
+    expect(order.shipping).toEqual(shipping);
+  });
+
+  it('leaves the shipment out when there is none (flat fee, or pick-up)', () => {
+    expect(buildOrder({ group, userId: 'u1', orderNo: 'ON-1-1', method: 'delivery', details, nowIso }).shipping).toBeUndefined();
+    const pickup = buildOrder({ group, userId: 'u1', orderNo: 'ON-1-1', method: 'pickup', details, delivery: { fee: 0, shipping: null }, nowIso });
+    expect(pickup.shipping).toBeUndefined();
+    expect(pickup.totals.deliveryFee).toBe(0);
+  });
+
   it('does not store the typed address for pick-up, and leaves an empty note out', () => {
     const order = buildOrder({ group, userId: 'u1', orderNo: 'ON-1-1', method: 'pickup', details: { ...details, notes: '   ' }, nowIso });
     expect(order.delivery.method).toBe('pickup');
     expect(order.delivery.address.line1).toBe('Pick-up from the seller');
     expect(order.totals.deliveryFee).toBe(0);
     expect(order.notes).toBeUndefined();
+  });
+});
+
+describe('delivery fee of the totals', () => {
+  const groups = groupByCompany(makeItems([makeLine(), makeLine({ lineId: 'buy-p2', itemId: 'p2', companyId: 'c2' })]));
+
+  it('adds up the fee of every order when the Aramex choice is given', () => {
+    const totals = checkoutTotals(groups, 'delivery', [{ fee: 1.25, shipping: null }, { fee: 3.75, shipping: null }]);
+    expect(totals.deliveryFee).toBe(5);
+  });
+
+  it('keeps the flat fee when no delivery choice is given', () => {
+    expect(orderTotals(groups[0], 'delivery').deliveryFee).toBe(DELIVERY_FEE_PER_ORDER);
+    expect(checkoutTotals(groups, 'delivery').deliveryFee).toBe(DELIVERY_FEE_PER_ORDER * 2);
   });
 });
