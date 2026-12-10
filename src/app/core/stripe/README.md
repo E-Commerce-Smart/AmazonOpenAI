@@ -29,7 +29,7 @@ if (this.stripe.isEnabled()) {
 - The amount is NEVER sent: the server reads it from the database (order = `totals.total`, rental = `depositAmount`).
 - `readSessionId(location.search)` gives the `session_id` on the return page.
 - The mock payment must not also create a payment for the same orders when Stripe is used.
-- Stock reduction and notifications are not done by the webhook: do them on the return page (or tell Eyad to add them).
+- Stock reduction and notifications are NOT done by the webhook (Wadea does them once, on the return page, with `stockReducedAt`).
 
 ## Turn it on (one time)
 **Environment (`src/environments/environment.ts`, Wadea):** add
@@ -51,12 +51,22 @@ firebase functions:secrets:set STRIPE_WEBHOOK_SECRET    # whsec_...  (shown afte
 - TEST keys only (`sk_test_`); a live key makes the function refuse to work.
 - Only the logged-in owner can pay his own unpaid orders/rentals; "not found" and "not yours" answer the same.
 - The amount comes from the database; the webhook checks again that Stripe took exactly that amount and currency.
-- "Paid" is written only after the webhook signature is verified (HMAC-SHA256, 5 minutes tolerance). The same webhook twice makes one payment (its id is the Stripe session id).
+- "Paid" is written only after the webhook signature is verified (HMAC-SHA256, 5 minutes tolerance). The same event twice (or two at once) makes one payment (its id is the Stripe session id) and one history entry; a replay never changes an order that moved on, and an order already paid by another payment (e.g. the mock) or cancelled is never touched.
 - The browser only follows an address on `https://checkout.stripe.com`. Return paths must stay inside our site.
 - No new npm package: the server calls Stripe's REST API with `fetch`.
 
-## Currency (open point)
-Orders are in JOD (a 3-decimal currency: Stripe wants the amount in fils, ending with 0, e.g. 12.5 JOD = `12500`). The code does this conversion (`toStripeAmount`). **Not yet confirmed against a real Stripe test account** that the account accepts `jod`: check it with the first test payment. If Stripe refuses JOD, the function answers "The payment page could not be opened." and the log shows Stripe's status code; then Wadea decides which currency to charge.
+## Currency (open point — NOT yet confirmed)
+Orders are in JOD (a 3-decimal currency: Stripe wants the amount in fils, ending with 0, e.g. 12.5 JOD = `12500`). The code does this conversion (`toStripeAmount`). **It has not been confirmed against a real Stripe test account** that `jod` is accepted (nobody has a test key in the build environment, and the Stripe docs are not reachable from it).
+
+Check it in one minute, in YOUR OWN terminal, with your own test key (never paste the key anywhere else):
+```bash
+export STRIPE_SECRET_KEY=sk_test_...      # your test key, typed only in your own shell
+curl -s https://api.stripe.com/v1/checkout/sessions -u "$STRIPE_SECRET_KEY:" \
+  -d mode=payment -d success_url=https://example.com/ok \
+  -d "line_items[0][quantity]=1" -d "line_items[0][price_data][currency]=jod" \
+  -d "line_items[0][price_data][unit_amount]=12500" -d "line_items[0][price_data][product_data][name]=test"
+```
+A JSON with `"url": "https://checkout.stripe.com/..."` = JOD works. An `error` mentioning the currency = it does not: then Wadea decides which currency to charge (the conversion is one rule in `functions/src/stripe-rules.ts`). If Stripe refuses JOD, the function answers "The payment page could not be opened." and the server log shows Stripe's status code.
 
 ## Files
 `stripe.logic.ts` (rules) · `stripe.service.ts` (the service) · server: `functions/src/stripe-*.ts`

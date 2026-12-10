@@ -90,6 +90,15 @@ export async function handleStripeWebhook(input: WebhookInput, deps: WebhookDepe
   const items = rows.filter((row): row is PayableItem => row !== null && row.userId === userId);
   if (items.length !== targets.length) return answer(200, true, 'items-not-found');
 
+  // Stripe sends the same event more than once. If THIS payment already settled everything, there is nothing to write.
+  const unfinished = items.filter((item) => item.paymentId !== sessionId);
+  if (unfinished.length === 0) return answer(200, true, 'already-processed');
+  // Paid by another payment (e.g. the mock), cancelled, shipped...: never change it. The log line is for a manual refund.
+  if (unfinished.some((item) => !item.isPayable)) {
+    console.error('Stripe webhook: an item cannot be paid any more, nothing was written', { sessionId });
+    return answer(200, true, 'not-payable');
+  }
+
   // What Stripe took must be exactly what the database says (an extra safety net).
   const currency = items[0].currency;
   if (!isSupportedCurrency(currency) || items.some((item) => item.currency !== currency)) return answer(200, true, 'currency-mismatch');

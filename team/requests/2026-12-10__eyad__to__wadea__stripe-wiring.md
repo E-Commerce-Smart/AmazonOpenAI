@@ -13,4 +13,4 @@
 - **Open point — currency:** orders are in JOD. The code sends the amount in fils (12.5 JOD → `12500`, always ending with 0, as Stripe asks for 3-decimal currencies). I could not confirm from here that a Stripe test account accepts `jod` (docs.stripe.com is blocked in my environment). We find out with the first test payment: if Stripe refuses it, tell me which currency to charge (the conversion would be a new rule in `functions/src/stripe-rules.ts`).
 - **Also needed before a real test:** a Stripe account in test mode and its keys. I set them as server secrets only. The webhook URL (after the deploy) must be added in Stripe → Developers → Webhooks.
 - **Blocking?** no — I stay inside `core/stripe` and `functions/src/stripe*.ts`.
-- **Status:** open
+- **Status:** superseded by `2026-12-10__eyad__to__wadea__stripe-ready.md` and `2026-12-10__eyad__to__wadea__stripe-payment-page-snippet.md` (the newer files are the ones to follow; Wadea may delete this one)
