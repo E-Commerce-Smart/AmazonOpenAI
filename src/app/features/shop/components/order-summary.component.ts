@@ -38,6 +38,7 @@ import type { CheckoutGroup, OrderTotals } from '../services/checkout.logic';
     .totals dt, .totals dd { margin: 0; }
     .totals dd { text-align: end; }
     /* the Total is bold and has a line above it */
+    dd.grand { text-decoration: underline; text-decoration-color: var(--c-gold); text-decoration-thickness: 3px; text-underline-offset: 4px; }
     .grand { padding-block-start: var(--space-2); border-block-start: 1px solid var(--c-border); font-weight: 700; font-size: 1.15rem; }
   `,
 })
