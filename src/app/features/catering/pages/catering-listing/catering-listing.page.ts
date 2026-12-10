@@ -5,6 +5,7 @@ import { CateringRepository } from '@data/repositories/catering.repository';
 import type { CateringOffer } from '@data/models/catering-offer.model';
 import { DataStateComponent } from '@shared/ui/data-state.component';
 import { PageHeaderComponent } from '@shared/ui/page-header.component';
+import { sortCateringOffers, type CateringSort } from './catering-listing.logic';
 
 const PAGE_SIZE = 12;
 const READ_TIMEOUT_MS = 10000;
@@ -39,6 +40,7 @@ const READ_TIMEOUT_MS = 10000;
         </label>
         <label>Sort by
           <select [value]="sortBy()" (change)="updateSort($event)">
+            <option value="newest">Newest first</option>
             <option value="price">Price</option><option value="rating">Rating</option>
           </select>
         </label>
@@ -132,7 +134,7 @@ export class CateringListingPage {
   readonly maxPrice = signal('');
   readonly minimumGuests = signal('');
   readonly dietaryTag = signal('');
-  readonly sortBy = signal<'price' | 'rating'>('price');
+  readonly sortBy = signal<CateringSort>('newest');
   readonly page = signal(1);
   readonly kinds = computed(() => [...new Set(this.offers().map((offer) => offer.kind))].sort());
   readonly dietaryTags = computed(() => [...new Set(this.offers().flatMap((offer) => this.offerDietaryTags(offer)))].sort());
@@ -144,11 +146,10 @@ export class CateringListingPage {
     if (this.minimumGuests() && offer.minimumOrderGuests < Number(this.minimumGuests())) return false;
     if (this.dietaryTag() && !this.offerDietaryTags(offer).includes(this.dietaryTag())) return false;
     return true;
-  }).sort((first, second) => this.sortBy() === 'price'
-    ? first.pricePerPerson - second.pricePerPerson
-    : (second.rating?.average ?? 0) - (first.rating?.average ?? 0)));
+  }));
+  readonly sortedOffers = computed(() => sortCateringOffers(this.filteredOffers(), this.sortBy()));
   readonly pageCount = computed(() => Math.max(1, Math.ceil(this.filteredOffers().length / PAGE_SIZE)));
-  readonly pagedOffers = computed(() => this.filteredOffers().slice((this.page() - 1) * PAGE_SIZE, this.page() * PAGE_SIZE));
+  readonly pagedOffers = computed(() => this.sortedOffers().slice((this.page() - 1) * PAGE_SIZE, this.page() * PAGE_SIZE));
 
   constructor() {
     this.route.queryParamMap.subscribe((params) => {
@@ -157,7 +158,8 @@ export class CateringListingPage {
       this.maxPrice.set(params.get('maxPrice') ?? '');
       this.minimumGuests.set(params.get('minimumGuests') ?? '');
       this.dietaryTag.set(params.get('dietaryTag') ?? '');
-      this.sortBy.set(params.get('sort') === 'rating' ? 'rating' : 'price');
+      const requestedSort = params.get('sort');
+      this.sortBy.set(requestedSort === 'price' || requestedSort === 'rating' ? requestedSort : 'newest');
       this.page.set(Math.max(1, Number(params.get('page')) || 1));
     });
     void this.loadOffers();

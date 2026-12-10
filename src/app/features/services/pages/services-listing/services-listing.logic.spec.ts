@@ -5,7 +5,7 @@ import { filterServices } from './services-listing.logic';
 function service(overrides: Partial<Service>): Service {
   return {
     id: 'service-1',
-    createdAt: '',
+    createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '',
     companyId: 'company-1',
     company: { name: 'Petra Events', logoUrl: '' },
@@ -32,7 +32,7 @@ const defaultFilters = {
   city: '',
   maxPrice: '',
   minimumRating: '0',
-  sortBy: 'price' as const,
+  sortBy: 'newest' as const,
 };
 
 describe('filterServices', () => {
@@ -60,5 +60,22 @@ describe('filterServices', () => {
 
     expect(filterServices(rows, { ...defaultFilters, sortBy: 'price' }).map((row) => row.id)).toEqual(['cheap', 'expensive']);
     expect(rows.map((row) => row.id)).toEqual(['expensive', 'cheap']);
+  });
+
+  it('shows newer published services first by creation date, not update date', () => {
+    const oldest = service({ id: 'oldest', createdAt: '2025-01-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z' });
+    const newest = service({ id: 'newest', createdAt: '2026-05-01T00:00:00.000Z', updatedAt: '2026-05-01T00:00:00.000Z' });
+    const result = filterServices([oldest, newest], defaultFilters);
+
+    expect(result.map((row) => row.id)).toEqual(['newest', 'oldest']);
+    expect(result.slice(0, 1).map((row) => row.id)).toEqual(['newest']);
+  });
+
+  it('keeps newest first when filtering, unless price or rating is explicitly selected', () => {
+    const newest = service({ id: 'newest', name: 'Latest wedding photography', createdAt: '2026-05-01T00:00:00.000Z', pricing: { model: 'fixed', basePrice: 150, currency: 'JOD' } });
+    const older = service({ id: 'older', name: 'Older wedding photography', createdAt: '2025-01-01T00:00:00.000Z', pricing: { model: 'fixed', basePrice: 50, currency: 'JOD' } });
+
+    expect(filterServices([older, newest], { ...defaultFilters, search: 'wedding' }).map((row) => row.id)).toEqual(['newest', 'older']);
+    expect(filterServices([older, newest], { ...defaultFilters, sortBy: 'price' }).map((row) => row.id)).toEqual(['older', 'newest']);
   });
 });

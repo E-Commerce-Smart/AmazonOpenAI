@@ -61,6 +61,7 @@ const SERVICE_KINDS: Service['kind'][] = ['planning', 'decoration', 'photography
         </label>
         <label>Sort by
           <select [value]="sortBy()" (change)="updateSort($event)">
+            <option value="newest">Newest first</option>
             <option value="price">Price</option>
             <option value="rating">Rating</option>
           </select>
@@ -164,7 +165,7 @@ export class ServicesListingPage {
   readonly city = signal('');
   readonly maxPrice = signal('');
   readonly minimumRating = signal('0');
-  readonly sortBy = signal<'price' | 'rating'>('price');
+  readonly sortBy = signal<'newest' | 'price' | 'rating'>('newest');
   readonly page = signal(1);
 
   readonly cities = computed(() => [...new Set(this.services().flatMap((service) => service.coveredLocations ?? []))].sort());
@@ -201,7 +202,8 @@ export class ServicesListingPage {
       this.city.set(params.get('city') ?? '');
       this.maxPrice.set(params.get('maxPrice') ?? '');
       this.minimumRating.set(params.get('rating') ?? '0');
-      this.sortBy.set(params.get('sort') === 'rating' ? 'rating' : 'price');
+      const requestedSort = params.get('sort');
+      this.sortBy.set(requestedSort === 'price' || requestedSort === 'rating' ? requestedSort : 'newest');
       this.page.set(Math.max(1, Number(params.get('page')) || 1));
     });
     void this.loadServices();
