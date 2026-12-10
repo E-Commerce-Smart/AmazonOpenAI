@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
+import { StripeService } from '@core/stripe';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { RentalsRepository } from '@data/repositories/rentals.repository';
 import { RentalConfirmationPage } from './rental-confirmation.page';
@@ -34,6 +35,7 @@ async function createPage(options: { rentalResult?: unknown; userId?: string; co
       { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'r1' } } } },
       { provide: AuthService, useValue: { whenReady: () => Promise.resolve(), profile: () => ({ id: options.userId ?? 'u1' }) } },
       { provide: RentalsRepository, useValue: { get: () => options.rentalResult ?? of(rental) } },
+      { provide: StripeService, useValue: { isEnabled: () => false, startCheckout: vi.fn() } },
       { provide: CompaniesRepository, useValue: { get: () => options.companyResult ?? of({ name: 'Party Rentals Co' }) } },
     ],
   });

@@ -4,6 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { EmailService } from '@core/email/email.service';
+import { StripeService } from '@core/stripe';
 import { addDays } from '@core/rental-engine';
 import { AddressesRepository } from '@data/repositories/addresses.repository';
 import { buildRentalLine } from '../../services/rental-cart.service';
@@ -21,11 +22,12 @@ const badLine = { line: rentLine, product: null, check: { canRent: false, proble
 const cart = { id: 'cart1', userId: 'u1', items: [rentLine] };
 const savedAddress = { id: 'a1', userId: 'u1', label: 'Home', recipientName: 'Sami', phone: '0791234567', line1: 'Street 1', city: 'Amman', isDefault: true };
 
-async function createPage(options: { lines?: unknown[]; addresses?: unknown[]; loadFails?: boolean } = {}) {
+async function createPage(options: { lines?: unknown[]; addresses?: unknown[]; loadFails?: boolean; stripeEnabled?: boolean; stripeResult?: { ok: boolean; error?: string } } = {}) {
+  const startCheckout = vi.fn().mockResolvedValue(options.stripeResult ?? { ok: true });
   const checkoutService = {
     loadCart: vi.fn().mockImplementation(() => (options.loadFails ? Promise.reject(new Error('offline')) : Promise.resolve(cart))),
     checkLines: vi.fn().mockResolvedValue(options.lines ?? [goodLine]),
-    confirm: vi.fn().mockResolvedValue([{ id: 'r1', rentalNo: 'RN-1' }]),
+    confirm: vi.fn().mockResolvedValue([{ id: 'r1', rentalNo: 'RN-1', depositAmount: 20, status: 'requested' }]),
   };
   const send = vi.fn().mockResolvedValue({ ok: true });
   const createAddress = vi.fn().mockReturnValue(of({}));
@@ -36,6 +38,7 @@ async function createPage(options: { lines?: unknown[]; addresses?: unknown[]; l
       { provide: EmailService, useValue: { send } },
       { provide: AddressesRepository, useValue: { list: () => of(options.addresses ?? []), create: createAddress } },
       { provide: RentalCheckoutService, useValue: checkoutService },
+      { provide: StripeService, useValue: { isEnabled: () => options.stripeEnabled ?? false, startCheckout } },
     ],
   });
   const fixture = TestBed.createComponent(RentalCheckoutPage);
@@ -43,7 +46,7 @@ async function createPage(options: { lines?: unknown[]; addresses?: unknown[]; l
   fixture.detectChanges();
   const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
   const fillAddress = () => fixture.componentInstance.form.patchValue({ recipientName: 'Sami', phone: '0791234567', line1: 'Street 1', city: 'Amman' });
-  return { fixture, page: fixture.componentInstance, checkoutService, send, createAddress, navigate, fillAddress, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
+  return { fixture, page: fixture.componentInstance, checkoutService, startCheckout, send, createAddress, navigate, fillAddress, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
 }
 
 describe('RentalCheckoutPage', () => {
@@ -87,10 +90,44 @@ describe('RentalCheckoutPage', () => {
       cart,
       userId: 'u1',
       address: { recipientName: 'Sami', phone: '0791234567', line1: 'Street 1', city: 'Amman' },
+      payDepositOnStripe: false,
     });
     expect(createAddress).toHaveBeenCalledTimes(1);
     expect(send).toHaveBeenCalledWith(expect.objectContaining({ to: 'a@b.com', template: 'rental-update' }));
     expect(navigate).toHaveBeenCalledWith('/rentals/confirmation/r1');
+  });
+
+  describe('deposit through Stripe', () => {
+    async function confirmWith(options: Parameters<typeof createPage>[0]) {
+      const result = await createPage(options);
+      result.fillAddress();
+      result.page.form.controls.acceptTerms.setValue(true);
+      await result.page.confirm();
+      return result;
+    }
+
+    it('creates the rental without a demo payment and sends the customer to Stripe', async () => {
+      const { checkoutService, startCheckout, navigate } = await confirmWith({ stripeEnabled: true });
+      expect(checkoutService.confirm).toHaveBeenCalledWith(expect.objectContaining({ payDepositOnStripe: true }));
+      expect(startCheckout).toHaveBeenCalledWith({
+        targets: [{ type: 'rental', id: 'r1' }],
+        successPath: '/rentals/confirmation/r1',
+        cancelPath: '/rentals/confirmation/r1',
+      });
+      expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it('opens the confirmation page when Stripe could not start, so the customer can pay from there', async () => {
+      const { startCheckout, navigate } = await confirmWith({ stripeEnabled: true, stripeResult: { ok: false, error: 'offline' } });
+      expect(startCheckout).toHaveBeenCalledTimes(1);
+      expect(navigate).toHaveBeenCalledWith('/rentals/confirmation/r1');
+    });
+
+    it('does not use Stripe when Stripe is not set up', async () => {
+      const { startCheckout, navigate } = await confirmWith({ stripeEnabled: false });
+      expect(startCheckout).not.toHaveBeenCalled();
+      expect(navigate).toHaveBeenCalledWith('/rentals/confirmation/r1');
+    });
   });
 
   it('does not save the address again when a saved address is used', async () => {

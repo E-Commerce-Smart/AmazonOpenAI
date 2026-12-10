@@ -198,7 +198,7 @@ What each row found is in section 4 and in the `Actual` column of the CSV.
 | ID | Verdict | Sev | Owner | Item | Result |
 |---|---|---|---|---|---|
 | P32.1 | APPROVED DEVIATION |  | Wadea | Payment through Stripe test mode | Decision owner: Wadea (tech lead), recorded in RULES.md section 8. Wired in PR #111; switched off while stripeCheckoutApiUrl is REPLACE_ME. Not run end to end: the Cloud Functions are not deployed and the JOD acceptance in a Stripe test account is unconfirmed. |
-| P32.2 | APPROVED DEVIATION |  | Wadea | Card is the only payment method | Decision owner: Wadea (tech lead), source: request from Eyad (team/requests/2026-12-10__eyad__to__wadea__stripe-only-payment.md on branch eyad/stripe-only-request) and Wadea's approval in chat on 2026-12-10. Applied on branch wadea/stripe-only-payment (0fe23df), not merged when this row was written… |
+| P32.2 | APPROVED DEVIATION |  | Wadea | Card is the only payment method | Decision owner: Wadea (tech lead), source: request from Eyad (team/requests/2026-12-10__eyad__to__wadea__stripe-only-payment.md on branch eyad/stripe-only-request) and Wadea's approval in chat on 2026-12-10. Applied in PR #118 (merged). Without Stripe the same card choice runs the demo payment. The… |
 | P36.1 | PASS |  | Eyad | Guest deep link goes to login with a return address | Observed 2026-12-10 on the dev server: /seller, /admin, /provider, /shop/orders, /shop/cart, /ai/seller-assistant and /ai/shopping-assistant each landed on /auth/login?returnUrl=<the typed route>. This covers the confirmed-route check only; role denial for a signed-in wrong role is NOT RUN. |
 | P36.2 | NOT RUN |  | Eyad | Pending and suspended accounts | Static: a pending-approval notice exists on the login page. Needs the pending and suspended fixtures. |
 | A32 | NOT RUN | P2 | Alaa | Aramex delivery (mock), added after the brief | Setup merged (module registered, optional orders.shipping field). The module is still empty; Wadea places the tags in checkout and order details after Alaa's PRs. Decision owner: Wadea. |
@@ -239,5 +239,5 @@ What each row found is in section 4 and in the `Actual` column of the CSV.
 | 2026-12-10 | P11 | Finding withdrawn after a re-check (static) |
 | 2026-12-10 | P12 | Fixed and merged in PR #116 (60cdd52); static re-check only, live retest NOT RUN |
 | 2026-12-10 | P31 | Fixed and merged in PR #116 (60cdd52); static re-check only, live retest NOT RUN |
-| 2026-12-10 | P32 | Changed on branch wadea/stripe-only-payment (0fe23df): card is the only method; live retest NOT RUN |
+| 2026-12-10 | P32 | Changed and merged in PR #118: card is the only method; live retest NOT RUN |
 | 2026-12-10 | A06 | Fixed and merged in PR #116 (60cdd52); static re-check only, live retest NOT RUN |
