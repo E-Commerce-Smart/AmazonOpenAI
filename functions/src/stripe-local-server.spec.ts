@@ -84,6 +84,15 @@ describe('handleLocalRequest', () => {
   });
 });
 
+describe('finding the customer when the database has no uid index', () => {
+  it('still opens the page by searching all users', async () => {
+    const noIndex = [/data\/users\.json/, (url: string) => (url.includes('orderBy') ? json({ error: 'Index not defined' }, 400) : json({ 'user-row-1': { uid: 'firebase-uid-1' }, other: { uid: 'x' } }))] as [RegExp, (url: string) => unknown];
+    const fetchFunction = fakeFetch([loginOk, noIndex, orderRow, stripeCreate]);
+    const result = await handleLocalRequest(request(), { config: CONFIG, fetchFunction, startWatching: vi.fn() });
+    expect(result.status).toBe(200);
+  });
+});
+
 describe('lookupUid', () => {
   it('returns the uid of a valid token', async () => {
     expect(await lookupUid('k', 't', fakeFetch([loginOk]))).toBe('firebase-uid-1');

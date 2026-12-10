@@ -42,6 +42,16 @@ export async function lookupUid(apiKey: string, idToken: string, fetchFunction: 
   return user.localId;
 }
 
+/** The short reason the database gives with an error (it never contains our token). */
+async function readErrorText(response: Response): Promise<string> {
+  try {
+    const answer = (await response.json()) as { error?: unknown };
+    return typeof answer.error === 'string' ? answer.error.slice(0, 160) : '';
+  } catch {
+    return '';
+  }
+}
+
 /** The Realtime Database through its REST address, acting as the logged-in customer (the same rights the website has). */
 export class RealtimeRest {
   constructor(
@@ -56,7 +66,7 @@ export class RealtimeRest {
 
   async get(path: string, extra = ''): Promise<unknown> {
     const response = await this.fetchFunction(this.address(path, extra));
-    if (!response.ok) throw new Error(`database read failed (${response.status})`);
+    if (!response.ok) throw new Error(`database read failed (${response.status}) ${await readErrorText(response)}`.trim());
     return response.json();
   }
 
@@ -90,7 +100,14 @@ async function readItem(database: RealtimeRest, type: PayableType, id: string): 
 
 /** The row id of the customer in `users`, found by the Firebase uid (orders point to it with `userId`). */
 async function findUserId(database: RealtimeRest, uid: string): Promise<string | null> {
-  const found = (await database.get('data/users', `&orderBy=${encodeURIComponent('"uid"')}&equalTo=${encodeURIComponent(JSON.stringify(uid))}&limitToFirst=1`)) as Record<string, unknown> | null;
+  let found: Record<string, unknown> | null;
+  try {
+    found = (await database.get('data/users', `&orderBy=${encodeURIComponent('"uid"')}&equalTo=${encodeURIComponent(JSON.stringify(uid))}&limitToFirst=1`)) as Record<string, unknown> | null;
+  } catch {
+    // The published database rules may not have the "uid" index yet: read all users and search, like the website does.
+    const everyone = ((await database.get('data/users')) ?? {}) as Record<string, { uid?: unknown } | null>;
+    found = Object.fromEntries(Object.entries(everyone).filter(([, user]) => user?.uid === uid));
+  }
   return Object.keys(found ?? {})[0] ?? null;
 }
 
