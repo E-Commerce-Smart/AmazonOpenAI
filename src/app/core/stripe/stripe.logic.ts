@@ -66,3 +66,16 @@ export function readSessionId(search: string): string {
   const value = new URLSearchParams(search).get('session_id') ?? '';
   return /^cs_(test|live)_[A-Za-z0-9]+$/.test(value) ? value : '';
 }
+
+/** Where the small Stripe test server of a developer listens (see README: "Test on your own computer"). */
+export const LOCAL_STRIPE_SERVER = 'http://127.0.0.1:4242';
+
+/** True for a page opened from this computer. A deployed site never uses the local test server. */
+export function isLocalHostName(hostname: unknown): boolean {
+  return hostname === 'localhost' || hostname === '127.0.0.1';
+}
+
+/** The real function address is not set yet (the placeholder or nothing). */
+export function isCheckoutApiUnset(settings: StripeSettings): boolean {
+  return settings.checkoutApiUrl === '' || settings.checkoutApiUrl.includes('REPLACE_ME');
+}

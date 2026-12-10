@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isStripeCheckoutUrl, isStripeEnabled, readCheckoutAnswer, readSessionId, readStripeSettings } from './stripe.logic';
+import { isCheckoutApiUnset, isLocalHostName, isStripeCheckoutUrl, isStripeEnabled, readCheckoutAnswer, readSessionId, readStripeSettings } from './stripe.logic';
 
 describe('readStripeSettings', () => {
   it('gives empty values while the environment has none', () => {
@@ -67,5 +67,20 @@ describe('readSessionId', () => {
   it('gives an empty text for a missing or strange value', () => {
     expect(readSessionId('')).toBe('');
     expect(readSessionId('?session_id=<script>')).toBe('');
+  });
+});
+
+describe('local test server helpers', () => {
+  it('knows a page opened from this computer', () => {
+    expect(isLocalHostName('localhost')).toBe(true);
+    expect(isLocalHostName('127.0.0.1')).toBe(true);
+    expect(isLocalHostName('shop.web.app')).toBe(false);
+    expect(isLocalHostName(undefined)).toBe(false);
+  });
+
+  it('knows when the function address is not set', () => {
+    expect(isCheckoutApiUnset({ checkoutApiUrl: '', publishableKey: '' })).toBe(true);
+    expect(isCheckoutApiUnset({ checkoutApiUrl: 'https://REPLACE_ME/x', publishableKey: '' })).toBe(true);
+    expect(isCheckoutApiUnset({ checkoutApiUrl: 'https://f.test/x', publishableKey: '' })).toBe(false);
   });
 });
