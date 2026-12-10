@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
+import { NotificationService } from '@core/notifications';
 import { RfqsRepository } from '@data/repositories/rfqs.repository';
 import { QuotesRepository } from '@data/repositories/quotes.repository';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
@@ -12,6 +13,7 @@ import { DataStateComponent } from '@shared/ui/data-state.component';
 import { FormFieldComponent } from '@shared/ui/form-field.component';
 import { PageHeaderComponent } from '@shared/ui/page-header.component';
 import { StatusBadgeComponent } from '@shared/ui/status-badge.component';
+import { notifyAwardedCompanies } from './rfq-notifications.logic';
 
 @Component({
   selector: 'app-rfq-bidding-page',
@@ -111,6 +113,7 @@ export class RfqBiddingPage {
   private readonly quoteRepository = inject(QuotesRepository);
   private readonly companyRepository = inject(CompaniesRepository);
   private readonly formBuilder = inject(FormBuilder);
+  private readonly notifications = inject(NotificationService);
 
   readonly today = new Date().toISOString().slice(0, 10);
   readonly view = signal<'customer' | 'supplier'>('customer');
@@ -169,23 +172,36 @@ export class RfqBiddingPage {
     const value = this.quoteForm.getRawValue(); const total = Number(value.total);
     try {
       const quote = await firstValueFrom(this.quoteRepository.create({ rfqId: rfq.id, companyId: company.id, company: { name: company.name, logoUrl: company.logoUrl }, lines: [{ description: rfq.title, quantity: 1, unitPrice: total, total }], fees: [], total, currency: 'JOD', validUntil: value.validUntil, terms: value.terms.trim(), thread: [], status: 'submitted' }));
+      if (rfq.userId !== userId) {
+        await this.notifications.notify(rfq.userId, 'quote', 'New quote received', `A supplier sent a quote for ${rfq.title}.`, '/modules/rfq-bidding');
+      }
       if (this.selectedRfq()?.id === rfq.id) this.quotes.update((items) => [...items, quote]);
       this.quoteForm.reset();
     } catch { this.formError.set('Could not submit this quote. Please try again.'); }
   }
 
   async award(quote: Quote): Promise<void> {
-    const rfq = this.selectedRfq(); if (!rfq) return;
+    const rfq = this.selectedRfq(); if (!rfq || rfq.status !== 'open') return;
     try {
       const quotes = await firstValueFrom(this.quoteRepository.list({ rfqId: rfq.id }));
       await Promise.all(quotes.map((item) => firstValueFrom(this.quoteRepository.update(item.id, { status: item.id === quote.id ? 'accepted' : 'rejected' }))));
       const updatedRfq = await firstValueFrom(this.rfqRepository.update(rfq.id, { status: 'awarded', awardedQuoteId: quote.id }));
+      await notifyAwardedCompanies(this.notifications, quotes, this.companies(), quote.companyId, this.auth.profile()?.uid, rfq.title);
       this.selectedRfq.set(updatedRfq); await this.selectRfq(updatedRfq); await this.loadData();
     } catch { this.formError.set('Could not award this quote. Please try again.'); }
   }
 
   async reject(quote: Quote): Promise<void> {
-    try { await firstValueFrom(this.quoteRepository.update(quote.id, { status: 'rejected' })); this.quotes.update((items) => items.map((item) => item.id === quote.id ? { ...item, status: 'rejected' } : item)); }
+    if (quote.status === 'rejected') return;
+    try {
+      await firstValueFrom(this.quoteRepository.update(quote.id, { status: 'rejected' }));
+      this.quotes.update((items) => items.map((item) => item.id === quote.id ? { ...item, status: 'rejected' } : item));
+      const company = this.companies().find((item) => item.id === quote.companyId);
+      const ownerId = company?.ownerUserId;
+      if (ownerId && ownerId !== this.auth.profile()?.uid) {
+        await this.notifications.notify(ownerId, 'quote', 'Quote rejected', `Your quote for ${this.selectedRfq()?.title ?? 'a request'} was rejected.`, '/modules/rfq-bidding');
+      }
+    }
     catch { this.formError.set('Could not reject this quote. Please try again.'); }
   }
 }

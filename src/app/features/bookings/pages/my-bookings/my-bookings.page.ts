@@ -2,6 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom, from, timeout } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
+import { NotificationService } from '@core/notifications';
+import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { BookingsRepository } from '@data/repositories/bookings.repository';
 import { ServicesRepository } from '@data/repositories/services.repository';
 import { VenuesRepository } from '@data/repositories/venues.repository';
@@ -114,6 +116,8 @@ const BOOKING_STATUSES: Array<Booking['status'] | ''> = ['', 'pending', 'accepte
 export class MyBookingsPage {
   private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(AuthService);
+  private readonly notifications = inject(NotificationService);
+  private readonly companies = inject(CompaniesRepository);
   private readonly bookingsRepository = inject(BookingsRepository);
   private readonly servicesRepository = inject(ServicesRepository);
   private readonly venuesRepository = inject(VenuesRepository);
@@ -222,6 +226,10 @@ export class MyBookingsPage {
         statusHistory: [...booking.statusHistory, { status: 'cancelled', at: updatedAt, byUserId: profile.uid }],
       }).pipe(timeout({ first: 10000 })));
       this.bookings.update((items) => items.map((item) => item.id === booking.id ? { ...item, status: 'cancelled' } : item));
+      const company = await firstValueFrom(this.companies.get(booking.companyId)).catch(() => null);
+      if (company?.ownerUserId && company.ownerUserId !== profile.uid) {
+        await this.notifications.notify(company.ownerUserId, 'booking', 'Booking cancelled', `Booking ${booking.bookingNo} was cancelled by the customer.`, '/seller/bookings');
+      }
     } catch {
       this.actionError.set('Could not cancel this booking. Please try again.');
     }

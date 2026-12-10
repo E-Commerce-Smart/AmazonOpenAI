@@ -4,6 +4,8 @@ import { FormBuilder, ReactiveFormsModule, Validators, type AbstractControl, typ
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom, from, timeout } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
+import { NotificationService } from '@core/notifications';
+import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { BookingsRepository } from '@data/repositories/bookings.repository';
 import { ServicesRepository } from '@data/repositories/services.repository';
 import { DataStateComponent } from '@shared/ui/data-state.component';
@@ -171,6 +173,8 @@ export class ServiceBookingPage {
   private readonly services = inject(ServicesRepository);
   private readonly bookings = inject(BookingsRepository);
   private readonly auth = inject(AuthService);
+  private readonly notifications = inject(NotificationService);
+  private readonly companies = inject(CompaniesRepository);
   private readonly formBuilder = inject(FormBuilder);
 
   readonly eventTypes = EVENT_TYPES;
@@ -299,7 +303,7 @@ export class ServiceBookingPage {
 
       const formValue = this.form.getRawValue();
       const createdAt = new Date().toISOString();
-      await firstValueFrom(this.bookings.create({
+      const createdBooking = await firstValueFrom(this.bookings.create({
         bookingNo: `SERVICE-${Date.now()}`,
         kind: 'service',
         refId: service.id,
@@ -320,6 +324,11 @@ export class ServiceBookingPage {
         status: 'pending',
         statusHistory: [{ status: 'pending', at: createdAt, byUserId: profile.uid }],
       }).pipe(timeout({ first: 10000 })));
+      await this.notifications.notify(profile.uid, 'booking', 'Booking request sent', `Your service booking ${createdBooking.bookingNo} was requested.`, '/bookings');
+      const company = await firstValueFrom(this.companies.get(service.companyId)).catch(() => null);
+      if (company?.ownerUserId && company.ownerUserId !== profile.uid) {
+        await this.notifications.notify(company.ownerUserId, 'booking', 'New booking', `A new service booking ${createdBooking.bookingNo} needs your review.`, '/seller/bookings');
+      }
 
       this.successMessage.set('Your booking request was sent.');
       await this.router.navigate(['/bookings'], { queryParams: { message: 'service-booking-created' } });
