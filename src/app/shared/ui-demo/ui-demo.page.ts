@@ -134,8 +134,8 @@ export class UiDemoPage {
   protected readonly pageSize = PAGE_SIZE;
 
   protected readonly dataMode = signal<DataMode>('data');
-  // starts with whatever the device uses
-  protected readonly isDark = signal(window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false);
+  // the site is light by default; dark mode is a choice made on this page
+  protected readonly isDark = signal(false);
   protected readonly isRtl = signal(false);
   protected readonly rating = signal(4);
   protected readonly page = signal(1);

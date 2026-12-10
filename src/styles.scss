@@ -68,7 +68,4 @@ app-customer-support-chat {
     --c-accent-hover: #b06f95;
   }
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) { @include support-chat-on-dark; }
-}
 :root[data-theme='dark'] { @include support-chat-on-dark; }

@@ -46,7 +46,7 @@ Never type the name as plain text and never draw your own V. Use the one compone
 - If a link already says "VELORA home", add `[decorative]="true"` so a screen reader does not read the name twice.
 
 ## Dark mode
-Follows the device. Force it with `data-theme="dark"` or `"light"` on `<html>` (the `/ui-kit` page has the switch).
+The site is **light by default** and does NOT follow the device any more (the redesigned pages are built on the light ivory board, and following the device made them half dark, half light). Dark mode is opt-in: `data-theme="dark"` on `<html>` (the `/ui-kit` page has the switch).
 If your page has its own `@media (prefers-color-scheme: dark)` with its own colours, replace them with the variables above.
 
 ## Checklist for a page owner
