@@ -128,6 +128,19 @@ describe('RegisterPage', () => {
       expect(page.querySelector('input[autocomplete="name"]')).toBeTruthy();
     });
 
+    it('each password field has its own eye button', async () => {
+      const boxes = () => Array.from(page.querySelectorAll<HTMLElement>('.password-box'));
+      expect(boxes().length).toBe(2);
+      const typeOf = (index: number) => (boxes()[index].querySelector('input') as HTMLInputElement).type;
+
+      (boxes()[0].querySelector('.eye') as HTMLButtonElement).click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      TestBed.tick();
+
+      expect(typeOf(0)).toBe('text');
+      expect(typeOf(1)).toBe('password');
+    });
+
     it('empty form: shows the errors and sends nothing', async () => {
       await click('Create account');
 

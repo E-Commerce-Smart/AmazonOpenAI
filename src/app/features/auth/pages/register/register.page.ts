@@ -92,7 +92,16 @@ const STRENGTH_LABELS: Record<PasswordStrength, string> = { weak: 'Weak', medium
             </app-form-field>
 
             <app-form-field label="Password" [control]="accountForm.controls.password" [required]="true" hint="At least 8 characters with letters and numbers.">
-              <input type="password" autocomplete="new-password" [formControl]="accountForm.controls.password" />
+                <div class="password-box">
+                  <input [type]="isPasswordShown() ? 'text' : 'password'" autocomplete="new-password" [formControl]="accountForm.controls.password" />
+                  <button type="button" class="eye" [attr.aria-label]="isPasswordShown() ? 'Hide password' : 'Show password'" [attr.aria-pressed]="isPasswordShown()" (click)="isPasswordShown.update(isShown => !isShown)">
+                    @if (isPasswordShown()) {
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c5 0 8.5 4 9.5 7a11 11 0 0 1-2.6 3.9M6.6 6.7A11 11 0 0 0 2.5 12c1 3 4.5 7 9.5 7 1.6 0 3-.4 4.2-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                    } @else {
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12C3.5 9 7 5 12 5s8.5 4 9.5 7c-1 3-4.5 7-9.5 7s-8.5-4-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                    }
+                  </button>
+                </div>
             </app-form-field>
             @if (accountForm.controls.password.value) {
               <div class="meter" [attr.data-strength]="strength()" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -100,7 +109,16 @@ const STRENGTH_LABELS: Record<PasswordStrength, string> = { weak: 'Weak', medium
             }
 
             <app-form-field label="Confirm password" [control]="accountForm.controls.confirmPassword" [required]="true">
-              <input type="password" autocomplete="new-password" [formControl]="accountForm.controls.confirmPassword" />
+                <div class="password-box">
+                  <input [type]="isConfirmPasswordShown() ? 'text' : 'password'" autocomplete="new-password" [formControl]="accountForm.controls.confirmPassword" />
+                  <button type="button" class="eye" [attr.aria-label]="isConfirmPasswordShown() ? 'Hide password' : 'Show password'" [attr.aria-pressed]="isConfirmPasswordShown()" (click)="isConfirmPasswordShown.update(isShown => !isShown)">
+                    @if (isConfirmPasswordShown()) {
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c5 0 8.5 4 9.5 7a11 11 0 0 1-2.6 3.9M6.6 6.7A11 11 0 0 0 2.5 12c1 3 4.5 7 9.5 7 1.6 0 3-.4 4.2-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                    } @else {
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12C3.5 9 7 5 12 5s8.5 4 9.5 7c-1 3-4.5 7-9.5 7s-8.5-4-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                    }
+                  </button>
+                </div>
             </app-form-field>
             @if (accountForm.hasError('passwordMismatch') && accountForm.controls.confirmPassword.touched) {
               <p class="error" role="alert">The two passwords are not the same.</p>
@@ -211,6 +229,9 @@ export class RegisterPage {
   protected readonly step = signal(STEP_ACCOUNT_TYPE);
   protected readonly accountType = signal<SelfServiceRole>('customer');
   protected readonly isBusy = signal(false);
+  /** The eye buttons show a password as text for a moment. */
+  protected readonly isPasswordShown = signal(false);
+  protected readonly isConfirmPasswordShown = signal(false);
   protected readonly errorMessage = signal('');
   /** True when the whole sign-up is over for a company / provider: they see the "an admin will review" message. */
   protected readonly registeredCompany = signal(false);

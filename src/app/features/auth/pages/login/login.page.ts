@@ -34,7 +34,7 @@ type LoginMethod = 'password' | 'face' | 'passkey';
     <section class="auth-panel">
       <header class="auth-header">
         <h1>Log in</h1>
-        <p class="auth-sub">Welcome back to Smart Event Platform</p>
+        <p class="auth-sub">Welcome back to Velora</p>
       </header>
 
       @if (pendingTargetUrl()) {
@@ -79,7 +79,16 @@ type LoginMethod = 'password' | 'face' | 'passkey';
             }
             @default {
               <app-form-field label="Password" [control]="form.controls.password" [required]="true">
-                <input type="password" autocomplete="current-password" [formControl]="form.controls.password" />
+                <div class="password-box">
+                  <input [type]="isPasswordShown() ? 'text' : 'password'" autocomplete="current-password" [formControl]="form.controls.password" />
+                  <button type="button" class="eye" [attr.aria-label]="isPasswordShown() ? 'Hide password' : 'Show password'" [attr.aria-pressed]="isPasswordShown()" (click)="togglePassword()">
+                    @if (isPasswordShown()) {
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c5 0 8.5 4 9.5 7a11 11 0 0 1-2.6 3.9M6.6 6.7A11 11 0 0 0 2.5 12c1 3 4.5 7 9.5 7 1.6 0 3-.4 4.2-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                    } @else {
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12C3.5 9 7 5 12 5s8.5 4 9.5 7c-1 3-4.5 7-9.5 7s-8.5-4-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                    }
+                  </button>
+                </div>
               </app-form-field>
 
               <button type="submit" class="primary" [disabled]="isBusy()">
@@ -130,6 +139,9 @@ export class LoginPage {
   protected readonly faceSupported = this.auth.faceSupported;
   protected readonly canUnlockWithFace = this.auth.canUnlockWithFace;
   protected readonly savedAccountEmail = this.auth.savedAccountEmail;
+
+  /** The eye button shows the password as text for a moment. */
+  protected readonly isPasswordShown = signal(false);
 
   protected readonly form = new FormGroup({
     // The account saved on this browser is the one that can use the face / passkey, so we start with its email.
@@ -194,6 +206,10 @@ export class LoginPage {
   protected async onFaceUnlocked(profile: User | undefined): Promise<void> {
     this.isFaceScanOpen.set(false);
     await this.router.navigateByUrl(profile ? this.pickTargetUrl(profile) : '/');
+  }
+
+  protected togglePassword(): void {
+    this.isPasswordShown.update((isShown) => !isShown);
   }
 
   protected async onForgotPasswordClick(): Promise<void> {

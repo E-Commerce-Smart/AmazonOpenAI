@@ -28,7 +28,7 @@ describe('AuthStageComponent', () => {
   it('shows the form content and the brand name', () => {
     const element = render();
     expect(element.querySelector('.form-content')?.textContent).toContain('The form');
-    expect(element.textContent).toContain('SMART EVENT');
+    expect(element.textContent).toContain('VELORA');
   });
 
   it('is open at once when the browser cannot animate (no envelope intro)', () => {
