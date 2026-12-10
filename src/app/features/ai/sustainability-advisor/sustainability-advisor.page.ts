@@ -122,10 +122,16 @@ const REPLACE_ERROR = 'Could not update the requirement.';
     }
     .panel {
       border: 1px solid var(--c-border);
-      border-radius: var(--radius);
+      border-radius: 1rem;
       background: var(--c-surface);
-      padding: var(--space-3);
-      margin-block-end: var(--space-3);
+      box-shadow: var(--shadow);
+      padding: var(--space-4);
+      margin-block-end: var(--space-4);
+    }
+    button {
+      border-radius: 999px;
+      font-weight: 600;
+      padding: 0.45rem 1.1rem;
     }
     .swap-card {
       display: flex;
@@ -133,9 +139,10 @@ const REPLACE_ERROR = 'Could not update the requirement.';
       align-items: center;
       flex-wrap: wrap;
       gap: var(--space-2);
-      padding: var(--space-2);
+      padding: var(--space-2) var(--space-3);
       border: 1px solid var(--c-border);
-      border-radius: var(--radius);
+      border-radius: 0.8rem;
+      background: var(--c-bg);
       margin-block-end: var(--space-2);
     }
     .muted {

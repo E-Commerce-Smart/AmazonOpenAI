@@ -11,6 +11,7 @@ import { OrdersRepository } from '@data/repositories/orders.repository';
 import { RentalsRepository } from '@data/repositories/rentals.repository';
 import { SiteContentRepository } from '@data/repositories/site-content.repository';
 import { cleanLink, faqEntries, statusLines } from './customer-support.logic';
+import { CustomerSupportChatComponent } from './customer-support-chat.component';
 import { CustomerSupportPage } from './customer-support.page';
 import { customerSupportPrompt } from './customer-support.prompt';
 
@@ -21,7 +22,7 @@ function makeFaq(changes: Partial<SiteContent> = {}): SiteContent {
   return { id: 'f1', createdAt: '', updatedAt: '', kind: 'faq', key: 'k', title: 'How to cancel?', body: 'Open My rentals.', locale: 'en', sortOrder: 1, isActive: true, ...changes };
 }
 
-async function createPage(options: { aiAnswer?: () => Promise<unknown>; faqResult?: unknown; loggedIn?: boolean } = {}) {
+async function createPage(options: { aiAnswer?: () => Promise<unknown>; faqResult?: unknown; loggedIn?: boolean; startOpen?: boolean } = {}) {
   const runJson = vi.fn().mockImplementation(options.aiAnswer ?? (() => Promise.resolve({ data: { answer: 'Your order is shipped.', link: '/shop/orders' }, suggestedItems: [] })));
   TestBed.configureTestingModule({
     providers: [
@@ -34,7 +35,8 @@ async function createPage(options: { aiAnswer?: () => Promise<unknown>; faqResul
       { provide: BookingsRepository, useValue: { list: () => of([]) } },
     ],
   });
-  const fixture = TestBed.createComponent(CustomerSupportPage);
+  const fixture = TestBed.createComponent(CustomerSupportChatComponent);
+  fixture.componentRef.setInput('startOpen', options.startOpen ?? true);
   await fixture.whenStable();
   fixture.detectChanges();
   return { fixture, page: fixture.componentInstance, runJson, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
@@ -85,7 +87,70 @@ describe('customerSupportPrompt', () => {
   });
 });
 
-describe('CustomerSupportPage', () => {
+describe('CustomerSupportChatComponent (floating bubble)', () => {
+  it('shows only the bubble at first and opens the chat window when it is clicked', async () => {
+    const { fixture } = await createPage({ startOpen: false });
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.chat')).toBeNull();
+    (root.querySelector('.launcher') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(root.querySelector('.chat')).not.toBeNull();
+    expect(root.textContent).toContain('Hello! Ask me about');
+  });
+
+  it('closes the chat window with the × button and keeps the bubble', async () => {
+    const { fixture } = await createPage();
+    const root = fixture.nativeElement as HTMLElement;
+    (root.querySelector('.icon') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(root.querySelector('.chat')).toBeNull();
+    expect(root.querySelector('.launcher')).not.toBeNull();
+  });
+
+  it('sends the typed question when the form is submitted, without reloading the page', async () => {
+    const { fixture, runJson } = await createPage();
+    const root = fixture.nativeElement as HTMLElement;
+    const input = root.querySelector('input') as HTMLInputElement;
+    input.value = '  Where is my order?  ';
+    const submit = new Event('submit', { cancelable: true, bubbles: true });
+    root.querySelector('form')!.dispatchEvent(submit);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(submit.defaultPrevented).toBe(true);
+    expect(runJson).toHaveBeenCalledTimes(1);
+    expect(runJson.mock.calls[0][1].question).toBe('Where is my order?');
+    expect(input.value).toBe('');
+  });
+
+  it('sends nothing when the message is empty', async () => {
+    const { fixture, runJson } = await createPage();
+    const root = fixture.nativeElement as HTMLElement;
+    (root.querySelector('input') as HTMLInputElement).value = '   ';
+    root.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    await fixture.whenStable();
+    expect(runJson).not.toHaveBeenCalled();
+  });
+
+  it('is shown already open by the support page', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: AiGateway, useValue: { runJson: vi.fn() } },
+        { provide: AuthService, useValue: { whenReady: () => Promise.resolve(), profile: () => null } },
+        { provide: SiteContentRepository, useValue: { list: () => of([]) } },
+        { provide: OrdersRepository, useValue: { list: () => of([]) } },
+        { provide: RentalsRepository, useValue: { list: () => of([]) } },
+        { provide: BookingsRepository, useValue: { list: () => of([]) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(CustomerSupportPage);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.chat')).not.toBeNull();
+  });
+});
+
+describe('CustomerSupportChatComponent (answers)', () => {
   it('answers and shows the link button of a known page', async () => {
     const { page, fixture, text } = await createPage();
     await page.ask('Where is my order?');

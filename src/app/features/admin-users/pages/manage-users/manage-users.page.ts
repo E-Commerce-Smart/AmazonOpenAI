@@ -76,7 +76,7 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
             <textarea rows="3" [formControl]="reasonControl"></textarea>
           </app-form-field>
           <div class="buttons">
-            <button type="button" (click)="cancelSuspend()">Cancel</button>
+            <button type="button" class="outline" (click)="cancelSuspend()">Cancel</button>
             <button type="submit" class="danger-button" [disabled]="isWorking()">Suspend account</button>
           </div>
         </form>
@@ -104,10 +104,10 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
                   <td><app-status-badge [status]="user.status" /></td>
                   <td>{{ user.createdAt | date: 'mediumDate' }}</td>
                   <td class="buttons">
-                    <button type="button" (click)="selectedUser.set(user)">Details</button>
+                    <button type="button" class="outline" (click)="selectedUser.set(user)">Details</button>
                     @switch (actionFor(user)) {
                       @case ('suspend') { <button type="button" class="danger" (click)="startSuspend(user)">Suspend</button> }
-                      @case ('reactivate') { <button type="button" (click)="reactivateTarget.set(user)">Reactivate</button> }
+                      @case ('reactivate') { <button type="button" class="outline" (click)="reactivateTarget.set(user)">Reactivate</button> }
                     }
                   </td>
                 </tr>
@@ -130,7 +130,7 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
             <dt>Created</dt><dd>{{ details.createdAt | date: 'medium' }}</dd>
             <dt>Last login</dt><dd>{{ details.lastLoginAt ? (details.lastLoginAt | date: 'medium') : '—' }}</dd>
           </dl>
-          <button type="button" (click)="selectedUser.set(null)">Close</button>
+          <button type="button" class="outline" (click)="selectedUser.set(null)">Close</button>
         </aside>
       }
 
@@ -145,20 +145,32 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
     </section>
   `,
   styles: `
+    /* Cards, table and buttons follow the design system (only design-token colours) */
     .page { max-width: 64rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-end: var(--space-3); }
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: var(--shadow); margin-block-end: var(--space-3); }
     table { inline-size: 100%; border-collapse: collapse; }
-    th, td { text-align: start; padding: var(--space-2); border-block-end: 1px solid var(--c-border); }
-    .panel { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); padding: var(--space-3); margin-block: var(--space-3); }
+    th, td { text-align: start; padding: var(--space-3); border-block-end: 1px solid var(--c-border); }
+    th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--c-muted); background: var(--c-accent-soft); }
+    tbody tr { transition: background-color var(--speed) var(--ease); }
+    tbody tr:hover { background: var(--c-accent-soft); }
+    tbody tr:last-child td { border-block-end: none; }
+    td.buttons { display: table-cell; white-space: nowrap; }
+    td.buttons button { margin-inline-end: var(--space-2); }
+    .panel { border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-4); margin-block: var(--space-3); }
+    .panel h2 { margin: 0 0 var(--space-2); font-size: 1.35rem; }
     .buttons { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-    .ok { color: var(--c-success); }
-    .problem { color: var(--c-danger); }
-    .danger { color: var(--c-danger); }
+    button { border-radius: 999px; font-weight: 600; padding: 0.45rem 1.1rem; }
+    .outline { background: transparent; color: var(--c-accent); border: 1.5px solid var(--c-accent); }
+    .danger { background: transparent; color: var(--c-danger); border: 1.5px solid var(--c-danger); }
     .danger-button { background: var(--c-danger); color: var(--c-on-accent); border-color: transparent; }
-    dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-3); }
-    dt { font-weight: 600; }
+    .ok { color: var(--c-success); font-weight: 600; }
+    .problem { color: var(--c-danger); font-weight: 600; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-4); }
+    dt { font-weight: 600; color: var(--c-muted); }
     dd { margin: 0; }
+    .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-end: var(--space-4); }
+    .filters input[type='search'] { flex: 1 1 14rem; border-radius: 999px; padding-inline: 1.1rem; }
+    .filters select { border-radius: 999px; padding-inline: 1rem; }
   `,
 })
 export class ManageUsersPage {

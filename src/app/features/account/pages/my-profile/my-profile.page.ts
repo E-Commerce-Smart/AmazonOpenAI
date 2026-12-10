@@ -13,6 +13,7 @@ import { OrdersRepository } from '@data/repositories/orders.repository';
 import { RentalsRepository } from '@data/repositories/rentals.repository';
 import { UsersRepository } from '@data/repositories/users.repository';
 import { DataStateComponent, FormFieldComponent, PageHeaderComponent } from '@shared/ui';
+import { ACCOUNT_PAGE_STYLES } from '../../components/account-page.styles';
 import { AccountTabsComponent } from '../../components/account-tabs.component';
 import {
   AVATAR_URL_PATTERN,
@@ -67,7 +68,7 @@ const MAX_NAME_LENGTH = 60;
             <p class="muted">We send a link to {{ currentUser.email }} so you can choose a new password.</p>
             @if (passwordMessage()) { <p class="ok" role="status">{{ passwordMessage() }}</p> }
             @if (passwordError()) { <p class="problem" role="alert">{{ passwordError() }}</p> }
-            <button type="button" (click)="sendPasswordEmail()" [disabled]="isSendingPassword()">Send password e-mail</button>
+            <button type="button" class="outline" (click)="sendPasswordEmail()" [disabled]="isSendingPassword()">Send password e-mail</button>
           </section>
 
           <section class="panel">
@@ -81,22 +82,23 @@ const MAX_NAME_LENGTH = 60;
               </ul>
             }
             @if (showCompanyLink()) {
-              <a routerLink="/seller/profile">Manage my company profile</a>
+              <a class="company-link" routerLink="/seller/profile">Manage my company profile →</a>
             }
           </section>
         }
       </app-data-state>
     </section>
   `,
-  styles: `
-    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    .panel { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); padding: var(--space-3); margin-block-end: var(--space-3); }
-    .muted { color: var(--c-muted); font-size: 0.9rem; }
-    .ok { color: var(--c-success); }
-    .problem { color: var(--c-danger); }
-    .primary { background: var(--c-accent); color: var(--c-on-accent); border-color: transparent; }
-    .counts { display: flex; flex-wrap: wrap; gap: var(--space-3); list-style: none; padding: 0; }
-  `,
+  styles: [
+    ACCOUNT_PAGE_STYLES,
+    `
+      /* Activity numbers as small stat cards */
+      .counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--space-3); list-style: none; padding: 0; margin: var(--space-3) 0; }
+      .counts li { display: flex; flex-direction: column; padding: var(--space-3); border-radius: 0.8rem; background: var(--c-accent-soft); color: var(--c-muted); text-transform: capitalize; }
+      .company-link { font-weight: 600; text-decoration: none; }
+      .counts strong { font-size: 2rem; line-height: 1.1; color: var(--c-text); }
+    `,
+  ],
 })
 export class MyProfilePage {
   private readonly auth = inject(AuthService);

@@ -8,6 +8,7 @@ import { phone } from '@core/validation/validators';
 import type { Address } from '@data/models/address.model';
 import { AddressesRepository } from '@data/repositories/addresses.repository';
 import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent } from '@shared/ui';
+import { ACCOUNT_PAGE_STYLES } from '../../components/account-page.styles';
 import { AccountTabsComponent } from '../../components/account-tabs.component';
 import {
   addressText,
@@ -70,7 +71,7 @@ const MAX_TEXT_LENGTH = 100;
             Make this my default address
           </label>
           <div class="buttons">
-            <button type="button" (click)="closeForm()">Cancel</button>
+            <button type="button" class="outline" (click)="closeForm()">Cancel</button>
             <button type="submit" class="primary" [disabled]="isSaving()">{{ isSaving() ? 'Saving…' : 'Save address' }}</button>
           </div>
         </form>
@@ -85,7 +86,7 @@ const MAX_TEXT_LENGTH = 100;
         (retry)="load()"
       >
         @for (address of sortedAddresses(); track address.id) {
-          <article class="panel address">
+          <article class="panel address" [class.is-default]="address.isDefault">
             <div>
               <h3>
                 {{ address.label }}
@@ -96,9 +97,9 @@ const MAX_TEXT_LENGTH = 100;
             </div>
             <div class="buttons">
               @if (!address.isDefault) {
-                <button type="button" (click)="makeDefault(address)">Set as default</button>
+                <button type="button" class="outline" (click)="makeDefault(address)">Set as default</button>
               }
-              <button type="button" (click)="startEdit(address)">Edit</button>
+              <button type="button" class="outline" (click)="startEdit(address)">Edit</button>
               <button type="button" class="danger" (click)="addressToDelete.set(address)">Delete</button>
             </div>
           </article>
@@ -116,18 +117,16 @@ const MAX_TEXT_LENGTH = 100;
       />
     </section>
   `,
-  styles: `
-    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    .panel { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); padding: var(--space-3); margin-block-end: var(--space-3); }
-    .address { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); }
-    .buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
-    .check { display: flex; gap: var(--space-2); margin-block-end: var(--space-3); }
-    .muted { color: var(--c-muted); font-size: 0.9rem; }
-    .ok { color: var(--c-success); }
-    .problem { color: var(--c-danger); }
-    .primary { background: var(--c-accent); color: var(--c-on-accent); border-color: transparent; }
-    .danger { color: var(--c-danger); }
-  `,
+  styles: [
+    ACCOUNT_PAGE_STYLES,
+    `
+      .address { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+      .address p { margin: 0 0 var(--space-1); }
+      /* The default address is marked with a coloured edge */
+      .address.is-default { border-inline-start: 5px solid var(--c-accent); }
+      .check { display: flex; gap: var(--space-2); margin-block-end: var(--space-3); }
+    `,
+  ],
 })
 export class MyAddressesPage {
   private readonly auth = inject(AuthService);
