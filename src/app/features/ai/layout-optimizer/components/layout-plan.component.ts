@@ -42,7 +42,7 @@ const UNIT_NAMES: Record<LayoutType, string> = { theatre: 'Chair', classroom: 'D
     </ul>
   `,
   styles: `
-    svg { inline-size: 100%; max-block-size: 36rem; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
+    svg { inline-size: 100%; max-block-size: 36rem; border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface-2); }
     .room { fill: none; stroke: var(--c-text); stroke-width: 0.15; }
     .stage { fill: var(--c-accent); opacity: 0.85; }
     .screen { fill: var(--c-text); }
@@ -50,7 +50,8 @@ const UNIT_NAMES: Record<LayoutType, string> = { theatre: 'Chair', classroom: 'D
     .wheelchair { fill: #2b6cb0; }
     .exit { fill: #2f855a; }
     .label { fill: #fff; font-size: 0.9px; }
-    .legend { display: flex; flex-wrap: wrap; gap: var(--space-3); list-style: none; padding: 0; color: var(--c-muted); font-size: 0.9rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; padding: 0; color: var(--c-muted); font-size: 0.9rem; }
+    .legend li { padding: .2rem .7rem; border: 1px solid var(--c-border); border-radius: var(--radius-pill); background: var(--c-surface); }
     .swatch { display: inline-block; inline-size: 0.9rem; block-size: 0.9rem; border-radius: 2px; vertical-align: middle; }
     .swatch.stage { background: var(--c-accent); }
     .swatch.unit { background: var(--c-muted); }

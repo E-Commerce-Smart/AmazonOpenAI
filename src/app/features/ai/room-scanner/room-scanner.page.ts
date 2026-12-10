@@ -6,7 +6,7 @@ import { ActivatedRoute } from '@angular/router';
 import { AiError, AiGateway, prepareImage } from '@core/ai';
 import { AuthService } from '@core/auth/auth.service';
 import type { EventPlan } from '@data/models/event-plan.model';
-import { ConfirmDialogComponent, PageHeaderComponent } from '@shared/ui';
+import { ConfirmDialogComponent } from '@shared/ui';
 import { PhotoUploaderComponent } from './components/photo-uploader.component';
 import { ScanResultComponent } from './components/scan-result.component';
 import { foundItems, isBuyable, type ScanResult } from './room-scanner.logic';
@@ -21,27 +21,39 @@ type PendingAction = 'cart' | 'requirements' | null;
 
 @Component({
   selector: 'app-room-scanner-page',
-  imports: [ConfirmDialogComponent, PageHeaderComponent, PhotoUploaderComponent, ScanResultComponent],
+  imports: [ConfirmDialogComponent, PhotoUploaderComponent, ScanResultComponent],
   template: `
     <section class="page">
-      <app-page-header title="AI Room Scanner" subtitle="Send photos of your hall and get suggested places and products." />
+      <header class="hero">
+        <span class="badge">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9l-5.6 1.9L12 16.5l-1.9-5.6L4.5 9l5.6-1.4L12 2zm7 11l.9 2.6 2.6.9-2.6.9L19 20l-.9-2.6-2.6-.9 2.6-.9L19 13z" fill="currentColor" /></svg>
+          AI powered
+        </span>
+        <h1>AI Room Scanner</h1>
+        <p class="lead">Send photos of your hall and get suggested places and products.</p>
+        <ul class="perks">
+          <li>1 to 3 photos</li>
+          <li>Numbered places on your photo</li>
+          <li>Nothing is added until you confirm</li>
+        </ul>
+      </header>
 
-      @if (isLoadingEvents()) { <p role="status">Loading your events…</p> }
+      @if (isLoadingEvents()) { <p class="banner working" role="status"><span class="spinner" aria-hidden="true"></span>Loading your events…</p> }
       @if (eventsError()) {
-        <p class="problem" role="alert">{{ eventsError() }} <button type="button" class="link" (click)="loadEvents()">Try again</button></p>
+        <p class="banner problem" role="alert">{{ eventsError() }} <button type="button" class="link" (click)="loadEvents()">Try again</button></p>
       }
 
       @if (!result()) {
-        <form (submit)="onFormSubmit($event)" novalidate>
+        <form class="card" (submit)="onFormSubmit($event)" novalidate>
           <app-photo-uploader [isBusy]="isScanning()" (photosChosen)="onPhotosChosen($event)" />
           @if (hasTriedWithoutPhotos()) { <p class="problem" role="alert">Choose at least one photo.</p> }
-          <button type="submit" [disabled]="isScanning()">{{ isScanning() ? 'The AI is looking at your photos…' : 'Scan the room' }}</button>
+          <button type="submit" class="primary" [disabled]="isScanning()">{{ isScanning() ? 'The AI is looking at your photos…' : 'Scan the room' }}</button>
         </form>
       }
 
-      @if (aiError()) { <p class="problem" role="alert">{{ aiError() }}</p> }
-      @if (actionError()) { <p class="problem" role="alert">{{ actionError() }}</p> }
-      @if (doneMessage()) { <p class="saved" role="status">{{ doneMessage() }}</p> }
+      @if (aiError()) { <p class="banner problem" role="alert">{{ aiError() }}</p> }
+      @if (actionError()) { <p class="banner problem" role="alert">{{ actionError() }}</p> }
+      @if (doneMessage()) { <p class="banner saved" role="status">{{ doneMessage() }}</p> }
 
       @if (result(); as scanned) {
         <app-scan-result
@@ -55,7 +67,7 @@ type PendingAction = 'cart' | 'requirements' | null;
 
         @if (events().length > 0) {
           <label class="event-choice">
-            Event for the requirements
+            <span>Event for the requirements</span>
             <select [value]="requirementEventId()" (change)="onRequirementEventChange($event)">
               <option value="">Choose an event…</option>
               @for (event of events(); track event.id) { <option [value]="event.id">{{ event.name }}</option> }
@@ -77,10 +89,30 @@ type PendingAction = 'cart' | 'requirements' | null;
   `,
   styles: `
     .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    .event-choice { display: grid; gap: var(--space-1); margin-block-start: var(--space-3); max-inline-size: 22rem; font-weight: 600; }
+    .hero {
+      position: relative; overflow: hidden; margin-block-end: var(--space-4); padding: var(--space-5) var(--space-4);
+      border-radius: var(--radius-lg); color: #fff8f0; box-shadow: var(--shadow);
+      background: radial-gradient(circle at 90% 0%, rgb(244 190 130 / .35), transparent 55%), linear-gradient(135deg, #3a2230, #60344e);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: var(--space-1); padding: .25rem .7rem; border-radius: var(--radius-pill);
+      background: rgb(244 190 130 / .18); color: var(--c-gold); font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    }
+    h1 { margin: var(--space-3) 0 var(--space-1); font-family: var(--font-heading); font-size: clamp(1.7rem, 4vw, 2.3rem); color: #fff8f0; }
+    .lead { margin: 0; max-inline-size: 36rem; color: #ead9e1; font-size: 1.05rem; }
+    .perks { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+    .perks li { padding: .3rem .8rem; border: 1px solid rgb(244 190 130 / .4); border-radius: var(--radius-pill); font-size: .85rem; color: #ffe7cc; }
+    .card { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
+    .card .primary { justify-self: start; }
+    .banner { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius); border: 1px solid var(--c-border); background: var(--c-surface); }
+    .banner.problem { border-color: var(--c-danger); }
+    .event-choice { display: grid; gap: var(--space-1); margin-block-start: var(--space-3); max-inline-size: 22rem; font-weight: 600; color: var(--c-heading); }
     .problem { color: var(--c-danger); }
-    .saved { color: var(--c-success); }
+    .saved { color: var(--c-success); border-color: var(--c-success); }
     .link { background: none; border: 0; color: var(--c-accent); text-decoration: underline; cursor: pointer; padding: 0; }
+    .spinner { inline-size: 1rem; block-size: 1rem; border: 2px solid var(--c-border); border-top-color: var(--c-accent); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
   `,
 })
 export class RoomScannerPage {

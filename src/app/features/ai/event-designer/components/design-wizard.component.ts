@@ -40,11 +40,20 @@ function areaOrPhoto(group: AbstractControl): ValidationErrors | null {
   selector: 'app-design-wizard',
   imports: [ReactiveFormsModule, FormFieldComponent],
   template: `
-    <form (submit)="onFormSubmit($event)" novalidate>
-      <p class="steps" aria-live="polite">Step {{ step() }} of {{ lastStep }} — {{ stepTitle() }}</p>
+    <form class="card" (submit)="onFormSubmit($event)" novalidate>
+      <ol class="steps" aria-label="Progress">
+        @for (title of stepTitles; track title; let index = $index) {
+          <li [class.done]="step() > index + 1" [class.current]="step() === index + 1" [attr.aria-current]="step() === index + 1 ? 'step' : null">
+            <span class="dot">@if (step() > index + 1) { ✓ } @else { {{ index + 1 }} }</span>
+            <span class="name">{{ title }}</span>
+          </li>
+        }
+      </ol>
+      <p class="eyebrow" aria-live="polite">Step {{ step() }} of {{ lastStep }} — {{ stepTitle() }}</p>
 
       @if (step() === 1) {
         <div [formGroup]="basics">
+          <h2>What are we celebrating?</h2>
           @if (events().length > 0) {
             <app-form-field label="Event (optional)" hint="Pick one of your events to fill in this form.">
               <select formControlName="eventId" (change)="onEventChange()">
@@ -53,64 +62,105 @@ function areaOrPhoto(group: AbstractControl): ValidationErrors | null {
               </select>
             </app-form-field>
           }
-          <app-form-field label="Event type">
-            <select formControlName="eventType">
-              @for (type of eventTypes; track type) { <option [value]="type">{{ type }}</option> }
-            </select>
-          </app-form-field>
-          <app-form-field label="Guests" [control]="basics.controls.attendees" [required]="true">
-            <input type="number" formControlName="attendees" min="1" inputmode="numeric" />
-          </app-form-field>
-          <app-form-field label="Start date" [control]="basics.controls.startDate" [required]="true" hint="Rented items are priced for the days between the two dates.">
-            <input type="date" formControlName="startDate" />
-          </app-form-field>
-          <app-form-field label="End date (return day)" [control]="basics.controls.endDate" [required]="true">
-            <input type="date" formControlName="endDate" />
-          </app-form-field>
+          <fieldset class="chips">
+            <legend>Event type</legend>
+            @for (type of eventTypes; track type) {
+              <label class="chip"><input type="radio" formControlName="eventType" [value]="type" /><span>{{ type }}</span></label>
+            }
+          </fieldset>
+          <div class="grid">
+            <app-form-field label="Guests" [control]="basics.controls.attendees" [required]="true">
+              <input type="number" formControlName="attendees" min="1" inputmode="numeric" placeholder="e.g. 150" />
+            </app-form-field>
+            <app-form-field label="Start date" [control]="basics.controls.startDate" [required]="true" hint="Rented items are priced for the days between the two dates.">
+              <input type="date" formControlName="startDate" />
+            </app-form-field>
+            <app-form-field label="End date (return day)" [control]="basics.controls.endDate" [required]="true">
+              <input type="date" formControlName="endDate" />
+            </app-form-field>
+          </div>
           @if (basics.touched && basics.errors?.['dateRange']) { <p class="problem" role="alert">The end date must be after the start date.</p> }
         </div>
       }
 
       @if (step() === 2) {
         <div [formGroup]="place">
+          <h2>Tell us about the place</h2>
           <app-form-field label="Area in square meters" [control]="place.controls.areaSquareMeters" hint="Type the area, or send a photo of the place below.">
-            <input type="number" formControlName="areaSquareMeters" min="1" inputmode="decimal" />
+            <input type="number" formControlName="areaSquareMeters" min="1" inputmode="decimal" placeholder="e.g. 250" />
           </app-form-field>
-          <app-form-field label="Photo of the place" hint="A picture helps the AI to place the zones.">
-            <input type="file" accept="image/*" (change)="onPhotoChange($event)" />
-          </app-form-field>
+          <p class="or"><span>or</span></p>
+          <label class="drop" [class.has-file]="place.controls.photo.value">
+            <input class="visually-hidden" type="file" accept="image/*" (change)="onPhotoChange($event)" />
+            <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M9 4l-1.8 2H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-3.2L15 4H9zm3 5a4.5 4.5 0 110 9 4.5 4.5 0 010-9zm0 2a2.5 2.5 0 100 5 2.5 2.5 0 000-5z" fill="currentColor" /></svg>
+            @if (place.controls.photo.value; as photo) {
+              <strong>Photo: {{ photo.name }}</strong>
+              <span>Click to choose another picture</span>
+            } @else {
+              <strong>Upload a photo of the place</strong>
+              <span>A picture helps the AI to place the zones. JPG or PNG, up to 10 MB.</span>
+            }
+          </label>
           @if (photoError()) { <p class="problem" role="alert">{{ photoError() }}</p> }
-          @if (place.controls.photo.value; as photo) { <p class="small">Photo: {{ photo.name }}</p> }
           @if (place.touched && place.errors?.['placeRequired']) { <p class="problem" role="alert">Enter the area or choose a photo.</p> }
         </div>
       }
 
       @if (step() === 3) {
         <div [formGroup]="taste">
-          <app-form-field label="Style">
-            <select formControlName="style">
-              @for (style of styles; track style) { <option [value]="style">{{ style }}</option> }
-            </select>
-          </app-form-field>
+          <h2>Pick a style and a budget</h2>
+          <fieldset class="chips">
+            <legend>Style</legend>
+            @for (style of styles; track style) {
+              <label class="chip"><input type="radio" formControlName="style" [value]="style" /><span>{{ style }}</span></label>
+            }
+          </fieldset>
           <app-form-field label="Budget (JOD)" [control]="taste.controls.budget" [required]="true">
-            <input type="number" formControlName="budget" min="1" inputmode="decimal" />
+            <input type="number" formControlName="budget" min="1" inputmode="decimal" placeholder="e.g. 3000" />
           </app-form-field>
         </div>
       }
 
       <div class="buttons">
         @if (step() > 1) { <button type="button" class="secondary" (click)="onBackClick()" [disabled]="isBusy()">Back</button> }
-        <button type="submit" [disabled]="isBusy()">{{ nextLabel() }}</button>
+        <button type="submit" class="primary" [disabled]="isBusy()">{{ nextLabel() }}</button>
       </div>
     </form>
   `,
   styles: `
-    .steps { font-weight: 600; margin-block-end: var(--space-3); }
-    select, input[type='number'], input[type='date'] { inline-size: 100%; max-inline-size: 22rem; }
-    .buttons { display: flex; gap: var(--space-2); }
-    .secondary { background: transparent; color: var(--c-text); border: 1px solid var(--c-border); }
-    .small { color: var(--c-muted); font-size: 0.9rem; }
-    .problem { color: var(--c-danger); }
+    .card { padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
+    h2 { margin: 0 0 var(--space-3); font-family: var(--font-heading); font-size: 1.3rem; color: var(--c-heading); }
+    .steps { display: flex; align-items: center; margin: 0 0 var(--space-3); padding: 0; list-style: none; }
+    .steps li { display: flex; flex: 1; align-items: center; gap: var(--space-2); color: var(--c-muted); font-size: .85rem; font-weight: 600; }
+    .steps li:not(:last-child)::after { content: ''; flex: 1; block-size: 2px; margin-inline: var(--space-2); border-radius: 2px; background: var(--c-border); }
+    .steps li:last-child { flex: 0 0 auto; }
+    .steps li.done::after { background: var(--c-accent); }
+    .dot { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; border: 2px solid var(--c-border); border-radius: 50%; background: var(--c-surface); font-weight: 700; flex: none; }
+    .steps li.current { color: var(--c-heading); }
+    .steps li.current .dot { border-color: var(--c-accent); background: var(--c-accent); color: var(--c-on-accent); box-shadow: 0 0 0 4px var(--c-accent-soft); }
+    .steps li.done .dot { border-color: var(--c-accent); background: var(--c-accent-soft); color: var(--c-accent); }
+    .eyebrow { margin: 0 0 var(--space-2); color: var(--c-muted); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); column-gap: var(--space-3); }
+    input[type='number'], input[type='date'], select { inline-size: 100%; block-size: 2.9rem; }
+    .chips { margin: 0 0 var(--space-3); padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+    .chips legend { margin-block-end: var(--space-2); padding: 0; font-weight: 600; font-size: .9rem; }
+    .chip { cursor: pointer; }
+    .chip input { position: absolute; opacity: 0; pointer-events: none; }
+    .chip span { display: inline-block; padding: .45rem 1rem; border: 1px solid var(--c-border); border-radius: var(--radius-pill); background: var(--c-surface); text-transform: capitalize; transition: all var(--speed) var(--ease); }
+    .chip:hover span { border-color: var(--c-accent-tint); background: var(--c-accent-soft); }
+    .chip input:checked + span { border-color: var(--c-accent); background: var(--c-accent); color: var(--c-on-accent); box-shadow: var(--shadow); }
+    .chip input:focus-visible + span { outline: 3px solid var(--c-accent-tint); outline-offset: 2px; }
+    .or { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); color: var(--c-muted); font-size: .85rem; text-transform: uppercase; }
+    .or::before, .or::after { content: ''; flex: 1; block-size: 1px; background: var(--c-border); }
+    .drop { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-4); border: 2px dashed var(--c-accent-tint); border-radius: var(--radius-lg); background: var(--c-accent-soft); color: var(--c-accent); text-align: center; cursor: pointer; transition: all var(--speed) var(--ease); }
+    .drop:hover, .drop:focus-within { border-color: var(--c-accent); background: var(--c-surface-2); }
+    .drop.has-file { border-style: solid; }
+    .drop span { color: var(--c-muted); font-size: .85rem; }
+    .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+    .buttons { display: flex; justify-content: flex-end; gap: var(--space-2); margin-block-start: var(--space-4); }
+    .secondary { background: transparent; }
+    .problem { margin: var(--space-2) 0 0; color: var(--c-danger); }
+    @media (max-width: 34rem) { .steps .name { display: none; } .card { padding: var(--space-3); } }
   `,
 })
 export class DesignWizardComponent {
@@ -123,6 +173,7 @@ export class DesignWizardComponent {
   readonly eventTypes = EVENT_TYPES;
   readonly styles = STYLES;
   readonly lastStep = LAST_STEP;
+  readonly stepTitles = STEP_TITLES;
 
   readonly step = signal(1);
   readonly photoError = signal('');

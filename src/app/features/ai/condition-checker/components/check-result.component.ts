@@ -51,23 +51,23 @@ export interface ConfirmedRating {
         </app-form-field>
         <p class="small">AI suggestion — check before you rely on it. Nothing is saved until you confirm.</p>
         <div class="buttons">
-          <button type="submit" [disabled]="isBusy()">{{ isBusy() ? 'Saving…' : saveLabel() }}</button>
+          <button type="submit" class="primary" [disabled]="isBusy()">{{ isBusy() ? 'Saving…' : saveLabel() }}</button>
           <button type="button" class="secondary" (click)="cancelClicked.emit()" [disabled]="isBusy()">Cancel</button>
         </div>
       </form>
     </section>
   `,
   styles: `
-    .result { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); padding: var(--space-3); margin-block-start: var(--space-3); }
-    h2 { margin: 0 0 var(--space-2); font-size: 1.15rem; }
-    .findings { padding-inline-start: var(--space-3); }
-    .findings li { margin-block-end: var(--space-1); }
-    .badge { display: inline-block; padding: 0 0.5rem; border-radius: 999px; font-size: 0.8rem; color: #fff; background: var(--c-muted); }
+    .result { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-4); margin-block-start: var(--space-3); }
+    h2 { margin: 0 0 var(--space-3); font-family: var(--font-heading); font-size: 1.3rem; color: var(--c-heading); }
+    .findings { display: grid; gap: var(--space-2); margin: 0 0 var(--space-3); padding: 0; list-style: none; }
+    .findings li { padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface-2); }
+    .badge { display: inline-block; padding: .1rem .6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #fff; background: var(--c-muted); }
     .badge.high { background: var(--c-danger); }
     .badge.medium { background: var(--c-warning, #b7791f); }
+    form { display: grid; gap: var(--space-3); margin-block-start: var(--space-3); padding: var(--space-3); border-radius: var(--radius-lg); background: var(--c-surface-2); }
     select, textarea { inline-size: 100%; max-inline-size: 28rem; }
     .buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-    .secondary { background: transparent; color: var(--c-text); border: 1px solid var(--c-border); }
     .small { color: var(--c-muted); font-size: 0.9rem; }
     .problem { color: var(--c-danger); }
   `,

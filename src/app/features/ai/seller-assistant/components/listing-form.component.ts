@@ -24,7 +24,7 @@ function pricesMatchOffer(group: AbstractControl): ValidationErrors | null {
   selector: 'app-listing-form',
   imports: [ReactiveFormsModule, FormFieldComponent],
   template: `
-    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <form class="card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
       <h2>Review the listing</h2>
       <p class="small">AI suggestion — check every field before you rely on it. Nothing is saved until you confirm.</p>
 
@@ -90,17 +90,17 @@ function pricesMatchOffer(group: AbstractControl): ValidationErrors | null {
       @if (!isImproving()) { <p class="small">The product is saved as a <strong>draft</strong>: customers cannot see it until you review it and add pictures in Manage Products.</p> }
 
       <div class="buttons">
-        <button type="submit" [disabled]="isBusy()">{{ isBusy() ? 'Saving…' : isImproving() ? 'Save changes' : 'Create draft product' }}</button>
+        <button type="submit" class="primary" [disabled]="isBusy()">{{ isBusy() ? 'Saving…' : isImproving() ? 'Save changes' : 'Create draft product' }}</button>
         <button type="button" class="secondary" (click)="onCopyClick()">Copy text</button>
       </div>
     </form>
   `,
   styles: `
-    h2 { font-size: 1.15rem; margin: var(--space-3) 0 var(--space-1); }
+    .card { display: grid; gap: var(--space-3); margin-block-start: var(--space-3); padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
+    h2 { margin: 0; font-family: var(--font-heading); font-size: 1.3rem; color: var(--c-heading); }
     input[type='text'], textarea, select, input[type='number'] { inline-size: 100%; max-inline-size: 36rem; }
     .buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-    .secondary { background: transparent; color: var(--c-text); border: 1px solid var(--c-border); }
-    .small { color: var(--c-muted); font-size: 0.9rem; }
+    .small { margin: 0; color: var(--c-muted); font-size: 0.9rem; }
     .problem { color: var(--c-danger); }
   `,
 })

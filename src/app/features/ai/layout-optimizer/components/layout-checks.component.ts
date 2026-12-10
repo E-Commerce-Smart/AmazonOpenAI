@@ -17,8 +17,8 @@ const STATUS_WORDS: Record<CheckStatus, string> = { ok: 'OK', warning: 'Warning'
     </ul>
   `,
   styles: `
-    .checks { list-style: none; padding: 0; margin: 0; }
-    .check { padding: var(--space-1) var(--space-2); margin-block-end: var(--space-1); border-inline-start: 4px solid var(--c-success); }
+    .checks { display: grid; gap: var(--space-2); list-style: none; padding: 0; margin: 0; }
+    .check { padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-inline-start: 4px solid var(--c-success); border-radius: var(--radius); background: var(--c-surface-2); }
     .check.warning { border-inline-start-color: var(--c-warning, #b7791f); }
     .check.fail { border-inline-start-color: var(--c-danger); }
   `,

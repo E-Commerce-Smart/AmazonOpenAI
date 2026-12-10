@@ -10,7 +10,7 @@ import { AiError, AiGateway } from '@core/ai';
 import { AuthService } from '@core/auth/auth.service';
 import { quantity } from '@core/validation/validators';
 import type { EventPlan } from '@data/models/event-plan.model';
-import { ConfirmDialogComponent, FormFieldComponent, PageHeaderComponent } from '@shared/ui';
+import { ConfirmDialogComponent, FormFieldComponent, } from '@shared/ui';
 import { BUDGET_CATEGORIES, addAmounts, cleanSplit, overspendWarnings, type BudgetCategory, type BudgetLine } from './budget-planner.logic';
 import { budgetPlannerPrompt } from './budget-planner.prompt';
 import { BudgetPlannerService } from './budget-planner.service';
@@ -33,20 +33,32 @@ interface BudgetPlan {
 
 @Component({
   selector: 'app-budget-planner-page',
-  imports: [DecimalPipe, ReactiveFormsModule, ConfirmDialogComponent, FormFieldComponent, PageHeaderComponent],
+  imports: [DecimalPipe, ReactiveFormsModule, ConfirmDialogComponent, FormFieldComponent],
   template: `
     <section class="page">
-      <app-page-header title="AI Budget Planner" subtitle="Split your budget between venue, equipment, food, decor and photo." />
+      <header class="hero">
+        <span class="badge">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9l-5.6 1.9L12 16.5l-1.9-5.6L4.5 9l5.6-1.4L12 2zm7 11l.9 2.6 2.6.9-2.6.9L19 20l-.9-2.6-2.6-.9 2.6-.9L19 13z" fill="currentColor" /></svg>
+          AI powered
+        </span>
+        <h1>AI Budget Planner</h1>
+        <p class="lead">Split your budget between venue, equipment, food, decor and photo.</p>
+        <ul class="perks">
+          <li>Percentages and amounts calculated for you</li>
+          <li>Warnings when a category is too low</li>
+          <li>Saved only after you confirm</li>
+        </ul>
+      </header>
 
-      @if (isLoadingEvents()) { <p role="status">Loading your events…</p> }
+      @if (isLoadingEvents()) { <p class="banner working" role="status"><span class="spinner" aria-hidden="true"></span>Loading your events…</p> }
       @if (eventsError()) {
-        <p class="problem" role="alert">{{ eventsError() }} <button type="button" class="link" (click)="loadEvents()">Try again</button></p>
+        <p class="banner problem" role="alert">{{ eventsError() }} <button type="button" class="link" (click)="loadEvents()">Try again</button></p>
       }
       @if (!isLoadingEvents() && !eventsError() && events().length === 0) {
-        <p class="note" role="status">You have no events yet. You can plan a budget, but to save it you first need to create an event.</p>
+        <p class="banner note" role="status">You have no events yet. You can plan a budget, but to save it you first need to create an event.</p>
       }
 
-      <form [formGroup]="form" (ngSubmit)="onPlanClick()" novalidate>
+      <form class="card" [formGroup]="form" (ngSubmit)="onPlanClick()" novalidate>
         @if (events().length > 0) {
           <app-form-field label="Event (optional)" hint="Pick an event to fill in the form and to save the budget on it.">
             <select formControlName="eventId">
@@ -56,6 +68,7 @@ interface BudgetPlan {
           </app-form-field>
         }
 
+        <div class="grid">
         <app-form-field label="Total budget" [control]="form.controls.totalBudget" [required]="true">
           <input type="number" formControlName="totalBudget" min="1" inputmode="decimal" />
         </app-form-field>
@@ -75,22 +88,23 @@ interface BudgetPlan {
         <app-form-field label="Guests" [control]="form.controls.attendees" [required]="true">
           <input type="number" formControlName="attendees" min="1" inputmode="numeric" />
         </app-form-field>
+        </div>
 
-        <fieldset>
+        <fieldset class="chips">
           <legend>What matters most? (optional)</legend>
           @for (category of categories; track category) {
-            <label class="choice">
+            <label class="chip">
               <input type="checkbox" [checked]="priorities().includes(category)" (change)="togglePriority(category)" /> {{ category }}
             </label>
           }
         </fieldset>
 
-        <button type="submit" [disabled]="isPlanning()">{{ isPlanning() ? 'The AI is thinking…' : plan() ? 'Regenerate' : 'Plan my budget' }}</button>
+        <button type="submit" class="primary" [disabled]="isPlanning()">{{ isPlanning() ? 'The AI is thinking…' : plan() ? 'Regenerate' : 'Plan my budget' }}</button>
       </form>
 
-      @if (aiError()) { <p class="problem" role="alert">{{ aiError() }}</p> }
-      @if (saveError()) { <p class="problem" role="alert">{{ saveError() }}</p> }
-      @if (savedMessage()) { <p class="saved" role="status">{{ savedMessage() }}</p> }
+      @if (aiError()) { <p class="banner problem" role="alert">{{ aiError() }}</p> }
+      @if (saveError()) { <p class="banner problem" role="alert">{{ saveError() }}</p> }
+      @if (savedMessage()) { <p class="banner saved" role="status">{{ savedMessage() }}</p> }
 
       @if (plan(); as result) {
         <section class="result" aria-live="polite">
@@ -119,7 +133,7 @@ interface BudgetPlan {
 
           <p class="small">AI suggestion — check before you rely on it. Nothing is saved until you confirm.</p>
           @if (selectedEvent()) {
-            <button type="button" (click)="isConfirmOpen.set(true)" [disabled]="isSaving()">{{ isSaving() ? 'Saving…' : 'Save as event budget' }}</button>
+            <button type="button" class="primary" (click)="isConfirmOpen.set(true)" [disabled]="isSaving()">{{ isSaving() ? 'Saving…' : 'Save as event budget' }}</button>
           } @else {
             <p class="small">Choose an event above to save this budget on it.</p>
           }
@@ -139,16 +153,44 @@ interface BudgetPlan {
   `,
   styles: `
     .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    .hero {
+      position: relative; overflow: hidden; margin-block-end: var(--space-4); padding: var(--space-5) var(--space-4);
+      border-radius: var(--radius-lg); color: #fff8f0; box-shadow: var(--shadow);
+      background: radial-gradient(circle at 90% 0%, rgb(244 190 130 / .35), transparent 55%), linear-gradient(135deg, #3a2230, #60344e);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: var(--space-1); padding: .25rem .7rem; border-radius: var(--radius-pill);
+      background: rgb(244 190 130 / .18); color: var(--c-gold); font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    }
+    h1 { margin: var(--space-3) 0 var(--space-1); font-family: var(--font-heading); font-size: clamp(1.7rem, 4vw, 2.3rem); color: #fff8f0; }
+    .lead { margin: 0; max-inline-size: 36rem; color: #ead9e1; font-size: 1.05rem; }
+    .perks { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+    .perks li { padding: .3rem .8rem; border: 1px solid rgb(244 190 130 / .4); border-radius: var(--radius-pill); font-size: .85rem; color: #ffe7cc; }
+    .card { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
+    .card .primary { justify-self: start; }
+    .banner { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius); border: 1px solid var(--c-border); background: var(--c-surface); }
+    .banner.problem { border-color: var(--c-danger); }
+    .banner.saved { border-color: var(--c-success); }
+    .spinner { inline-size: 1rem; block-size: 1rem; border: 2px solid var(--c-border); border-top-color: var(--c-accent); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+    .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+    .chips legend { padding: 0; margin-block-end: var(--space-1); font-weight: 600; color: var(--c-heading); }
+    .chip { position: relative; display: inline-flex; align-items: center; padding: .45rem 1rem; border: 1px solid var(--c-border); border-radius: var(--radius-pill); background: var(--c-surface); cursor: pointer; text-transform: capitalize; transition: all var(--speed) var(--ease); }
+    .chip:hover { border-color: var(--c-accent); }
+    .chip input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
+    .chip:has(input:checked) { background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
+    .chip:has(input:focus-visible) { outline: 2px solid var(--c-gold); outline-offset: 2px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--space-3); }
     select, input[type='number'] { inline-size: 100%; max-inline-size: 22rem; }
-    fieldset { border: 1px solid var(--c-border); border-radius: var(--radius); margin-block-end: var(--space-3); }
-    .choice { display: inline-flex; gap: var(--space-1); margin-inline-end: var(--space-3); }
-    .result { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); padding: var(--space-3); margin-block-start: var(--space-3); }
-    .result h2 { margin: 0 0 var(--space-3); font-size: 1.15rem; }
-    .result h3 { margin: var(--space-3) 0 var(--space-1); font-size: 1rem; }
-    .line { margin-block-end: var(--space-2); }
+    .result { margin-block-start: var(--space-4); padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
+    .result h2 { margin: 0 0 var(--space-3); font-family: var(--font-heading); font-size: 1.3rem; color: var(--c-heading); }
+    .result h3 { margin: var(--space-4) 0 var(--space-1); font-family: var(--font-heading); font-size: 1.05rem; color: var(--c-heading); }
+    .line { margin-block-end: var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface-2); }
     .line-text { display: flex; justify-content: space-between; gap: var(--space-2); }
+    .line-text span { color: var(--c-accent); font-weight: 600; }
     .bar { block-size: 0.6rem; border-radius: 999px; background: var(--c-border); overflow: hidden; margin-block: var(--space-1); }
-    .bar-fill { block-size: 100%; background: var(--c-accent); }
+    .bar-fill { block-size: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--c-accent), var(--c-gold)); }
     .warnings { color: var(--c-danger); }
     .small { color: var(--c-muted); font-size: 0.9rem; }
     .note { color: var(--c-muted); }

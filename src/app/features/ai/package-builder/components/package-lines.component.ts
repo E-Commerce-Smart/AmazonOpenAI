@@ -27,10 +27,12 @@ import { lineTotal, type PackageLine } from '../package-builder.logic';
     </table>
   `,
   styles: `
-    table { inline-size: 100%; border-collapse: collapse; }
-    th, td { text-align: start; padding: var(--space-1); border-block-end: 1px solid var(--c-border); }
+    table { inline-size: 100%; border-collapse: separate; border-spacing: 0; margin-block-end: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); overflow: hidden; }
+    th { text-align: start; padding: var(--space-2); background: var(--c-surface-2); color: var(--c-heading); font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; }
+    td { text-align: start; padding: var(--space-2); border-block-start: 1px solid var(--c-border); }
+    tbody tr:hover { background: var(--c-surface-2); }
     input { inline-size: 5rem; }
-    .kind { color: var(--c-muted); }
+    .kind { margin-inline-start: var(--space-1); padding: .05rem .5rem; border-radius: var(--radius-pill); background: var(--c-accent-soft); color: var(--c-accent); font-size: .75rem; }
     .link { background: none; border: 0; color: var(--c-danger); text-decoration: underline; cursor: pointer; padding: 0; }
     .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   `,
