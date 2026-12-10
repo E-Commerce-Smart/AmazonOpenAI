@@ -83,7 +83,7 @@ const MAX_DISTANCE_KM = 500;
           <p class="small">AI suggestion — check before you rely on it. The numbers above are calculated by the shop, not by the AI.</p>
 
           <nav class="buttons">
-            @if (!result.daysProblem) { <a class="primary" [routerLink]="['/rentals/details', form.controls.productId.value]">Rent now</a> }
+            @if (!result.daysProblem) { <a class="primary" [routerLink]="['/rentals/details', form.controls.productId.value]" [queryParams]="rentLinkParams()">Rent now</a> }
             <a [routerLink]="['/products', form.controls.productId.value]">Buy now</a>
           </nav>
         }
@@ -140,6 +140,9 @@ export class RentalAdvisorPage {
     const isValid = Number.isInteger(days) && days >= 1 && days <= MAX_DAYS && Number.isInteger(quantity) && quantity >= 1 && distanceKm >= 0 && distanceKm <= MAX_DISTANCE_KM;
     return product && isValid ? compare(product, { days, quantity, distanceKm }) : null;
   });
+
+  /** The days and the quantity travel with the link, so Rental Details does not ask for them again. */
+  readonly rentLinkParams = computed(() => ({ days: this.formValue().days, quantity: this.formValue().quantity }));
 
   readonly recommendation = computed(() => {
     const result = this.comparison();

@@ -1,5 +1,5 @@
 // OWNER: Wadea (wadea) — tests of the rental choice read from a link.
-import { choiceFromQuery } from './rental-query';
+import { choiceFromQuery, daysFromQuery } from './rental-query';
 
 function queryOf(values: Record<string, string>) {
   return { get: (name: string) => values[name] ?? null };
@@ -18,5 +18,19 @@ describe('choiceFromQuery', () => {
 
   it('gives nothing for a plain link', () => {
     expect(choiceFromQuery(queryOf({}))).toEqual({});
+  });
+});
+
+describe('daysFromQuery', () => {
+  it('reads the number of days', () => {
+    expect(daysFromQuery(queryOf({ days: '3' }))).toBe(3);
+  });
+
+  it('gives 0 when the value is missing or wrong', () => {
+    expect(daysFromQuery(queryOf({}))).toBe(0);
+    expect(daysFromQuery(queryOf({ days: '0' }))).toBe(0);
+    expect(daysFromQuery(queryOf({ days: '2.5' }))).toBe(0);
+    expect(daysFromQuery(queryOf({ days: 'many' }))).toBe(0);
+    expect(daysFromQuery(queryOf({ days: '9999' }))).toBe(0);
   });
 });

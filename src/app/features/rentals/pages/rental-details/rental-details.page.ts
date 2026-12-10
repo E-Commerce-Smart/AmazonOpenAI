@@ -5,7 +5,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
-import { checkRentalRequest } from '@core/rental-engine';
+import { addDays, checkRentalRequest } from '@core/rental-engine';
 import { dateRange, futureDate, quantity } from '@core/validation/validators';
 import type { Product } from '@data/models/product.model';
 import type { Rental } from '@data/models/rental.model';
@@ -15,7 +15,7 @@ import { AiSlot } from '@shared/ai-slot/ai-slot';
 import { DataStateComponent, FormFieldComponent, PageHeaderComponent } from '@shared/ui';
 import { RentalCostBoxComponent } from '../../components/rental-cost-box.component';
 import { buildRentalLine, RentalCartService } from '../../services/rental-cart.service';
-import { choiceFromQuery } from '../../services/rental-query';
+import { choiceFromQuery, daysFromQuery } from '../../services/rental-query';
 
 const LOAD_ERROR = 'We could not load this product. Please try again.';
 const CART_ERROR = 'We could not add the rental to your cart. Please try again.';
@@ -163,8 +163,23 @@ export class RentalDetailsPage {
   constructor() {
     this.form.valueChanges.subscribe(() => this.formValue.set(this.form.getRawValue()));
     // A link may bring the dates and the quantity (for example from the AI Availability Assistant).
-    this.form.patchValue(choiceFromQuery(this.route.snapshot.queryParamMap));
+    const query = this.route.snapshot.queryParamMap;
+    this.form.patchValue(choiceFromQuery(query));
+    this.fillReturnDateFromDays(daysFromQuery(query));
     void this.load();
+  }
+
+  /** A link with a number of days (the AI Rental Advisor) needs only the start date: the return date follows by itself. */
+  private fillReturnDateFromDays(days: number): void {
+    if (days === 0) return;
+    // The return date follows the start date until the customer changes it by hand.
+    const fillReturnDate = () => {
+      const startDate = this.form.controls.startDate.value;
+      const isReturnDateChosenByHand = this.form.controls.endDate.dirty;
+      if (startDate && !isReturnDateChosenByHand) this.form.controls.endDate.setValue(addDays(startDate, days));
+    };
+    fillReturnDate();
+    this.form.controls.startDate.valueChanges.subscribe(fillReturnDate);
   }
 
   async load(): Promise<void> {
