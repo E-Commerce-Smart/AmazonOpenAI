@@ -41,6 +41,9 @@ describe('NvidiaAiProvider', () => {
     const request = await nextRequest();
     expect(request.request.method).toBe('POST');
     expect(request.request.body.model).toBe(NVIDIA_MODEL);
+    // thinking off: otherwise the thinking can use all the tokens and the answer comes back empty
+    expect(request.request.body.chat_template_kwargs).toEqual({ enable_thinking: false });
+    expect(request.request.body.max_tokens).toBeGreaterThanOrEqual(4000);
     expect(request.request.body.messages).toEqual([
       { role: 'system', content: 'Answer with JSON.' },
       { role: 'user', content: 'Hi' },
