@@ -11,6 +11,7 @@ export interface Booking {
   refId: string; // serviceId, venueId or cateringId depending on kind
   refName: string;
   companyId: string;
+  companyName?: string; // company name saved with the request so customer history stays readable
   userId: string;
   eventId?: string;
   packageId?: string;
@@ -18,6 +19,8 @@ export interface Booking {
   date: string;
   startTime?: string; // HH:mm
   endTime?: string; // HH:mm
+  quantity?: number; // billable hours or days for hourly and daily service requests
+  quantityUnit?: 'hours' | 'days';
   guests: number;
   location?: {
     address: string;

@@ -1,12 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 import { CateringRepository } from '@data/repositories/catering.repository';
 import type { CateringOffer } from '@data/models/catering-offer.model';
 import { DataStateComponent } from '@shared/ui/data-state.component';
 import { PageHeaderComponent } from '@shared/ui/page-header.component';
 
 const PAGE_SIZE = 12;
+const READ_TIMEOUT_MS = 10000;
 
 @Component({
   selector: 'app-catering-listing-page',
@@ -15,6 +16,9 @@ const PAGE_SIZE = 12;
     <main class="catering-page">
       <app-page-header title="Catering" subtitle="Explore menus and food services for your event." />
       <section class="filters" aria-label="Filter catering">
+        <label>Search catering
+          <input type="search" [value]="search()" (input)="updateSearch($event)" placeholder="Name, provider, or description" />
+        </label>
         <label>Cuisine / catering type
           <select [value]="kind()" (change)="updateKind($event)">
             <option value="">All types</option>
@@ -33,16 +37,21 @@ const PAGE_SIZE = 12;
             @for (tag of dietaryTags(); track tag) { <option [value]="tag">{{ tag }}</option> }
           </select>
         </label>
+        <label>Sort by
+          <select [value]="sortBy()" (change)="updateSort($event)">
+            <option value="price">Price</option><option value="rating">Rating</option>
+          </select>
+        </label>
       </section>
 
       <app-data-state [loading]="loading()" [error]="error()" [empty]="filteredOffers().length === 0" emptyTitle="No catering found" emptyMessage="Try changing your filters." (retry)="loadOffers()">
         <section class="offer-grid" aria-label="Catering offers">
           @for (offer of pagedOffers(); track offer.id) {
             <article class="offer-card">
-              @if (offer.images[0]) { <img [src]="offer.images[0]" [alt]="offer.name" loading="lazy" /> }
+              @if (offer.images?.[0]) { <img [src]="offer.images[0]" [alt]="offer.name" loading="lazy" /> }
               @else { <div class="image-placeholder" aria-hidden="true">Catering</div> }
               <div class="offer-content">
-                <p class="eyebrow">{{ offer.kind }} · {{ offer.company.name }}</p>
+                <p class="eyebrow">{{ offer.kind }} · {{ offer.company?.name || 'Catering provider' }}</p>
                 <h2>{{ offer.name }}</h2>
                 <p>{{ offer.description }}</p>
                 <p class="price">{{ offer.pricePerPerson }} per person · minimum {{ offer.minimumOrderGuests }} guests</p>
@@ -50,7 +59,7 @@ const PAGE_SIZE = 12;
                 <ul class="tag-list">
                   @for (tag of offerDietaryTags(offer); track tag) { <li>{{ tag }}</li> }
                 </ul>
-                <a [routerLink]="['/catering', offer.id]">View offer</a>
+                <div class="card-action"><a class="details-link" [routerLink]="['/catering', offer.id]">View offer</a></div>
               </div>
             </article>
           }
@@ -66,22 +75,44 @@ const PAGE_SIZE = 12;
     </main>
   `,
   styles: `
+    :host :is(h1,h2,h3) { color:#241b24; font-family:Georgia,'Times New Roman',serif; }
+    :host :is(input,select,textarea) { border-color:#e3d8d0; border-radius:.65rem; background:#fffaf4; color:#261b23; }
+    :host .filters { border-color:#e3d8d0; border-radius:.85rem; background:#fffaf4; }
+    :host .offer-grid { align-items:stretch; }
+    :host .offer-card { display:flex; height:100%; flex-direction:column; border-color:#e3d8d0; border-radius:1rem; background:#fffaf4; box-shadow:0 5px 18px rgb(36 27 36 / .1); }
+    :host .offer-content { display:flex; flex:1; flex-direction:column; }
+    :host .card-action { margin-top:auto; padding-top:1rem; }
+    :host .details-link { display:flex; width:100%; min-height:2.8rem; align-items:center; justify-content:center; border:0; border-radius:.55rem; background-color:#60344E!important; color:#FFFAF4!important; }
+    :host .details-link:hover { background-color:#F4BE82!important; color:#241B24!important; }
+    :host .offer-card { border-radius:1rem!important; background:#fffaf4!important; box-shadow:0 5px 18px rgb(38 27 35 / .1); }
+    :host .offer-card h2 { color:#241b24!important; font-family:Georgia,'Times New Roman',serif; font-size:1.45rem; }
+    :host .offer-card a { display:flex; justify-content:center; margin-block-start:.5rem; padding:.65rem .9rem; border:1px solid #60344E; border-radius:.55rem; background-color:#60344E!important; color:#FFFAF4!important; font-family:Georgia,'Times New Roman',serif; font-weight:700; text-decoration:none; transition:background-color 180ms ease,color 180ms ease; }
+    :host .offer-card a:hover { border-color:#F4BE82!important; background-color:#F4BE82!important; color:#241B24!important; }
+    :host { --radius:1rem; --shadow:0 5px 18px rgb(38 27 35 / .08); }
+    :host :is(h1,h2,h3) { color:#241b24; font-family:Georgia,'Times New Roman',serif; }
+    .offer-card { border-radius:1rem; box-shadow:0 5px 18px rgb(38 27 35 / .08); transition:transform 180ms ease,box-shadow 180ms ease; }
+    .offer-card:hover { transform:translateY(-3px); box-shadow:0 10px 26px rgb(38 27 35 / .14); }
+    .offer-card h2 { color:#241b24; font-family:Georgia,'Times New Roman',serif; }
+    :host { display:block; background:var(--c-bg); color:var(--c-text); --c-bg:#faf5ee; --c-surface:#fffaf4; --c-text:#261b23; --c-muted:#62525d; --c-border:#e3d8d0; --c-accent:#60344e; --c-accent-soft:#f3e6ee; --c-on-accent:#fff7ec; }
     :host { display: block; }
     .catering-page { width: min(100% - 2rem, 76rem); margin-inline: auto; padding-block: var(--space-5); }
     .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-3); margin-block: var(--space-4); padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
     label { display: grid; gap: var(--space-1); font-weight: 600; }
     input, select { min-width: 0; padding: var(--space-2); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; }
-    .offer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4); }
+    .offer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4); align-items:stretch; }
     .offer-card { overflow: hidden; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
+    .offer-card { display:flex; flex-direction:column; height:100%; }
     .offer-card img, .image-placeholder { width: 100%; height: 12rem; object-fit: cover; background: var(--c-bg); }
     .image-placeholder { display: grid; place-items: center; color: var(--c-muted); }
-    .offer-content { display: grid; gap: var(--space-2); padding: var(--space-3); }
+    .offer-content { display: flex; flex:1; flex-direction:column; gap: var(--space-2); padding: var(--space-3); }
     .offer-content h2, .offer-content p { margin: 0; }
     .eyebrow { color: var(--c-muted); text-transform: capitalize; }
     .price { font-weight: 700; }
     .tag-list { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
     .tag-list li { padding: var(--space-1) var(--space-2); border-radius: var(--radius); background: var(--c-bg); }
     a { color: var(--c-accent); font-weight: 700; }
+    .card-action { display:flex; margin-top:auto; padding-top:var(--space-2); }
+    .card-action .details-link { width:100%; min-height:2.75rem; align-items:center; }
     .pagination { display: flex; justify-content: center; align-items: center; gap: var(--space-3); margin-block-start: var(--space-5); }
     .pagination button { padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; cursor: pointer; }
     .pagination button:disabled { opacity: .55; cursor: not-allowed; }
@@ -96,50 +127,60 @@ export class CateringListingPage {
   readonly offers = signal<CateringOffer[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>('');
+  readonly search = signal('');
   readonly kind = signal('');
   readonly maxPrice = signal('');
   readonly minimumGuests = signal('');
   readonly dietaryTag = signal('');
+  readonly sortBy = signal<'price' | 'rating'>('price');
   readonly page = signal(1);
   readonly kinds = computed(() => [...new Set(this.offers().map((offer) => offer.kind))].sort());
   readonly dietaryTags = computed(() => [...new Set(this.offers().flatMap((offer) => this.offerDietaryTags(offer)))].sort());
   readonly filteredOffers = computed(() => this.offers().filter((offer) => {
+    const search = this.search().trim().toLowerCase();
+    if (search && ![offer.name, offer.description, offer.kind, offer.company?.name].filter(Boolean).join(' ').toLowerCase().includes(search)) return false;
     if (this.kind() && offer.kind !== this.kind()) return false;
     if (this.maxPrice() && offer.pricePerPerson > Number(this.maxPrice())) return false;
     if (this.minimumGuests() && offer.minimumOrderGuests < Number(this.minimumGuests())) return false;
     if (this.dietaryTag() && !this.offerDietaryTags(offer).includes(this.dietaryTag())) return false;
     return true;
-  }).sort((first, second) => first.pricePerPerson - second.pricePerPerson));
+  }).sort((first, second) => this.sortBy() === 'price'
+    ? first.pricePerPerson - second.pricePerPerson
+    : (second.rating?.average ?? 0) - (first.rating?.average ?? 0)));
   readonly pageCount = computed(() => Math.max(1, Math.ceil(this.filteredOffers().length / PAGE_SIZE)));
   readonly pagedOffers = computed(() => this.filteredOffers().slice((this.page() - 1) * PAGE_SIZE, this.page() * PAGE_SIZE));
 
   constructor() {
     this.route.queryParamMap.subscribe((params) => {
       this.kind.set(params.get('kind') ?? '');
+      this.search.set(params.get('search') ?? '');
       this.maxPrice.set(params.get('maxPrice') ?? '');
       this.minimumGuests.set(params.get('minimumGuests') ?? '');
       this.dietaryTag.set(params.get('dietaryTag') ?? '');
+      this.sortBy.set(params.get('sort') === 'rating' ? 'rating' : 'price');
       this.page.set(Math.max(1, Number(params.get('page')) || 1));
     });
     void this.loadOffers();
   }
 
   offerDietaryTags(offer: CateringOffer): string[] {
-    return [...new Set(offer.menu.flatMap((menuItem) => menuItem.dietaryTags))];
+    return [...new Set((offer.menu ?? []).flatMap((menuItem) => menuItem.dietaryTags ?? []))];
   }
 
   async loadOffers(): Promise<void> {
     this.loading.set(true);
     this.error.set('');
-    try { this.offers.set(await firstValueFrom(this.cateringRepository.list({ status: 'published' }))); }
+    try { this.offers.set(await firstValueFrom(this.cateringRepository.list({ status: 'published' }).pipe(timeout({ first: READ_TIMEOUT_MS })))); }
     catch { this.error.set('Could not load catering offers. Please try again.'); }
     finally { this.loading.set(false); }
   }
 
   updateKind(event: Event): void { this.updateFilter('kind', (event.target as HTMLSelectElement).value); }
+  updateSearch(event: Event): void { this.updateFilter('search', (event.target as HTMLInputElement).value.trim()); }
   updateDietaryTag(event: Event): void { this.updateFilter('dietaryTag', (event.target as HTMLSelectElement).value); }
   updateMaxPrice(event: Event): void { this.updateFilter('maxPrice', this.nonNegativeValue(event)); }
   updateMinimumGuests(event: Event): void { this.updateFilter('minimumGuests', this.nonNegativeValue(event)); }
+  updateSort(event: Event): void { this.updateFilter('sort', (event.target as HTMLSelectElement).value); }
 
   changePage(page: number): void {
     this.page.set(page);
