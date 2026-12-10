@@ -40,7 +40,7 @@ function areaOrPhoto(group: AbstractControl): ValidationErrors | null {
   selector: 'app-design-wizard',
   imports: [ReactiveFormsModule, FormFieldComponent],
   template: `
-    <form (ngSubmit)="onNextClick()" novalidate>
+    <form (submit)="onFormSubmit($event)" novalidate>
       <p class="steps" aria-live="polite">Step {{ step() }} of {{ lastStep }} — {{ stepTitle() }}</p>
 
       @if (step() === 1) {
@@ -202,6 +202,12 @@ export class DesignWizardComponent {
 
   onBackClick(): void {
     this.step.update((current) => Math.max(1, current - 1));
+  }
+
+  /** The form has no [formGroup] (every step has its own), so Angular's ngSubmit does not exist here: stop the browser's own submit, which would reload the page. */
+  onFormSubmit(submitEvent: Event): void {
+    submitEvent.preventDefault();
+    this.onNextClick();
   }
 
   onNextClick(): void {
