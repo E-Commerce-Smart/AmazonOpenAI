@@ -57,6 +57,8 @@ AGENTS.md                                                              @WadeaYH
 /src/app/core/email/                                                   @AlaaFrihat
 /mock-data/users.json                                                  @Eyad-03
 /mock-data/carts.json                                                  @WadeaYH
+/src/app/core/stripe/                                                  @Eyad-03
+/functions/src/stripe*.ts                                              @Eyad-03
 /mock-data/venues.json                                                 @saraaldoulat2749-art
 /mock-data/quotes.json                                                 @saraaldoulat2749-art
 /mock-data/orders.json                                                 @WadeaYH
