@@ -10,10 +10,13 @@ import {
   RouterOutlet,
 } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
+import { CartCountService } from '@core/cart/cart-count.service';
 import { NotificationBellComponent } from '@core/notifications';
 // The one place the shared layout loads a feature: the support chat bubble on every page (Alaa's request). It is lazy, see @defer in the html.
 import { CustomerSupportChatComponent } from '../../features/ai/customer-support/customer-support-chat.component';
 import { PUBLIC_NAV } from './nav.generated';
+
+const MAX_BADGE_NUMBER = 99;
 
 interface SpaceLink {
   label: string;
@@ -46,6 +49,10 @@ export class PublicLayout {
   protected readonly marketplaceLinks = PUBLIC_NAV.filter(
     (item) => item.path !== '/' && item.path !== '/events',
   );
+  protected readonly cartCount = inject(CartCountService).count;
+  /** The badge shows up to 99; the screen-reader label always has the real number. */
+  protected readonly cartBadge = computed(() => (this.cartCount() > MAX_BADGE_NUMBER ? `${MAX_BADGE_NUMBER}+` : String(this.cartCount())));
+  protected readonly cartLabel = computed(() => (this.cartCount() > 0 ? `Shopping cart, ${this.cartCount()} items` : 'Shopping cart'));
   protected readonly menuOpen = signal(false);
   protected readonly isSpaceOpen = signal(false);
   /** The role decides the first link: sellers and admins also get their dashboard. */

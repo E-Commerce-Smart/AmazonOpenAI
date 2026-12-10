@@ -1,12 +1,14 @@
+import { signal } from '@angular/core';
 import { DeferBlockBehavior, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
+import { CartCountService } from '@core/cart/cart-count.service';
 import { PublicLayout } from './public-layout';
 
-function createLayout(profile: { role: string; displayName: string } | null) {
+function createLayout(profile: { role: string; displayName: string } | null, cartCount = 0) {
   TestBed.configureTestingModule({
-    providers: [provideRouter([]), { provide: AuthService, useValue: { isAuthenticated: () => profile !== null, profile: () => profile, logout: () => undefined } }],
+    providers: [provideRouter([]), { provide: CartCountService, useValue: { count: signal(cartCount) } }, { provide: AuthService, useValue: { isAuthenticated: () => profile !== null, profile: () => profile, logout: () => undefined } }],
   });
   const fixture = TestBed.createComponent(PublicLayout);
   fixture.detectChanges();
@@ -52,11 +54,37 @@ describe('PublicLayout support chat bubble', () => {
   it('is a lazy (deferred) block, so the chat is not part of the first paint', async () => {
     TestBed.configureTestingModule({
       deferBlockBehavior: DeferBlockBehavior.Manual,
-      providers: [provideRouter([]), { provide: AuthService, useValue: { isAuthenticated: () => false, profile: () => null, logout: () => undefined } }],
+      providers: [provideRouter([]), { provide: CartCountService, useValue: { count: signal(0) } }, { provide: AuthService, useValue: { isAuthenticated: () => false, profile: () => null, logout: () => undefined } }],
     });
     const fixture = TestBed.createComponent(PublicLayout);
     fixture.detectChanges();
     expect((await fixture.getDeferBlocks()).length).toBe(1);
     expect(fixture.nativeElement.querySelector('app-customer-support-chat')).toBeNull();
+  });
+});
+
+describe('PublicLayout cart icon', () => {
+  const cartLink = (fixture: ReturnType<typeof createLayout>) => fixture.nativeElement.querySelector('a.cart-link') as HTMLAnchorElement;
+
+  it('is always in the header and opens the cart', () => {
+    const link = cartLink(createLayout(null));
+    expect(link.getAttribute('href')).toBe('/shop/cart');
+    expect(link.getAttribute('aria-label')).toBe('Shopping cart');
+  });
+
+  it('has no badge when the cart is empty', () => {
+    expect(cartLink(createLayout(null)).querySelector('.cart-badge')).toBeNull();
+  });
+
+  it('shows how many pieces are in the cart, and says it to screen readers', () => {
+    const link = cartLink(createLayout({ role: 'customer', displayName: 'Lina' }, 3));
+    expect(link.querySelector('.cart-badge')?.textContent?.trim()).toBe('3');
+    expect(link.getAttribute('aria-label')).toBe('Shopping cart, 3 items');
+  });
+
+  it('shows 99+ for a very full cart', () => {
+    const link = cartLink(createLayout({ role: 'customer', displayName: 'Lina' }, 120));
+    expect(link.querySelector('.cart-badge')?.textContent?.trim()).toBe('99+');
+    expect(link.getAttribute('aria-label')).toBe('Shopping cart, 120 items');
   });
 });
