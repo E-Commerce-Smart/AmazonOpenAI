@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
+import { NotificationService } from '@core/notifications';
 import { addDays } from '@core/rental-engine';
 import { ProductsRepository } from '@data/repositories/products.repository';
 import { RentalsRepository } from '@data/repositories/rentals.repository';
@@ -35,9 +36,11 @@ function makeRental(changes: Record<string, unknown> = {}) {
 
 async function createPage(options: { rentals?: unknown[]; listResult?: unknown; policy?: string } = {}) {
   const update = vi.fn().mockImplementation((id, changes) => of({ id, ...changes }));
+  const notifyCompanyOwner = vi.fn().mockResolvedValue(true);
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
+      { provide: NotificationService, useValue: { notifyCompanyOwner } },
       { provide: AuthService, useValue: { whenReady: () => Promise.resolve(), profile: () => ({ id: 'u1' }) } },
       { provide: RentalsRepository, useValue: { list: () => options.listResult ?? of(options.rentals ?? []), update } },
       { provide: ProductsRepository, useValue: { get: () => of({ rentalTerms: { earlyReturnPolicy: options.policy ?? 'prorated' } }) } },
@@ -46,7 +49,7 @@ async function createPage(options: { rentals?: unknown[]; listResult?: unknown; 
   const fixture = TestBed.createComponent(MyRentalsPage);
   await fixture.whenStable();
   fixture.detectChanges();
-  return { fixture, page: fixture.componentInstance, update, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
+  return { fixture, page: fixture.componentInstance, update, notifyCompanyOwner, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
 }
 
 describe('MyRentalsPage', () => {
@@ -79,6 +82,29 @@ describe('MyRentalsPage', () => {
     expect(update).toHaveBeenCalledWith('r1', expect.objectContaining({ status: 'cancelled' }));
     expect(page.rentals()[0].status).toBe('cancelled');
     expect(page.actionMessage()).toContain('cancelled');
+  });
+
+  it('tells the company owner when the customer cancels a rental request', async () => {
+    const { page, notifyCompanyOwner } = await createPage({ rentals: [makeRental({ status: 'requested' })] });
+    page.askCancel(page.rentals()[0]);
+    await page.cancelRental();
+    expect(notifyCompanyOwner).toHaveBeenCalledTimes(1);
+    expect(notifyCompanyOwner).toHaveBeenCalledWith('c1', 'rental', 'Rental cancelled', expect.stringContaining('RN-1'), '/seller/rentals');
+  });
+
+  it('tells the company owner when the customer returns the equipment early', async () => {
+    const { page, notifyCompanyOwner } = await createPage({ rentals: [makeRental()] });
+    await page.askEarlyReturn(page.rentals()[0]);
+    await page.returnEarly();
+    expect(notifyCompanyOwner).toHaveBeenCalledWith('c1', 'rental', 'Equipment returned early', expect.stringContaining('RN-1'), '/seller/rentals');
+  });
+
+  it('sends no notification when the change could not be saved', async () => {
+    const { page, update, notifyCompanyOwner } = await createPage({ rentals: [makeRental({ status: 'requested' })] });
+    update.mockReturnValue(throwError(() => new Error('offline')));
+    page.askCancel(page.rentals()[0]);
+    await page.cancelRental();
+    expect(notifyCompanyOwner).not.toHaveBeenCalled();
   });
 
   it('cancelling the question changes nothing', async () => {

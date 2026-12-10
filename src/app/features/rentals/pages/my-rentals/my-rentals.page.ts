@@ -5,6 +5,12 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
+import { NotificationService } from '@core/notifications';
+import {
+  rentalCancelledForSellerText,
+  rentalReturnedEarlyForSellerText,
+  type NotificationText,
+} from '@core/notifications/notification-messages';
 import type { EarlyReturnPolicy } from '@core/rental-engine';
 import type { Rental } from '@data/models/rental.model';
 import { ProductsRepository } from '@data/repositories/products.repository';
@@ -124,6 +130,7 @@ interface EarlyReturnRequest {
 export class MyRentalsPage {
   private readonly auth = inject(AuthService);
   private readonly rentalsRepository = inject(RentalsRepository);
+  private readonly notifications = inject(NotificationService);
   private readonly productsRepository = inject(ProductsRepository);
 
   readonly filters = RENTAL_FILTERS;
@@ -184,7 +191,8 @@ export class MyRentalsPage {
     const rental = this.cancelTarget();
     this.cancelTarget.set(null);
     if (!rental) return;
-    await this.saveChanges(rental, () => cancelChanges(rental, this.auth.profile()?.id ?? '', new Date().toISOString()), 'The rental request was cancelled.');
+    const isSaved = await this.saveChanges(rental, () => cancelChanges(rental, this.auth.profile()?.id ?? '', new Date().toISOString()), 'The rental request was cancelled.');
+    if (isSaved) await this.tellTheCompany(rental, rentalCancelledForSellerText(rental));
   }
 
   /** Shows the refund first. The policy is a rule of the product, so we read it from the product. */
@@ -205,21 +213,29 @@ export class MyRentalsPage {
     if (!request) return;
     const { rental, policy } = request;
     const userId = this.auth.profile()?.id ?? '';
-    await this.saveChanges(
+    const isSaved = await this.saveChanges(
       rental,
       () => earlyReturnChanges(rental, { policy, today: this.today, userId, nowIso: new Date().toISOString() }),
       'Thank you! The equipment was marked as returned.',
     );
+    if (isSaved) await this.tellTheCompany(rental, rentalReturnedEarlyForSellerText(rental));
+  }
+
+  /** The customer did this action, so the owner of the company is the one to hear about it. */
+  private async tellTheCompany(rental: Rental, message: NotificationText): Promise<void> {
+    await this.notifications.notifyCompanyOwner(rental.companyId, 'rental', message.title, message.body, '/seller/rentals');
   }
 
   /** Saves the changes and puts the updated rental back into the list. */
-  private async saveChanges(rental: Rental, makeChanges: () => Partial<Rental>, successMessage: string): Promise<void> {
+  private async saveChanges(rental: Rental, makeChanges: () => Partial<Rental>, successMessage: string): Promise<boolean> {
     try {
       const updated = await firstValueFrom(this.rentalsRepository.update(rental.id, makeChanges()));
       this.rentals.update((all) => all.map((item) => (item.id === rental.id ? { ...item, ...updated } : item)));
       this.actionMessage.set(successMessage);
+      return true;
     } catch {
       this.actionError.set(ACTION_ERROR);
+      return false;
     }
   }
 
