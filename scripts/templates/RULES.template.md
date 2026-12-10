@@ -28,7 +28,7 @@ Do not answer the user's request, write code or edit a file before this is done.
 8. **Simple, clear code a beginner can read:** clear names, small functions, no clever tricks, no `any`. (§7.1)
 9. **Every page has loading, empty and error states and validated forms:** use the shared kit `@shared/ui`. (§7)
 10. **Write tests, try it by hand, run `npm run verify`** before saying "done". (§18)
-11. **Never put secrets, AI keys or real card data in the code.** Payments are mock. (§8)
+11. **Never put secrets, AI keys or real card data in the code.** Payments are mock; Stripe test mode through hosted Checkout is the only allowed exception (§8).
 12. **When in doubt, STOP and ASK.** Explain in the teammate's language and level (`team/profiles/<you>.json`). (§0.5, §17)
 
 ---
@@ -226,7 +226,7 @@ Server-side libraries (`nodemailer`, `firebase-functions`, `firebase-admin`, `@s
 - **All data = flat JSON collections.** The database does not store empty lists or empty objects: read list fields with `?? []`. **No relational features:** links are string ids (`companyId`), plus small *snapshots* for display (`company: { name, logoUrl }`). Compose on the client (`forkJoin`). **Never store a link in both directions** (events do not list orderIds; orders point to the event with `eventId`).
 - **Always go through repositories** in `@data/repositories/*` (typed, generated). Never call `HttpClient` directly from feature code and never hard-code a database URL.
 - Conventions: ids are strings · dates are ISO-8601 (`date` = `YYYY-MM-DD`, `datetime` = full ISO) · money is a plain `number` in the entity's `currency` (JOD default) · statuses are the enum unions from the model · field names camelCase · foreign keys end in `Id`.
-- **Payments are MOCK.** Never ask for or store real card data.
+- **Payments are MOCK by default.** Never ask for or store real card data. The one exception is **Stripe in TEST mode through hosted Checkout** (Eyad: `src/app/core/stripe`, `functions/src/stripe*.ts`): the user is redirected to Stripe, so card data never touches our code or database. Only `pk_test_` keys in the browser, the `sk_test_` key only as a server secret, never live keys. The mock gateway stays as the fallback.
 - **AI only through `AiGateway`** (`@core/ai`, built by Wadea). Never call an LLM/vision API directly from a feature. AI answers must reference **real catalog ids** — never invent products, prices or availability.
 - Browser-side role checks are UX only (the database has no server-side logic, only simple rules). Don't treat them as security.
 

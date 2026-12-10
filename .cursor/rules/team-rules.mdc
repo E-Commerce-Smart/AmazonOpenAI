@@ -35,7 +35,7 @@ Do not answer the user's request, write code or edit a file before this is done.
 8. **Simple, clear code a beginner can read:** clear names, small functions, no clever tricks, no `any`. (§7.1)
 9. **Every page has loading, empty and error states and validated forms:** use the shared kit `@shared/ui`. (§7)
 10. **Write tests, try it by hand, run `npm run verify`** before saying "done". (§18)
-11. **Never put secrets, AI keys or real card data in the code.** Payments are mock. (§8)
+11. **Never put secrets, AI keys or real card data in the code.** Payments are mock; Stripe test mode through hosted Checkout is the only allowed exception (§8).
 12. **When in doubt, STOP and ASK.** Explain in the teammate's language and level (`team/profiles/<you>.json`). (§0.5, §17)
 
 ---
@@ -149,6 +149,7 @@ If the request is not in this table, run `npm run who -- <path>`; the answer is 
 | **Wadea** | Platform core (default) | `src/app/core/**` `src/app/shared/**` `src/styles/**` `src/styles.scss` `src/environments/**` `src/main.ts` `src/index.html` `src/app/app.*` `public/**` `src/app/data/**` |
 | **Wadea** | AI Service (foundation) | `src/app/core/ai/**` |
 | **Eyad** | Authentication | `src/app/core/auth/**` |
+| **Eyad** | Stripe payments (test mode) | `src/app/core/stripe/**` `functions/src/stripe*.ts` |
 | **Alaa** | Email / SMTP | `src/app/core/email/**` `functions/**` |
 | **Taimaa** | i18n & currency | `src/app/core/i18n/**` |
 | **Wadea** | Repository, tooling & docs | `angular.json` `package.json` `package-lock.json` `tsconfig*.json` `.github/**` `.githooks/**` `.vscode/**` `.editorconfig` `.prettierrc` `.gitignore` `.gitattributes` `scripts/**` `team/**` `docs/**` `README.md` `mock-data/README.md` `RULES.md` `AGENTS.md` `CLAUDE.md` `GEMINI.md` `AGENT.md` `.kiro/**` `.amazonq/**` `CONVENTIONS.md` `.cursorrules` `.cursor/**` `.windsurfrules` `.clinerules` `.roorules` `.aiderrules` `.junie/**` `.augment/**` `.trae/**` `.continue/**` `.zed/**` `**/AGENTS.md` `**/CLAUDE.md` |
@@ -348,6 +349,7 @@ Owns authentication end to end: Firebase Auth, session, roles, guards, the appro
 - AI features (use AiGateway from Wadea; never call a model directly): Event Designer (1), Room Scanner (2), Budget Planner (5), Seller Assistant (9), Condition Checker (11), Package Builder (12), Schedule Generator (13), Layout Optimizer (17).
 - Each AI feature lives in src/app/features/ai/<slug>/ and only reads/writes data through repositories, with real catalog ids; keep the /ai/<slug> URLs stable (other pages link to them with <app-ai-slot>).
 - CREATES the Firebase project (console: web app, Email + Google sign-in, Realtime Database, published rules from database.rules.json), adds Wadea as Owner and sends him the config values for src/environments/environment.ts. Guide: docs/FIREBASE-SETUP.md.
+- STRIPE (test mode only): the client service in src/app/core/stripe (startCheckout(orderId) redirects to Stripe-hosted Checkout, card data never touches our code) and the server files functions/src/stripe*.ts (create the session + webhook). The secret key lives only as a server secret. The mock payment stays as the fallback. Wadea wires the call into the order and rental payment code.
 
 **Owns folders:** `src/app/features/auth`, 8 module folders
 
@@ -589,7 +591,7 @@ Server-side libraries (`nodemailer`, `firebase-functions`, `firebase-admin`, `@s
 - **All data = flat JSON collections.** The database does not store empty lists or empty objects: read list fields with `?? []`. **No relational features:** links are string ids (`companyId`), plus small *snapshots* for display (`company: { name, logoUrl }`). Compose on the client (`forkJoin`). **Never store a link in both directions** (events do not list orderIds; orders point to the event with `eventId`).
 - **Always go through repositories** in `@data/repositories/*` (typed, generated). Never call `HttpClient` directly from feature code and never hard-code a database URL.
 - Conventions: ids are strings · dates are ISO-8601 (`date` = `YYYY-MM-DD`, `datetime` = full ISO) · money is a plain `number` in the entity's `currency` (JOD default) · statuses are the enum unions from the model · field names camelCase · foreign keys end in `Id`.
-- **Payments are MOCK.** Never ask for or store real card data.
+- **Payments are MOCK by default.** Never ask for or store real card data. The one exception is **Stripe in TEST mode through hosted Checkout** (Eyad: `src/app/core/stripe`, `functions/src/stripe*.ts`): the user is redirected to Stripe, so card data never touches our code or database. Only `pk_test_` keys in the browser, the `sk_test_` key only as a server secret, never live keys. The mock gateway stays as the fallback.
 - **AI only through `AiGateway`** (`@core/ai`, built by Wadea). Never call an LLM/vision API directly from a feature. AI answers must reference **real catalog ids** — never invent products, prices or availability.
 - Browser-side role checks are UX only (the database has no server-side logic, only simple rules). Don't treat them as security.
 

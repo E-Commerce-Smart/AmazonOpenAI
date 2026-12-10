@@ -33,6 +33,14 @@
       ]
     },
     {
+      "owner": "eyad",
+      "label": "Stripe payments (test mode)",
+      "paths": [
+        "src/app/core/stripe/**",
+        "functions/src/stripe*.ts"
+      ]
+    },
+    {
       "owner": "alaa",
       "label": "Email / SMTP",
       "paths": [

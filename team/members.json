@@ -63,7 +63,8 @@
       "Protecting a route or a role rule requested by another member: they send a request file, you add the guard in the shared guards and tell Wadea if app.routes.ts needs a change.",
       "AI features (use AiGateway from Wadea; never call a model directly): Event Designer (1), Room Scanner (2), Budget Planner (5), Seller Assistant (9), Condition Checker (11), Package Builder (12), Schedule Generator (13), Layout Optimizer (17).",
       "Each AI feature lives in src/app/features/ai/<slug>/ and only reads/writes data through repositories, with real catalog ids; keep the /ai/<slug> URLs stable (other pages link to them with <app-ai-slot>).",
-      "CREATES the Firebase project (console: web app, Email + Google sign-in, Realtime Database, published rules from database.rules.json), adds Wadea as Owner and sends him the config values for src/environments/environment.ts. Guide: docs/FIREBASE-SETUP.md."
+      "CREATES the Firebase project (console: web app, Email + Google sign-in, Realtime Database, published rules from database.rules.json), adds Wadea as Owner and sends him the config values for src/environments/environment.ts. Guide: docs/FIREBASE-SETUP.md.",
+      "STRIPE (test mode only): the client service in src/app/core/stripe (startCheckout(orderId) redirects to Stripe-hosted Checkout, card data never touches our code) and the server files functions/src/stripe*.ts (create the session + webhook). The secret key lives only as a server secret. The mock payment stays as the fallback. Wadea wires the call into the order and rental payment code."
     ],
     "askAbout": [
       "login / register / logout / password reset",
