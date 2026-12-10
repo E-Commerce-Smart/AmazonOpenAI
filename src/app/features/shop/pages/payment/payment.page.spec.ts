@@ -157,6 +157,16 @@ describe('PaymentPage', () => {
       expect(text()).not.toContain('This is a demo shop');
     });
 
+    it('tells the customer that dinars are charged in US dollars on the Stripe page', async () => {
+      const { text } = await createPage({ stripeEnabled: true });
+      expect(text()).toContain('in US dollars (about 1.41 USD per dinar)');
+    });
+
+    it('does not mention dollars without Stripe', async () => {
+      const { text } = await createPage({ stripeEnabled: false });
+      expect(text()).not.toContain('US dollars');
+    });
+
     it('uses the demo payment by card only when Stripe is not set up', async () => {
       const { page, pay, startCheckout } = await createPage({ stripeEnabled: false });
       await page.pay();

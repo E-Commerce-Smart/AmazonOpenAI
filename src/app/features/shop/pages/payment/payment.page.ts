@@ -21,6 +21,8 @@ import {
 } from '../../services/payment.logic';
 import { ShopPaymentService } from '../../services/shop-payment.service';
 
+// Stripe cannot charge dinars, so the server charges dollars at the fixed rate 1 USD = 0.709 JOD (about 1.41 USD per dinar).
+const STRIPE_DOLLAR_HINT = "Test mode: you pay on Stripe's own page, in US dollars (about 1.41 USD per dinar).";
 const LOAD_ERROR = 'We could not load your order. Please try again.';
 const PAY_ERROR = 'We could not complete the payment. Please try again.';
 
@@ -124,9 +126,11 @@ export class PaymentPage {
     void this.load();
   }
 
-  /** The card hint changes when Stripe is on, because then the card is typed on Stripe's page. */
+  /** The card hint changes when Stripe is on, because then the card is typed on Stripe's page (and dinars are charged in dollars). */
   protected hintOf(option: { value: PaymentMethod; hint: string }): string {
-    return this.stripe.isEnabled() ? "Test mode: you type the card on Stripe's own page." : option.hint;
+    if (!this.stripe.isEnabled()) return option.hint;
+    if (this.currency() === 'JOD') return STRIPE_DOLLAR_HINT;
+    return "Test mode: you type the card on Stripe's own page.";
   }
 
   async load(): Promise<void> {
