@@ -91,7 +91,7 @@
   z-index: 1;
   pointer-events: none;
   border-radius: inherit;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .86  0 0 0 0 .70  0 0 0 0 .78  0 0 0 .9 -.12'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .86  0 0 0 0 .70  0 0 0 0 .78  0 0 0 .9 -.12'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
   background-size: 240px 240px;
   mix-blend-mode: soft-light;
   opacity: 0.75;
@@ -126,9 +126,8 @@
 // shown while the card is still small inside the envelope
 .cover { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; border-radius: inherit; background: radial-gradient(circle at 50% 30%, rgb(216 197 207 / 0.18), transparent 60%), linear-gradient(162deg, #6f3d5b 0%, #60344e 55%, #34202f 100%); }
 .cover::before { content: ''; position: absolute; inset: 26px; border: 2px solid rgb(244 190 130 / 0.55); border-radius: 18px; }
-.cover::after { content: ''; position: absolute; inset: 38px; border: 1px solid rgb(244 190 130 / 0.28); border-radius: 12px; }
 .cover .logo-big { inline-size: 200px; block-size: 200px; margin-block-start: -40px; filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.5)); }
-.cover small { position: absolute; inset-block-end: 92px; padding-inline-start: 0.5em; font-family: var(--serif); font-size: 22px; font-weight: 700; letter-spacing: 0.5em; background: var(--v-gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.cover small { position: absolute; inset-block-end: 92px; padding-inline-start: 0.5em; font-size: 22px; letter-spacing: 0.5em; }
 
 .form-side { position: relative; z-index: 3; display: flex; flex-direction: column; block-size: 100%; padding: 40px 44px 32px; overflow: auto; scrollbar-width: none; }
 .form-side::-webkit-scrollbar { display: none; }
@@ -136,7 +135,8 @@
 
 .brand { display: flex; align-items: center; justify-content: center; gap: 14px; margin-block-end: 22px; padding-block-end: 18px; border-block-end: 1px solid rgb(244 190 130 / 0.18); }
 .brand svg { inline-size: 38px; block-size: 38px; filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.45)); }
-.brand span { padding-inline-start: 0.34em; font-family: var(--serif); font-size: 20px; font-weight: 700; letter-spacing: 0.34em; background: var(--v-gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand span { padding-inline-start: 0.34em; font-size: 20px; letter-spacing: 0.34em; }
+.cover small, .brand span { font-family: var(--serif); font-weight: 700; background: var(--v-gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 // ---------- after the opening: the card is a normal part of the page, so it can grow with its form ----------
 .stage.done { position: relative; padding: 2.5rem 1rem; }
@@ -145,7 +145,7 @@
 .stage.done .letter { position: relative; inset: auto; margin: 0 auto; inline-size: min(var(--lw), 100%); block-size: auto; min-block-size: var(--lh); will-change: auto; transform: none; }
 .stage.done .letter-card { block-size: auto; min-block-size: var(--lh); }
 .stage.done .form-side { block-size: auto; min-block-size: var(--lh); overflow: visible; }
-.stage.done .env-back, .stage.done .env-pocket, .stage.done .env-flap, .stage.done .env-shadow, .stage.done .aura, .stage.done .cover, .stage.done .hint { display: none; }
+.stage.done :is(.env-back, .env-pocket, .env-flap, .env-shadow, .aura, .cover, .hint) { display: none; }
 
 @media (max-width: 520px) {
   .form-side { padding: 32px 22px 26px; }
