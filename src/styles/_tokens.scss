@@ -1,8 +1,9 @@
 // OWNER: Wadea (wadea) — design tokens. Use these CSS variables in component styles; do not add global CSS.
 // Palette from the UI/UX Design System board: Deep Mauve, Dark Plum, Champagne Gold, Warm Ivory.
 //
-// Dark mode follows the device setting. To force a mode (for example from a theme switch) put
-// data-theme="dark" or data-theme="light" on the <html> element.
+// The site is LIGHT (Warm Ivory) by default. The redesigned pages are built on the light board, so following the
+// device made them half dark and half light. Dark mode is opt-in: put data-theme="dark" on the <html> element
+// (the /ui-kit page has the switch). When the pages support dark mode, the device rule can come back.
 :root {
   // Surfaces
   --c-bg: #faf5ee;              // Warm Ivory
@@ -64,7 +65,4 @@
   --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 6px 18px rgb(0 0 0 / .45);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) { @include dark-colors; }
-}
 :root[data-theme='dark'] { @include dark-colors; }
