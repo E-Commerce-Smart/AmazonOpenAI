@@ -1,0 +1,142 @@
+<div class="shell" [class.is-rail]="isCollapsed()" [class.is-drawer-open]="isDrawerOpen()">
+  <!-- Phone only: a small bar with the menu button and the monogram. -->
+  <div class="mobile-bar">
+    <button
+      #drawerToggle
+      class="icon-button"
+      type="button"
+      aria-controls="dashboard-sidebar"
+      aria-label="Open menu"
+      [attr.aria-expanded]="isDrawerOpen()"
+      (click)="isDrawerOpen.set(true)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        @for (shape of icons.menu; track shape) {
+          <path [attr.d]="shape" />
+        }
+      </svg>
+    </button>
+    <a class="mobile-brand" routerLink="/" aria-label="VELORA home">
+      <app-velora-logo variant="horizontal" tone="dark" size="mobile" [decorative]="true" />
+    </a>
+  </div>
+
+  @if (isDrawerOpen()) {
+    <button class="backdrop" type="button" aria-label="Close menu" (click)="isDrawerOpen.set(false)"></button>
+  }
+
+  <aside id="dashboard-sidebar" class="sidebar" [attr.aria-label]="area.title">
+    <div class="sidebar-top">
+      <button
+        class="icon-button collapse-button"
+        type="button"
+        [attr.aria-label]="isCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+        [attr.aria-expanded]="!isCollapsed()"
+        (click)="toggleCollapsed()"
+        (mouseenter)="showTooltip('Expand sidebar', $event)"
+        (mouseleave)="hideTooltip()"
+        (focus)="showTooltip('Expand sidebar', $event)"
+        (blur)="hideTooltip()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          @for (shape of icons.collapse; track shape) {
+            <path [attr.d]="shape" />
+          }
+        </svg>
+      </button>
+      <button class="icon-button close-button" type="button" aria-label="Close menu" (click)="isDrawerOpen.set(false)">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          @for (shape of icons.close; track shape) {
+            <path [attr.d]="shape" />
+          }
+        </svg>
+      </button>
+    </div>
+
+    <a class="sidebar-brand" routerLink="/" aria-label="VELORA home">
+      <app-velora-logo class="logo-full" variant="stacked" tone="dark" size="sidebar" [decorative]="true" />
+      <app-velora-logo class="logo-rail" variant="monogram" tone="dark" size="rail" [decorative]="true" />
+    </a>
+
+    <div class="workspace">
+      <span class="workspace-name">{{ area.workspace }}</span>
+      @if (userName()) {
+        <span class="workspace-user">{{ userName() }}</span>
+      }
+    </div>
+
+    <nav class="sidebar-nav" [attr.aria-label]="area.title">
+      @for (item of menu; track item.path) {
+        <a
+          class="nav-link"
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: true }"
+          [attr.aria-label]="item.label"
+          (mouseenter)="showTooltip(item.label, $event)"
+          (mouseleave)="hideTooltip()"
+          (focus)="showTooltip(item.label, $event)"
+          (blur)="hideTooltip()"
+        >
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+            @for (shape of iconFor(item.path); track shape) {
+              <path [attr.d]="shape" />
+            }
+          </svg>
+          <span class="nav-label">{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-utility">
+      <a
+        class="nav-link"
+        routerLink="/"
+        aria-label="Back to VELORA"
+        (mouseenter)="showTooltip('Back to VELORA', $event)"
+        (mouseleave)="hideTooltip()"
+        (focus)="showTooltip('Back to VELORA', $event)"
+        (blur)="hideTooltip()"
+      >
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+          @for (shape of icons.backToSite; track shape) {
+            <path [attr.d]="shape" />
+          }
+        </svg>
+        <span class="nav-label">Back to VELORA</span>
+      </a>
+      <button
+        class="nav-link"
+        type="button"
+        aria-label="Log out"
+        (click)="logout()"
+        (mouseenter)="showTooltip('Log out', $event)"
+        (mouseleave)="hideTooltip()"
+        (focus)="showTooltip('Log out', $event)"
+        (blur)="hideTooltip()"
+      >
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+          @for (shape of icons.logout; track shape) {
+            <path [attr.d]="shape" />
+          }
+        </svg>
+        <span class="nav-label">Log out</span>
+      </button>
+    </div>
+  </aside>
+
+  @if (tooltip(); as tip) {
+    <div
+      class="rail-tooltip"
+      role="tooltip"
+      [style.top.px]="tip.top"
+      [style.left.px]="tip.isRtl ? null : tip.edge"
+      [style.right.px]="tip.isRtl ? tip.edge : null"
+    >
+      {{ tip.label }}
+    </div>
+  }
+
+  <main id="dashboard-content" class="content"><router-outlet /></main>
+</div>

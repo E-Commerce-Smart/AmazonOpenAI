@@ -17,6 +17,7 @@ Add the ones you use to your component's `imports: [...]`. Colours and spacing c
 | `app-error-state` | Error box with a "Try again" button | `<app-error-state message="Could not load" (retry)="load()" />` |
 | `app-confirm-dialog` | "Are you sure?" before delete / cancel | `<app-confirm-dialog [open]="ask()" title="Delete?" confirmLabel="Delete" [danger]="true" (confirmed)="remove()" (cancelled)="ask.set(false)" />` |
 | `app-status-badge` | Coloured status label (green / orange / red / grey) | `<app-status-badge [status]="order.status" />` |
+| `app-velora-logo` | The official VELORA logo: monogram + wordmark. `variant` horizontal / stacked / monogram, `tone` dark / light (background), `size` navbar / mobile / footer / sidebar / rail | `<app-velora-logo variant="stacked" tone="dark" size="footer" />` |
 | `app-stepper` | Progress steps of a flow (done / current / next). `current` is 1-based; one past the last step = all done | `<app-stepper [steps]="['Cart','Details','Payment','Confirm']" [current]="3" />` |
 | `app-rating-stars` | Read-only stars | `<app-rating-stars [value]="4.5" [showNumber]="true" />` |
 | `app-pagination` + `pageSlice()` | Page buttons and the items of one page | `<app-pagination [total]="items().length" [pageSize]="12" [(page)]="page" />` then `pageSlice(items(), page(), 12)` |

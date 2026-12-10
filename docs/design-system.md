@@ -34,6 +34,16 @@ Text and buttons: `--font` (Manrope; Noto Sans Arabic). The heading **colour** i
 ## Shell
 The navbar, footer and the dashboard sidebar are always Dark Plum with Warm Ivory text and a Champagne Gold edge (in light and dark mode).
 They live in `src/app/shared/layouts/` (Wadea). Ask for changes with a request file.
+- **Navbar:** a floating glass pill. It floats over the hero on the home page and gets more solid when the page scrolls.
+- **Footer:** the stacked VELORA logo, link columns, and the social icons. An icon shows only when its address is filled in `src/app/shared/layouts/social-links.ts`.
+- **Dashboard sidebar:** a floating rounded sidebar (company, provider and admin). It collapses to an icon rail (the choice is kept on the device) and is a drawer on a phone.
+
+## The VELORA logo
+Never type the name as plain text and never draw your own V. Use the one component:
+`<app-velora-logo variant="horizontal|stacked|monogram" tone="dark|light" size="navbar|mobile|footer|sidebar|rail" />`
+- `tone="dark"` = for a dark background (ivory letters). `tone="light"` = for a light background (plum letters).
+- Import it from `@shared/ui`. The pictures are in `public/brand/` (transparent WebP cut from the official logo).
+- If a link already says "VELORA home", add `[decorative]="true"` so a screen reader does not read the name twice.
 
 ## Dark mode
 Follows the device. Force it with `data-theme="dark"` or `"light"` on `<html>` (the `/ui-kit` page has the switch).
