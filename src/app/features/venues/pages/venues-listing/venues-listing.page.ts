@@ -5,6 +5,7 @@ import { VenuesRepository } from '@data/repositories/venues.repository';
 import type { Venue } from '@data/models/venue.model';
 import { DataStateComponent } from '@shared/ui/data-state.component';
 import { PageHeaderComponent } from '@shared/ui/page-header.component';
+import { sortVenues, type VenueSort } from './venues-listing.logic';
 
 const PAGE_SIZE = 12;
 const READ_TIMEOUT_MS = 10000;
@@ -48,6 +49,7 @@ const READ_TIMEOUT_MS = 10000;
         </label>
         <label>Sort by
           <select [value]="sortBy()" (change)="updateSort($event)">
+            <option value="newest">Newest first</option>
             <option value="price">Price</option><option value="rating">Rating</option>
           </select>
         </label>
@@ -141,7 +143,7 @@ export class VenuesListingPage {
   readonly eventType = signal('');
   readonly amenity = signal('');
   readonly date = signal('');
-  readonly sortBy = signal<'price' | 'rating'>('price');
+  readonly sortBy = signal<VenueSort>('newest');
   readonly page = signal(1);
   readonly today = this.formatDate(new Date());
 
@@ -165,9 +167,7 @@ export class VenuesListingPage {
       }
       return true;
     });
-    return filtered.sort((first, second) => this.sortBy() === 'price'
-      ? first.pricing.price - second.pricing.price
-      : second.rating.average - first.rating.average);
+    return sortVenues(filtered, this.sortBy());
   });
   readonly pageCount = computed(() => Math.max(1, Math.ceil(this.filteredVenues().length / PAGE_SIZE)));
   readonly pagedVenues = computed(() => this.filteredVenues().slice((this.page() - 1) * PAGE_SIZE, this.page() * PAGE_SIZE));
@@ -181,7 +181,8 @@ export class VenuesListingPage {
       this.eventType.set(params.get('eventType') ?? '');
       this.amenity.set(params.get('amenity') ?? '');
       this.date.set(params.get('date') ?? '');
-      this.sortBy.set(params.get('sort') === 'rating' ? 'rating' : 'price');
+      const requestedSort = params.get('sort');
+      this.sortBy.set(requestedSort === 'price' || requestedSort === 'rating' ? requestedSort : 'newest');
       this.page.set(Math.max(1, Number(params.get('page')) || 1));
     });
     void this.loadVenues();
