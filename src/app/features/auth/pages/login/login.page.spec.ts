@@ -101,6 +101,22 @@ describe('LoginPage', () => {
     });
   });
 
+  it('the eye button shows the password as text and hides it again', async () => {
+    await openLogin();
+    const eye = () => page.querySelector<HTMLButtonElement>('.eye') as HTMLButtonElement;
+    setValue(passwordInput(), 'secret-123');
+
+    expect(eye().getAttribute('aria-label')).toBe('Show password');
+    await click(eye());
+    const shown = page.querySelector<HTMLInputElement>('.password-box input') as HTMLInputElement;
+    expect(shown.type).toBe('text');
+    expect(shown.value).toBe('secret-123');
+    expect(eye().getAttribute('aria-label')).toBe('Hide password');
+
+    await click(eye());
+    expect((page.querySelector('.password-box input') as HTMLInputElement).type).toBe('password');
+  });
+
   it('shows the email and password fields, the Google button and a link to register', async () => {
     await openLogin();
 

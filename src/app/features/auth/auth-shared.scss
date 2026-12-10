@@ -7,26 +7,34 @@
 .auth-header h1 { margin: 0; font-family: var(--serif); font-size: 28px; font-weight: 700; letter-spacing: -0.01em; color: var(--v-cream); }
 .auth-sub { margin: 4px 0 0; font-size: 14px; color: var(--v-muted); }
 
+// The fields are light with dark text on the plum card: the browser's own autofill colours (light blue) stay readable too.
 input:not([type='radio']), textarea {
   box-sizing: border-box;
   inline-size: 100%;
   min-block-size: 46px;
   padding: 0 16px;
   font: inherit;
-  color: var(--v-cream);
-  background: var(--v-field);
-  border: 1px solid var(--v-line);
+  color: #2c1d29;
+  background: #fff9f2;
+  border: 1px solid rgb(244 190 130 / 0.45);
   border-radius: 14px;
   outline: none;
-  box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.35);
+  box-shadow: inset 0 1px 3px rgb(96 52 78 / 0.12);
   transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
 }
 textarea { padding-block: 14px; resize: vertical; }
-input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--v-muted) 70%, transparent); }
-input:not([type='radio']):hover, textarea:hover { border-color: rgb(244 190 130 / 0.35); }
-input:not([type='radio']):focus, textarea:focus { border-color: rgb(244 190 130 / 0.85); background: rgb(36 27 36 / 0.72); box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.35), 0 0 0 4px rgb(244 190 130 / 0.16); }
-// The browser paints saved passwords light blue: keep the dark field.
-input:-webkit-autofill { -webkit-text-fill-color: var(--v-cream); box-shadow: inset 0 0 0 1000px #3b2a38; caret-color: var(--v-cream); }
+input::placeholder, textarea::placeholder { color: #8a7080; }
+input:not([type='radio']):hover, textarea:hover { border-color: rgb(244 190 130 / 0.8); }
+input:not([type='radio']):focus, textarea:focus { border-color: var(--v-gold); background: #fff; box-shadow: 0 0 0 4px rgb(244 190 130 / 0.3); }
+// Saved passwords: keep the field light and the text dark, also while the browser only previews the suggestion.
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus { -webkit-text-fill-color: #2c1d29; box-shadow: inset 0 0 0 1000px #fff9f2; caret-color: #2c1d29; }
+
+// A password field with the eye button inside its end.
+.password-box { position: relative; }
+.password-box input { padding-inline-end: 48px; }
+.eye { position: absolute; inset-block-start: 50%; inset-inline-end: 6px; transform: translateY(-50%); display: grid; place-items: center; inline-size: 38px; block-size: 38px; padding: 0; color: #6b4a5e; background: none; border: 0; border-radius: 10px; transition: background 0.2s, color 0.2s; }
+.eye:hover { background: rgb(96 52 78 / 0.1); color: #60344e; }
+.eye svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 button { font: inherit; font-weight: 700; cursor: pointer; border-radius: 14px; }
 button:disabled { opacity: 0.6; cursor: not-allowed; }
