@@ -1,0 +1,172 @@
+// Footer of the public layout (split from public-layout.scss to stay inside the style size budget).
+// The --shell-* colours are defined on :host in public-layout.scss.
+
+.site-footer {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #241b24 0%, #2c1f2b 55%, #3a2236 100%);
+  border-block-start: 1px solid rgb(244 190 130 / 0.35);
+  color: var(--shell-ink);
+}
+// A big, faint V monogram behind the columns.
+.footer-watermark {
+  position: absolute;
+  inset-block-end: 3.5rem;
+  inset-inline-end: clamp(0rem, 4vw, 4rem);
+  inline-size: min(34rem, 60%);
+  block-size: auto;
+  opacity: 0.06;
+  pointer-events: none;
+  user-select: none;
+}
+.footer-inner,
+.footer-bottom {
+  position: relative;
+  inline-size: min(100% - 2rem, 86rem);
+  margin-inline: auto;
+}
+.footer-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+  gap: 2rem clamp(1.5rem, 4vw, 4rem);
+  padding-block: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem);
+}
+.footer-brand {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0.9rem;
+}
+.footer-logo {
+  display: inline-block;
+}
+.footer-tagline {
+  margin: 0;
+  color: var(--shell-accent);
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-style: italic;
+}
+.footer-about {
+  max-inline-size: 24rem;
+  margin: 0;
+  color: var(--shell-muted);
+  line-height: 1.7;
+}
+
+.footer-group {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.7rem;
+}
+.footer-group h2 {
+  margin: 0 0 0.5rem;
+  padding-block-end: 0.6rem;
+  border-block-end: 1px solid rgb(244 190 130 / 0.3);
+  inline-size: 100%;
+  color: var(--shell-accent);
+  font-family: var(--font-heading);
+  font-size: 1rem;
+}
+.footer-group a {
+  color: var(--shell-muted);
+  line-height: 1.5;
+  transition: color 0.2s ease;
+}
+.footer-group a:hover {
+  color: var(--shell-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.social-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.social-link {
+  display: grid;
+  place-items: center;
+  inline-size: 2.6rem;
+  block-size: 2.6rem;
+  border: 1px solid rgb(244 190 130 / 0.5);
+  border-radius: 50%;
+  color: var(--shell-accent);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+.social-link:hover {
+  background: var(--shell-accent);
+  color: #241b24;
+  transform: translateY(-2px);
+}
+.social-link svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  padding-block: 1.2rem 1.4rem;
+  border-block-start: 1px solid rgb(244 190 130 / 0.2);
+  color: var(--shell-muted);
+  font-size: 0.85rem;
+}
+.copyright {
+  margin: 0;
+}
+.footer-bottom-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  // Keep the last link clear of the support chat bubble in the corner.
+  padding-inline-end: 4.5rem;
+}
+.footer-bottom-links a:hover {
+  color: var(--shell-ink);
+}
+
+
+@media (max-width: 49rem) {
+  .footer-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 30rem) {
+  .footer-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social-link,
+  .footer-group a {
+    transition: none;
+  }
+  .social-link:hover {
+    transform: none;
+  }
+}

@@ -12,11 +12,15 @@ import {
 import { AuthService } from '@core/auth/auth.service';
 import { CartCountService } from '@core/cart/cart-count.service';
 import { NotificationBellComponent } from '@core/notifications';
+import { VeloraLogoComponent } from '../ui/velora-logo.component';
 // The one place the shared layout loads a feature: the support chat bubble on every page (Alaa's request). It is lazy, see @defer in the html.
 import { CustomerSupportChatComponent } from '../../features/ai/customer-support/customer-support-chat.component';
 import { PUBLIC_NAV } from './nav.generated';
+import { SOCIAL_LINKS } from './social-links';
 
 const MAX_BADGE_NUMBER = 99;
+/** Scrolled more than this many pixels: the navbar becomes more solid. */
+const SCROLLED_AFTER_PX = 24;
 
 interface SpaceLink {
   label: string;
@@ -37,11 +41,13 @@ const BUYER_LINKS: SpaceLink[] = [
 
 @Component({
   selector: 'app-public-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, CustomerSupportChatComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, CustomerSupportChatComponent, NotificationBellComponent, VeloraLogoComponent],
   templateUrl: './public-layout.html',
-  styleUrl: './public-layout.scss',
+  styleUrls: ['./public-layout.scss', './public-layout-footer.scss'],
   host: {
     '(document:keydown.escape)': 'closeMenuFromKeyboard()',
+    '(document:click)': 'closeSpaceMenuOnOutsideClick($event)',
+    '(window:scroll)': 'updateScrolled()',
   },
 })
 export class PublicLayout {
@@ -54,7 +60,14 @@ export class PublicLayout {
   /** The badge shows up to 99; the screen-reader label always has the real number. */
   protected readonly cartBadge = computed(() => (this.cartCount() > MAX_BADGE_NUMBER ? `${MAX_BADGE_NUMBER}+` : String(this.cartCount())));
   protected readonly cartLabel = computed(() => (this.cartCount() > 0 ? `Shopping cart, ${this.cartCount()} items` : 'Shopping cart'));
+  /** Only the social accounts that have a real address. */
+  protected readonly socialLinks = SOCIAL_LINKS.filter((link) => link.url !== '');
+  protected readonly year = new Date().getFullYear();
   protected readonly menuOpen = signal(false);
+  protected readonly isScrolled = signal(false);
+  /** On the home page the navbar floats over the hero picture; other pages start below it. */
+  protected readonly isHome = signal(false);
+  protected readonly firstLetter = computed(() => (this.auth.profile()?.displayName ?? 'A').trim().charAt(0).toUpperCase());
   protected readonly isSpaceOpen = signal(false);
   /** The role decides the first link: sellers and admins also get their dashboard. */
   protected readonly spaceLinks = computed<SpaceLink[]>(() => {
@@ -67,14 +80,32 @@ export class PublicLayout {
   private readonly menuToggle = viewChild<ElementRef<HTMLButtonElement>>('menuToggle');
 
   constructor() {
-    inject(Router)
-      .events.pipe(takeUntilDestroyed())
-      .subscribe((event) => {
-        if (event instanceof NavigationEnd || event instanceof NavigationSkipped) {
-          this.menuOpen.set(false);
-          this.isSpaceOpen.set(false);
-        }
-      });
+    const router = inject(Router);
+    this.isHome.set(isHomeUrl(router.url));
+    this.updateScrolled();
+    router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event instanceof NavigationEnd || event instanceof NavigationSkipped) {
+        this.menuOpen.set(false);
+        this.isSpaceOpen.set(false);
+        this.isHome.set(isHomeUrl(router.url));
+      }
+    });
+  }
+
+  protected updateScrolled(): void {
+    this.isScrolled.set(window.scrollY > SCROLLED_AFTER_PX);
+  }
+
+  protected closeSpaceMenuOnOutsideClick(event: Event): void {
+    if (this.isSpaceOpen() && !(event.target as Element | null)?.closest('.my-space')) {
+      this.isSpaceOpen.set(false);
+    }
+  }
+
+  protected logout(): void {
+    this.menuOpen.set(false);
+    this.isSpaceOpen.set(false);
+    void this.auth.logout();
   }
 
   protected closeMenuFromKeyboard(): void {
@@ -83,4 +114,9 @@ export class PublicLayout {
     this.menuOpen.set(false);
     this.menuToggle()?.nativeElement.focus();
   }
+}
+
+/** "/", "/?x=1" and "/#top" are the home page. */
+function isHomeUrl(url: string): boolean {
+  return url.split(/[?#]/)[0] === '/';
 }

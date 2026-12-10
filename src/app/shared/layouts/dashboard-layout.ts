@@ -1,48 +1,107 @@
 // OWNER: Wadea (wadea) — sidebar shell for /seller (company dashboard), /provider (service-provider dashboard) and /admin. Menu comes from nav.generated.ts.
-import { Component, inject } from '@angular/core';
-import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+// A floating rounded sidebar: it collapses to an icon rail on a wide screen and is an off-canvas drawer on a phone.
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from '@core/auth/auth.service';
+import { VeloraLogoComponent } from '../ui/velora-logo.component';
+import { iconForPath, SIDEBAR_ACTION_ICONS } from './nav-icons';
 import { ADMIN_NAV, PROVIDER_NAV, SELLER_NAV } from './nav.generated';
 
 /** What the sidebar shows for each area (app.routes.ts sets data: { area }). */
 const AREAS = {
-  seller: { title: 'Company dashboard', menu: SELLER_NAV },
-  provider: { title: 'Provider dashboard', menu: PROVIDER_NAV },
-  admin: { title: 'Admin', menu: ADMIN_NAV },
+  seller: { title: 'Company dashboard', workspace: 'Company workspace', menu: SELLER_NAV },
+  provider: { title: 'Provider dashboard', workspace: 'Service provider workspace', menu: PROVIDER_NAV },
+  admin: { title: 'Admin', workspace: 'Administration workspace', menu: ADMIN_NAV },
 };
+
+/** The collapsed state is only a layout preference, so it is safe to keep on this device. */
+export const SIDEBAR_COLLAPSED_KEY = 'velora.sidebar.collapsed';
+/** Gap between a rail icon and its tooltip, in pixels. */
+const TOOLTIP_GAP_PX = 12;
+
+interface Tooltip {
+  label: string;
+  top: number;
+  edge: number;
+  isRtl: boolean;
+}
+
+function readCollapsedPreference(): boolean {
+  try {
+    return localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function saveCollapsedPreference(isCollapsed: boolean): void {
+  try {
+    localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(isCollapsed));
+  } catch {
+    // Private mode or blocked storage: the sidebar still works, it just forgets the choice.
+  }
+}
 
 @Component({
   selector: 'app-dashboard-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
-  template: `
-    <div class="shell">
-      <aside>
-        <a class="back" routerLink="/">← Smart Event Platform</a>
-        <h2>{{ area.title }}</h2>
-        <nav>
-          @for (item of menu; track item.path) {
-            <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ item.label }}</a>
-          }
-        </nav>
-      </aside>
-      <main><router-outlet /></main>
-    </div>
-  `,
-  styles: `
-    .shell { display: grid; grid-template-columns: 16.5rem 1fr; min-height: 100vh; background: var(--c-bg); }
-    /* The sidebar is Dark Plum with ivory links; the active link is Deep Mauve with a Champagne edge. */
-    aside { background: linear-gradient(180deg, #241b24 0%, #2f2030 100%); color: #faf5ee; border-inline-end: 3px solid var(--c-gold); padding: 1.25rem 1rem; }
-    .back { color: #c9a7b7; text-decoration: none; font-size: .85rem; }
-    .back:hover { color: var(--c-gold); }
-    h2 { margin: 1rem 0 .85rem; font-size: 1.15rem; color: var(--c-gold); }
-    nav { display: grid; gap: .2rem; }
-    nav a { padding: .55rem .75rem; border-radius: .6rem; border-inline-start: 3px solid transparent; color: #faf5ee; text-decoration: none; font-weight: 500; transition: background-color var(--speed) var(--ease); }
-    nav a:hover { background: #3a2a38; }
-    nav a.active { background: #60344e; border-inline-start-color: var(--c-gold); color: #fff; font-weight: 700; }
-    main { padding: 1.5rem; min-width: 0; }
-  `,
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, VeloraLogoComponent],
+  templateUrl: './dashboard-layout.html',
+  styleUrl: './dashboard-layout.scss',
+  host: {
+    '(document:keydown.escape)': 'closeDrawerFromKeyboard()',
+  },
 })
 export class DashboardLayout {
+  private readonly auth = inject(AuthService);
   private readonly areaKey: keyof typeof AREAS = inject(ActivatedRoute).snapshot.data['area'] ?? 'seller';
   protected readonly area = AREAS[this.areaKey];
   protected readonly menu = this.area.menu;
+  protected readonly userName = () => this.auth.profile()?.displayName ?? '';
+  protected readonly icons = SIDEBAR_ACTION_ICONS;
+  protected readonly iconFor = iconForPath;
+
+  protected readonly isCollapsed = signal(readCollapsedPreference());
+  protected readonly isDrawerOpen = signal(false);
+  protected readonly tooltip = signal<Tooltip | null>(null);
+  private readonly drawerToggle = viewChild<ElementRef<HTMLButtonElement>>('drawerToggle');
+
+  constructor() {
+    inject(Router)
+      .events.pipe(takeUntilDestroyed())
+      .subscribe((event) => {
+        // After the person picks a page, the phone drawer closes by itself.
+        if (event instanceof NavigationEnd) this.isDrawerOpen.set(false);
+      });
+  }
+
+  protected toggleCollapsed(): void {
+    const next = !this.isCollapsed();
+    this.isCollapsed.set(next);
+    this.tooltip.set(null);
+    saveCollapsedPreference(next);
+  }
+
+  protected closeDrawerFromKeyboard(): void {
+    if (!this.isDrawerOpen()) return;
+    this.isDrawerOpen.set(false);
+    this.drawerToggle()?.nativeElement.focus();
+  }
+
+  /** In the icon rail, hovering or focusing an icon shows its name next to it. The tooltip is drawn outside the sidebar so it is never clipped. */
+  protected showTooltip(label: string, event: Event): void {
+    if (!this.isCollapsed()) return;
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const isRtl = document.documentElement.dir === 'rtl';
+    const edge = isRtl ? window.innerWidth - box.left + TOOLTIP_GAP_PX : box.right + TOOLTIP_GAP_PX;
+    this.tooltip.set({ label, top: box.top + box.height / 2, edge, isRtl });
+  }
+
+  protected hideTooltip(): void {
+    this.tooltip.set(null);
+  }
+
+  protected logout(): void {
+    void this.auth.logout();
+  }
 }

@@ -4,11 +4,12 @@ import { provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
 import { CartCountService } from '@core/cart/cart-count.service';
+import { NotificationService } from '@core/notifications';
 import { PublicLayout } from './public-layout';
 
 function createLayout(profile: { role: string; displayName: string } | null, cartCount = 0) {
   TestBed.configureTestingModule({
-    providers: [provideRouter([]), { provide: CartCountService, useValue: { count: signal(cartCount) } }, { provide: AuthService, useValue: { isAuthenticated: () => profile !== null, profile: () => profile, logout: () => undefined } }],
+    providers: [provideRouter([]), { provide: CartCountService, useValue: { count: signal(cartCount) } }, { provide: NotificationService, useValue: { unread: signal(0), startPolling: () => undefined, stopPolling: () => undefined } }, { provide: AuthService, useValue: { isAuthenticated: () => profile !== null, profile: () => profile, logout: () => undefined } }],
   });
   const fixture = TestBed.createComponent(PublicLayout);
   fixture.detectChanges();
@@ -54,7 +55,7 @@ describe('PublicLayout support chat bubble', () => {
   it('is a lazy (deferred) block, so the chat is not part of the first paint', async () => {
     TestBed.configureTestingModule({
       deferBlockBehavior: DeferBlockBehavior.Manual,
-      providers: [provideRouter([]), { provide: CartCountService, useValue: { count: signal(0) } }, { provide: AuthService, useValue: { isAuthenticated: () => false, profile: () => null, logout: () => undefined } }],
+      providers: [provideRouter([]), { provide: CartCountService, useValue: { count: signal(0) } }, { provide: NotificationService, useValue: { unread: signal(0), startPolling: () => undefined, stopPolling: () => undefined } }, { provide: AuthService, useValue: { isAuthenticated: () => false, profile: () => null, logout: () => undefined } }],
     });
     const fixture = TestBed.createComponent(PublicLayout);
     fixture.detectChanges();
@@ -86,5 +87,53 @@ describe('PublicLayout cart icon', () => {
     const link = cartLink(createLayout({ role: 'customer', displayName: 'Lina' }, 120));
     expect(link.querySelector('.cart-badge')?.textContent?.trim()).toBe('99+');
     expect(link.getAttribute('aria-label')).toBe('Shopping cart, 120 items');
+  });
+});
+
+describe('PublicLayout VELORA navbar and footer', () => {
+  it('shows the VELORA logo as the home link of the navbar and of the footer', () => {
+    const fixture = createLayout(null);
+    const links = [...fixture.nativeElement.querySelectorAll('a[aria-label="VELORA home"]')] as HTMLAnchorElement[];
+    expect(links).toHaveLength(2);
+    expect(links.every((link) => link.getAttribute('href') === '/')).toBe(true);
+    expect(fixture.nativeElement.querySelector('.footer-logo app-velora-logo.stacked')).not.toBeNull();
+  });
+
+  it('has the four icon buttons: search, wishlist, cart (and the bell only when logged in)', () => {
+    const guest = createLayout(null).nativeElement as HTMLElement;
+    const hrefs = [...guest.querySelectorAll('.header-tools a')].map((link) => link.getAttribute('href'));
+    expect(hrefs).toEqual(['/products/search', '/products/wishlist', '/shop/cart']);
+    expect(guest.querySelector('app-notification-bell')).toBeNull();
+    TestBed.resetTestingModule();
+    const member = createLayout({ role: 'customer', displayName: 'Lina' }).nativeElement as HTMLElement;
+    expect(member.querySelector('app-notification-bell')).not.toBeNull();
+  });
+
+  it('shows Log in and Sign up to a visitor', () => {
+    const labels = [...createLayout(null).nativeElement.querySelectorAll('.header-account a')].map((link) => (link as HTMLElement).textContent?.trim());
+    expect(labels).toEqual(['Log in', 'Sign up']);
+  });
+
+  it('puts a Log out button at the end of the account menu', () => {
+    const fixture = createLayout({ role: 'customer', displayName: 'Lina' });
+    openMySpace(fixture);
+    expect(fixture.nativeElement.querySelector('.space-menu .menu-logout')?.textContent?.trim()).toBe('Log out');
+  });
+
+  it('becomes more solid after the page is scrolled', () => {
+    const fixture = createLayout(null);
+    const header = fixture.nativeElement.querySelector('.site-header') as HTMLElement;
+    expect(header.classList.contains('is-scrolled')).toBe(false);
+    Object.defineProperty(window, 'scrollY', { value: 200, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
+    fixture.detectChanges();
+    expect(header.classList.contains('is-scrolled')).toBe(true);
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+  });
+
+  it('shows the real year in the copyright line and no social icon without an address', () => {
+    const fixture = createLayout(null);
+    expect(fixture.nativeElement.querySelector('.copyright')?.textContent).toContain(`© ${new Date().getFullYear()} VELORA`);
+    expect(fixture.nativeElement.querySelector('.social-list')).toBeNull();
   });
 });

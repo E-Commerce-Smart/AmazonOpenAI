@@ -1,130 +1,173 @@
 <a class="skip-link" href="#page-content">Skip to content</a>
 
-<header class="site-header">
-  <div class="header-inner">
-    <a class="brand" routerLink="/" aria-label="Smart Event Platform home">
-      <span class="brand-mark" aria-hidden="true">✦</span>
-      <span>Smart Event<span class="brand-caption">Platform</span></span>
-    </a>
+<div class="layout" [class.on-home]="isHome()">
+  <!-- Floating navbar: a rounded glass pill. Left: logo. Centre: main links. Right: icons and account. -->
+  <header class="site-header" [class.is-scrolled]="isScrolled()">
+    <div class="header-pill">
+      <a class="brand" routerLink="/" aria-label="VELORA home">
+        <app-velora-logo class="brand-logo-wide" variant="horizontal" tone="dark" size="navbar" [decorative]="true" />
+        <app-velora-logo class="brand-logo-small" variant="horizontal" tone="dark" size="mobile" [decorative]="true" />
+      </a>
+      <span class="brand-divider" aria-hidden="true"></span>
 
-    <!-- The cart sits outside the menu, so it is always one tap away (on a phone the menu is closed). -->
-    <a class="cart-link" routerLink="/shop/cart" [attr.aria-label]="cartLabel()">
-      <svg class="cart-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="9" cy="20" r="1.4" />
-        <circle cx="18" cy="20" r="1.4" />
-        <path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.1a2 2 0 0 0 2-1.5L21.5 8H6.2" />
-      </svg>
-      @if (cartCount() > 0) {
-        <span class="cart-badge" aria-hidden="true">{{ cartBadge() }}</span>
-      }
-    </a>
+      <!-- On a wide screen the children of this box sit directly in the pill; on a phone it is the drop-down menu. -->
+      <div id="public-navigation" class="header-links" [class.is-open]="menuOpen()">
+        <nav class="main-nav" aria-label="Main navigation">
+          @for (item of nav; track item.path) {
+            <a
+              [routerLink]="item.path"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="{
+                paths: item.path === '/' ? 'exact' : 'subset',
+                queryParams: 'ignored',
+                matrixParams: 'ignored',
+                fragment: 'ignored',
+              }"
+              >{{ item.label }}</a
+            >
+          }
+        </nav>
 
-    <button
-      #menuToggle
-      class="menu-toggle"
-      type="button"
-      aria-controls="public-navigation"
-      [attr.aria-expanded]="menuOpen()"
-      (click)="menuOpen.update((open) => !open)"
-    >
-      <span class="menu-icon" aria-hidden="true"></span>
-      {{ menuOpen() ? 'Close' : 'Menu' }}
-    </button>
+        <div class="header-account">
+          @if (auth.isAuthenticated()) {
+            <div class="my-space">
+              <button
+                class="space-toggle"
+                type="button"
+                aria-haspopup="true"
+                [attr.aria-expanded]="isSpaceOpen()"
+                (click)="isSpaceOpen.update((open) => !open)"
+              >
+                <span class="avatar" aria-hidden="true">{{ firstLetter() }}</span>
+                <span class="account-name">{{ auth.profile()?.displayName ?? 'My space' }}</span>
+                <span class="chevron" aria-hidden="true"></span>
+              </button>
+              @if (isSpaceOpen()) {
+                <nav class="space-menu" aria-label="My space">
+                  @for (link of spaceLinks(); track link.path) {
+                    <a [routerLink]="link.path">{{ link.label }}</a>
+                  }
+                  <button class="menu-logout" type="button" (click)="logout()">Log out</button>
+                </nav>
+              }
+            </div>
+          } @else {
+            <a class="login" routerLink="/auth/login">Log in</a>
+            <a class="signup" routerLink="/auth/register">Sign up</a>
+          }
+        </div>
+      </div>
 
-    <div id="public-navigation" class="header-links" [class.is-open]="menuOpen()">
-      <nav class="main-nav" aria-label="Main navigation">
-        @for (item of nav; track item.path) {
-          <a
-            [routerLink]="item.path"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            [routerLinkActiveOptions]="{
-              paths: item.path === '/' ? 'exact' : 'subset',
-              queryParams: 'ignored',
-              matrixParams: 'ignored',
-              fragment: 'ignored',
-            }"
-            >{{ item.label }}</a
-          >
+      <!-- Icons stay visible on every screen size: search, wishlist, notifications, cart. -->
+      <div class="header-tools">
+        <a class="tool-link" routerLink="/products/search" aria-label="Search the marketplace" title="Search">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="M16 16l4.5 4.5" />
+          </svg>
+        </a>
+        <a class="tool-link" routerLink="/products/wishlist" aria-label="Wishlist" title="Wishlist">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" />
+          </svg>
+        </a>
+        @if (auth.isAuthenticated()) {
+          <app-notification-bell />
+        }
+        <!-- The cart count comes from CartCountService, so it is always the real number. -->
+        <a class="tool-link cart-link" routerLink="/shop/cart" [attr.aria-label]="cartLabel()" title="Cart">
+          <svg class="tool-icon cart-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="9" cy="20" r="1.4" />
+            <circle cx="18" cy="20" r="1.4" />
+            <path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.1a2 2 0 0 0 2-1.5L21.5 8H6.2" />
+          </svg>
+          @if (cartCount() > 0) {
+            <span class="cart-badge" aria-hidden="true">{{ cartBadge() }}</span>
+          }
+        </a>
+      </div>
+
+      <button
+        #menuToggle
+        class="menu-toggle"
+        type="button"
+        aria-controls="public-navigation"
+        aria-label="Menu"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="menuOpen.update((open) => !open)"
+      >
+        <span class="menu-icon" [class.is-open]="menuOpen()" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="page-content" tabindex="-1"><router-outlet /></main>
+  <!-- AI customer support bubble (page #14) on every page. @defer loads it in its own chunk once the browser is idle, so it never slows the first paint. -->
+  @defer (on idle) {
+    <app-customer-support-chat />
+  }
+
+  <footer class="site-footer">
+    <img class="footer-watermark" src="/brand/velora-monogram.webp" alt="" aria-hidden="true" width="663" height="404" />
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="footer-logo" routerLink="/" aria-label="VELORA home">
+          <app-velora-logo variant="stacked" tone="dark" size="footer" [decorative]="true" />
+        </a>
+        <p class="footer-tagline">Exceptional events. Effortless planning.</p>
+        <p class="footer-about">
+          Discover exceptional venues, premium equipment, and professional event services. Plan every occasion effortlessly with VELORA.
+        </p>
+        @if (socialLinks.length > 0) {
+          <ul class="social-list" aria-label="VELORA on social media">
+            @for (social of socialLinks; track social.name) {
+              <li>
+                <a class="social-link" [href]="social.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="social.name" [attr.title]="social.name">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    @for (shape of social.icon; track shape) {
+                      <path [attr.d]="shape" />
+                    }
+                  </svg>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <nav class="footer-group" aria-labelledby="footer-marketplace">
+        <h2 id="footer-marketplace">Explore marketplace</h2>
+        @for (item of marketplaceLinks; track item.path) {
+          <a [routerLink]="item.path">{{ item.label }}</a>
         }
       </nav>
 
-      <div class="header-actions">
-        <a class="search-link" routerLink="/products/search" aria-label="Search marketplace">
-          <span class="search-icon" aria-hidden="true"></span>
-        </a>
-        @if (auth.isAuthenticated()) {
-          <div class="my-space">
-            <button
-              class="space-toggle"
-              type="button"
-              aria-haspopup="true"
-              [attr.aria-expanded]="isSpaceOpen()"
-              (click)="isSpaceOpen.update((open) => !open)"
-            >
-              My space <span aria-hidden="true">▾</span>
-            </button>
-            @if (isSpaceOpen()) {
-              <nav class="space-menu" aria-label="My space">
-                @for (link of spaceLinks(); track link.path) {
-                  <a [routerLink]="link.path">{{ link.label }}</a>
-                }
-              </nav>
-            }
-          </div>
-          <a class="account" routerLink="/account/profile"
-            ><span>{{ auth.profile()?.displayName ?? 'Account' }}</span></a
-          >
-          <button class="signup" type="button" (click)="auth.logout(); menuOpen.set(false)">
-            Log out
-          </button>
-        } @else {
-          <a class="account" routerLink="/auth/login">Log in</a>
-          <a class="signup" routerLink="/auth/register"
-            >Sign up <span aria-hidden="true">↗</span></a
-          >
-        }
-      </div>
-    </div>
-  </div>
-</header>
+      <nav class="footer-group" aria-labelledby="footer-platform">
+        <h2 id="footer-platform">Platform</h2>
+        <a routerLink="/about">About us</a>
+        <a routerLink="/events">Plan an event</a>
+        <a routerLink="/ai/event-designer">AI event designer</a>
+        <a routerLink="/products/compare">Compare products</a>
+        <a routerLink="/auth/register">Become a seller or provider</a>
+      </nav>
 
-<main id="page-content" tabindex="-1"><router-outlet /></main>
-<!-- AI customer support bubble (page #14) on every page. @defer loads it in its own chunk once the browser is idle, so it never slows the first paint. -->
-@defer (on idle) {
-  <app-customer-support-chat />
-}
-
-<footer class="site-footer">
-  <div class="footer-inner">
-    <div class="footer-intro">
-      <a class="brand" routerLink="/" aria-label="Smart Event Platform home">
-        <span class="brand-mark" aria-hidden="true">✦</span>
-        <span>Smart Event<span class="brand-caption">Platform</span></span>
-      </a>
-      <p>Buy or rent event equipment and find venues, caterers and local event services.</p>
+      <nav class="footer-group" aria-labelledby="footer-support">
+        <h2 id="footer-support">Customer support</h2>
+        <a routerLink="/contact">Contact and FAQs</a>
+        <a routerLink="/shop/orders">My orders</a>
+        <a routerLink="/rentals">My rentals</a>
+        <a routerLink="/bookings">My bookings</a>
+        <a routerLink="/products/wishlist">Wishlist</a>
+      </nav>
     </div>
 
-    <nav class="footer-group" aria-labelledby="footer-marketplace">
-      <h2 id="footer-marketplace">Marketplace</h2>
-      @for (item of marketplaceLinks; track item.path) {
-        <a [routerLink]="item.path">{{ item.label }}</a>
-      }
-    </nav>
-
-    <nav class="footer-group" aria-labelledby="footer-planning">
-      <h2 id="footer-planning">Planning</h2>
-      <a routerLink="/events">Plan an event</a>
-      <a routerLink="/products/search">Advanced search</a>
-      <a routerLink="/products/compare">Compare products</a>
-      <a routerLink="/products/wishlist">Wishlist</a>
-    </nav>
-
-    <nav class="footer-group" aria-labelledby="footer-support">
-      <h2 id="footer-support">Support</h2>
-      <a routerLink="/about">About us</a>
-      <a routerLink="/contact">Contact and FAQs</a>
-      <a routerLink="/modules/language-currency">Language and currency</a>
-    </nav>
-  </div>
-</footer>
+    <div class="footer-bottom">
+      <p class="copyright">© {{ year }} VELORA. All rights reserved.</p>
+      <nav class="footer-bottom-links" aria-label="More">
+        <a routerLink="/contact">Help</a>
+        <a routerLink="/modules/language-currency">Language and currency</a>
+      </nav>
+    </div>
+  </footer>
+</div>
