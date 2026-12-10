@@ -36,6 +36,22 @@ export class NotificationService {
   }
 
   /**
+   * Tells the owner of a company. An order, rental or booking only carries the companyId, so this finds the owner first.
+   * It never throws either. Returns false when the company or its owner is missing, or the notification could not be saved.
+   */
+  async notifyCompanyOwner(companyId: string, type: NotificationType, title: string, body: string, link?: string): Promise<boolean> {
+    try {
+      // Read lazily so a page that never notifies a company does not need the companies repository.
+      const company = await firstValueFrom(this.injector.get(CompaniesRepository).get(companyId));
+      if (!company?.ownerUserId) return false;
+      return await this.notify(company.ownerUserId, type, title, body, link);
+    } catch {
+      console.warn('The owner of the company could not be found.');
+      return false;
+    }
+  }
+
+  /**
    * Creates the reminders the person does not have yet (same title and same text). It reads the saved notifications first,
    * so opening the dashboard twice never makes a second copy. When the list cannot be read it creates nothing.
    * Returns how many were created. It never throws.

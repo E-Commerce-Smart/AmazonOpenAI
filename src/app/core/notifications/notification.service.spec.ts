@@ -61,6 +61,25 @@ describe('NotificationService', () => {
     expect(await service.notify('u2', 'system', 'Hi', 'Hello')).toBe(false);
   });
 
+  it('notifyCompanyOwner() finds the owner of the company and notifies them', async () => {
+    const { service, repository } = setup();
+    expect(await service.notifyCompanyOwner('c1', 'order', 'New order', 'You have a new order.', '/seller/orders')).toBe(true);
+    expect(repository.create).toHaveBeenCalledWith({ userId: 'owner1', type: 'order', title: 'New order', body: 'You have a new order.', link: '/seller/orders', read: false });
+  });
+
+  it('notifyCompanyOwner() does nothing when the company or its owner is missing', async () => {
+    const missingCompany = setup(undefined, 'u1', of(undefined));
+    expect(await missingCompany.service.notifyCompanyOwner('c1', 'order', 'New order', 'Body')).toBe(false);
+    expect(missingCompany.repository.create).not.toHaveBeenCalled();
+  });
+
+  it('notifyCompanyOwner() does not throw when the company cannot be read', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { service, repository } = setup(undefined, 'u1', throwError(() => new Error('offline')));
+    expect(await service.notifyCompanyOwner('c1', 'order', 'New order', 'Body')).toBe(false);
+    expect(repository.create).not.toHaveBeenCalled();
+  });
+
   it('createRemindersOnce() creates only the reminders the person does not have yet', async () => {
     const existing = { ...row('old', '2026-12-09T00:00:00Z'), title: 'Delivery day', body: 'Your rental RN-1 starts today.' };
     const { service, repository } = setup([existing]);
