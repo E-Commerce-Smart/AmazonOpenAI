@@ -37,6 +37,8 @@ const WORDMARK_HEIGHT = 192;
       align-items: center;
       flex: 0 0 auto;
       max-inline-size: 100%;
+      /* The logo is a fixed picture: in Arabic (RTL) the V stays left of the word and is never mirrored. */
+      direction: ltr;
       /* Heights per place; every picture keeps its own aspect ratio. */
       --mono-h: 2.75rem;
       --word-h: 1.65rem;
