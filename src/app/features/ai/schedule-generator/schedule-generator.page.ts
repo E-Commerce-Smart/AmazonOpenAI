@@ -9,7 +9,7 @@ import { AiError, AiGateway } from '@core/ai';
 import { AuthService } from '@core/auth/auth.service';
 import { quantity } from '@core/validation/validators';
 import type { EventPlan } from '@data/models/event-plan.model';
-import { ConfirmDialogComponent, FormFieldComponent, PageHeaderComponent } from '@shared/ui';
+import { ConfirmDialogComponent, FormFieldComponent, } from '@shared/ui';
 import { ScheduleTableComponent, type RowChange } from './components/schedule-table.component';
 import {
   MAX_ITEMS,
@@ -41,20 +41,32 @@ function dayWindowValidator(group: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-schedule-generator-page',
-  imports: [ReactiveFormsModule, ConfirmDialogComponent, FormFieldComponent, PageHeaderComponent, ScheduleTableComponent],
+  imports: [ReactiveFormsModule, ConfirmDialogComponent, FormFieldComponent, ScheduleTableComponent],
   template: `
     <section class="page">
-      <app-page-header title="AI Schedule Generator" subtitle="Plan the sessions, breaks and speakers of one day." />
+      <header class="hero">
+        <span class="badge">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9l-5.6 1.9L12 16.5l-1.9-5.6L4.5 9l5.6-1.4L12 2zm7 11l.9 2.6 2.6.9-2.6.9L19 20l-.9-2.6-2.6-.9 2.6-.9L19 13z" fill="currentColor" /></svg>
+          AI powered
+        </span>
+        <h1>AI Schedule Generator</h1>
+        <p class="lead">Plan the sessions, breaks and speakers of one day.</p>
+        <ul class="perks">
+          <li>Sessions, breaks and speakers</li>
+          <li>Overlaps fixed for you</li>
+          <li>Saved only after you confirm</li>
+        </ul>
+      </header>
 
-      @if (isLoadingEvents()) { <p role="status">Loading your events…</p> }
+      @if (isLoadingEvents()) { <p class="banner working" role="status"><span class="spinner" aria-hidden="true"></span>Loading your events…</p> }
       @if (eventsError()) {
-        <p class="problem" role="alert">{{ eventsError() }} <button type="button" class="link" (click)="loadEvents()">Try again</button></p>
+        <p class="banner problem" role="alert">{{ eventsError() }} <button type="button" class="link" (click)="loadEvents()">Try again</button></p>
       }
       @if (!isLoadingEvents() && !eventsError() && events().length === 0) {
-        <p class="note" role="status">You have no events yet. You can make a schedule, but to save it you first need to create an event.</p>
+        <p class="banner note" role="status">You have no events yet. You can make a schedule, but to save it you first need to create an event.</p>
       }
 
-      <form [formGroup]="form" (ngSubmit)="onGenerateClick()" novalidate>
+      <form class="card" [formGroup]="form" (ngSubmit)="onGenerateClick()" novalidate>
         @if (events().length > 0) {
           <app-form-field label="Event" hint="Pick the event that gets this schedule.">
             <select formControlName="eventId">
@@ -64,6 +76,7 @@ function dayWindowValidator(group: AbstractControl): ValidationErrors | null {
           </app-form-field>
         }
 
+        <div class="grid">
         <app-form-field label="Day starts" [control]="form.controls.dayStart" [required]="true"><input type="time" formControlName="dayStart" /></app-form-field>
         <app-form-field label="Day ends" [control]="form.controls.dayEnd" [required]="true"><input type="time" formControlName="dayEnd" /></app-form-field>
         @if (form.hasError('dayTooShort')) { <p class="problem" role="alert">The day must be at least 30 minutes long and end after it starts.</p> }
@@ -72,18 +85,19 @@ function dayWindowValidator(group: AbstractControl): ValidationErrors | null {
         <app-form-field label="Minutes per session" [control]="form.controls.sessionMinutes" [required]="true"><input type="number" formControlName="sessionMinutes" min="15" max="240" /></app-form-field>
         <app-form-field label="Number of breaks" [control]="form.controls.breakCount" [required]="true"><input type="number" formControlName="breakCount" min="0" max="10" /></app-form-field>
         <app-form-field label="Minutes per break" [control]="form.controls.breakMinutes" [required]="true"><input type="number" formControlName="breakMinutes" min="5" max="120" /></app-form-field>
+        </div>
 
         <app-form-field label="Speakers (optional)" hint="One name per line, up to 20.">
           <textarea formControlName="speakersText" rows="3"></textarea>
         </app-form-field>
 
         @if (capacityNote()) { <p class="note" role="status">{{ capacityNote() }}</p> }
-        <button type="submit" [disabled]="isGenerating()">{{ isGenerating() ? 'The AI is planning…' : hasSchedule() ? 'Regenerate' : 'Make my schedule' }}</button>
+        <button type="submit" class="primary" [disabled]="isGenerating()">{{ isGenerating() ? 'The AI is planning…' : hasSchedule() ? 'Regenerate' : 'Make my schedule' }}</button>
       </form>
 
-      @if (aiError()) { <p class="problem" role="alert">{{ aiError() }}</p> }
-      @if (saveError()) { <p class="problem" role="alert">{{ saveError() }}</p> }
-      @if (savedMessage()) { <p class="saved" role="status">{{ savedMessage() }}</p> }
+      @if (aiError()) { <p class="banner problem" role="alert">{{ aiError() }}</p> }
+      @if (saveError()) { <p class="banner problem" role="alert">{{ saveError() }}</p> }
+      @if (savedMessage()) { <p class="banner saved" role="status">{{ savedMessage() }}</p> }
 
       @if (hasSchedule()) {
         <section class="result" aria-live="polite">
@@ -96,7 +110,7 @@ function dayWindowValidator(group: AbstractControl): ValidationErrors | null {
 
           <p class="small">AI suggestion — check before you rely on it. Nothing is saved until you confirm.</p>
           @if (selectedEvent()) {
-            <button type="button" (click)="onSaveClick()" [disabled]="!canSave()">{{ isSaving() ? 'Saving…' : 'Save to event' }}</button>
+            <button type="button" class="primary" (click)="onSaveClick()" [disabled]="!canSave()">{{ isSaving() ? 'Saving…' : 'Save to event' }}</button>
           } @else {
             <p class="small">Choose an event above to save this schedule on it.</p>
           }
@@ -116,9 +130,40 @@ function dayWindowValidator(group: AbstractControl): ValidationErrors | null {
   `,
   styles: `
     .page { max-width: 56rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    .hero {
+      position: relative; overflow: hidden; margin-block-end: var(--space-4); padding: var(--space-5) var(--space-4);
+      border-radius: var(--radius-lg); color: #fff8f0; box-shadow: var(--shadow);
+      background: radial-gradient(circle at 90% 0%, rgb(244 190 130 / .35), transparent 55%), linear-gradient(135deg, #3a2230, #60344e);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: var(--space-1); padding: .25rem .7rem; border-radius: var(--radius-pill);
+      background: rgb(244 190 130 / .18); color: var(--c-gold); font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    }
+    h1 { margin: var(--space-3) 0 var(--space-1); font-family: var(--font-heading); font-size: clamp(1.7rem, 4vw, 2.3rem); color: #fff8f0; }
+    .lead { margin: 0; max-inline-size: 36rem; color: #ead9e1; font-size: 1.05rem; }
+    .perks { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+    .perks li { padding: .3rem .8rem; border: 1px solid rgb(244 190 130 / .4); border-radius: var(--radius-pill); font-size: .85rem; color: #ffe7cc; }
+    .card { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
+    .card .primary { justify-self: start; }
+    .banner { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius); border: 1px solid var(--c-border); background: var(--c-surface); }
+    .banner.problem { border-color: var(--c-danger); }
+    .banner.saved { border-color: var(--c-success); }
+    .spinner { inline-size: 1rem; block-size: 1rem; border: 2px solid var(--c-border); border-top-color: var(--c-accent); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+    .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+    .chips legend { padding: 0; margin-block-end: var(--space-1); font-weight: 600; color: var(--c-heading); }
+    .chip { position: relative; display: inline-flex; align-items: center; padding: .45rem 1rem; border: 1px solid var(--c-border); border-radius: var(--radius-pill); background: var(--c-surface); cursor: pointer; text-transform: capitalize; transition: all var(--speed) var(--ease); }
+    .chip:hover { border-color: var(--c-accent); }
+    .chip input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
+    .chip:has(input:checked) { background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
+    .chip:has(input:focus-visible) { outline: 2px solid var(--c-gold); outline-offset: 2px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--space-3); }
+    .grid .problem { grid-column: 1 / -1; margin: 0; }
     select, input[type='number'], input[type='time'], textarea { inline-size: 100%; max-inline-size: 22rem; }
-    .result { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); padding: var(--space-3); margin-block-start: var(--space-3); overflow-x: auto; }
-    .result h2 { margin: 0 0 var(--space-2); font-size: 1.15rem; }
+    textarea { max-inline-size: none; }
+    .result { margin-block-start: var(--space-4); padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); overflow-x: auto; }
+    .result h2 { margin: 0 0 var(--space-2); font-family: var(--font-heading); font-size: 1.3rem; color: var(--c-heading); }
     .small, .note { color: var(--c-muted); font-size: 0.9rem; }
     .problem { color: var(--c-danger); }
     .saved { color: var(--c-success); }

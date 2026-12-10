@@ -105,7 +105,7 @@ type PendingAction = 'cart' | 'requirements' | null;
     .lead { margin: 0; max-inline-size: 36rem; color: #ead9e1; font-size: 1.05rem; }
     .perks { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
     .perks li { padding: .3rem .8rem; border: 1px solid rgb(244 190 130 / .4); border-radius: var(--radius-pill); font-size: .85rem; color: #ffe7cc; }
-    .banner { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--c-surface-2); color: var(--c-text); }
+    .banner { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--c-surface-2); color: var(--c-text); }
     .banner.problem { background: color-mix(in srgb, var(--c-danger) 12%, var(--c-surface)); color: var(--c-danger); }
     .banner.saved { background: color-mix(in srgb, var(--c-success) 14%, var(--c-surface)); color: var(--c-success); font-weight: 600; }
     .spinner { inline-size: 1rem; block-size: 1rem; border: 2px solid var(--c-accent-tint); border-top-color: var(--c-accent); border-radius: 50%; animation: spin .8s linear infinite; }

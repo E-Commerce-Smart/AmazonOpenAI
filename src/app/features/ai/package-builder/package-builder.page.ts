@@ -8,7 +8,7 @@ import { AiError, AiGateway } from '@core/ai';
 import { AuthService } from '@core/auth/auth.service';
 import { quantity } from '@core/validation/validators';
 import type { Company } from '@data/models/company.model';
-import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent } from '@shared/ui';
+import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, } from '@shared/ui';
 import { PackageLinesComponent } from './components/package-lines.component';
 import {
   MAX_DISCOUNT_PERCENT,
@@ -33,10 +33,22 @@ const SAVE_ERROR = 'We could not save the package. Please try again.';
 
 @Component({
   selector: 'app-package-builder-page',
-  imports: [DecimalPipe, ReactiveFormsModule, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, PackageLinesComponent],
+  imports: [DecimalPipe, ReactiveFormsModule, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PackageLinesComponent],
   template: `
     <section class="page">
-      <app-page-header title="AI Package Builder" subtitle="Build an event package from your own products and services." />
+      <header class="hero">
+        <span class="badge">
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9l-5.6 1.9L12 16.5l-1.9-5.6L4.5 9l5.6-1.4L12 2zm7 11l.9 2.6 2.6.9-2.6.9L19 20l-.9-2.6-2.6-.9 2.6-.9L19 13z" fill="currentColor" /></svg>
+          AI powered
+        </span>
+        <h1>AI Package Builder</h1>
+        <p class="lead">Build an event package from your own products and services.</p>
+        <ul class="perks">
+          <li>Only items from your catalog</li>
+          <li>You edit quantities and discount</li>
+          <li>Saved as a draft, never published</li>
+        </ul>
+      </header>
 
       <app-data-state
         [loading]="isLoading()"
@@ -46,7 +58,8 @@ const SAVE_ERROR = 'We could not save the package. Please try again.';
         emptyMessage="You need published products or services with a price in JOD. Add them first, then come back."
         (retry)="load()"
       >
-        <form [formGroup]="form" (ngSubmit)="onBuildClick()" novalidate>
+        <form class="card" [formGroup]="form" (ngSubmit)="onBuildClick()" novalidate>
+          <div class="grid">
           <app-form-field label="Event type">
             <select formControlName="eventType">
               @for (type of eventTypes; track type) { <option [value]="type">{{ type }}</option> }
@@ -58,18 +71,19 @@ const SAVE_ERROR = 'We could not save the package. Please try again.';
           <app-form-field label="Budget in JOD (optional)" [control]="form.controls.budget">
             <input type="number" formControlName="budget" min="1" inputmode="decimal" />
           </app-form-field>
-          <button type="submit" [disabled]="isBuilding()">{{ isBuilding() ? 'The AI is building…' : hasPackage() ? 'Regenerate' : 'Build my package' }}</button>
+          </div>
+          <button type="submit" class="primary" [disabled]="isBuilding()">{{ isBuilding() ? 'The AI is building…' : hasPackage() ? 'Regenerate' : 'Build my package' }}</button>
         </form>
 
-        @if (aiError()) { <p class="problem" role="alert">{{ aiError() }}</p> }
-        @if (saveError()) { <p class="problem" role="alert">{{ saveError() }}</p> }
-        @if (savedMessage()) { <p class="saved" role="status">{{ savedMessage() }}</p> }
+        @if (aiError()) { <p class="banner problem" role="alert">{{ aiError() }}</p> }
+        @if (saveError()) { <p class="banner problem" role="alert">{{ saveError() }}</p> }
+        @if (savedMessage()) { <p class="banner saved" role="status">{{ savedMessage() }}</p> }
 
         @if (hasPackage()) {
           <section class="result" aria-live="polite">
             <h2>Suggested package</h2>
             @if (rejectedCount() > 0) {
-              <p class="note" role="status">The AI named {{ rejectedCount() }} item(s) that are not in your catalog. They were removed.</p>
+              <p class="banner note" role="status">The AI named {{ rejectedCount() }} item(s) that are not in your catalog. They were removed.</p>
             }
 
             <form [formGroup]="packageForm" novalidate>
@@ -92,11 +106,11 @@ const SAVE_ERROR = 'We could not save the package. Please try again.';
             </form>
 
             <p>Items: {{ subtotal() | number: '1.2-2' }} {{ currency }}</p>
-            <p><strong>Package price: {{ total() | number: '1.2-2' }} {{ currency }}</strong></p>
+            <p class="price"><strong>Package price: {{ total() | number: '1.2-2' }} {{ currency }}</strong></p>
             @if (isOverBudget()) { <p class="problem" role="status">The package costs more than your budget.</p> }
 
             <p class="small">AI suggestion — check before you rely on it. The package is saved as a draft: nothing is published.</p>
-            <button type="button" (click)="onSaveClick()" [disabled]="isSaving()">{{ isSaving() ? 'Saving…' : 'Save package' }}</button>
+            <button type="button" class="primary" (click)="onSaveClick()" [disabled]="isSaving()">{{ isSaving() ? 'Saving…' : 'Save package' }}</button>
           </section>
         }
       </app-data-state>
@@ -114,9 +128,39 @@ const SAVE_ERROR = 'We could not save the package. Please try again.';
   `,
   styles: `
     .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    .hero {
+      position: relative; overflow: hidden; margin-block-end: var(--space-4); padding: var(--space-5) var(--space-4);
+      border-radius: var(--radius-lg); color: #fff8f0; box-shadow: var(--shadow);
+      background: radial-gradient(circle at 90% 0%, rgb(244 190 130 / .35), transparent 55%), linear-gradient(135deg, #3a2230, #60344e);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: var(--space-1); padding: .25rem .7rem; border-radius: var(--radius-pill);
+      background: rgb(244 190 130 / .18); color: var(--c-gold); font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+    }
+    h1 { margin: var(--space-3) 0 var(--space-1); font-family: var(--font-heading); font-size: clamp(1.7rem, 4vw, 2.3rem); color: #fff8f0; }
+    .lead { margin: 0; max-inline-size: 36rem; color: #ead9e1; font-size: 1.05rem; }
+    .perks { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+    .perks li { padding: .3rem .8rem; border: 1px solid rgb(244 190 130 / .4); border-radius: var(--radius-pill); font-size: .85rem; color: #ffe7cc; }
+    .card { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
+    .card .primary { justify-self: start; }
+    .banner { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius); border: 1px solid var(--c-border); background: var(--c-surface); }
+    .banner.problem { border-color: var(--c-danger); }
+    .banner.saved { border-color: var(--c-success); }
+    .spinner { inline-size: 1rem; block-size: 1rem; border: 2px solid var(--c-border); border-top-color: var(--c-accent); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+    .chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+    .chips legend { padding: 0; margin-block-end: var(--space-1); font-weight: 600; color: var(--c-heading); }
+    .chip { position: relative; display: inline-flex; align-items: center; padding: .45rem 1rem; border: 1px solid var(--c-border); border-radius: var(--radius-pill); background: var(--c-surface); cursor: pointer; text-transform: capitalize; transition: all var(--speed) var(--ease); }
+    .chip:hover { border-color: var(--c-accent); }
+    .chip input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
+    .chip:has(input:checked) { background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
+    .chip:has(input:focus-visible) { outline: 2px solid var(--c-gold); outline-offset: 2px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--space-3); }
     select, input[type='number'], input[type='text'], textarea { inline-size: 100%; max-inline-size: 28rem; }
-    .result { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); padding: var(--space-3); margin-block-start: var(--space-3); }
-    .result h2 { margin: 0 0 var(--space-2); font-size: 1.15rem; }
+    .result { margin-block-start: var(--space-4); padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
+    .result h2 { margin: 0 0 var(--space-3); font-family: var(--font-heading); font-size: 1.3rem; color: var(--c-heading); }
+    .price { padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--c-surface-2); color: var(--c-heading); font-size: 1.1rem; }
     .small, .note { color: var(--c-muted); font-size: 0.9rem; }
     .problem { color: var(--c-danger); }
     .saved { color: var(--c-success); }
