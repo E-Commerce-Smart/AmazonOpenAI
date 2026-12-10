@@ -41,6 +41,12 @@
       "method": "enum:delivery|pickup",
       "expectedDate?": "date"
     },
+    "shipping?": {
+      "carrier": "enum:aramex",
+      "price": "money",
+      "trackingNo": "string // fake AWB of the mock carrier",
+      "status": "enum:created|picked-up|in-transit|out-for-delivery|delivered"
+    },
     "status": "enum:pending|confirmed|preparing|shipped|delivered|cancelled|refunded",
     "paymentId?": "ref:payments",
     "statusHistory": [

@@ -182,6 +182,7 @@ AGENTS.md                                                              @WadeaYH
 /src/app/features/advanced/supplier-score/                             @saraaldoulat2749-art
 /src/app/features/ai/feasibility-analyzer/                             @AlaaFrihat
 /src/app/data/models/event-package.model.ts                            @sararjoub
+/src/app/features/advanced/aramex-shipping/                            @AlaaFrihat
 /src/app/features/advanced/event-dashboard/                            @raghadalkdearat-prog
 /src/app/data/models/inventory-item.model.ts                           @sararjoub
 /src/app/data/models/catering-offer.model.ts                           @saraaldoulat2749-art

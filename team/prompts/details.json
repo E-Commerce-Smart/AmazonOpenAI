@@ -1120,6 +1120,18 @@
       "connects": [
         "Pipes used by every page; Wadea places the switchers in the header after a request file"
       ]
+    },
+    "aramex-shipping": {
+      "minimum": "A price from city and weight, a delivery choice component, a fake tracking number and a tracking timeline component for an order.",
+      "test": [
+        "The price changes with the city and the weight, and is never negative.",
+        "The tracking component shows each status and an empty state when the order has no shipment.",
+        "A status change calls notify() once, and not when the status did not change."
+      ],
+      "connects": [
+        "<app-delivery-choice> is placed in Checkout #31 and <app-shipment-tracking> in Order Details #35 by Wadea",
+        "Uses orders (Wadea): the optional shipping field"
+      ]
     }
   },
   "foundation": {
