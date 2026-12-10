@@ -49,8 +49,8 @@ function parsePlacement(raw: unknown): Placement | null {
   return {
     kind: kindOf(item?.['kind']),
     item: name,
-    x: clampPercent(item['x'] as number),
-    y: clampPercent(item['y'] as number),
+    x: item['x'] as number,
+    y: item['y'] as number,
     reason: shortText(item?.['reason'], MAX_REASON_LENGTH),
     photoIndex: isNumber(photoIndex) && photoIndex >= 0 ? Math.floor(photoIndex) : 0,
   };
@@ -69,10 +69,26 @@ function listOf<T>(value: unknown, parseOne: (raw: unknown) => T | null, limit: 
   return value.slice(0, limit).map(parseOne).filter((parsed): parsed is T => parsed !== null);
 }
 
+const PERCENT_MAX = 100;
+const PER_THOUSAND_MAX = 1000;
+
+/**
+ * Models do not always answer in percent: some use fractions (0-1) and some a 0-1000 grid. If we only clamped such numbers
+ * every dot would land in the same corner and hide the others. One scale is chosen for the whole answer, then every dot is clamped.
+ */
+function toPercentPlacements(placements: Placement[]): Placement[] {
+  const biggest = Math.max(0, ...placements.flatMap((placement) => [placement.x, placement.y]));
+  const hasFractions = placements.some((placement) => !Number.isInteger(placement.x) || !Number.isInteger(placement.y));
+  let factor = 1;
+  if (biggest > PERCENT_MAX && biggest <= PER_THOUSAND_MAX) factor = PERCENT_MAX / PER_THOUSAND_MAX;
+  else if (biggest <= 1 && hasFractions) factor = PERCENT_MAX;
+  return placements.map((placement) => ({ ...placement, x: clampPercent(placement.x * factor), y: clampPercent(placement.y * factor) }));
+}
+
 export function parseScanAnswer(raw: unknown): ScanAnswer {
   const answer = raw as Record<string, unknown> | null;
   if (!answer) throw new Error('empty answer');
-  const placements = listOf(answer['placements'], parsePlacement, MAX_PLACEMENTS);
+  const placements = toPercentPlacements(listOf(answer['placements'], parsePlacement, MAX_PLACEMENTS));
   const products = listOf(answer['products'], parseProduct, MAX_PRODUCTS);
   if (placements.length === 0 && products.length === 0) throw new Error('no placement and no product');
 
@@ -92,7 +108,7 @@ export const roomScannerPrompt: AiPrompt<ScanInput, ScanAnswer> = {
     `Answer ONLY with JSON: {"roomType":"short name","estimatedAreaM2":number or null,` +
     `"placements":[{"kind":"${ITEM_KINDS.join('|')}","item":"short name","x":0-100,"y":0-100,"photoIndex":0,"reason":"one short sentence"}],` +
     '"products":[{"kind":"same kinds","query":"one or two simple words to search a rental catalog","quantity":number}]}. ' +
-    'x and y are percentages of the photo (x from the left, y from the top). photoIndex is the number of the photo, starting at 0. ' +
+    'x and y are percentages of the photo from 0 to 100, NOT pixels (x from the left, y from the top; the middle of the photo is 50 and 50). Give every item its own spot. photoIndex is the number of the photo, starting at 0. ' +
     'The area is only a rough guess. Do not write prices: the app finds real products and calculates the cost.',
   buildPrompt: ({ photoCount }) =>
     `${photoCount} photo(s) of the room are attached. Suggest the places for the stage, screens, lighting, sound and seating, and the products to search for.`,

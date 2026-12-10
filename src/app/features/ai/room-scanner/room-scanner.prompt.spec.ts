@@ -20,9 +20,29 @@ describe('parseScanAnswer', () => {
   });
 
   it('keeps the dots inside the photo and an unknown kind becomes "other"', () => {
-    const answer = parseScanAnswer({ placements: [{ kind: 'fireworks', item: 'Fireworks', x: 150, y: -20 }] });
+    const answer = parseScanAnswer({ placements: [{ kind: 'fireworks', item: 'Fireworks', x: 1500, y: -20 }] });
 
     expect(answer.placements[0]).toMatchObject({ kind: 'other', x: 100, y: 0, photoIndex: 0, reason: '' });
+  });
+
+  it('understands a 0-1000 grid, so the dots do not pile up in one corner', () => {
+    const answer = parseScanAnswer({
+      placements: [{ kind: 'stage', item: 'Stage', x: 500, y: 200 }, { kind: 'chair', item: 'Chairs', x: 250, y: 800 }, { kind: 'sound', item: 'Speakers', x: 900, y: 450 }],
+    });
+
+    expect(answer.placements.map((placement) => [placement.x, placement.y])).toEqual([[50, 20], [25, 80], [90, 45]]);
+  });
+
+  it('understands fractions between 0 and 1', () => {
+    const answer = parseScanAnswer({ placements: [{ kind: 'stage', item: 'Stage', x: 0.5, y: 0.2 }, { kind: 'chair', item: 'Chairs', x: 0.25, y: 0.8 }] });
+
+    expect(answer.placements.map((placement) => [placement.x, placement.y])).toEqual([[50, 20], [25, 80]]);
+  });
+
+  it('leaves normal percent answers alone', () => {
+    const answer = parseScanAnswer({ placements: [{ kind: 'stage', item: 'Stage', x: 50, y: 20 }, { kind: 'chair', item: 'Chairs', x: 1, y: 1 }] });
+
+    expect(answer.placements.map((placement) => [placement.x, placement.y])).toEqual([[50, 20], [1, 1]]);
   });
 
   it('skips placements without a name or a position, and products without a search', () => {
