@@ -7,10 +7,11 @@ import { DataStateComponent } from '@shared/ui';
 import { I18nService } from '@core/i18n/i18n.service';
 import { SiteContentRepository } from '@data/repositories/site-content.repository';
 import { ContactMessagesRepository } from '@data/repositories/contact-messages.repository';
+import { AiSlot } from '@shared/ai-slot/ai-slot';
 
 @Component({
   selector: 'app-contact',
-  imports: [ReactiveFormsModule, DataStateComponent],
+  imports: [ReactiveFormsModule, DataStateComponent, AiSlot],
   templateUrl: './contact.page.html',
   styleUrl: './contact.page.scss',
 })
