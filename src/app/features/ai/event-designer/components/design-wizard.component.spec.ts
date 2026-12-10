@@ -51,6 +51,19 @@ describe('DesignWizardComponent', () => {
     expect(text()).toContain('Step 1 of 3 — Basics');
   });
 
+  it('goes to step 2 when the form is submitted in the browser, without reloading the page', () => {
+    open();
+    fillBasics();
+    const form = (fixture.nativeElement as HTMLElement).querySelector('form') as HTMLFormElement;
+    const submitEvent = new Event('submit', { cancelable: true });
+
+    form.dispatchEvent(submitEvent);
+    fixture.detectChanges();
+
+    expect(submitEvent.defaultPrevented).toBe(true);
+    expect(text()).toContain('Step 2 of 3');
+  });
+
   it('does not go on while the basics are wrong, and shows the errors', () => {
     open();
     wizard.basics.patchValue({ attendees: 0, startDate: '2000-01-01', endDate: '2000-01-01' });
