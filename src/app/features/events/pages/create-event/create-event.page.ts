@@ -97,7 +97,7 @@ const MAX_ATTENDEES = 100_000;
     </section>
   `,
   styles: `
-    :host { display: block; color-scheme: light; }
+    :host { display: block; min-height: 100%; color-scheme: light; background: #faf5ee; }
     .page {
       --c-bg: #faf5ee;
       --c-surface: #fffcf8;
