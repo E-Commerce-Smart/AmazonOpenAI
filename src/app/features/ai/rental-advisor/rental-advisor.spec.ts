@@ -178,15 +178,22 @@ describe('RentalAdvisorPage', () => {
   it('links to rent and buy the chosen product', async () => {
     const { fixture, element } = await createPage({ query: { product: 'p1' } });
     fixture.detectChanges();
-    expect(element.querySelector('a[href="/rentals/details/p1"]')).not.toBeNull();
+    expect(element.querySelector('a[href^="/rentals/details/p1"]')).not.toBeNull();
     expect(element.querySelector('a[href="/products/p1"]')).not.toBeNull();
+  });
+
+  it('sends the days and the quantity with the rent link', async () => {
+    const { fixture, page, element } = await createPage({ query: { product: 'p1' } });
+    page.form.patchValue({ days: 4, quantity: 3 });
+    fixture.detectChanges();
+    expect(element.querySelector('a[href="/rentals/details/p1?days=4&quantity=3"]')).not.toBeNull();
   });
 
   it('does not offer to rent when the days are outside the product rules', async () => {
     const { fixture, page, element } = await createPage({ query: { product: 'p1' } });
     page.form.controls.days.setValue(60);
     fixture.detectChanges();
-    expect(element.querySelector('a[href="/rentals/details/p1"]')).toBeNull();
+    expect(element.querySelector('a[href^="/rentals/details/p1"]')).toBeNull();
     expect(element.textContent).toContain('The maximum rental is 30 day(s).');
   });
 

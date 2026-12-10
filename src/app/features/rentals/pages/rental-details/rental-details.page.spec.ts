@@ -61,6 +61,22 @@ describe('RentalDetailsPage', () => {
     expect(text()).toContain('Total');
   });
 
+  it('fills the return date from the days of the link once a start date is chosen', async () => {
+    const { page } = await createPage({ query: { days: '3', quantity: '2' } });
+    expect(page.form.controls.endDate.value).toBe('');
+    page.form.controls.startDate.setValue(start);
+    expect(page.form.controls.endDate.value).toBe(addDays(start, 3));
+    expect(page.form.controls.quantity.value).toBe(2);
+  });
+
+  it('keeps a return date that the customer chose by hand', async () => {
+    const { page } = await createPage({ query: { days: '3' } });
+    page.form.controls.endDate.setValue(addDays(start, 5));
+    page.form.controls.endDate.markAsDirty();
+    page.form.controls.startDate.setValue(start);
+    expect(page.form.controls.endDate.value).toBe(addDays(start, 5));
+  });
+
   it('ignores wrong values in the link', async () => {
     const { page } = await createPage({ query: { start: 'soon', quantity: '-1' } });
     expect(page.form.getRawValue()).toEqual({ startDate: '', endDate: '', quantity: 1 });
