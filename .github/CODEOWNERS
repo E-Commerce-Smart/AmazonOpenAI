@@ -114,6 +114,7 @@ AGENTS.md                                                              @WadeaYH
 /team/entities/comments.json                                           @taimaafreahat
 /team/entities/catering.json                                           @saraaldoulat2749-art
 /team/entities/bookings.json                                           @saraaldoulat2749-art
+/src/app/features/dashboard/                                           @WadeaYH
 /src/app/features/companies/                                           @taimaafreahat
 /team/entities/reactions.json                                          @taimaafreahat
 /mock-data/notifications.json                                          @WadeaYH

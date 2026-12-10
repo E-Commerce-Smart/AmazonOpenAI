@@ -15,5 +15,6 @@
   { "key": "admin",           "layout": "admin",  "base": "",          "owner": "raghad",        "group": "Admin dashboard",   "title": "Admin dashboard" },
   { "key": "admin-users",     "layout": "admin",  "base": "users",     "owner": "alaa",          "group": "Admin dashboard",   "title": "Admin: users" },
   { "key": "admin-companies", "layout": "admin",  "base": "companies", "owner": "alaa",          "group": "Admin dashboard",   "title": "Admin: companies" },
-  { "key": "provider",        "layout": "provider", "base": "",         "owner": "wadea",         "group": "Provider dashboard", "title": "Service provider dashboard (venues, catering, services)" }
+  { "key": "provider",        "layout": "provider", "base": "",         "owner": "wadea",         "group": "Provider dashboard", "title": "Service provider dashboard (venues, catering, services)" },
+  { "key": "dashboard",       "layout": "public",   "base": "dashboard", "owner": "wadea",         "group": "Account",            "title": "My dashboard (customer overview)" }
 ]

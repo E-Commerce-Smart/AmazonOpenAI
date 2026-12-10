@@ -22,6 +22,7 @@ interface SpaceLink {
 
 /** Where a logged-in person finds their own pages (cart, orders...). Without this menu those pages had no link at all. */
 const BUYER_LINKS: SpaceLink[] = [
+  { label: 'Dashboard', path: '/dashboard' },
   { label: 'Cart', path: '/shop/cart' },
   { label: 'My orders', path: '/shop/orders' },
   { label: 'My rentals', path: '/rentals' },
