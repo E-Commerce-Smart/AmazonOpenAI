@@ -16,6 +16,7 @@ type Listing = Service | Venue | CateringOffer;
 @Component({
   selector: 'app-admin-services-venues-page',
   imports: [ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent],
+  styleUrl: '../../raghad-palette.scss',
   template: `
     <section style="max-width: 50rem; margin: 2rem auto">
       <app-page-header title="Services, venues and catering" />

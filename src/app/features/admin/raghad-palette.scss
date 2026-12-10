@@ -1,0 +1,68 @@
+:host {
+  display: block;
+  padding-block: var(--space-4);
+  color-scheme: light;
+  color: var(--c-text);
+  background: var(--c-bg);
+
+  --c-bg: #faf5ee;
+  --c-surface: #fffcf8;
+  --c-surface-2: #f1e8de;
+  --c-text: #241b24;
+  --c-muted: #7a5e6b;
+  --c-heading: #60344e;
+  --c-border: #d8c5cf;
+  --c-accent: #60344e;
+  --c-accent-hover: #4b2740;
+  --c-accent-soft: #f3e6ec;
+  --c-accent-tint: #c9a7b7;
+  --c-on-accent: #fff;
+  --c-gold: #f4be82;
+  --c-gold-soft: #fbe9d4;
+  --c-on-gold: #3a2230;
+  --c-success: #2f7d55;
+  --c-warning: #9a5b13;
+  --c-danger: #b3261e;
+  --c-star: #e0a03a;
+}
+
+:host h1,
+:host h2,
+:host h3 {
+  color: var(--c-heading);
+}
+
+:host a {
+  color: var(--c-accent);
+}
+
+:host article {
+  padding: var(--space-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  box-shadow: var(--shadow);
+}
+
+:host table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  background: var(--c-surface);
+}
+
+:host th,
+:host td {
+  padding: var(--space-2);
+  border-block-end: 1px solid var(--c-border);
+  text-align: start;
+}
+
+:host th {
+  color: var(--c-heading);
+  background: var(--c-surface-2);
+}
+
+:host progress,
+:host meter {
+  accent-color: var(--c-accent);
+}

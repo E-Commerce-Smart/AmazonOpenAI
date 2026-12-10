@@ -18,6 +18,7 @@ import { DataStateComponent, PageHeaderComponent, StatusBadgeComponent } from '@
 @Component({
   selector: 'app-multi-event-page',
   imports: [DatePipe, RouterLink, DataStateComponent, PageHeaderComponent, StatusBadgeComponent],
+  styleUrl: './raghad-palette.scss',
   template: `
     <section style="max-width: 50rem; margin: 2rem auto">
       <app-page-header title="Multi-event management"><a routerLink="/events/new">Create event</a></app-page-header>

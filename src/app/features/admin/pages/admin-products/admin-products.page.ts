@@ -11,6 +11,7 @@ import { ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, Pagina
 @Component({
   selector: 'app-admin-products-page',
   imports: [ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent],
+  styleUrl: '../../raghad-palette.scss',
   template: `
     <section style="max-width: 50rem; margin: 2rem auto">
       <app-page-header title="Manage products" />
