@@ -124,6 +124,16 @@ describe('RentalCheckoutService', () => {
     expect(rentals[0].paymentId).toBe('pay1');
   });
 
+  it('confirm leaves the rentals unpaid when the deposit is paid on Stripe', async () => {
+    const rentals = await service.confirm({ cart: cart as never, userId: 'u1', address, payDepositOnStripe: true });
+    expect(rentalsCreate).toHaveBeenCalledTimes(1);
+    expect(paymentsCreate).not.toHaveBeenCalled();
+    expect(rentalsUpdate).not.toHaveBeenCalled();
+    expect(rentals[0].paymentId).toBeUndefined();
+    expect(cartsUpdate).toHaveBeenCalledWith('cart1', { items: [buyLine] });
+    expect(notify).toHaveBeenCalled();
+  });
+
   it('confirm links the rental to the event of the cart, and leaves an empty event out', async () => {
     await service.confirm({ cart: { ...cart, eventId: 'e1' } as never, userId: 'u1', address });
     expect(rentalsCreate.mock.calls[0][0].eventId).toBe('e1');

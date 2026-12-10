@@ -9,13 +9,14 @@ import type { Rental } from '@data/models/rental.model';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { RentalsRepository } from '@data/repositories/rentals.repository';
 import { DataStateComponent, PageHeaderComponent, StatusBadgeComponent, StepperComponent } from '@shared/ui';
+import { RentalDepositComponent } from '../../components/rental-deposit.component';
 import { RENTAL_STEPS } from '../../rental-steps';
 
 const LOAD_ERROR = 'We could not load your rental. Please try again.';
 
 @Component({
   selector: 'app-rental-confirmation-page',
-  imports: [DecimalPipe, RouterLink, DataStateComponent, PageHeaderComponent, StatusBadgeComponent, StepperComponent],
+  imports: [DecimalPipe, RouterLink, DataStateComponent, PageHeaderComponent, RentalDepositComponent, StatusBadgeComponent, StepperComponent],
   template: `
     <section class="page">
       <app-page-header title="Rental request sent" subtitle="Thank you! The seller will answer your request soon." />
@@ -52,6 +53,8 @@ const LOAD_ERROR = 'We could not load your rental. Please try again.';
             <dt class="total">Total</dt>
             <dd class="total">{{ item.totalDue | number: '1.2-3' }} {{ item.currency }}</dd>
           </dl>
+
+          <app-rental-deposit [rental]="item" (rentalChange)="rental.set($event)" />
 
           <h2>What happens next</h2>
           <ol>

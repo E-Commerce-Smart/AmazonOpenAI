@@ -13,6 +13,7 @@ import { ContractsRepository } from '@data/repositories/contracts.repository';
 import { PaymentsRepository } from '@data/repositories/payments.repository';
 import { RentalsRepository } from '@data/repositories/rentals.repository';
 import { ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, StatusBadgeComponent } from '@shared/ui';
+import { RentalDepositComponent } from '../../components/rental-deposit.component';
 import { canCancel, cancelChanges } from '../../services/my-rentals.logic';
 
 const LOAD_ERROR = 'We could not load this rental. Please try again.';
@@ -21,7 +22,7 @@ const CANCEL_ERROR = 'We could not cancel the rental. Please try again.';
 
 @Component({
   selector: 'app-rental-order-details-page',
-  imports: [DecimalPipe, RouterLink, ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, StatusBadgeComponent],
+  imports: [DecimalPipe, RouterLink, ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, RentalDepositComponent, StatusBadgeComponent],
   template: `
     <section class="page">
       <app-page-header title="Rental details" />
@@ -89,6 +90,8 @@ const CANCEL_ERROR = 'We could not cancel the rental. Please try again.';
               <li><app-status-badge [status]="step.status" /> <span class="small">{{ step.at }}</span></li>
             }
           </ol>
+
+          <app-rental-deposit [rental]="item" (rentalChange)="rental.set($event)" />
 
           <nav class="buttons">
             @if (canCancel(item)) { <button type="button" (click)="isAskingCancel.set(true)">Cancel request</button> }

@@ -131,11 +131,12 @@ export class RentalCheckoutService {
   }
 
   /**
-   * Checks the availability one last time, then creates the rentals ("requested")
-   * and one MOCK payment for the deposits. Returns the new rentals.
+   * Checks the availability one last time, then creates the rentals ("requested").
+   * The deposit is paid by card on Stripe's page when `payDepositOnStripe` is true (the rentals stay unpaid until the webhook);
+   * otherwise one MOCK payment for the deposits is created here. Returns the new rentals.
    */
-  async confirm(input: { cart: Cart; userId: string; address: DeliveryAddress }): Promise<Rental[]> {
-    const { cart, userId, address } = input;
+  async confirm(input: { cart: Cart; userId: string; address: DeliveryAddress; payDepositOnStripe?: boolean }): Promise<Rental[]> {
+    const { cart, userId, address, payDepositOnStripe } = input;
     const checkedLines = await this.checkLines(rentLinesOf(cart.items));
     if (checkedLines.length === 0) throw new RentalUnavailableError('Your cart has no rentals.');
     if (checkedLines.some((checkoutLine) => !checkoutLine.check.canRent)) {
@@ -151,7 +152,7 @@ export class RentalCheckoutService {
       createdRentals.push(await firstValueFrom(this.rentals.create(rental)));
     }
 
-    const payment = await this.createDepositPayment(userId, createdRentals, nowIso);
+    const payment = payDepositOnStripe ? null : await this.createDepositPayment(userId, createdRentals, nowIso);
     const rentalsWithPayment = payment
       ? await Promise.all(createdRentals.map((rental) => firstValueFrom(this.rentals.update(rental.id, { paymentId: payment.id }))))
       : createdRentals;

@@ -7,12 +7,15 @@ import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { EmailService } from '@core/email/email.service';
+import { StripeService } from '@core/stripe';
 import { phone } from '@core/validation/validators';
 import type { Address } from '@data/models/address.model';
 import type { Cart } from '@data/models/cart.model';
+import type { Rental } from '@data/models/rental.model';
 import { AddressesRepository } from '@data/repositories/addresses.repository';
 import { DataStateComponent, FormFieldComponent, PageHeaderComponent, StepperComponent } from '@shared/ui';
 import { RENTAL_STEPS } from '../../rental-steps';
+import { depositTargets } from '../../services/rental-deposit.logic';
 import {
   RentalCheckoutService,
   RentalUnavailableError,
@@ -128,6 +131,7 @@ export class RentalCheckoutPage {
   private readonly email = inject(EmailService);
   private readonly addressesRepository = inject(AddressesRepository);
   private readonly checkout = inject(RentalCheckoutService);
+  private readonly stripe = inject(StripeService);
 
   readonly cart = signal<Cart | null>(null);
   readonly lines = signal<CheckoutLine[]>([]);
@@ -217,15 +221,29 @@ export class RentalCheckoutPage {
         line1: formValue.line1,
         city: formValue.city,
       };
-      const rentals = await this.checkout.confirm({ cart, userId, address });
+      const useStripe = this.stripe.isEnabled();
+      const rentals = await this.checkout.confirm({ cart, userId, address, payDepositOnStripe: useStripe });
       await this.saveNewAddress(userId, address);
       this.sendEmail(rentals[0].rentalNo);
-      await this.router.navigateByUrl(`/rentals/confirmation/${rentals[0].id}`);
+      const confirmationPage = `/rentals/confirmation/${rentals[0].id}`;
+      if (useStripe && (await this.startDepositPayment(rentals, confirmationPage))) return;
+      await this.router.navigateByUrl(confirmationPage);
     } catch (error) {
       await this.showConfirmError(error);
     } finally {
       this.isSaving.set(false);
     }
+  }
+
+  /**
+   * Sends the customer to Stripe's page to pay the deposits. Returns true when the browser is leaving for Stripe.
+   * When it does not work the rentals are already saved: the confirmation page then offers "Pay the deposit by card".
+   */
+  private async startDepositPayment(rentals: Rental[], confirmationPage: string): Promise<boolean> {
+    const targets = depositTargets(rentals);
+    if (targets.length === 0) return false;
+    const result = await this.stripe.startCheckout({ targets, successPath: confirmationPage, cancelPath: confirmationPage });
+    return result.ok;
   }
 
   /** A typed address is kept for next time when the customer wants it. A failure here must not stop the rental. */
