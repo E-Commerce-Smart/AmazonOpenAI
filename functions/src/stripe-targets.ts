@@ -13,6 +13,8 @@ export interface PayableItem {
   currency: string;
   /** False when it was already paid or is not in a state that can be paid. */
   isPayable: boolean;
+  /** The payment that already settled it. Empty = none yet. */
+  paymentId: string;
 }
 
 type Row = Record<string, unknown>;
@@ -40,6 +42,7 @@ function orderToItem(id: string, row: Row): PayableItem {
     amount: numberOrZero(totals['total']),
     currency: text(totals['currency']),
     isPayable: row['status'] === 'pending' && !row['paymentId'],
+    paymentId: text(row['paymentId']),
   };
 }
 
@@ -53,6 +56,7 @@ function rentalToItem(id: string, row: Row): PayableItem {
     amount: numberOrZero(row['depositAmount']),
     currency: text(row['currency']),
     isPayable: (row['status'] === 'requested' || row['status'] === 'approved') && !row['paymentId'],
+    paymentId: text(row['paymentId']),
   };
 }
 

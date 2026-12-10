@@ -3,8 +3,8 @@ import { RateLimiter } from './rate-limit';
 import { buildSessionParams, handleCreateSession, type CreateSessionDependencies } from './stripe-session';
 import type { PayableItem } from './stripe-targets';
 
-const ORDER: PayableItem = { type: 'order', id: 'o1', userId: 'user-row-1', label: 'Order ORD-1', amount: 42.5, currency: 'JOD', isPayable: true };
-const RENTAL: PayableItem = { type: 'rental', id: 'r1', userId: 'user-row-1', label: 'Rental deposit RN-1', amount: 20, currency: 'JOD', isPayable: true };
+const ORDER: PayableItem = { type: 'order', id: 'o1', userId: 'user-row-1', label: 'Order ORD-1', amount: 42.5, currency: 'JOD', isPayable: true, paymentId: '' };
+const RENTAL: PayableItem = { type: 'rental', id: 'r1', userId: 'user-row-1', label: 'Rental deposit RN-1', amount: 20, currency: 'JOD', isPayable: true, paymentId: '' };
 const BODY = { targets: [{ type: 'order', id: 'o1' }], successPath: '/shop/confirmation', cancelPath: '/shop/payment' };
 
 function makeDeps(items: PayableItem[], overrides: Partial<CreateSessionDependencies> = {}): CreateSessionDependencies {
@@ -51,6 +51,17 @@ describe('handleCreateSession', () => {
     await handleCreateSession(input({ ...BODY, amount: 1, total: 1, unit_amount: 1 }), deps);
     const params = (deps.createSession as ReturnType<typeof vi.fn>).mock.calls[0][0] as URLSearchParams;
     expect(params.get('line_items[0][price_data][unit_amount]')).toBe('42500');
+  });
+
+  it('ignores a currency, an owner or a user id sent by the browser', async () => {
+    const deps = makeDeps([ORDER]);
+    const body = { ...BODY, currency: 'USD', userId: 'someone-else', currency_code: 'EUR', totals: { total: 1, currency: 'USD' } };
+    const result = await handleCreateSession(input(body), deps);
+    expect(result.status).toBe(200);
+    const params = (deps.createSession as ReturnType<typeof vi.fn>).mock.calls[0][0] as URLSearchParams;
+    expect(params.get('line_items[0][price_data][currency]')).toBe('jod');
+    expect(params.get('metadata[userId]')).toBe('user-row-1');
+    expect(params.get('client_reference_id')).toBe('user-row-1');
   });
 
   it('answers 405, 401 and 400 for a bad call', async () => {

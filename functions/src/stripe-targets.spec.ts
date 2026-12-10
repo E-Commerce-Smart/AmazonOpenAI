@@ -7,7 +7,7 @@ const RENTAL_ROW = { userId: 'u1', rentalNo: 'RN-1', status: 'requested', deposi
 describe('toPayableItem', () => {
   it('reads the total of an order', () => {
     expect(toPayableItem('order', 'o1', ORDER_ROW)).toEqual({
-      type: 'order', id: 'o1', userId: 'u1', label: 'Order ORD-1', amount: 42.5, currency: 'JOD', isPayable: true,
+      type: 'order', id: 'o1', userId: 'u1', label: 'Order ORD-1', amount: 42.5, currency: 'JOD', isPayable: true, paymentId: '',
     });
   });
 
@@ -20,6 +20,7 @@ describe('toPayableItem', () => {
 
   it('says "not payable" when it was paid or has a wrong status', () => {
     expect(toPayableItem('order', 'o1', { ...ORDER_ROW, paymentId: 'p1' })?.isPayable).toBe(false);
+    expect(toPayableItem('order', 'o1', { ...ORDER_ROW, paymentId: 'p1' })?.paymentId).toBe('p1');
     expect(toPayableItem('order', 'o1', { ...ORDER_ROW, status: 'cancelled' })?.isPayable).toBe(false);
     expect(toPayableItem('rental', 'r1', { ...RENTAL_ROW, status: 'rejected' })?.isPayable).toBe(false);
   });
