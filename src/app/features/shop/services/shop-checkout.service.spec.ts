@@ -1,6 +1,7 @@
 // OWNER: Wadea (wadea) — tests of the checkout service of page #31.
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
+import { NotificationService } from '@core/notifications';
 import type { Cart } from '@data/models/cart.model';
 import type { Product } from '@data/models/product.model';
 import { OrdersRepository } from '@data/repositories/orders.repository';
@@ -28,13 +29,16 @@ function createService(options: { product?: Product } = {}) {
   const loadEntries = vi.fn().mockImplementation((lines: CartLine[]) =>
     Promise.resolve(lines.map((line) => buildEntry({ line, product: options.product ?? makeProduct(), productRentals: [], today }))),
   );
+  const notify = vi.fn().mockResolvedValue(true);
+  const notifyCompanyOwner = vi.fn().mockResolvedValue(true);
   TestBed.configureTestingModule({
     providers: [
       { provide: OrdersRepository, useValue: { create } },
       { provide: ShopCartService, useValue: { loadEntries, saveLines } },
+      { provide: NotificationService, useValue: { notify, notifyCompanyOwner } },
     ],
   });
-  return { service: TestBed.inject(ShopCheckoutService), create, saveLines, loadEntries };
+  return { service: TestBed.inject(ShopCheckoutService), create, saveLines, loadEntries, notify, notifyCompanyOwner };
 }
 
 function makeCart(items: CartLine[]): Cart {
@@ -59,6 +63,32 @@ describe('ShopCheckoutService', () => {
     expect(create.mock.calls.map(([order]) => order.companyId)).toEqual(['c1', 'c2']);
     expect(create.mock.calls[0][0].status).toBe('pending');
     expect(saveLines).toHaveBeenCalledWith('cart1', [expect.objectContaining({ lineId: 'rent-p9' })]);
+  });
+
+  it('tells the customer and the company owner about every new order', async () => {
+    const { service, notify, notifyCompanyOwner } = createService();
+    const cart = makeCart([makeLine(), makeLine({ lineId: 'buy-p2', itemId: 'p2', companyId: 'c2' })]);
+    const orders = await service.placeOrders({ cart, userId: 'u1', method: 'delivery', details });
+    expect(notify).toHaveBeenCalledTimes(2);
+    expect(notify).toHaveBeenCalledWith('u1', 'order', 'Order received', expect.stringContaining(orders[0].orderNo), `/shop/orders/${orders[0].id}`);
+    expect(notifyCompanyOwner).toHaveBeenCalledTimes(2);
+    expect(notifyCompanyOwner).toHaveBeenCalledWith('c1', 'order', 'New order', expect.stringContaining(orders[0].orderNo), '/seller/orders');
+    expect(notifyCompanyOwner).toHaveBeenCalledWith('c2', 'order', 'New order', expect.any(String), '/seller/orders');
+  });
+
+  it('still places the order when the notifications cannot be saved', async () => {
+    const { service, notify, notifyCompanyOwner } = createService();
+    notify.mockResolvedValue(false);
+    notifyCompanyOwner.mockResolvedValue(false);
+    const orders = await service.placeOrders({ cart: makeCart([makeLine()]), userId: 'u1', method: 'delivery', details });
+    expect(orders).toHaveLength(1);
+  });
+
+  it('sends no notification when the order is refused', async () => {
+    const { service, notify, notifyCompanyOwner } = createService();
+    await expect(service.placeOrders({ cart: makeCart([rentLine]), userId: 'u1', method: 'delivery', details })).rejects.toBeInstanceOf(OrderUnavailableError);
+    expect(notify).not.toHaveBeenCalled();
+    expect(notifyCompanyOwner).not.toHaveBeenCalled();
   });
 
   it('refuses when the cart has no purchases', async () => {

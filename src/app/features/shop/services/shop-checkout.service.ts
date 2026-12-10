@@ -1,6 +1,8 @@
 // OWNER: Wadea (wadea) — checks the "buy" lines of the cart one last time and turns them into pending orders.
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { NotificationService } from '@core/notifications';
+import { newOrderForSellerText, orderReceivedText } from '@core/notifications/notification-messages';
 import type { Cart } from '@data/models/cart.model';
 import type { Order } from '@data/models/order.model';
 import { OrdersRepository } from '@data/repositories/orders.repository';
@@ -23,6 +25,7 @@ export class OrderUnavailableError extends Error {}
 export class ShopCheckoutService {
   private readonly cartService = inject(ShopCartService);
   private readonly orders = inject(OrdersRepository);
+  private readonly notifications = inject(NotificationService);
 
   /** Reads the products again, so the customer sees today's prices and stock. */
   async loadItems(cart: Cart | null): Promise<CheckoutItem[]> {
@@ -51,6 +54,17 @@ export class ShopCheckoutService {
     }
 
     await this.cartService.saveLines(cart.id, rentLinesOf(cart.items));
+    await this.notifyAboutOrders(createdOrders);
     return createdOrders;
+  }
+
+  /** The customer gets a receipt, and the owner of each company is told about the new order. */
+  private async notifyAboutOrders(createdOrders: Order[]): Promise<void> {
+    for (const order of createdOrders) {
+      const received = orderReceivedText(order);
+      await this.notifications.notify(order.userId, 'order', received.title, received.body, `/shop/orders/${order.id}`);
+      const newOrder = newOrderForSellerText(order);
+      await this.notifications.notifyCompanyOwner(order.companyId, 'order', newOrder.title, newOrder.body, '/seller/orders');
+    }
   }
 }

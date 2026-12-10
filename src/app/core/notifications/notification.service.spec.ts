@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import type { AppNotification } from '@data/models/app-notification.model';
+import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { NotificationsRepository } from '@data/repositories/notifications.repository';
 import { NotificationService } from './notification.service';
 import { POLL_INTERVAL_MS } from './notifications.logic';
@@ -11,7 +12,7 @@ function row(id: string, createdAt: string, read = false): AppNotification {
   return { id, createdAt, updatedAt: createdAt, userId: 'u1', type: 'order', title: id, body: '', read };
 }
 
-function setup(rows: AppNotification[] = [row('a', '2026-12-01T00:00:00Z'), row('b', '2026-12-02T00:00:00Z')], userId: string | null = 'u1') {
+function setup(rows: AppNotification[] = [row('a', '2026-12-01T00:00:00Z'), row('b', '2026-12-02T00:00:00Z')], userId: string | null = 'u1', companyResult: unknown = of({ id: 'c1', ownerUserId: 'owner1' })) {
   const repository = {
     list: vi.fn().mockImplementation(() => of(rows)),
     create: vi.fn().mockImplementation((data: object) => of({ id: 'new', ...data })),
@@ -21,6 +22,7 @@ function setup(rows: AppNotification[] = [row('a', '2026-12-01T00:00:00Z'), row(
   TestBed.configureTestingModule({
     providers: [
       { provide: NotificationsRepository, useValue: repository },
+      { provide: CompaniesRepository, useValue: { get: vi.fn().mockReturnValue(companyResult) } },
       { provide: AuthService, useValue: { profile: () => (userId ? { id: userId } : null) } },
     ],
   });

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
+import { NotificationService } from '@core/notifications';
 import type { Order } from '@data/models/order.model';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { OrdersRepository } from '@data/repositories/orders.repository';
@@ -52,9 +53,11 @@ describe('order details rules', () => {
 async function createPage(options: { order?: Order; getError?: boolean; extraError?: boolean; updateError?: boolean } = {}) {
   const order = options.order ?? makeOrder();
   const update = vi.fn().mockImplementation((id, changes) => (options.updateError ? throwError(() => new Error('offline')) : of({ id, ...changes })));
+  const notifyCompanyOwner = vi.fn().mockResolvedValue(true);
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
+      { provide: NotificationService, useValue: { notifyCompanyOwner } },
       { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'o1' } } } },
       { provide: AuthService, useValue: { whenReady: () => Promise.resolve(), profile: () => ({ id: 'u1' }) } },
       { provide: OrdersRepository, useValue: { get: () => (options.getError ? throwError(() => new Error('offline')) : of(order)), update } },
@@ -66,7 +69,7 @@ async function createPage(options: { order?: Order; getError?: boolean; extraErr
   await fixture.whenStable();
   fixture.detectChanges();
   const element = fixture.nativeElement as HTMLElement;
-  return { fixture, page: fixture.componentInstance, update, element, text: () => element.textContent ?? '' };
+  return { fixture, page: fixture.componentInstance, update, element, notifyCompanyOwner, text: () => element.textContent ?? '' };
 }
 
 describe('OrderDetailsPage', () => {
@@ -118,6 +121,20 @@ describe('OrderDetailsPage', () => {
     await page.cancelOrder();
     expect(update).toHaveBeenCalledWith('o1', expect.objectContaining({ status: 'cancelled' }));
     expect(page.order()?.status).toBe('cancelled');
+  });
+
+  it('tells the company owner when the customer cancels the order', async () => {
+    const { page, notifyCompanyOwner } = await createPage();
+    await page.cancelOrder();
+    expect(notifyCompanyOwner).toHaveBeenCalledTimes(1);
+    expect(notifyCompanyOwner).toHaveBeenCalledWith('c1', 'order', 'Order cancelled', expect.stringContaining('ON-1'), '/seller/orders');
+  });
+
+  it('sends no notification when the cancel could not be saved', async () => {
+    const { page, notifyCompanyOwner } = await createPage({ updateError: true });
+    await page.cancelOrder();
+    expect(page.actionError()).toContain('could not cancel');
+    expect(notifyCompanyOwner).not.toHaveBeenCalled();
   });
 
   it('has no cancel button for a delivered order', async () => {

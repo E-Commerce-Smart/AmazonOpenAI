@@ -1,9 +1,10 @@
 // OWNER: Wadea (wadea) — the notification centre of one user: notify(), unread count, 30-second polling.
 // Other features call notify(); they never write the `notifications` collection by hand (see README.md).
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, Injector, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import type { AppNotification } from '@data/models/app-notification.model';
+import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { NotificationsRepository } from '@data/repositories/notifications.repository';
 import { POLL_INTERVAL_MS, buildNotification, newestFirst, unreadCount, type NotificationType } from './notifications.logic';
 import { newRemindersOnly, type Reminder } from './reminders.logic';
@@ -12,6 +13,7 @@ import { newRemindersOnly, type Reminder } from './reminders.logic';
 export class NotificationService {
   private readonly repository = inject(NotificationsRepository);
   private readonly auth = inject(AuthService);
+  private readonly injector = inject(Injector);
   private timerId: ReturnType<typeof setInterval> | null = null;
 
   /** The notifications of the signed-in user, newest first. */
