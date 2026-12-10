@@ -8,7 +8,7 @@ import { AuthService } from '@core/auth/auth.service';
 import { futureDate } from '@core/validation/validators';
 import type { EventPlan } from '@data/models/event-plan.model';
 import { EventsRepository } from '@data/repositories/events.repository';
-import { NotificationsRepository } from '@data/repositories/notifications.repository';
+import { NotificationService } from '@core/notifications';
 import { UsersRepository } from '@data/repositories/users.repository';
 import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent } from '@shared/ui';
 import {
@@ -17,13 +17,13 @@ import {
   ROLES,
   assignableIds,
   buildInvitation,
-  buildInviteNotification,
   buildTask,
   canEdit,
   canManageTeam,
   eventsOfUser,
   filterTasks,
   invitationProblem,
+  inviteMessage,
   isAccepted,
   isEmail,
   roleOf,
@@ -200,7 +200,7 @@ export class EventCollaborationPage {
   private readonly auth = inject(AuthService);
   private readonly eventsRepository = inject(EventsRepository);
   private readonly usersRepository = inject(UsersRepository);
-  private readonly notificationsRepository = inject(NotificationsRepository);
+  private readonly notifications = inject(NotificationService);
 
   readonly roles = ROLES;
   readonly footerNote = FOOTER_NOTE;
@@ -310,7 +310,10 @@ export class EventCollaborationPage {
       const team = [...(event.team ?? []), buildInvitation(invitedUser.id, email, role)];
       await this.saveEvent(event, { team });
       // The invitation is already saved; if the notification fails the person can still accept when they open the page.
-      await firstValueFrom(this.notificationsRepository.create(buildInviteNotification(event, invitedUser.id, role))).catch(() => undefined);
+      if (invitedUser.id !== this.userId()) {
+        const message = inviteMessage(event, role);
+        await this.notifications.notify(invitedUser.id, 'system', message.title, message.body, message.link);
+      }
       this.inviteForm.reset({ email: '', role: 'editor' });
       this.notice.set(`${email.trim()} was invited.`);
     } catch {

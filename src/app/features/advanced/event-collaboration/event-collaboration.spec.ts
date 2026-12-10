@@ -4,15 +4,14 @@ import { ActivatedRoute } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
+import { NotificationService } from '@core/notifications';
 import type { EventPlan } from '@data/models/event-plan.model';
 import type { User } from '@data/models/user.model';
 import { EventsRepository } from '@data/repositories/events.repository';
-import { NotificationsRepository } from '@data/repositories/notifications.repository';
 import { UsersRepository } from '@data/repositories/users.repository';
 import { EventCollaborationPage } from './event-collaboration.page';
 import {
   buildInvitation,
-  buildInviteNotification,
   buildTask,
   canEdit,
   canManageTeam,
@@ -20,6 +19,7 @@ import {
   eventsOfUser,
   filterTasks,
   invitationProblem,
+  inviteMessage,
   newTaskId,
   roleOf,
   sortedSchedule,
@@ -101,9 +101,11 @@ describe('event-collaboration logic', () => {
     expect(invitationProblem(big, 'new@mail.com')).toContain('at most');
   });
 
-  it('makes a notification for the invited user with a link to the page', () => {
-    const notification = buildInviteNotification(event, 'u9', 'editor');
-    expect(notification).toMatchObject({ userId: 'u9', read: false, link: '/modules/event-collaboration?event=e1' });
+  it('writes the invite text with a link to the page where the person accepts', () => {
+    const message = inviteMessage(event, 'editor');
+    expect(message.title).toContain(event.name);
+    expect(message.body).toContain('editor');
+    expect(message.link).toBe('/modules/event-collaboration?event=e1');
   });
 
   it('numbers tasks, builds them and filters by assignee', () => {
@@ -134,20 +136,20 @@ interface Setup {
 async function createPage(setup: Setup = {}) {
   const event = setup.event ?? makeEvent();
   const update = vi.fn().mockImplementation(() => (setup.updateFails ? throwError(() => new Error('offline')) : of({})));
-  const createNotification = vi.fn().mockImplementation(() => (setup.notificationFails ? throwError(() => new Error('offline')) : of({})));
+  const notify = vi.fn().mockResolvedValue(!setup.notificationFails);
   TestBed.configureTestingModule({
     providers: [
       { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: () => null } } } },
       { provide: AuthService, useValue: { whenReady: () => Promise.resolve(), profile: () => ({ id: setup.user ?? 'owner' }) } },
       { provide: EventsRepository, useValue: { list: () => setup.eventsResult ?? of([event]), update } },
       { provide: UsersRepository, useValue: { list: () => of(setup.usersFound ?? [{ id: 'u9', email: 'new@mail.com' }]) } },
-      { provide: NotificationsRepository, useValue: { create: createNotification } },
+      { provide: NotificationService, useValue: { notify } },
     ],
   });
   const fixture = TestBed.createComponent(EventCollaborationPage);
   await fixture.whenStable();
   fixture.detectChanges();
-  return { fixture, page: fixture.componentInstance, update, createNotification, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
+  return { fixture, page: fixture.componentInstance, update, notify, text: () => (fixture.nativeElement as HTMLElement).textContent ?? '' };
 }
 
 describe('EventCollaborationPage', () => {
@@ -174,23 +176,25 @@ describe('EventCollaborationPage', () => {
     expect(page.inviteForm.controls.email.touched).toBe(true);
   });
 
-  it('invites a registered user, saves the team and sends a notification record', async () => {
-    const { page, update, createNotification } = await createPage();
+  it('invites a registered user, saves the team and notifies the invited person', async () => {
+    const { page, update, notify } = await createPage();
     page.inviteForm.controls.email.setValue('new@mail.com');
     page.inviteForm.controls.role.setValue('manager');
     await page.invite();
     const team = (update.mock.calls[0][1] as Pick<EventPlan, 'team'>).team;
     expect(team[0]).toMatchObject({ userId: 'u9', email: 'new@mail.com' });
     expect(team[0].permissions).toContain('invited');
-    expect(createNotification.mock.calls[0][0]).toMatchObject({ userId: 'u9' });
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledWith('u9', 'system', expect.stringContaining('You were invited to'), expect.stringContaining('manager'), '/modules/event-collaboration?event=e1');
     expect(page.notice()).toContain('was invited');
   });
 
   it('says so when nobody has this e-mail', async () => {
-    const { page, update } = await createPage({ usersFound: [] });
+    const { page, update, notify } = await createPage({ usersFound: [] });
     page.inviteForm.controls.email.setValue('ghost@mail.com');
     await page.invite();
     expect(update).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
     expect(page.problem()).toContain('no account');
   });
 
@@ -203,9 +207,10 @@ describe('EventCollaborationPage', () => {
   });
 
   it('shows an error when saving fails', async () => {
-    const { page } = await createPage({ updateFails: true });
+    const { page, notify } = await createPage({ updateFails: true });
     page.inviteForm.controls.email.setValue('new@mail.com');
     await page.invite();
+    expect(notify).not.toHaveBeenCalled();
     expect(page.problem()).toContain('We could not save the change.');
   });
 
