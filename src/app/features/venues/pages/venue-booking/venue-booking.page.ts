@@ -3,6 +3,8 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Va
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom, from, timeout } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
+import { NotificationService } from '@core/notifications';
+import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { BookingsRepository } from '@data/repositories/bookings.repository';
 import { VenuesRepository } from '@data/repositories/venues.repository';
 import type { Venue } from '@data/models/venue.model';
@@ -147,6 +149,8 @@ export class VenueBookingPage {
   private readonly venueRepository = inject(VenuesRepository);
   private readonly bookingsRepository = inject(BookingsRepository);
   private readonly auth = inject(AuthService);
+  private readonly notifications = inject(NotificationService);
+  private readonly companies = inject(CompaniesRepository);
   private readonly formBuilder = inject(FormBuilder);
 
   readonly venue = signal<Venue | null>(null);
@@ -234,7 +238,7 @@ export class VenueBookingPage {
       const profile = this.auth.profile();
       if (!profile) { this.submitError.set('Your account details are not ready. Please sign in again.'); return; }
       const createdAt = new Date().toISOString();
-      await firstValueFrom(this.bookingsRepository.create({
+      const createdBooking = await firstValueFrom(this.bookingsRepository.create({
         bookingNo: `VENUE-${Date.now()}`,
         kind: 'venue',
         refId: venue.id,
@@ -253,6 +257,11 @@ export class VenueBookingPage {
         status: 'pending',
         statusHistory: [{ status: 'pending', at: createdAt, byUserId: profile.uid }],
       }).pipe(timeout({ first: 10000 })));
+      await this.notifications.notify(profile.uid, 'booking', 'Booking request sent', `Your venue booking ${createdBooking.bookingNo} was requested.`, '/bookings');
+      const company = await firstValueFrom(this.companies.get(venue.companyId)).catch(() => null);
+      if (company?.ownerUserId && company.ownerUserId !== profile.uid) {
+        await this.notifications.notify(company.ownerUserId, 'booking', 'New booking', `A new venue booking ${createdBooking.bookingNo} needs your review.`, '/seller/bookings');
+      }
       await this.router.navigate(['/bookings'], { queryParams: { message: 'venue-booking-created' } });
     } catch { this.submitError.set('Could not send your venue request. Please try again.'); }
     finally { this.saving.set(false); }

@@ -1,7 +1,10 @@
+import { DOCUMENT } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom, timeout } from 'rxjs';
+import { AuthService } from '@core/auth/auth.service';
 import { CategoriesRepository } from '@data/repositories/categories.repository';
+import { FavoritesRepository } from '@data/repositories/favorites.repository';
 import { ServicesRepository } from '@data/repositories/services.repository';
 import type { Category } from '@data/models/category.model';
 import type { Service } from '@data/models/service.model';
@@ -72,11 +75,22 @@ const SERVICE_KINDS: Service['kind'][] = ['planning', 'decoration', 'photography
         <section class="service-grid" aria-label="Available services">
           @for (service of pagedServices(); track service.id) {
             <article class="service-card">
-              @if (service.images?.[0]; as imageUrl) {
-                <img [src]="imageUrl" [alt]="service.name" loading="lazy" />
-              } @else {
-                <div class="image-placeholder" aria-hidden="true">Service</div>
-              }
+              <div class="card-image">
+                @if (service.images?.[0]; as imageUrl) {
+                  <img [src]="imageUrl" [alt]="service.name" loading="lazy" />
+                } @else {
+                  <div class="image-placeholder" aria-hidden="true">Service</div>
+                }
+                <button
+                  type="button"
+                  class="wishlist-heart"
+                  [class.is-saved]="isFavorite(service.id)"
+                  [attr.aria-pressed]="isFavorite(service.id)"
+                  [attr.aria-label]="isFavorite(service.id) ? 'Remove from favorites' : 'Add to favorites'"
+                  [disabled]="isSavingFavorite(service.id)"
+                  (click)="toggleFavorite(service.id)"
+                ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z" /></svg></button>
+              </div>
               <div class="card-content">
                 <p class="eyebrow">{{ service.kind }} · {{ service.coveredLocations?.[0] || 'Location varies' }}</p>
                 <h2>{{ service.name }}</h2>
@@ -128,7 +142,16 @@ const SERVICE_KINDS: Service['kind'][] = ['planning', 'decoration', 'photography
     .service-card { overflow: hidden; border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: 0 5px 18px rgb(38 27 35 / .08); transition: transform 180ms ease, box-shadow 180ms ease; }
     .service-card { display:flex; flex-direction:column; height:100%; }
     .service-card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgb(38 27 35 / .14); }
-    .service-card img, .image-placeholder { display:block; width: 100%; height: 12rem; object-fit: cover; background: #d8c0ad; }
+    .card-image { position:relative; width:100%; height:12rem; background:#d8c0ad; }
+    .card-image img, .image-placeholder { display:block; width:100%; height:100%; object-fit:cover; background:#d8c0ad; }
+    .wishlist-heart { position:absolute; inset-block-start:.75rem; inset-inline-end:.75rem; display:grid; place-items:center; width:3rem; height:3rem; padding:0; border:1px solid rgb(96 52 78 / .12); border-radius:50%; background:#fffaf4; color:#60344e; box-shadow:0 3px 10px rgb(36 27 36 / .2); font-family:Arial,sans-serif; font-size:1.25rem; line-height:1; cursor:pointer; transition:transform 180ms ease,background-color 180ms ease,color 180ms ease,box-shadow 180ms ease; }
+    .wishlist-heart svg { width:1.25rem; height:1.25rem; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .wishlist-heart:hover { transform:scale(1.08); box-shadow:0 5px 14px rgb(36 27 36 / .24); }
+    .wishlist-heart:active { transform:scale(.92); }
+    .wishlist-heart.is-saved { border-color:#60344e; background:#60344e; color:#fff; }
+    .wishlist-heart.is-saved svg { fill:currentColor; }
+    .wishlist-heart:disabled { cursor:wait; opacity:.72; }
+    .wishlist-heart:focus-visible { outline:3px solid #60344e; outline-offset:3px; }
     .image-placeholder { display: grid; place-items: center; color: var(--c-muted); }
     .card-content { display: flex; flex:1; flex-direction:column; gap: var(--space-2); padding: var(--space-3); background: linear-gradient(180deg, #fffaf4, #f7eee7); }
     .card-content h2, .card-content p { margin: 0; }
@@ -145,6 +168,8 @@ const SERVICE_KINDS: Service['kind'][] = ['planning', 'decoration', 'photography
     .pagination { display: flex; justify-content: center; align-items: center; gap: var(--space-3); margin-block-start: var(--space-5); }
     .pagination button { padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; cursor: pointer; }
     .pagination button:disabled { opacity: .55; cursor: not-allowed; }
+    @media (prefers-reduced-motion: reduce) { .wishlist-heart { transition:none; } }
+    .favorite-message { min-height:1.4rem; color:var(--c-accent); }
   `,
 })
 export class ServicesListingPage {
@@ -152,6 +177,10 @@ export class ServicesListingPage {
   private readonly categoriesRepository = inject(CategoriesRepository);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  private readonly favorites = inject(FavoritesRepository);
+  private readonly document = inject(DOCUMENT);
+  private readonly guestStorageKey = 'marketplace-guest-service-wishlist';
 
   readonly serviceKinds = SERVICE_KINDS;
   readonly pageSize = PAGE_SIZE;
@@ -167,6 +196,9 @@ export class ServicesListingPage {
   readonly minimumRating = signal('0');
   readonly sortBy = signal<'newest' | 'price' | 'rating'>('newest');
   readonly page = signal(1);
+  readonly favoriteIds = signal<string[]>([]);
+  readonly savingFavoriteIds = signal<string[]>([]);
+  readonly favoriteMessage = signal('');
 
   readonly cities = computed(() => [...new Set(this.services().flatMap((service) => service.coveredLocations ?? []))].sort());
   readonly categoryOptions = computed(() => {
@@ -207,6 +239,110 @@ export class ServicesListingPage {
       this.page.set(Math.max(1, Number(params.get('page')) || 1));
     });
     void this.loadServices();
+    void this.loadFavoriteIds();
+  }
+
+  isFavorite(itemId: string): boolean {
+    return this.favoriteIds().includes(itemId);
+  }
+
+  isSavingFavorite(itemId: string): boolean {
+    return this.savingFavoriteIds().includes(itemId);
+  }
+
+  async toggleFavorite(itemId: string): Promise<void> {
+    if (this.isSavingFavorite(itemId)) return;
+    this.savingFavoriteIds.update((ids) => [...ids, itemId]);
+    let previousState: boolean | null = null;
+
+    try {
+      await this.auth.whenReady();
+      const user = this.auth.profile();
+      if (!user) {
+        const guestIds = this.isFavorite(itemId)
+          ? this.favoriteIds().filter((id) => id !== itemId)
+          : [...this.favoriteIds(), itemId];
+        this.favoriteIds.set(guestIds);
+        this.writeGuestIds(guestIds);
+        this.favoriteMessage.set(guestIds.includes(itemId) ? 'Added to favorites.' : 'Removed from favorites.');
+        return;
+      }
+
+      previousState = this.isFavorite(itemId);
+      this.favoriteIds.update((ids) =>
+        previousState ? ids.filter((id) => id !== itemId) : [...ids, itemId],
+      );
+      const rows = await firstValueFrom(
+        this.favorites.list({ userId: user.id, itemId, itemType: 'service' }),
+      );
+      const ownRows = rows.filter(
+        (row) => row.userId === user.id && row.itemId === itemId && row.itemType === 'service',
+      );
+
+      if (previousState) {
+        await Promise.all(ownRows.map((row) => firstValueFrom(this.favorites.delete(row.id))));
+      } else if (!ownRows.length) {
+        await firstValueFrom(
+          this.favorites.create({ userId: user.id, itemId, itemType: 'service' }),
+        );
+      }
+      this.favoriteMessage.set(previousState ? 'Removed from favorites.' : 'Added to favorites.');
+    } catch {
+      if (previousState !== null) {
+        this.favoriteIds.update((ids) =>
+          previousState ? [...ids, itemId] : ids.filter((id) => id !== itemId),
+        );
+      }
+      this.favoriteMessage.set('Could not update favorites. Please try again.');
+    } finally {
+      this.savingFavoriteIds.update((ids) => ids.filter((id) => id !== itemId));
+    }
+  }
+
+  private async loadFavoriteIds(): Promise<void> {
+    await this.auth.whenReady();
+    const user = this.auth.profile();
+    const guestIds = this.readGuestIds();
+    if (!user) {
+      this.favoriteIds.set(guestIds);
+      return;
+    }
+
+    try {
+      const rows = await firstValueFrom(this.favorites.list({ userId: user.id, itemType: 'service' }));
+      const savedIds = new Set(rows
+        .filter((row) => row.userId === user.id && row.itemType === 'service')
+        .map((row) => row.itemId));
+      for (const itemId of guestIds) {
+        if (savedIds.has(itemId)) continue;
+        await firstValueFrom(this.favorites.create({ userId: user.id, itemId, itemType: 'service' }));
+        savedIds.add(itemId);
+      }
+      this.favoriteIds.set([...savedIds]);
+      this.writeGuestIds([]);
+    } catch {
+      this.favoriteMessage.set('Could not load your saved services.');
+    }
+  }
+
+  private readGuestIds(): string[] {
+    try {
+      const data: unknown = JSON.parse(
+        this.document.defaultView?.localStorage.getItem(this.guestStorageKey) ?? '[]',
+      );
+      if (!Array.isArray(data)) return [];
+      return [...new Set(data.filter((id): id is string => typeof id === 'string' && !!id))];
+    } catch {
+      return [];
+    }
+  }
+
+  private writeGuestIds(ids: string[]): void {
+    try {
+      this.document.defaultView?.localStorage.setItem(this.guestStorageKey, JSON.stringify(ids));
+    } catch {
+      // Browser storage may be unavailable; keep the current page state.
+    }
   }
 
   async loadServices(): Promise<void> {
