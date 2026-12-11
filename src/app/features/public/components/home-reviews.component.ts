@@ -17,16 +17,12 @@ const rotationTime = 2400;
           <p class="intro">Real feedback from people planning memorable events.</p>
         </div>
         @if (reviews().length > 1) {
-          <div class="arrows">
-            <button type="button" class="arrow-button" aria-label="Previous review" (click)="showPrevious()">←</button>
-            <button type="button" class="arrow-button is-next" aria-label="Next review" (click)="showNext()">→</button>
-            @if (motionAllowed()) {
-              <button type="button" class="autoplay-toggle" aria-label="Pause automatic review rotation"
-                [attr.aria-pressed]="autoplayPaused()" (click)="autoplayPaused.set(!autoplayPaused())">
-                <span aria-hidden="true">{{ autoplayPaused() ? '▶' : 'Ⅱ' }}</span>
-              </button>
-            }
-          </div>
+          <p id="reviews-hint" class="interaction-hint">
+            <span class="hint-icon" aria-hidden="true">↔</span>
+            <span class="desktop-hint">Move your mouse left or right to explore</span>
+            <span class="mobile-hint">Swipe left or right to explore</span>
+            <span class="sr-only">You can also use the left and right arrow keys.</span>
+          </p>
         }
       </header>
 
@@ -34,6 +30,7 @@ const rotationTime = 2400;
         emptyTitle="No reviews yet" (retry)="retry.emit()">
         <div class="stage" role="region" aria-label="Customer reviews" aria-roledescription="carousel"
           [class.rotating]="isAutoplaying()" [style.--rotation-time]="rotationTime + 'ms'"
+          [attr.aria-describedby]="reviews().length > 1 ? 'reviews-hint' : null"
           [attr.tabindex]="reviews().length > 1 ? 0 : null"
           (pointerenter)="startMouse($event)" (pointermove)="moveMouse($event)" (pointerleave)="mouseOrigin = null"
           (pointerdown)="startSwipe($event)" (pointerup)="finishSwipe($event)" (pointercancel)="swipeOrigin.set(null)"
@@ -65,10 +62,23 @@ const rotationTime = 2400;
                 </span>
                 <span class="score" aria-hidden="true">{{ review.rating }} / 5</span>
               </footer>
-              <p class="progress" aria-hidden="true">{{ activeIndex() + 1 }} / {{ reviews().length }}</p>
             </article>
           }
         </div>
+        @if (reviews().length > 1) {
+          <div class="carousel-status">
+            <p class="progress" [attr.aria-live]="isAutoplaying() ? 'off' : 'polite'">
+              <span class="sr-only">Review </span>{{ activeIndex() + 1 }}<span aria-hidden="true"> / </span>
+              <span class="sr-only"> of </span>{{ reviews().length }}
+            </p>
+            @if (motionAllowed()) {
+              <button type="button" class="autoplay-toggle" aria-label="Pause automatic review rotation"
+                [attr.aria-pressed]="autoplayPaused()" (click)="autoplayPaused.set(!autoplayPaused())">
+                <span aria-hidden="true">{{ autoplayPaused() ? '▶' : 'Ⅱ' }}</span>
+              </button>
+            }
+          </div>
+        }
       </app-data-state>
     </section>
   `,
@@ -202,16 +212,6 @@ export class HomeReviewsComponent {
     if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
     event.preventDefault();
     this.advance(event.key === 'ArrowRight' ? 1 : -1);
-  }
-
-  showPrevious() {
-    this.holdRotation();
-    this.advance(-1);
-  }
-
-  showNext() {
-    this.holdRotation();
-    this.advance(1);
   }
 
   private advance(direction: -1 | 1) {

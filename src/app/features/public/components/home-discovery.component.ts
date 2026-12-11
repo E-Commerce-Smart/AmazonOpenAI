@@ -1,10 +1,11 @@
-import { Component, input } from '@angular/core';
+import { Component, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Category } from '@data/models/category.model';
+import { HomeJourneyComponent } from './home-journey.component';
 
 @Component({
   selector: 'app-home-discovery',
-  imports: [RouterLink],
+  imports: [RouterLink, HomeJourneyComponent],
   template: `
     <section class="marketplace" aria-labelledby="browse-title">
       <header class="market-heading">
@@ -83,11 +84,42 @@ import { Category } from '@data/models/category.model';
           </span>
         </a>
       </nav>
+      @if (categories().length) {
+        <nav class="chips" aria-label="Popular equipment categories">
+          <span class="chips-label"><span class="ticker-dot" aria-hidden="true"></span> Popular categories</span>
+          <div class="ticker-viewport">
+            <div class="ticker-track" [class.paused]="tickerPaused()">
+              @for (group of tickerCopies; track group) {
+                <div class="ticker-group" [attr.aria-hidden]="group ? 'true' : null">
+                  @for (repeat of tickerCopies; track repeat) {
+                    <div class="ticker-links" [class.extra-links]="repeat > 0"
+                      [attr.aria-hidden]="repeat ? 'true' : null">
+                      @for (category of categories(); track category.id) {
+                        <a routerLink="/products" [queryParams]="{ category: category.id }"
+                          [attr.tabindex]="group || repeat ? -1 : null">
+                          <span aria-hidden="true">✦</span>{{ category.name }}
+                        </a>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+          <button type="button" class="ticker-control" aria-label="Pause category ticker"
+            [attr.aria-pressed]="tickerPaused()" (click)="tickerPaused.set(!tickerPaused())">
+            <span aria-hidden="true">{{ tickerPaused() ? '▶' : 'Ⅱ' }}</span>
+          </button>
+        </nav>
+      }
     </section>
 
+    <app-home-journey />
   `,
   styleUrl: './home-discovery.component.scss',
 })
 export class HomeDiscoveryComponent {
   readonly categories = input<Category[]>([]);
+  readonly tickerCopies = [0, 1];
+  readonly tickerPaused = signal(false);
 }

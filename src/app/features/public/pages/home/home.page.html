@@ -15,7 +15,6 @@
     </div>
 
     <div class="hero-copy">
-      <p class="hero-eyebrow">Events marketplace · Jordan</p>
       @if (hero()?.title; as title) {
         <h1 id="home-title">{{ title }}</h1>
       } @else if (i18n.language() === 'ar') {
@@ -23,7 +22,7 @@
       } @else {
         <h1 id="home-title">Every occasion deserves<br />an <em>extraordinary</em> experience.</h1>
       }
-      <p class="intro">{{ hero()?.body || (i18n.language() === 'ar' ? i18n.t('hero.description') : defaultIntro) }}</p>
+      <p class="intro">{{ hero()?.body || i18n.t('hero.description') }}</p>
 
       <nav class="hero-actions" aria-label="Equipment and event planning">
         <a class="hero-primary" routerLink="/products">
@@ -33,32 +32,16 @@
           Plan an event <span aria-hidden="true">→</span>
         </a>
       </nav>
-
-      @if (popularCategories().length) {
-        <nav class="hero-popular" aria-label="Popular categories">
-          <span class="popular-label">Popular:</span>
-          @for (category of popularCategories(); track category.id) {
-            <a routerLink="/products" [queryParams]="{ category: category.id }">{{ category.name }}</a>
-          }
-        </nav>
-      }
     </div>
   </header>
 
   <section class="planning" aria-labelledby="planning-title">
-    <div class="planning-copy">
-      <p class="eyebrow">AI planning tools</p>
+    <div>
+      <p class="eyebrow">AI PLANNING TOOLS</p>
       <h2 id="planning-title">A little help getting started.</h2>
-      <p>Describe what you’re planning, or search with a reference photo.</p>
+      <p>Describe what you’re planning, or search for equipment using a reference photo.</p>
     </div>
-    <div class="ask-box">
-      <svg class="ask-spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" /></svg>
-      <a class="ask-text" routerLink="/ai/event-designer">e.g. Garden wedding for 150 guests in Amman, in May</a>
-      <a class="ask-camera" routerLink="/ai/visual-search" aria-label="Search with a reference photo">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.2" /></svg>
-      </a>
-      <a class="ask-submit" routerLink="/ai/event-designer">Ask AI</a>
-    </div>
+    <app-ai-slot feature="shopping-assistant" label="Tell us what you need and let AI find it" />
   </section>
 
   <app-home-discovery [categories]="categories()" />
@@ -80,18 +63,15 @@
         [error]="packagesState().error"
         (retry)="refreshpackages()"
       >
-        <div class="cards pack-grid">
+        <div class="cards">
           @for (pack of packages(); track pack.id) {
-            <article class="info-card" [class.is-featured]="$first">
-              <span class="pack-badge">Package</span>
+            <article class="info-card">
               <h3>{{ pack.name }}</h3>
               <p>{{ pack.description }}</p>
-              <div class="pack-foot">
-                <strong>{{ i18n.formatMoney(pack.totalPrice, pack.currency) }}</strong>
-                <a [routerLink]="['/companies', pack.companyId]"
-                  >View provider <span aria-hidden="true">↗</span></a
-                >
-              </div>
+              <strong>{{ i18n.formatMoney(pack.totalPrice, pack.currency) }}</strong>
+              <a [routerLink]="['/companies', pack.companyId]"
+                >View provider <span aria-hidden="true">↗</span></a
+              >
             </article>
           }
         </div>
