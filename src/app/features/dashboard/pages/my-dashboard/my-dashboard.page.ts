@@ -14,46 +14,20 @@ import { FavoritesRepository } from '@data/repositories/favorites.repository';
 import { OrdersRepository } from '@data/repositories/orders.repository';
 import { RentalsRepository } from '@data/repositories/rentals.repository';
 import { DataStateComponent, StatusBadgeComponent } from '@shared/ui';
+import { DashboardSidebarComponent } from '../../components/dashboard-sidebar.component';
 import { summarize, todayKey, type ComingUpKind, type DashboardSummary } from '../../my-dashboard.logic';
 
 const LOAD_ERROR = 'We could not load your dashboard. Please try again.';
-
-interface QuickLink {
-  label: string;
-  path: string;
-}
-
-const QUICK_LINKS: QuickLink[] = [
-    { label: 'My orders', path: '/shop/orders' },
-  { label: 'My rentals', path: '/rentals' },
-  { label: 'My bookings', path: '/bookings' },
-  { label: 'My events', path: '/events' },
-  { label: 'Wishlist', path: '/products/wishlist' },
-  { label: 'My profile', path: '/account/profile' },
-  { label: 'My addresses', path: '/account/addresses' },
-  { label: 'My reviews', path: '/account/reviews' },
-];
 
 const KIND_LABEL: Record<ComingUpKind, string> = { event: 'Event', booking: 'Booking', rental: 'Rental' };
 
 @Component({
   selector: 'app-my-dashboard-page',
-  imports: [CurrencyPipe, DatePipe, RouterLink, DataStateComponent, StatusBadgeComponent],
+  imports: [CurrencyPipe, DatePipe, RouterLink, DataStateComponent, StatusBadgeComponent, DashboardSidebarComponent],
   template: `
 
     <section class="page">
-      <aside class="side" aria-label="My space">
-        <div class="who">
-          <span class="avatar" aria-hidden="true">{{ firstName().charAt(0).toUpperCase() }}</span>
-          <div><strong>{{ firstName() }}</strong><small>Customer</small></div>
-        </div>
-        <nav class="links" aria-label="My space">
-          <a routerLink="/dashboard" class="current" aria-current="page">Overview</a>
-          @for (link of quickLinks; track link.path) {
-            <a [routerLink]="link.path">{{ link.label }}</a>
-          }
-        </nav>
-      </aside>
+      <app-dashboard-sidebar class="side" [name]="firstName()" />
 
       <div class="main">
         <header class="head">
@@ -145,15 +119,8 @@ const KIND_LABEL: Record<ComingUpKind, string> = { event: 'Event', booking: 'Boo
   styles: `
 
     :host { display: block; }
+    .side { position: sticky; inset-block-start: 8rem; }
     .page { display: grid; grid-template-columns: 16.5rem minmax(0, 1fr); gap: 2rem; align-items: start; inline-size: min(100%, 80rem); margin: var(--space-3) auto var(--space-6); }
-    .side { position: sticky; inset-block-start: 8rem; padding: 1rem; border: 1px solid var(--c-border); border-radius: 1.2rem; background: var(--c-surface); }
-    .who { display: flex; align-items: center; gap: .8rem; padding: .4rem .4rem 1rem; border-block-end: 1px solid var(--c-border); }
-    .who strong { display: block; font-size: 1rem; } .who small { color: var(--c-muted); }
-    .avatar { display: grid; place-items: center; inline-size: 2.8rem; block-size: 2.8rem; border-radius: 50%; background: var(--c-accent); color: var(--c-gold); font-weight: 800; }
-    .links { display: grid; gap: .15rem; margin-block-start: .75rem; }
-    .links a { padding: .7rem .8rem; border-radius: .7rem; color: var(--c-text); font-weight: 700; text-decoration: none; }
-    .links a:hover { background: var(--c-accent-soft); }
-    .links a.current { background: #f3e6ef; color: var(--c-heading); }
     .head h1 { margin: 0; font-size: 2.6rem; line-height: 1.1; }
     .head p { margin: .3rem 0 1.5rem; color: var(--c-muted); }
     h2 { margin: 0; font-size: 1rem; color: var(--c-text); }
@@ -179,7 +146,7 @@ const KIND_LABEL: Record<ComingUpKind, string> = { event: 'Event', booking: 'Boo
     .row span:first-child { display: grid; flex: 1; }
     .row .total { flex: none; font-weight: 800; }
     .row:hover strong { color: var(--c-accent); }
-    @media (max-width: 56rem) { .page { grid-template-columns: 1fr; } .side { position: static; } .links { grid-template-columns: repeat(2, 1fr); } .next-card { flex-direction: column; align-items: flex-start; } }
+    @media (max-width: 56rem) { .page { grid-template-columns: 1fr; } .side { position: static; } .next-card { flex-direction: column; align-items: flex-start; } }
   
   `,
 })
@@ -192,7 +159,6 @@ export class MyDashboardPage {
   private readonly eventsRepository = inject(EventsRepository);
   private readonly favoritesRepository = inject(FavoritesRepository);
 
-  protected readonly quickLinks = QUICK_LINKS;
   readonly isLoading = signal(true);
   readonly loadError = signal<string | null>(null);
   readonly summary = signal<DashboardSummary | null>(null);
