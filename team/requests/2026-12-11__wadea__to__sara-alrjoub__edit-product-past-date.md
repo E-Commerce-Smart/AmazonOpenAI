@@ -1,4 +1,14 @@
-# Change request (URGENT: one of your tests fails on dev since 11 Dec, and it is a real bug)
+# Change request (URGENT: editing a product does not save: real bug, still open)
+
+> **UPDATE 11 Dec, 16:30. The test is green again, but the bug is NOT fixed.**
+> The spec fixture was moved to `availability.from: '2027-01-10'`, so the test passes. The page itself is unchanged: `availableFrom` still uses `futureDate`.
+> I checked the real database: **all 33 products have an "Available from" date in the past**. So when a company presses Edit on ANY product and then Save,
+> `futureDate` marks the form invalid, `save()` returns early and nothing is saved (only the generic "Complete every required field" line, far above the Save button).
+> That is the "edit products doesn't save anything" bug that was reported. Please apply change 1 below. In the spec, add a test that edits a product whose
+> `availability.from` is in the past (a fixed old date such as `'2020-01-01'`) and expects `update` to be called, so the green test stops hiding this bug.
+> I checked every other form that uses `futureDate`: this is the only one that is filled from a saved record, so nothing else needs this change.
+
+> *(older text below, from the morning)*
 
 - **From:** `wadea`
 - **To (owner of the file):** `sara-alrjoub`
