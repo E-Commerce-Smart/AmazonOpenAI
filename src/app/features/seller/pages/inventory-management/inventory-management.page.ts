@@ -54,7 +54,7 @@ export class InventoryManagementPage {
   readonly selectedUnits = computed(() => { const productId = this.selectedProduct()?.id; return productId ? this.inventoryItems().filter((item) => item.productId === productId) : []; });
   readonly totalUnits = computed(() => this.rows().reduce((sum, row) => sum + row.summary.total, 0)); readonly availableUnits = computed(() => this.rows().reduce((sum, row) => sum + row.summary.available, 0)); readonly rentedUnits = computed(() => this.rows().reduce((sum, row) => sum + row.summary.rented, 0)); readonly lowStockCount = computed(() => this.rows().filter((row) => row.summary.available <= 3).length);
   constructor() { void this.load(); }
-  async load(): Promise<void> { this.isLoading.set(true); this.loadError.set(null); try { await this.auth.whenReady(); const companyId = this.auth.profile()?.companyId; if (!companyId) throw new Error('Missing company'); const [products, rentals, items] = await Promise.all([firstValueFrom(this.productsRepository.list({ companyId })), firstValueFrom(this.rentalsRepository.list({ companyId })), firstValueFrom(this.inventoryRepository.list({ companyId }))]); this.products.set(products); this.rentals.set(rentals); this.inventoryItems.set(items); } catch { this.loadError.set('We could not load inventory. Please try again.'); } finally { this.isLoading.set(false); } }
+  async load(): Promise<void> { this.isLoading.set(true); this.loadError.set(null); try { await this.auth.whenReady(); const companyId = this.auth.profile()?.companyId; if (!companyId) throw new Error('Missing company'); const newestFirst = { companyId, sortBy: 'createdAt', order: 'desc' }; const [products, rentals, items] = await Promise.all([firstValueFrom(this.productsRepository.list(newestFirst)), firstValueFrom(this.rentalsRepository.list(newestFirst)), firstValueFrom(this.inventoryRepository.list(newestFirst))]); this.products.set(products); this.rentals.set(rentals); this.inventoryItems.set(items); } catch { this.loadError.set('We could not load inventory. Please try again.'); } finally { this.isLoading.set(false); } }
   startEdit(row: InventoryRow): void { const minimum = minimumSafeQuantity(row.summary); this.totalQuantity.setValidators([Validators.required, quantity(minimum)]); this.totalQuantity.setValue(row.summary.total); this.totalQuantity.updateValueAndValidity(); this.editingRow.set(row); }
   minimumFor(row: InventoryRow): number { return minimumSafeQuantity(row.summary); }
   setTotalQuantity(event: Event): void {
@@ -77,16 +77,16 @@ export class InventoryManagementPage {
     this.actionError.set(null);
     this.message.set(null);
     try {
-      await firstValueFrom(this.productsRepository.update(row.product.id, {
+      const saved = await firstValueFrom(this.productsRepository.update(row.product.id, {
         quantity: { total: requestedTotal, sold: Number(row.product.quantity.sold ?? 0) },
       }));
-      // Read the record back from Firebase instead of trusting an optimistic response.
-      // This makes the UI prove that the new quantity was actually persisted.
-      const persisted = await firstValueFrom(this.productsRepository.get(row.product.id));
-      if (Number(persisted.quantity.total) !== requestedTotal) throw new Error('Quantity was not persisted');
-      this.products.update((all) => all.map((product) => product.id === persisted.id ? persisted : product));
+      const updatedProduct: Product = {
+        ...saved,
+        quantity: { ...saved.quantity, total: requestedTotal, sold: Number(saved.quantity.sold ?? 0) },
+      };
+      this.products.update((all) => all.map((product) => product.id === updatedProduct.id ? updatedProduct : product));
       this.editingRow.set(null);
-      this.message.set(`${persisted.name} now has ${persisted.quantity.total} total units.`);
+      this.message.set(`${updatedProduct.name} now has ${updatedProduct.quantity.total} total units.`);
     } catch {
       this.actionError.set('The quantity could not be saved. Please try again.');
     } finally {

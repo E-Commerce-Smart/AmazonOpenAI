@@ -4,6 +4,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
+import { NotificationService } from '@core/notifications';
 import type { Booking } from '@data/models/booking.model';
 import { BookingsRepository } from '@data/repositories/bookings.repository';
 import { CateringRepository } from '@data/repositories/catering.repository';
@@ -72,6 +73,7 @@ import { BOOKING_STATUS_TRANSITIONS, canTransition, type BookingStatus } from '.
 })
 export class ManageBookingsPage {
   private readonly auth = inject(AuthService);
+  private readonly notifications = inject(NotificationService);
   private readonly bookingsRepository = inject(BookingsRepository);
   private readonly servicesRepository = inject(ServicesRepository);
   private readonly venuesRepository = inject(VenuesRepository);
@@ -106,6 +108,7 @@ export class ManageBookingsPage {
   canMove(booking: Booking, status: BookingStatus): boolean { return canTransition(BOOKING_STATUS_TRANSITIONS, booking.status, status); }
 
   async accept(booking: Booking): Promise<void> {
+    if (this.isSaving() || this.bookings().find((item) => item.id === booking.id)?.status !== booking.status) return;
     const conflict = this.bookings().some((item) => item.id !== booking.id && item.refId === booking.refId && item.kind === booking.kind && item.date === booking.date && item.status === 'accepted');
     if (conflict) { this.actionError.set('This date is already booked. Review the conflicting booking before accepting another one.'); return; }
     await this.changeStatus(booking, 'accepted');
@@ -122,6 +125,7 @@ export class ManageBookingsPage {
   }
 
   async changeStatus(booking: Booking, status: BookingStatus, rejectionReason?: string): Promise<void> {
+    if (this.isSaving() || this.bookings().find((item) => item.id === booking.id)?.status !== booking.status) return;
     if (!this.canMove(booking, status)) return;
     this.isSaving.set(true); this.actionError.set(null); this.actionMessage.set(null);
     try {
@@ -130,6 +134,11 @@ export class ManageBookingsPage {
       this.bookings.update((all) => all.map((item) => item.id === booking.id ? updated : item));
       if (this.selectedBooking()?.id === booking.id) this.selectedBooking.set(updated);
       this.actionMessage.set(`Booking ${booking.bookingNo} is now ${status}.`);
+      const shouldNotify = status === 'accepted' || status === 'rejected' || status === 'completed';
+      if (shouldNotify && updated.status === status && booking.userId && booking.userId !== userId) {
+        await this.notifications.notify(booking.userId, 'booking', 'Booking update',
+          `Your booking ${booking.bookingNo} is now ${status}.`, '/bookings');
+      }
     } catch { this.actionError.set('The booking could not be updated. Please try again.'); }
     finally { this.isSaving.set(false); }
   }
