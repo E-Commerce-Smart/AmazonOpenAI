@@ -1,5 +1,7 @@
 // OWNER: Wadea (wadea) — basic CRUD for one collection. Every generated repository extends this.
 // The data lives in MockAPI (mockapi.io): one resource per collection, at <environment.mockApiUrl>/<collection>.
+// EXCEPT the auth data (FIREBASE_COLLECTIONS below): it stays in Firebase Realtime Database, protected by
+// database.rules.json. A page never needs to know where its collection is stored.
 //
 // How to use a repository in a component:
 //   private products = inject(ProductsRepository);
@@ -12,13 +14,18 @@
 //   - A row may miss a REQUIRED list field (old data). This base puts `[]` back for those (list-fields.generated.ts),
 //     so `row.images.length` is safe. Optional lists (`images?: string[]`) can be missing: write `row.images ?? []`.
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { inject } from '@angular/core';
+import { Injector, inject } from '@angular/core';
 import { firstValueFrom, from, type Observable } from 'rxjs';
+import { RealtimeDbService } from '@core/firebase/realtime-db.service';
 import { environment } from '@env/environment';
 import { dataChanges } from './data-changes';
+import { FirebaseCollection } from './firebase-collection';
 import { LIST_FIELDS } from './list-fields.generated';
 
 export type ListParams = Record<string, string | number | boolean>;
+
+/** Collections that stay in Firebase (auth data). Keep in step with FIREBASE_COLLECTIONS in scripts/seed-mockapi.mjs. */
+export const FIREBASE_COLLECTIONS = ['users'];
 
 /** Collects every text and number inside a row (also inside nested objects and lists). */
 function textOf(value: unknown): string {
@@ -96,6 +103,8 @@ export abstract class MockApiRepository<T extends { id: string; createdAt: strin
   /** The collection name = the MockAPI resource name, e.g. 'products'. Set by each generated repository. */
   protected abstract readonly collection: string;
   private readonly http = inject(HttpClient);
+  private readonly injector = inject(Injector);
+  private firebase?: FirebaseCollection<T>;
 
   /** The required list fields of this collection, from the entity JSON. A test may override it. */
   protected listFieldPaths(): string[][] {
@@ -105,6 +114,13 @@ export abstract class MockApiRepository<T extends { id: string; createdAt: strin
   private url(id?: string): string {
     const collectionUrl = `${environment.mockApiUrl}/${this.collection}`;
     return id ? `${collectionUrl}/${encodeURIComponent(id)}` : collectionUrl;
+  }
+
+  /** The Firebase store when this collection is auth data, otherwise null (= MockAPI). Created on first use. */
+  private firebaseStore(): FirebaseCollection<T> | null {
+    if (!FIREBASE_COLLECTIONS.includes(this.collection)) return null;
+    this.firebase ??= new FirebaseCollection<T>(this.injector.get(RealtimeDbService), this.collection);
+    return this.firebase;
   }
 
   private withLists(row: T): T {
@@ -139,6 +155,9 @@ export abstract class MockApiRepository<T extends { id: string; createdAt: strin
   }
 
   private async loadList(params: ListParams): Promise<T[]> {
+    const firebase = this.firebaseStore();
+    if (firebase) return selectRows((await firebase.readAll()).map((row) => this.withLists(row)), params);
+
     let rows: T[];
     try {
       rows = await firstValueFrom(this.http.get<T[]>(this.url()));
@@ -151,6 +170,9 @@ export abstract class MockApiRepository<T extends { id: string; createdAt: strin
   }
 
   private async loadOne(id: string): Promise<T> {
+    const firebase = this.firebaseStore();
+    if (firebase) return this.withLists(await firebase.readOne(id));
+
     try {
       return this.withLists(await firstValueFrom(this.http.get<T>(this.url(id))));
     } catch (error) {
@@ -160,6 +182,13 @@ export abstract class MockApiRepository<T extends { id: string; createdAt: strin
   }
 
   private async saveNew(data: Omit<T, 'id' | 'createdAt' | 'updatedAt'>): Promise<T> {
+    const firebase = this.firebaseStore();
+    if (firebase) {
+      const createdInFirebase = await firebase.create(data);
+      dataChanges.next(this.collection);
+      return this.withLists(createdInFirebase);
+    }
+
     const now = new Date().toISOString();
     const row = withoutUndefined({ ...data, createdAt: now, updatedAt: now });
     // MockAPI gives the new row its id
@@ -170,6 +199,13 @@ export abstract class MockApiRepository<T extends { id: string; createdAt: strin
 
   /** Sends the whole row back (current row + changes), so the result never depends on how MockAPI merges. */
   private async saveChanges(id: string, changes: Partial<T>): Promise<T> {
+    const firebase = this.firebaseStore();
+    if (firebase) {
+      const updatedInFirebase = await firebase.update(id, changes);
+      dataChanges.next(this.collection);
+      return this.withLists(updatedInFirebase);
+    }
+
     const current = await this.loadOne(id);
     const updated = withoutUndefined({ ...current, ...changes, id, updatedAt: new Date().toISOString() } as T);
     const saved = await firstValueFrom(this.http.put<T>(this.url(id), updated));
@@ -178,6 +214,13 @@ export abstract class MockApiRepository<T extends { id: string; createdAt: strin
   }
 
   private async removeRow(id: string): Promise<void> {
+    const firebase = this.firebaseStore();
+    if (firebase) {
+      await firebase.remove(id);
+      dataChanges.next(this.collection);
+      return;
+    }
+
     try {
       await firstValueFrom(this.http.delete(this.url(id)));
     } catch (error) {

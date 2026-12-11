@@ -5,6 +5,7 @@
 //   npm run seed:mockapi -- <file.json>        copies a saved export instead ({ "products": { "<id>": {...} }, ... })
 //   add --dry-run to see what would be sent without sending it
 //
+// The users collection (auth data) is NOT copied: it stays in Firebase.
 // MockAPI gives every new row its own id (1, 2, 3...). Our rows point to each other by id (companyId, productId, ...),
 // so the copy has two steps:
 //   1. send every row and remember "old id -> new id"
@@ -17,6 +18,9 @@ const ENVIRONMENT_FILE = 'src/environments/environment.ts';
 const PAUSE_BETWEEN_CALLS_MS = 120; // be gentle: MockAPI answers 429 when called too fast
 const WAIT_AFTER_TOO_MANY_MS = 3000;
 const MAX_TRIES = 5;
+// Auth data stays in Firebase (same list as FIREBASE_COLLECTIONS in src/app/core/data-access/mock-api.repository.ts). Its ids do not change,
+// so links to it (userId, ownerUserId...) stay right.
+const FIREBASE_COLLECTIONS = ['users'];
 
 /** Reads a string setting such as mockApiUrl: '...' from environment.ts, so the address is written in one place only. */
 function readSetting(name) {
@@ -25,9 +29,12 @@ function readSetting(name) {
   return match[1].replace(/\/+$/, '');
 }
 
-/** The 28 collection names = the files in team/entities/. */
+/** The collections stored in MockAPI = the files in team/entities/, without the Firebase ones. */
 function collectionNames() {
-  return readdirSync('team/entities').filter((name) => name.endsWith('.json')).map((name) => name.replace('.json', ''));
+  return readdirSync('team/entities')
+    .filter((name) => name.endsWith('.json'))
+    .map((name) => name.replace('.json', ''))
+    .filter((name) => !FIREBASE_COLLECTIONS.includes(name));
 }
 
 const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
@@ -82,7 +89,7 @@ async function copy(baseUrl, fileArgument, isDryRun) {
   const source = await loadSource(fileArgument);
   const known = new Set(collectionNames());
   const unknown = Object.keys(source).filter((collection) => !known.has(collection));
-  if (unknown.length > 0) console.log(`⚠ Skipped (not a collection of ours): ${unknown.join(', ')}`);
+  if (unknown.length > 0) console.log(`⚠ Skipped (stays in Firebase, or not a collection of ours): ${unknown.join(', ')}`);
 
   const collections = Object.keys(source).filter((collection) => known.has(collection));
   for (const collection of collections) {

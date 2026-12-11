@@ -3,6 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, of, throwError, type Observable } from 'rxjs';
+import { RealtimeDbService } from '@core/firebase/realtime-db.service';
 import { environment } from '@env/environment';
 import { MockApiRepository, fillMissingList, selectRows } from './mock-api.repository';
 
@@ -68,6 +69,41 @@ class FakeMockApi {
   private notFound<T>(): Observable<T> {
     return throwError(() => new HttpErrorResponse({ status: 404, statusText: 'Not Found' }));
   }
+}
+
+/** A tiny Firebase Realtime Database in memory with the methods FirebaseCollection uses. */
+class FakeDatabase {
+  readonly stored: Record<string, unknown> = {};
+  private counter = 0;
+
+  async read<T>(path: string): Promise<T | null> {
+    if (Object.prototype.hasOwnProperty.call(this.stored, path)) return this.stored[path] as T;
+    const prefix = `${path}/`;
+    const children = Object.keys(this.stored).filter((key) => key.startsWith(prefix));
+    if (children.length === 0) return null;
+    const result: Record<string, unknown> = {};
+    for (const child of children) result[child.slice(prefix.length)] = this.stored[child];
+    return result as T;
+  }
+  async write(path: string, value: unknown): Promise<void> {
+    this.stored[path] = JSON.parse(JSON.stringify(value));
+  }
+  async update(path: string, changes: Record<string, unknown>): Promise<void> {
+    this.stored[path] = { ...(this.stored[path] as object), ...changes };
+  }
+  async remove(path: string): Promise<void> {
+    delete this.stored[path];
+  }
+  newKey(): string {
+    this.counter += 1;
+    return `key${this.counter}`;
+  }
+}
+
+/** 'users' is auth data: it must go to Firebase, not to MockAPI. */
+@Injectable()
+class UsersLikeRepository extends MockApiRepository<Thing> {
+  protected readonly collection = 'users';
 }
 
 @Injectable()
@@ -215,5 +251,42 @@ describe('required lists that are missing', () => {
       const [row] = await firstValueFrom(repository.list());
       expect((row as unknown as { tags: string[] }).tags).toEqual(['wood']);
     });
+  });
+});
+
+describe('the auth data (users) stays in Firebase', () => {
+  let api: FakeMockApi;
+  let database: FakeDatabase;
+  let repository: UsersLikeRepository;
+
+  beforeEach(() => {
+    api = new FakeMockApi();
+    database = new FakeDatabase();
+    TestBed.configureTestingModule({
+      providers: [UsersLikeRepository, { provide: HttpClient, useValue: api }, { provide: RealtimeDbService, useValue: database }],
+    });
+    repository = TestBed.inject(UsersLikeRepository);
+  });
+
+  it('create writes data/users/<id> in Firebase and nothing in MockAPI', async () => {
+    const created = await firstValueFrom(repository.create({ name: 'Sara', status: 'pending', price: 0 }));
+    expect(created.id).toBe('key1');
+    expect(database.stored['data/users/key1']).toMatchObject({ name: 'Sara', status: 'pending' });
+    expect(api.resources['users']).toBeUndefined();
+  });
+
+  it('list, get, update and delete use Firebase', async () => {
+    const created = await firstValueFrom(repository.create({ name: 'Sara', status: 'pending', price: 0 }));
+    expect((await firstValueFrom(repository.list({ status: 'pending' }))).map((row) => row.id)).toEqual(['key1']);
+    expect((await firstValueFrom(repository.get(created.id))).name).toBe('Sara');
+    await firstValueFrom(repository.update(created.id, { status: 'active' }));
+    expect(database.stored['data/users/key1']).toMatchObject({ status: 'active' });
+    await firstValueFrom(repository.delete(created.id));
+    expect(await firstValueFrom(repository.list())).toEqual([]);
+    expect(api.resources['users']).toBeUndefined();
+  });
+
+  it('get of a missing user fails with status 404', async () => {
+    await expect(firstValueFrom(repository.get('nobody'))).rejects.toMatchObject({ status: 404 });
   });
 });
