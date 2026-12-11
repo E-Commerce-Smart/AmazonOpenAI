@@ -92,7 +92,7 @@ const NOTIFIABLE_STATUSES: RentalStatus[] = ['approved', 'rejected', 'delivered'
     </section>
   `,
   styles: `
-    .page { max-width: 78rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    .page { max-width: var(--width-content); margin: var(--space-4) auto; padding-inline: var(--gutter); }
     .toolbar, .drawer-head, .modal-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
     .toolbar { padding: var(--space-3); margin-block-end: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
     label { display: grid; gap: var(--space-1); font-weight: 600; } select, textarea { min-width: 12rem; }

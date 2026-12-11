@@ -118,7 +118,7 @@ const QUICK_LINKS: QuickLink[] = [
     </section>
   `,
   styles: `
-    .page { max-width: 64rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    .page { max-width: var(--width-content); margin: var(--space-4) auto; padding-inline: var(--gutter); }
     h2 { margin: 0; font-size: 1rem; color: var(--c-heading); }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); margin-block-end: var(--space-4); }
     .stat, .panel { padding: var(--space-3) var(--space-4); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }

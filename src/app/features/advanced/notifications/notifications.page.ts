@@ -74,7 +74,7 @@ const ACTION_ERROR = 'That did not work. Please try again.';
     </section>
   `,
   styles: `
-    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--gutter); }
     .toolbar { display: flex; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; margin-block-end: var(--space-3); }
     .toolbar .active { font-weight: 700; }
     ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }

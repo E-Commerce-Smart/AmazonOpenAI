@@ -19,7 +19,7 @@ import { CustomerSupportChatComponent } from './customer-support-chat.component'
     <app-customer-support-chat [startOpen]="true" />
   `,
   styles: `
-    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--gutter); }
     .muted { color: var(--c-muted); }
   `,
 })

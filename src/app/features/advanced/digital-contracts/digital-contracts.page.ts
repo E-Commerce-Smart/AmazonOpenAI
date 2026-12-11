@@ -65,7 +65,7 @@ const CREATE_ERROR = 'We could not create the contract. Please try again.';
     </section>
   `,
   styles: `
-    .page { max-width: 54rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    .page { max-width: 54rem; margin: var(--space-4) auto; padding-inline: var(--gutter); }
     .panel { border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-4); margin-block-end: var(--space-4); }
     .panel h2 { margin: 0 0 var(--space-2); font-size: 1.35rem; }
     button { border-radius: 999px; font-weight: 600; padding: 0.45rem 1.1rem; }

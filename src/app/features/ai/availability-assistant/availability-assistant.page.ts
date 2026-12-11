@@ -110,7 +110,7 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
     </section>
   `,
   styles: `
-    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--gutter); }
     form { display: grid; gap: var(--space-2); max-width: 24rem; margin-block-end: var(--space-4); }
     .verdict { border: 1px solid var(--c-danger); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-3); margin-block-end: var(--space-3); }
     .verdict.free { border-color: var(--c-success); }

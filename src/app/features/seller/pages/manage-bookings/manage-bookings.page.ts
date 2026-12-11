@@ -61,7 +61,7 @@ import { BOOKING_STATUS_TRANSITIONS, canTransition, type BookingStatus } from '.
     </section>
   `,
   styles: `
-    .page { max-width: 78rem; margin: var(--space-4) auto; padding-inline: var(--space-3); } .filters, .head, .modal-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+    .page { max-width: var(--width-content); margin: var(--space-4) auto; padding-inline: var(--gutter); } .filters, .head, .modal-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
     .filters { flex-wrap: wrap; padding: var(--space-3); margin-block-end: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); } label { display: grid; gap: var(--space-1); font-weight: 600; }
     .table-wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); } table { width: 100%; border-collapse: collapse; } th, td { padding: .8rem; border-block-end: 1px solid var(--c-border); text-align: start; vertical-align: top; } th { color: var(--c-muted); font-size: .76rem; text-transform: uppercase; } small { display: block; color: var(--c-muted); margin-block-start: .25rem; }
     .actions { display: flex; flex-wrap: wrap; gap: var(--space-1); min-width: 13rem; } .primary { background: var(--c-accent); color: var(--c-on-accent); border-color: transparent; } .danger, .danger-text { color: var(--c-danger); } .danger { border-color: transparent; background: var(--c-danger); color: var(--c-on-accent); } .link { padding: 0; border: 0; background: transparent; color: var(--c-accent); font-weight: 700; }

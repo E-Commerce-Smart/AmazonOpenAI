@@ -61,7 +61,7 @@ interface AttentionItem { label: string; detail: string; status: string; link: s
     </section>
   `,
   styles: `
-    .page { max-width: 78rem; margin: var(--space-4) auto; padding-inline: var(--space-3); } .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-3); } .kpis article, .panel, .ai-card { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); box-shadow: var(--shadow); } .kpis article { display: grid; gap: .35rem; padding: var(--space-3); border-block-start: 3px solid var(--c-accent); } .kpis article.alert { border-block-start-color: var(--c-warning); } .kpis span, small, .eyebrow, .quiet { color: var(--c-muted); } .kpis strong { font-size: 1.35rem; }
+    .page { max-width: var(--width-content); margin: var(--space-4) auto; padding-inline: var(--gutter); } .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-3); } .kpis article, .panel, .ai-card { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); box-shadow: var(--shadow); } .kpis article { display: grid; gap: .35rem; padding: var(--space-3); border-block-start: 3px solid var(--c-accent); } .kpis article.alert { border-block-start-color: var(--c-warning); } .kpis span, small, .eyebrow, .quiet { color: var(--c-muted); } .kpis strong { font-size: 1.35rem; }
     .layout { display: grid; grid-template-columns: 1.65fr 1fr; gap: var(--space-3); margin-block: var(--space-3); } .panel { padding: var(--space-3); } .panel-head, .ai-card { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); } h2, .eyebrow { margin: 0; } .eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
     .segmented { display: inline-flex; padding: .2rem; border-radius: 999px; background: var(--c-bg); } .segmented button { border: 0; background: transparent; text-transform: capitalize; } .segmented button.active { color: var(--c-on-accent); background: var(--c-accent); }
     .chart { display: flex; align-items: flex-end; gap: var(--space-2); min-height: 16rem; padding-block-start: var(--space-4); } .bar-cell { display: grid; grid-template-rows: 1.5rem 1fr 1.5rem; align-items: end; justify-items: center; flex: 1; height: 13rem; min-width: 2.5rem; } .bar-cell strong { font-size: .68rem; color: var(--c-muted); } .bar { width: min(2.4rem, 72%); min-height: .25rem; border-radius: .45rem .45rem 0 0; background: linear-gradient(180deg, var(--c-accent), color-mix(in srgb, var(--c-accent) 60%, var(--c-success))); } .bar-cell span { font-size: .72rem; color: var(--c-muted); }
@@ -69,6 +69,14 @@ interface AttentionItem { label: string; detail: string; status: string; link: s
     .table-wrap { overflow-x: auto; } table { width: 100%; border-collapse: collapse; margin-block-start: var(--space-2); } th, td { padding: .75rem; border-block-end: 1px solid var(--c-border); text-align: start; } th { color: var(--c-muted); font-size: .75rem; text-transform: uppercase; }
     .ai-card { padding: var(--space-4); margin-block-start: var(--space-3); background: linear-gradient(135deg, var(--c-accent-soft), var(--c-surface)); } .ai-card p { margin-block: .3rem 0; color: var(--c-muted); }
     @media (max-width: 64rem) { .kpis { grid-template-columns: repeat(2, 1fr); } .layout { grid-template-columns: 1fr; } } @media (max-width: 38rem) { .kpis { grid-template-columns: 1fr; } .panel-head, .ai-card { align-items: flex-start; flex-direction: column; } }
+    /* VELORA look (design layer): later rules win over the older ones above */
+    .kpis article, .panel, .ai-card { border-color: var(--c-card-border); border-radius: calc(var(--radius) * 1.5); box-shadow: none; }
+    .kpis article { border-block-start: 1px solid var(--c-card-border); }
+    .kpis article.alert { border-color: var(--c-warning); }
+    .kpis article strong { color: var(--c-heading); font-family: var(--font-heading); font-weight: 400; }
+    .ai-card { background: var(--c-panel-dark); color: var(--c-on-panel-dark); }
+    .ai-card p { color: var(--c-on-panel-dark); opacity: 0.8; }
+    th { color: var(--c-eyebrow); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
   `,
 })
 export class DashboardHomePage {

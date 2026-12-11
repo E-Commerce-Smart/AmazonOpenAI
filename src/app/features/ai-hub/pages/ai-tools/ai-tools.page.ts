@@ -48,7 +48,7 @@ import { accessLabel, accessNote, canOpenTool, filterTools, toolsOfGroup, visibl
     </section>
   `,
   styles: `
-    .page { max-width: 64rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    .page { max-width: var(--width-content); margin: var(--space-4) auto; padding-inline: var(--gutter); }
     .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
     .search input { display: block; box-sizing: border-box; inline-size: 100%; margin-block-end: var(--space-4); padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: 999px; background: var(--c-surface); font: inherit; }
     .search input:focus-visible { outline: 3px solid var(--c-accent-soft); border-color: var(--c-accent); }
@@ -65,6 +65,17 @@ import { accessLabel, accessNote, canOpenTool, filterTools, toolsOfGroup, visibl
     .unavailable { background: var(--c-surface-alt, transparent); border: 1px dashed var(--c-border); color: var(--c-muted); font-weight: 600; }
     .open:focus-visible { outline: 3px solid var(--c-gold); outline-offset: 2px; }
     .empty { padding: var(--space-4); text-align: center; color: var(--c-muted); }
+    /* VELORA look (design layer): later rules win over the older ones above */
+    .group h2 { color: var(--c-accent); font-family: var(--font-heading); font-size: 1.6rem; font-weight: 400; }
+    .search input { border-color: var(--c-card-border); background: var(--c-surface); }
+    .cards { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+    .card { transition: transform 180ms ease, box-shadow 180ms ease; }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgb(36 27 36 / 0.12); }
+    .card h3 { font-family: var(--font); font-size: 1rem; font-weight: 700; }
+    .note { background: var(--c-neutral-bg); color: var(--c-accent); }
+    .open:not(.unavailable) { min-block-size: 2rem; padding-inline: 0; background: transparent; color: var(--c-accent); font-weight: 800; }
+    .open:not(.unavailable)::after { content: ' →'; white-space: pre; }
+    :host-context([dir='rtl']) .open:not(.unavailable)::after { content: ' ←'; }
   `,
 })
 export class AiToolsPage {

@@ -91,7 +91,7 @@ const MAX_DISTANCE_KM = 500;
     </section>
   `,
   styles: `
-    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--gutter); }
     form { display: grid; gap: var(--space-2); max-width: 24rem; margin-block-end: var(--space-4); }
     .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-3); }
     .columns section { border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); padding: var(--space-3); }

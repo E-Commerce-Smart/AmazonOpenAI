@@ -114,7 +114,7 @@ const KIND_LABEL: Record<ComingUpKind, string> = { event: 'Event', booking: 'Boo
     </section>
   `,
   styles: `
-    .page { max-width: 64rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    .page { max-width: var(--width-content); margin: var(--space-4) auto; padding-inline: var(--gutter); }
     h2 { margin: 0; font-size: 1rem; color: var(--c-heading); }
     .cta { background: var(--c-gold); border-color: transparent; color: var(--c-on-gold); font-weight: 700; }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--space-3); margin-block-end: var(--space-4); }
@@ -133,6 +133,11 @@ const KIND_LABEL: Record<ComingUpKind, string> = { event: 'Event', booking: 'Boo
     .links { display: flex; flex-wrap: wrap; gap: var(--space-2); }
     .links a { padding: .45rem .9rem; border: 1px solid var(--c-border); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-text); text-decoration: none; font-weight: 600; font-size: .9rem; }
     .links a:hover { border-color: var(--c-accent); color: var(--c-accent); }
+    /* VELORA look (design layer): later rules win over the older ones above */
+    .number { font-weight: 400; color: var(--c-accent); }
+    .stat:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgb(36 27 36 / 0.12); }
+    .links a { border-color: var(--c-card-border); }
+    .links a:hover { background: var(--c-neutral-bg); }
   `,
 })
 export class MyDashboardPage {

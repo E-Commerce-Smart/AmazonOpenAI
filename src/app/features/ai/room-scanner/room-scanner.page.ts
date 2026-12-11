@@ -88,7 +88,7 @@ type PendingAction = 'cart' | 'requirements' | null;
     </section>
   `,
   styles: `
-    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--gutter); }
     .hero {
       position: relative; overflow: hidden; margin-block-end: var(--space-4); padding: var(--space-5) var(--space-4);
       border-radius: var(--radius-lg); color: #fff8f0; box-shadow: var(--shadow);

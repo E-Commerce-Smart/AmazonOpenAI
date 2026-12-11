@@ -103,7 +103,7 @@ interface PendingAction {
     </section>
   `,
   styles: `
-    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--gutter); }
     .quick { display: flex; flex-wrap: wrap; gap: var(--space-2); }
     .event { display: block; margin-block: var(--space-3); }
     .card { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); align-items: center; border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); padding: var(--space-3); margin-block-end: var(--space-2); }

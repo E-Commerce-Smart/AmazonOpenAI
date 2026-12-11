@@ -146,7 +146,7 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
   `,
   styles: `
     /* Cards, table and buttons follow the design system (only design-token colours) */
-    .page { max-width: 64rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    .page { max-width: var(--width-content); margin: var(--space-4) auto; padding-inline: var(--gutter); }
     .table-wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: var(--shadow); margin-block-end: var(--space-3); }
     table { inline-size: 100%; border-collapse: collapse; }
     th, td { text-align: start; padding: var(--space-3); border-block-end: 1px solid var(--c-border); }

@@ -39,3 +39,11 @@
 @media (max-width: 1000px) { .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .overview-grid { grid-template-columns: 1fr; } .insights-panel { align-items: flex-start; flex-direction: column; } }
 @media (max-width: 380px) { .stat-grid { grid-template-columns: 1fr; } }
+
+/* VELORA look (design layer): later rules win over the older ones above */
+.stat-card { border-block-start: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
+.stat-card::after { display: none; }
+.panel { border-radius: calc(var(--radius) * 1.5); box-shadow: none; }
+.panel-heading { background: transparent; padding-inline: 0; }
+.panel h2 { font-family: var(--font-heading); font-weight: 400; }
+.month-bar { background: var(--c-accent); }
