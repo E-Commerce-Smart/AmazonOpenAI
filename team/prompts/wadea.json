@@ -287,6 +287,18 @@
         "Loading, error and empty states through <app-data-state>.",
         "The route guard is already set: no role or login code in the page."
       ]
+    },
+    "ai-tools": {
+      "goal": "One page where a customer or a company finds every AI feature of the platform, grouped by what they want to do, and opens it. It is the normal way into the AI tools (the header has a link to it).",
+      "build": [
+        "A list of the 21 AI features in four groups (plan an event, find and compare, get help, for companies), each card with a short title, one sentence, who can use it (anyone, signed-in customers, companies and providers) and an Open button to /ai/<slug>.",
+        "The list lives in ai-tools.data.ts (plain data) and the group and access rules in ai-tools.logic.ts (plain functions with unit tests).",
+        "Read the user with AuthService (isAuthenticated, role). A tool the user cannot use yet shows why (\"Log in to use it\" or \"For companies and providers\"). A guest still gets the Open link (the login page brings them back); a signed-in customer gets a disabled \"Not for your account\" on a company tool."
+      ],
+      "rules": [
+        "No prompts, no model calls, no AiGateway: this page only links to the AI pages (RULES section 15).",
+        "A new AI feature needs one new line in ai-tools.data.ts. A test checks that every route /ai/<slug> of the list exists in the list once."
+      ]
     }
   },
   "modules": {

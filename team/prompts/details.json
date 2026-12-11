@@ -777,6 +777,19 @@
         "Links to /shop/orders, /rentals, /bookings, /events, /products/wishlist, /shop/cart",
         "Entities: orders, rentals, bookings, events, favorites"
       ]
+    },
+    "ai-tools": {
+      "minimum": "A page at /ai that lists all 21 AI features in four groups with a short sentence, who can use each one, and an Open button.",
+      "test": [
+        "Open /ai as a guest: all cards show, the tools that need a login say \"Log in to use it\", the company tools say \"For companies and providers\".",
+        "Log in as a customer: the customer tools say nothing special, the company tools still show the company note.",
+        "Log in as a company: the company tools open, for example /ai/seller-assistant.",
+        "Press Open on a tool as a guest that needs a login: the login page opens, and after the login you land on the tool."
+      ],
+      "connects": [
+        "Header: the \"AI tools\" link",
+        "Opens /ai/<slug> of every AI feature (owners are in RULES section 15)"
+      ]
     }
   },
   "modules": {

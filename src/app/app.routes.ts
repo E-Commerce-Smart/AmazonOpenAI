@@ -62,6 +62,7 @@ export const routes: Routes = [
       { path: 'auth', loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES) },
       { path: 'account', loadChildren: () => import('./features/account/account.routes').then((m) => m.ACCOUNT_ROUTES) },
       { path: 'dashboard', loadChildren: () => import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES) },
+      { path: 'ai', loadChildren: () => import('./features/ai-hub/ai-hub.routes').then((m) => m.AI_HUB_ROUTES) },
 
       // AI features and advanced modules
       { path: 'ai/event-designer', canActivate: [authGuard], loadChildren: () => import('./features/ai/event-designer/event-designer.routes').then((m) => m.EVENT_DESIGNER_ROUTES) },
