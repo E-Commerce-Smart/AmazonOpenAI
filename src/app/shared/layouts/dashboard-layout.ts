@@ -100,7 +100,7 @@ function saveCollapsedPreference(isCollapsed: boolean): void {
   selector: 'app-dashboard-layout',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, VeloraLogoComponent],
   templateUrl: './dashboard-layout.html',
-  styleUrl: './dashboard-layout.scss',
+  styleUrls: ['./dashboard-layout.scss', './dashboard-sidebar-parts.scss'],
   host: {
     '(document:keydown.escape)': 'closeDrawerFromKeyboard()',
   },

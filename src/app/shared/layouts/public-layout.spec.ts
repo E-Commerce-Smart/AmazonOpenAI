@@ -29,12 +29,12 @@ describe('PublicLayout "My space" menu', () => {
     expect(fixture.nativeElement.querySelector('.space-toggle')).toBeNull();
   });
 
-  it('gives a customer the dashboard, cart, orders, rentals, bookings, events and wishlist', () => {
+  it('gives a customer only the dashboard and the profile (the other pages are in the customer sidebar)', () => {
     const labels = openMySpace(createLayout({ role: 'customer', displayName: 'Lina' }));
-    expect(labels).toEqual(['Dashboard', 'AI tools', 'Cart', 'My orders', 'My rentals', 'My bookings', 'My events', 'Wishlist', 'My profile']);
+    expect(labels).toEqual(['Dashboard', 'My profile']);
   });
 
-  it('adds the seller dashboard for a company and the admin dashboard for an admin', () => {
+  it('gives a company, provider and admin their own dashboard and the profile', () => {
     expect(openMySpace(createLayout({ role: 'company', displayName: 'Rami' }))[0]).toBe('Seller dashboard');
     TestBed.resetTestingModule();
     expect(openMySpace(createLayout({ role: 'provider', displayName: 'Hala' }))[0]).toBe('Provider dashboard');

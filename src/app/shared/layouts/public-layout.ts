@@ -30,18 +30,8 @@ interface SpaceLink {
   path: string;
 }
 
-/** Where a logged-in person finds their own pages (cart, orders...). Without this menu those pages had no link at all. */
-const BUYER_LINKS: SpaceLink[] = [
-  { label: 'Dashboard', path: '/dashboard' },
-  { label: 'AI tools', path: '/ai' },
-  { label: 'Cart', path: '/shop/cart' },
-  { label: 'My orders', path: '/shop/orders' },
-  { label: 'My rentals', path: '/rentals' },
-  { label: 'My bookings', path: '/bookings' },
-  { label: 'My events', path: '/events' },
-  { label: 'Wishlist', path: '/products/wishlist' },
-  { label: 'My profile', path: '/account/profile' },
-];
+/** The account menu is short on purpose: the customer's other pages (orders, rentals, bookings...) are in the customer sidebar. */
+const PROFILE_LINK: SpaceLink = { label: 'My profile', path: '/account/profile' };
 
 @Component({
   selector: 'app-public-layout',
@@ -90,13 +80,13 @@ export class PublicLayout {
     () => this.isAccountPage() && this.auth.isAuthenticated() && this.auth.profile()?.role === 'customer',
   );
   protected readonly firstName = computed(() => this.auth.profile()?.displayName?.split(' ')[0] || 'there');
-  /** The role decides the first link: sellers and admins also get their dashboard. */
+  /** The role decides the dashboard link: customers get their dashboard, sellers, providers and admins get their own one. */
   protected readonly spaceLinks = computed<SpaceLink[]>(() => {
     const role = this.auth.profile()?.role;
-    if (role === 'admin') return [{ label: 'Admin dashboard', path: '/admin' }, ...BUYER_LINKS];
-    if (role === 'company') return [{ label: 'Seller dashboard', path: '/seller' }, ...BUYER_LINKS];
-    if (role === 'provider') return [{ label: 'Provider dashboard', path: '/provider' }, ...BUYER_LINKS];
-    return BUYER_LINKS;
+    if (role === 'admin') return [{ label: 'Admin dashboard', path: '/admin' }, PROFILE_LINK];
+    if (role === 'company') return [{ label: 'Seller dashboard', path: '/seller' }, PROFILE_LINK];
+    if (role === 'provider') return [{ label: 'Provider dashboard', path: '/provider' }, PROFILE_LINK];
+    return [{ label: 'Dashboard', path: '/dashboard' }, PROFILE_LINK];
   });
   private readonly menuToggle = viewChild<ElementRef<HTMLButtonElement>>('menuToggle');
 
