@@ -42,7 +42,7 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
               <ul class="fact-row" aria-label="Quick facts">
                 <li><span>Type</span><strong>{{ currentService.kind }}</strong></li>
                 <li><span>Pricing</span><strong>{{ currentService.pricing.model }}</strong></li>
-                <li><span>Available</span><strong>{{ currentService.availability.from }} → {{ currentService.availability.to }}</strong></li>
+                <li class="wide"><span>Available</span><strong>{{ currentService.availability.from | date: 'MMM d, y' }} – {{ currentService.availability.to | date: 'MMM d, y' }}</strong></li>
                 <li><span>Areas</span><strong>{{ (currentService.coveredLocations ?? []).length || 'Ask' }}</strong></li>
               </ul>
 
@@ -53,7 +53,7 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
 
               <section class="block">
                 <h2>What is included</h2>
-                <p class="scope"><span class="tick" aria-hidden="true">✓</span>{{ currentService.scope }}</p>
+                <p class="scope"><span class="tick" aria-hidden="true">✓</span><span>{{ currentService.scope }}</span></p>
               </section>
 
               <section class="block">
@@ -62,9 +62,11 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
                   <div class="package-grid">
                     @for (servicePackage of currentService.packages ?? []; track servicePackage.id) {
                       <article class="package-card">
-                        <h3>{{ servicePackage.name }}</h3>
-                        <p class="package-price">{{ servicePackage.price }} <small>{{ currentService.pricing.currency }}</small></p>
-                        <p>{{ servicePackage.description }}</p>
+                        <header class="package-head">
+                          <h3>{{ servicePackage.name }}</h3>
+                          <p class="package-price">{{ servicePackage.price }} <small>{{ currentService.pricing.currency }}</small></p>
+                        </header>
+                        <p class="package-text">{{ servicePackage.description }}</p>
                         @if ((servicePackage.includes ?? []).length > 0) {
                           <ul class="includes">@for (item of servicePackage.includes ?? []; track item) { <li>{{ item }}</li> }</ul>
                         }
@@ -87,9 +89,13 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
 
               <section class="block availability">
                 <h2>Availability</h2>
-                <p>Available from {{ currentService.availability.from }} to {{ currentService.availability.to }}.</p>
+                <div class="date-tiles">
+                  <div><span>From</span><strong>{{ currentService.availability.from | date: 'MMM d, y' }}</strong></div>
+                  <div><span>Until</span><strong>{{ currentService.availability.to | date: 'MMM d, y' }}</strong></div>
+                </div>
                 @if (currentService.availability.blockedDates?.length) {
-                  <p class="muted">Unavailable dates: {{ currentService.availability.blockedDates?.join(', ') }}</p>
+                  <p class="muted">Not available on:</p>
+                  <ul class="pills blocked">@for (day of currentService.availability.blockedDates ?? []; track day) { <li>{{ day | date: 'MMM d, y' }}</li> }</ul>
                 }
               </section>
 
@@ -99,7 +105,7 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
                   <aside class="review-summary"><strong>{{ currentService.rating.average }}<small> / 5</small></strong><app-rating-stars [value]="currentService.rating.average" /><span>Based on {{ currentService.rating.count }} reviews</span></aside>
                   <div class="review-list">
                     @if (reviewError()) { <p class="review-error" role="status">{{ reviewError() }}</p> }
-                    @else if (reviews().length === 0) { <p class="muted">No reviews yet.</p> }
+                    @else if (reviews().length === 0) { <p class="empty-note">No written reviews to show yet.</p> }
                     @else {
                       @for (review of reviews(); track review.id) {
                         <article class="review-card"><div class="review-author"><strong>{{ review.user.displayName }}</strong><app-rating-stars [value]="review.rating" /><small>{{ review.createdAt | date: 'mediumDate' }}</small></div>@if (review.title) { <h3>{{ review.title }}</h3> }<p>{{ review.body }}</p></article>
@@ -149,32 +155,39 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     .rating-line { display:flex; align-items:center; gap:.5rem; padding:.5rem 1rem; border:1px solid var(--c-border); border-radius:999px; background:var(--c-surface); }
     .review-count { color:var(--c-muted); font-size:.9rem; }
     .detail-hero { display:grid; grid-template-columns:minmax(0,1fr) 22rem; gap:2.5rem; align-items:start; }
-    .main-column { display:grid; gap:2rem; min-inline-size:0; }
+    .main-column { display:grid; gap:1.5rem; min-inline-size:0; }
     .gallery { display:grid; grid-template-columns:2fr 1fr; grid-template-rows:repeat(2,13rem); gap:.75rem; }
     .gallery img { inline-size:100%; block-size:100%; object-fit:cover; border-radius:1.1rem; background:var(--c-surface-2); }
     .gallery img:first-child { grid-row:1 / span 2; border-radius:1.4rem; }
     .gallery.single { grid-template-columns:1fr; grid-template-rows:26rem; }
     .gallery.single img:first-child { grid-row:auto; }
     .image-placeholder { display:grid; place-items:center; block-size:20rem; border-radius:1.4rem; background:var(--c-surface-2); color:var(--c-muted); }
-    .fact-row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.75rem; margin:0; padding:0; list-style:none; }
-    .fact-row li { display:grid; gap:.2rem; padding:.9rem 1rem; border-radius:1rem; background:var(--c-surface-2); }
-    .fact-row span, .book-facts span { color:var(--c-muted); font-size:.75rem; letter-spacing:.06em; text-transform:uppercase; }
-    .fact-row strong { font-size:.95rem; text-transform:capitalize; }
-    .block { display:grid; gap:.8rem; }
-    .block h2 { font-size:1.5rem; }
-    .block p { margin:0; line-height:1.65; }
+    .fact-row { display:grid; grid-template-columns:1fr 1fr 1.8fr .7fr; gap:.75rem; margin:0; padding:0; list-style:none; }
+    .fact-row li { display:grid; gap:.35rem; align-content:start; padding:1rem 1.1rem; border-radius:1rem; background:var(--c-surface-2); }
+    .fact-row span, .book-facts span, .date-tiles span { color:var(--c-muted); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; }
+    .fact-row strong { font-size:.95rem; line-height:1.3; text-transform:capitalize; }
+    .block { display:grid; gap:1.1rem; padding:1.75rem 2rem; border:1px solid var(--c-border); border-radius:1.4rem; background:var(--c-surface); }
+    .block h2 { padding-block-end:1rem; border-block-end:1px solid var(--c-border); font-size:1.45rem; }
+    .block p { margin:0; line-height:1.7; }
     .muted { color:var(--c-muted); }
-    .scope { display:flex; gap:.6rem; align-items:flex-start; padding:1rem 1.2rem; border-radius:1rem; background:var(--c-surface); border:1px solid var(--c-border); }
-    .tick { display:grid; place-items:center; flex:none; inline-size:1.4rem; block-size:1.4rem; border-radius:50%; background:#e6f2ea; color:#2f7a4b; font-size:.8rem; font-weight:700; }
-    .package-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(14rem,1fr)); gap:1rem; }
-    .package-card { display:grid; gap:.5rem; align-content:start; padding:1.25rem; border:1px solid var(--c-border); border-radius:1.2rem; background:var(--c-surface); }
-    .package-card h3 { font-size:1.15rem; }
-    .package-price { color:var(--c-accent); font:400 1.7rem var(--font-heading); }
-    .package-price small { color:var(--c-muted); font:400 .85rem var(--font); }
-    .includes { display:grid; gap:.3rem; margin:.25rem 0 0; padding:0; list-style:none; font-size:.9rem; }
-    .includes li::before { content:'✓'; margin-inline-end:.5rem; color:#2f7a4b; font-weight:700; }
-    .pills { display:flex; flex-wrap:wrap; gap:.5rem; margin:0; padding:0; list-style:none; }
-    .pills li { padding:.4rem .9rem; border:1px solid var(--c-border); border-radius:999px; background:var(--c-surface); font-size:.9rem; }
+    .scope { display:flex; gap:.8rem; align-items:flex-start; }
+    .tick { display:grid; place-items:center; flex:none; inline-size:1.5rem; block-size:1.5rem; margin-block-start:.1rem; border-radius:50%; background:#e6f2ea; color:#2f7a4b; font-size:.8rem; font-weight:700; }
+    .package-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:1rem; }
+    .package-card { display:grid; gap:1rem; align-content:start; padding:1.4rem; border:1px solid var(--c-border); border-radius:1.2rem; background:var(--c-bg); }
+    .package-head { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; padding-block-end:1rem; border-block-end:1px dashed var(--c-border); }
+    .package-card h3 { font-size:1.2rem; }
+    .package-price { margin:0; color:var(--c-accent); font:400 1.6rem/1 var(--font-heading); white-space:nowrap; }
+    .package-price small { color:var(--c-muted); font:400 .8rem var(--font); }
+    .block .package-text { color:var(--c-muted); font-size:.92rem; }
+    .includes { display:grid; gap:.55rem; margin:0; padding:0; list-style:none; font-size:.92rem; }
+    .includes li::before { content:'✓'; margin-inline-end:.6rem; color:#2f7a4b; font-weight:700; }
+    .pills { display:flex; flex-wrap:wrap; gap:.6rem; margin:0; padding:0; list-style:none; }
+    .pills li { padding:.5rem 1.1rem; border:1px solid var(--c-border); border-radius:999px; background:var(--c-bg); font-size:.9rem; }
+    .pills.blocked li { border-color:#e8c9c9; background:#fbeeee; color:#8a3b3b; }
+    .date-tiles { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+    .date-tiles div { display:grid; gap:.3rem; padding:1rem 1.2rem; border-radius:1rem; background:var(--c-surface-2); }
+    .date-tiles strong { font:400 1.25rem var(--font-heading); color:var(--c-heading); }
+    .empty-note { padding:1.25rem; border:1px dashed var(--c-border); border-radius:1rem; color:var(--c-muted); text-align:center; }
     .book-box { position:sticky; inset-block-start:7.8rem; display:grid; gap:1rem; padding:1.75rem; border:1px solid var(--c-border); border-radius:1.5rem; background:var(--c-surface); }
     .from-label { margin:0; color:var(--c-muted); font-size:.75rem; letter-spacing:.08em; text-transform:uppercase; }
     .booking-price { margin:0; color:var(--c-heading); font:400 2.6rem/1 var(--font-heading); }
@@ -199,8 +212,8 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     .review-card h3 { margin-block:.5rem 0; font-size:1.05rem; }
     .review-card p { margin-block:.4rem 0; }
     .review-error { color:var(--c-muted); }
-    @media (max-width:60rem) { .detail-hero { grid-template-columns:1fr; } .book-box { position:static; order:-1; } .fact-row { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-    @media (max-width:42rem) { .title-row { align-items:flex-start; flex-direction:column; } .review-layout { grid-template-columns:1fr; } .gallery { grid-template-columns:1fr 1fr; grid-template-rows:12rem 6rem; } .gallery img:first-child { grid-column:1 / -1; grid-row:auto; } .gallery.single { grid-template-rows:14rem; } }
+    @media (max-width:60rem) { .detail-hero { grid-template-columns:1fr; } .book-box { position:static; order:-1; } .fact-row { grid-template-columns:repeat(2,minmax(0,1fr)); } .fact-row .wide { grid-column:1 / -1; } }
+    @media (max-width:42rem) { .title-row { align-items:flex-start; flex-direction:column; } .review-layout, .date-tiles { grid-template-columns:1fr; } .block { padding:1.4rem 1.25rem; } .gallery { grid-template-columns:1fr 1fr; grid-template-rows:12rem 6rem; } .gallery img:first-child { grid-column:1 / -1; grid-row:auto; } .gallery.single { grid-template-rows:14rem; } }
 
   `,
 })
