@@ -11,7 +11,7 @@ import type { Address } from '@data/models/address.model';
 import type { Cart } from '@data/models/cart.model';
 import { AddressesRepository } from '@data/repositories/addresses.repository';
 import { DeliveryChoiceComponent, orderWeightKg, type DeliveryChoice } from '@shared/delivery';
-import { DataStateComponent, FormFieldComponent, PageHeaderComponent, StepperComponent } from '@shared/ui';
+import { DataStateComponent, FormFieldComponent, StepperComponent } from '@shared/ui';
 import { SHOP_STEPS } from '../../shop-steps';
 import { deliveriesFor } from '../../services/delivery.logic';
 import { OrderSummaryComponent } from '../../components/order-summary.component';
@@ -33,11 +33,11 @@ const MAX_NOTES_LENGTH = 300;
 
 @Component({
   selector: 'app-checkout-page',
-  imports: [ReactiveFormsModule, RouterLink, DataStateComponent, DeliveryChoiceComponent, FormFieldComponent, OrderSummaryComponent, PageHeaderComponent, StepperComponent],
+  imports: [ReactiveFormsModule, RouterLink, DataStateComponent, DeliveryChoiceComponent, FormFieldComponent, OrderSummaryComponent, StepperComponent],
   template: `
     <section class="page">
-      <app-page-header hero title="Checkout" subtitle="Check your order and tell us where to send it." />
       <app-stepper [steps]="steps" [current]="2" />
+      <h1 class="page-title">Checkout</h1>
 
       <app-data-state
         [loading]="isLoading()"
@@ -95,7 +95,7 @@ const MAX_NOTES_LENGTH = 300;
           </section>
 
           @if (placeError()) { <p class="problem" role="alert">{{ placeError() }}</p> }
-          <button type="submit" [disabled]="!canPlaceOrder()">{{ isSaving() ? 'Creating your order…' : 'Continue to payment' }}</button>
+          <button type="submit" class="submit" [disabled]="!canPlaceOrder()">{{ isSaving() ? 'Creating your order…' : 'Continue to payment' }}</button>
           <a routerLink="/shop/cart">Back to cart</a>
         </form>
 
@@ -111,17 +111,22 @@ const MAX_NOTES_LENGTH = 300;
     </section>
   `,
   styles: `
-    .page { max-width: 64rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    h2 { margin-block: 0 var(--space-3); font-size: 1.15rem; color: var(--c-heading); }
-    /* the form on the left, the order summary stays in view on the right (below the form on a phone) */
-    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: var(--space-4); align-items: start; }
-    form { display: grid; gap: var(--space-3); }
-    .card, .summary-card { padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
-    .card { display: grid; gap: var(--space-2); }
-    .summary-card { position: sticky; inset-block-start: var(--space-3); }
+    :host { display: block; }
+    .page { inline-size: min(100%, 66rem); margin: var(--space-4) auto var(--space-6); padding-inline: var(--space-3); }
+    .page-title { margin: 0 0 1.75rem; font-size: 2.6rem; line-height: 1.1; }
+    h2 { margin-block: 0 var(--space-3); font-size: 1.4rem; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 24.5rem; gap: 2rem; align-items: start; }
+    form { display: grid; gap: 1.25rem; }
+    .card { display: grid; gap: var(--space-2); padding: 1.6rem; border: 1px solid var(--c-border); border-radius: 1.2rem; background: var(--c-surface); }
+    .summary-card { position: sticky; inset-block-start: 8rem; padding: 1.7rem; border-radius: 1.4rem; background: #241b24; color: #efe3ea; }
+    .summary-card h2 { color: var(--c-gold); }
+    .summary-card a { color: var(--c-gold); }
     @media (max-width: 52rem) { .layout { grid-template-columns: 1fr; } .summary-card { position: static; order: -1; } }
     .check { display: flex; gap: var(--space-2); align-items: center; }
+    .submit { padding: .95rem 1rem; border: 0; border-radius: .9rem; background: var(--c-accent); color: var(--c-on-accent); font: 800 1rem var(--font); cursor: pointer; }
+    .submit:disabled { opacity: .5; cursor: not-allowed; }
     .problem { color: var(--c-danger); }
+    .summary-card .problem { color: #ffb4a8; }
   `,
 })
 export class CheckoutPage {

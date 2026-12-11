@@ -1,20 +1,22 @@
 
 .admin-page { max-inline-size: none; padding: clamp(.5rem, 1vw, 1rem); }
-.admin-hero { border-inline-start-color: var(--c-gold); padding: 1.5rem; margin-block-end: 1rem; }
-.admin-hero .eyebrow { margin-block-end: .5rem; }
+.admin-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-block-end: .5rem; }
+.export { padding: .8rem 1.3rem; border: 1px solid var(--c-border); border-radius: .8rem; background: var(--c-surface); color: var(--c-heading); font-weight: 800; text-decoration: none; }
 .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-block-end: 1rem; }
-.stat-card { position: relative; overflow: hidden; margin: 0; padding: 1.1rem; border-block-start: 3px solid var(--c-gold); background: linear-gradient(130deg, #fffcf8, #f7eee9); }
-.stat-card::after { content: ''; position: absolute; inset-block-start: 0; inset-inline-end: 0; inline-size: 3rem; block-size: 3rem; border-end-start-radius: 100%; background: #c9a7b726; pointer-events: none; }
-.stat-card h2 { margin-block-end: .7rem; }
-.stat-card .stat-value { margin: 0; color: var(--c-text); font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.stat-card { position: relative; overflow: hidden; margin: 0; padding: 1.1rem; border: 1px solid var(--c-border); border-radius: 1.1rem; background: var(--c-surface); box-shadow: none; }
+.stat-card.revenue-card { order: -1; background: #241b24; border-color: #241b24; }
+.stat-card.revenue-card h2, .stat-card.revenue-card .stat-note { color: #e8dce3; }
+.stat-card.revenue-card .stat-value { color: var(--c-gold); }
+.stat-card h2 { margin-block-end: .7rem; font: 700 .85rem var(--font); color: var(--c-heading); }
+.stat-card .stat-value { margin: 0; color: var(--c-heading); font-family: var(--font-heading); font-weight: 400; font-size: clamp(1.8rem, 3vw, 2.4rem); line-height: 1.2; font-variant-numeric: tabular-nums; }
 .stat-value small { font-size: .8rem; }
 .stat-note { margin: .7rem 0 0; color: var(--c-muted); font-size: .7rem; }
 .overview-grid { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 1rem; margin-block-end: 1rem; align-items: stretch; }
-.panel { min-inline-size: 0; margin: 0 0 1rem; padding: .9rem; border-radius: 1rem; box-shadow: 0 .5rem 1.5rem #241b2409; }
+.panel { min-inline-size: 0; margin: 0 0 1rem; padding: 1.4rem; border-radius: 1.1rem; box-shadow: none; }
 .overview-grid .panel { margin: 0; }
-.panel-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; padding: .8rem; margin-block-end: .85rem; border-radius: .85rem; background: var(--c-surface-2); }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; padding: 0 0 .6rem; margin-block-end: .6rem; background: transparent; }
 .section-kicker { margin: 0 0 .2rem; color: var(--c-accent); font-size: .62rem; letter-spacing: .1em; font-weight: 600; }
-.panel h2 { margin: 0; color: var(--c-text); font-size: 1.35rem; }
+.panel h2 { margin: 0; color: var(--c-text); font: 700 1.15rem var(--font); }
 .panel-heading > a { font-size: .75rem; color: var(--c-accent); text-underline-offset: .2rem; }
 .attention-count { padding: .3rem .6rem; border-radius: .6rem; background: var(--c-accent-soft); color: var(--c-accent); font-size: .8rem; }
 .pending-list { list-style: none; margin: 0; padding: 0 .4rem; }
@@ -26,7 +28,7 @@
 .month-column { display: flex; flex-direction: column; align-items: center; flex: 1 0 3rem; gap: .6rem; }
 .month-column strong, .month-column > span { font-weight: 400; color: var(--c-muted); font-size: .7rem; }
 .bar-track { display: flex; align-items: end; justify-content: center; inline-size: 100%; block-size: 10rem; border-block-end: 1px solid var(--c-border); }
-.month-bar { inline-size: min(65%, 3rem); min-block-size: 3px; background: linear-gradient(0deg, #e99b50, #f4be82); border-start-start-radius: .4rem; border-start-end-radius: .4rem; }
+.month-bar { inline-size: min(65%, 3rem); min-block-size: 3px; background: var(--c-accent); border-start-start-radius: .4rem; border-start-end-radius: .4rem; }
 .empty-note { margin: .6rem .4rem; color: var(--c-muted); font-size: .8rem; }
 .quick-links { gap: .6rem; margin: 0; padding: .3rem .4rem .5rem; }
 .quick-links a { display: inline-flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 2.5rem; padding: .6rem 1rem; }

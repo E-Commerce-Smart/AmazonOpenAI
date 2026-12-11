@@ -11,9 +11,9 @@ import { ADMIN_NAV, PROVIDER_NAV, SELLER_NAV } from './nav.generated';
 
 /** What the sidebar shows for each area (app.routes.ts sets data: { area }). */
 const AREAS = {
-  seller: { title: 'Company dashboard', workspace: 'Company workspace', menu: SELLER_NAV },
-  provider: { title: 'Provider dashboard', workspace: 'Service provider workspace', menu: PROVIDER_NAV },
-  admin: { title: 'Admin', workspace: 'Administration workspace', menu: ADMIN_NAV },
+  seller: { title: 'Company dashboard', workspace: 'Seller dashboard', roleLabel: 'Company', menu: SELLER_NAV },
+  provider: { title: 'Provider dashboard', workspace: 'Provider dashboard', roleLabel: 'Service provider', menu: PROVIDER_NAV },
+  admin: { title: 'Admin', workspace: 'Admin', roleLabel: 'Administrator', menu: ADMIN_NAV },
 };
 
 /** The collapsed state is only a layout preference, so it is safe to keep on this device. */
@@ -61,6 +61,7 @@ export class DashboardLayout implements OnInit, OnDestroy {
   protected readonly area = AREAS[this.areaKey];
   protected readonly menu = this.area.menu;
   protected readonly userName = () => this.auth.profile()?.displayName ?? '';
+  protected readonly userInitials = () => this.userName().split(' ').filter(Boolean).slice(0, 2).map((word) => word.charAt(0).toUpperCase()).join('');
   protected readonly icons = SIDEBAR_ACTION_ICONS;
   protected readonly unreadCount = this.notificationService.unread;
   protected readonly iconFor = iconForPath;

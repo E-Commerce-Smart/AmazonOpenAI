@@ -117,15 +117,15 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     </main>
   `,
   styles: `
-    :host :is(h1,h2,h3) { color:#241b24; font-family:Georgia,'Times New Roman',serif; }
+    :host :is(h1,h2,h3) { color:#241b24; font-family:var(--font-heading); }
     :host :is(.hero-main,.book-box,.provider,.content-section,.review-card) { border-color:#e3d8d0; border-radius:1rem; background:#fffaf4; box-shadow:0 5px 18px rgb(36 27 36 / .08); }
     :host .book-button { background:#60344e!important; color:#fffaf4!important; }
-    :host :is(h1,h2,h3) { font-family:Georgia,'Times New Roman',serif; color:#241b24; }
+    :host :is(h1,h2,h3) { font-family:var(--font-heading); color:#241b24; }
     :host :is(.provider,.review-card) { background:#fffaf4; border-radius:1rem; box-shadow:0 5px 18px rgb(38 27 35 / .1); }
     :host .book-button { background:#60344e!important; color:#fffaf4!important; }
     :host .book-button:hover { background:#f4be82!important; color:#241b24!important; }
     :host { --radius:1rem; --shadow:0 5px 18px rgb(38 27 35 / .08); }
-    :host :is(h1,h2,h3) { color:#241b24; font-family:Georgia,'Times New Roman',serif; }
+    :host :is(h1,h2,h3) { color:#241b24; font-family:var(--font-heading); }
     .provider,.review-card { border-radius:1rem; }
     .book-button { background:#60344e; color:#fffaf4; border-radius:.6rem; box-shadow:0 4px 12px rgb(96 52 78 / .18); }
     .book-button:hover { background:#f4be82; color:#241b24; }
@@ -145,8 +145,8 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     .hero-main>p { margin-block:.5rem; }
     .intro, .provider, .reviews-heading, .review-author { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
     .book-box { align-self:start; padding:0 var(--space-4) var(--space-4); border:1px solid var(--c-border); border-radius:var(--radius); background:var(--c-surface); box-shadow:var(--shadow); overflow:hidden; }
-    .book-box h2 { margin:0 calc(-1 * var(--space-4)) var(--space-3); padding:var(--space-3) var(--space-4); background:#60344e; color:#fffaf4; font:700 1.3rem Georgia,'Times New Roman',serif; }
-    .booking-price { color:#60344e; font:700 1.7rem Georgia,'Times New Roman',serif; }
+    .book-box h2 { margin:0 calc(-1 * var(--space-4)) var(--space-3); padding:var(--space-3) var(--space-4); background:#60344e; color:#fffaf4; font:700 1.3rem var(--font-heading); }
+    .booking-price { color:#60344e; font:700 1.7rem var(--font-heading); }
     .booking-price small { color:var(--c-muted); font:400 1rem system-ui,sans-serif; }
     .booking-fact { padding-block:var(--space-2); border-block:1px solid var(--c-border); color:var(--c-muted); }
     .kind { color: var(--c-muted); text-transform: capitalize; }
@@ -178,6 +178,21 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     .review-card p { margin-block:var(--space-2); }
     .review-card small, .review-error { color: var(--c-muted); }
     @media (max-width: 42rem) { .detail-hero { grid-template-columns:1fr; } .two-column,.review-layout { grid-template-columns:1fr; } .title-row { align-items:flex-start; flex-direction:column; } .review-summary { border-inline-end:0; border-block-end:1px solid var(--c-border); } .gallery { grid-template-columns:minmax(0,2fr) minmax(5rem,.9fr); grid-template-rows:repeat(2,minmax(5rem,1fr)); } .gallery img:first-child { min-height:12rem; } .provider { align-items:flex-start; flex-direction:column; } }
+
+    /* VELORA look: flat white cards, calm serif title, gallery with one big photo, sticky booking card */
+    :host :is(h1,h2,h3) { font-weight:400; }
+    :host app-page-header { --space-4:0; }
+    :host .detail-hero { grid-template-columns:minmax(0,1fr) 24rem; gap:2rem; }
+    :host .gallery { grid-template-columns:repeat(2,minmax(0,1fr)); border-radius:1.25rem; overflow:hidden; }
+    :host .gallery img:first-child { grid-column:1 / -1; }
+    :host .gallery img, :host .image-placeholder { border-radius:1rem; }
+    :host .book-box, :host .capacity-card { position:sticky; inset-block-start:7.8rem; padding:1.6rem !important; border:1px solid var(--c-border); border-radius:1.4rem; background:var(--c-surface); box-shadow:var(--shadow); overflow:visible; }
+    :host .book-box h2, :host .capacity-card h2 { margin:0 0 .75rem !important; padding:0 !important; background:transparent !important; color:var(--c-heading) !important; font:400 1.5rem var(--font-heading) !important; }
+    :host .booking-price { color:var(--c-accent); font:400 1.9rem var(--font-heading); }
+    :host .book-button { border-radius:.9rem; background:var(--c-accent); color:var(--c-on-accent); }
+    :host .book-button:hover { background:#4d2a3f; color:#fff; }
+    :host .content-card, :host .detail-card { border-radius:1.2rem; box-shadow:none; background:var(--c-surface); }
+    @media (max-width:56rem) { :host .detail-hero { grid-template-columns:1fr; } :host .book-box, :host .capacity-card { position:static; } }
   `,
 })
 export class ServiceDetailsPage {

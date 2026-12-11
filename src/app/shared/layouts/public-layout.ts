@@ -56,13 +56,15 @@ const BUYER_LINKS: SpaceLink[] = [
   styleUrls: ['./public-layout.scss', './public-layout-footer.scss'],
   host: {
     '(document:keydown.escape)': 'closeMenuFromKeyboard()',
+    '(document:keydown)': 'openSearchFromShortcut($event)',
     '(document:click)': 'closeSpaceMenuOnOutsideClick($event)',
     '(window:scroll)': 'updateScrolled()',
   },
 })
 export class PublicLayout {
   protected readonly auth = inject(AuthService);
-  protected readonly nav = PUBLIC_NAV;
+  /** The navbar has its own "Plan an event" button, so the events link is not repeated in the row. */
+  protected readonly nav = PUBLIC_NAV.filter((item) => item.path !== '/events');
   protected readonly marketplaceLinks = PUBLIC_NAV.filter(
     (item) => item.path !== '/' && item.path !== '/events',
   );
@@ -120,6 +122,14 @@ export class PublicLayout {
     await this.auth.logout();
     // A private page (cart, orders, rentals) must not stay open after logging out.
     await this.router.navigateByUrl('/');
+  }
+
+  /** Ctrl+K (⌘K on a Mac) opens the search page, like the hint in the search box says. */
+  protected openSearchFromShortcut(event: KeyboardEvent): void {
+    const isShortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
+    if (!isShortcut) return;
+    event.preventDefault();
+    void this.router.navigateByUrl('/products/search');
   }
 
   protected closeMenuFromKeyboard(): void {

@@ -16,198 +16,169 @@ import { productPhotos } from './product-photo.logic';
           </a>
         } @else {
           <a class="photo-placeholder" [routerLink]="['/products', item.id]" [attr.aria-label]="'View ' + item.name">
-            <span aria-hidden="true">✳</span>
-            <strong>Product photo needed</strong>
+            <span>Product photo</span>
           </a>
         }
-        <span class="offer-badge">{{ item.offerType === 'both' ? 'Buy or rent' : item.offerType === 'rent' ? 'For rent' : 'For sale' }}</span>
+        <span class="offer-badge">{{ item.offerType === 'both' ? 'Buy or rent' : item.offerType === 'rent' ? 'Rent' : 'Buy' }}</span>
         @if (actions()) {
           <button class="favorite-button" type="button" [disabled]="saved()" [attr.aria-pressed]="saved()" [attr.aria-label]="saved() ? 'Saved to wishlist' : 'Save to wishlist'" [title]="saved() ? 'Saved to wishlist' : 'Save to wishlist'" (click)="save.emit(item)">
-            <span aria-hidden="true">{{ saved() ? '♥' : '♡' }}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" [class.is-saved]="saved()"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" /></svg>
           </button>
         }
       </div>
       <div class="card-body">
-        <div class="card-heading">
-          <h3><a [routerLink]="['/products', item.id]">{{ item.name }}</a></h3>
-          <small class="rating" [attr.aria-label]="'Rating ' + item.rating.average + ' out of 5'">★ {{ item.rating.average }}</small>
-        </div>
-        <p class="supplier">{{ item.company.name }} <span>· {{ item.location.city }}</span></p>
-        <div class="price-list">
-          @if (item.salePrice != null) {
-            <p><strong>{{ i18n.formatMoney(item.salePrice, item.currency) }}</strong><small>to buy</small></p>
-          }
-          @if (item.rentPriceDaily != null) {
-            <p><strong>{{ i18n.formatMoney(item.rentPriceDaily, item.currency) }}</strong><small>per day</small></p>
-          }
-        </div>
-        <p class="stock" [class.out-of-stock]="item.quantity.total - item.quantity.sold <= 0">
-          <span aria-hidden="true">{{ item.quantity.total - item.quantity.sold > 0 ? '✓' : '!' }}</span>
-          {{ item.quantity.total - item.quantity.sold > 0 ? 'Available' : 'Currently unavailable' }}
-        </p>
-        @if (actions()) {
-          <div class="card-actions">
-            <button type="button" [attr.aria-pressed]="compared()" (click)="compare.emit(item.id)">{{ compared() ? 'Remove compare' : 'Compare' }}</button>
-          </div>
+        @if (item.tags[0]; as label) {
+          <p class="category">{{ label }}</p>
         }
-        <a class="view-link" [routerLink]="['/products', item.id]">View product <span aria-hidden="true">↗</span></a>
+        <h3><a [routerLink]="['/products', item.id]">{{ item.name }}</a></h3>
+        <p class="supplier">
+          <span class="star" aria-hidden="true">★</span>
+          @if (item.rating.count > 0) {
+            <span [attr.aria-label]="'Rating ' + item.rating.average + ' out of 5'">{{ item.rating.average }} ({{ item.rating.count }})</span>
+          } @else {
+            <span>New</span>
+          }
+          <span>· {{ item.company.name }}</span>
+        </p>
+        <div class="price-row">
+          <p class="price-list">
+            @if (item.salePrice != null) {
+              <strong>{{ i18n.formatMoney(item.salePrice, item.currency) }}</strong>
+            }
+            @if (item.rentPriceDaily != null) {
+              @if (item.salePrice != null) {
+                <small>or {{ i18n.formatMoney(item.rentPriceDaily, item.currency) }} / day</small>
+              } @else {
+                <strong>{{ i18n.formatMoney(item.rentPriceDaily, item.currency) }}</strong><small>/ day</small>
+              }
+            }
+          </p>
+          @if (actions()) {
+            <label class="compare-box">
+              <input type="checkbox" [checked]="compared()" (change)="compare.emit(item.id)" />
+              Compare
+            </label>
+          }
+        </div>
       </div>
     </article>`,
   styles: `
-    :host {
-      display: block;
-    }
+    :host { display: block; }
     article {
       display: flex;
       flex-direction: column;
-      height: 100%;
+      block-size: 100%;
       overflow: hidden;
-      border: 1px solid #e3d8d0;
+      border: 1px solid var(--c-border);
       border-radius: 1rem;
-      color: var(--card-text, var(--ink, #19272a));
-      box-sizing: border-box;
-      background: #fffaf4;
-      box-shadow: 0 5px 18px rgb(38 27 35 / .08);
-      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+      background: var(--c-surface);
+      color: var(--c-text);
+      transition: transform var(--speed) var(--ease), box-shadow var(--speed) var(--ease);
     }
-    article:hover {
-      transform: translateY(-3px);
-      border-color: color-mix(in srgb, var(--card-link, #80566d) 35%, var(--card-line, #e3d8d0));
-      box-shadow: 0 10px 26px rgb(38 27 35 / .14);
-    }
+    article:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
     .product-visual { position: relative; }
-    .product-photo {
-      position: relative;
+    .product-photo,
+    .photo-placeholder {
       display: block;
+      aspect-ratio: 4 / 3;
       overflow: hidden;
-      height: 9.5rem;
-      background: #faf5ee;
+      background: #efe3d7;
+    }
+    .photo-placeholder {
+      display: grid;
+      place-items: center;
+      color: var(--c-muted);
+      font-size: 0.82rem;
+      text-decoration: none;
     }
     .product-photo img {
-      width: 100%;
-      height: 100%;
+      inline-size: 100%;
+      block-size: 100%;
+      border-radius: 0;
       object-fit: cover;
       transition: transform 300ms ease;
     }
-    article:hover .product-photo img { transform: scale(1.035); }
+    article:hover .product-photo img { transform: scale(1.03); }
     .offer-badge {
       position: absolute;
-      inset-block-start: .7rem;
-      inset-inline-start: .7rem;
-      padding: .32rem .58rem;
-      border-radius: 99rem;
-      color: #30232d;
-      background: #fff8f1ed;
-      font-size: .7rem;
+      inset-block-start: 0.8rem;
+      inset-inline-start: 0.8rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      background: #241b24;
+      color: #f4be82;
+      font-size: 0.7rem;
       font-weight: 800;
-      text-transform: capitalize;
       pointer-events: none;
     }
     .favorite-button {
       position: absolute;
-      inset-block-start: .65rem;
-      inset-inline-end: .65rem;
+      inset-block-start: 0.7rem;
+      inset-inline-end: 0.7rem;
       display: grid;
-      width: 2.5rem;
-      height: 2.5rem;
       place-items: center;
+      inline-size: 2.4rem;
+      block-size: 2.4rem;
       padding: 0;
-      border: 1px solid rgb(96 52 78 / .16);
+      border: 0;
       border-radius: 50%;
-      background: #fffaf4;
-      color: #60344e;
-      box-shadow: 0 3px 12px rgb(36 27 36 / .16);
-      font-size: 1.55rem;
-      line-height: 1;
+      background: #fffcf8;
+      color: var(--c-accent);
+      box-shadow: 0 2px 8px rgb(36 27 36 / 0.12);
       cursor: pointer;
-      transition: transform 180ms ease, background-color 180ms ease, color 180ms ease;
     }
-    .favorite-button:hover:not(:disabled) { transform: scale(1.08); background: #60344e; color: #fffaf4; }
-    .favorite-button[aria-pressed="true"] { background: #60344e; color: #fffaf4; }
-    .favorite-button:focus-visible { outline: 3px solid #f4be82; outline-offset: 3px; }
+    .favorite-button:hover:not(:disabled) { background: var(--c-accent-soft); transform: scale(1.06); }
     .favorite-button:disabled { opacity: 1; cursor: default; }
-    .photo-placeholder {
-      width: 100%;
-      height: 9.5rem;
-      display: grid;
-      place-content: center;
-      justify-items: center;
-      gap: .45rem;
-      border: 1px dashed #e3d8d0;
-      background: #faf5ee;
-      color: var(--card-text, var(--ink, #19272a));
-      text-decoration: none;
+    .favorite-button svg {
+      inline-size: 1.15rem;
+      block-size: 1.15rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linejoin: round;
     }
-    .photo-placeholder span { color: var(--card-link, var(--accent, #80566d)); font-size: 1.5rem; }
-    .photo-placeholder strong { font-size: .88rem; }
+    .favorite-button svg.is-saved { fill: currentColor; }
     .card-body {
       display: flex;
       flex: 1;
       flex-direction: column;
-      gap: .55rem;
-      padding: .95rem;
+      gap: 0.3rem;
+      padding: 1.05rem 1.15rem 1.15rem;
     }
-    .card-heading, .card-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: .55rem;
-    }
-    h3 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 1.15rem; line-height: 1.25; }
-    h3 a { color: var(--card-text, var(--ink, #19272a)); text-decoration: none; }
-    h3 a:hover { color: var(--card-link, #80566d); }
-    .rating {
-      flex: 0 0 auto;
-      padding: .25rem .45rem;
-      border-radius: 99rem;
-      color: #624326;
-      background: #f4be8233;
+    .category {
+      margin: 0;
+      color: var(--c-muted);
+      font-size: 0.68rem;
       font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
     }
-    .supplier, .stock { margin: 0; color: var(--card-muted, var(--muted, #706570)); font-size: .82rem; }
-    .supplier span { color: var(--card-muted, var(--muted, #706570)); }
-    .price-list { display: flex; flex-wrap: wrap; gap: .45rem; }
-    .price-list p { display: grid; flex: 1 1 7rem; gap: .1rem; margin: 0; padding: .45rem .55rem; border-radius: .55rem; background: color-mix(in srgb, var(--card-link, #80566d) 7%, white); }
-    .price-list strong { color: var(--card-link, #80566d); font-size: .92rem; }
-    .price-list small { color: var(--card-muted, var(--muted, #706570)); font-size: .72rem; }
-    .stock { display: flex; align-items: center; gap: .35rem; }
-    .stock > span { color: #39714f; font-weight: 900; }
-    .stock.out-of-stock > span { color: #a33b32; }
-    .card-actions { justify-content: flex-start; flex-wrap: wrap; }
-    .view-link {
+    h3 { margin: 0; font-family: var(--font); font-size: 1.02rem; font-weight: 700; line-height: 1.3; }
+    h3 a { color: var(--c-text); text-decoration: none; }
+    h3 a:hover { color: var(--c-accent); }
+    .supplier { margin: 0; color: var(--c-muted); font-size: 0.8rem; }
+    .star { color: var(--c-star); }
+    .price-row {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: .5rem;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.6rem;
       margin-block-start: auto;
-      padding: .62rem .8rem;
-      min-height: 2.8rem;
-      border: 1px solid #60344e;
-      border-radius: .55rem;
-      color: #fffaf4;
-      background: #60344e;
-      font-family: Georgia, 'Times New Roman', serif;
-      font-weight: 700;
-      text-decoration: none;
-      transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+      padding-block-start: 0.55rem;
     }
-    .view-link:hover { border-color: #f4be82; color: #241b24; background: #f4be82; }
-    button:disabled {
-      opacity: 0.72;
-      cursor: default;
-    }
-    button {
-      border: 1px solid #e3d8d0;
-      border-radius: .5rem;
-      padding: .38rem .6rem;
-      background: #fffaf4;
-      color: #60344e;
+    .price-list { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.4rem; margin: 0; }
+    .price-list strong { color: var(--c-heading); font-size: 1.12rem; font-weight: 800; }
+    .price-list small { color: var(--c-muted); font-size: 0.78rem; }
+    .compare-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--c-muted);
+      font-size: 0.78rem;
       cursor: pointer;
     }
-    .card-actions button { min-height: 2.25rem; padding: .38rem .65rem; font-size: .82rem; }
-    @media (max-width: 40rem) {
-      .product-photo, .photo-placeholder { height: 11rem; }
-    }
+    .compare-box input { inline-size: 1rem; block-size: 1rem; padding: 0; margin: 0; }
+    button:disabled { opacity: 0.72; cursor: default; }
   `,
 })
 export class ProductCardComponent {

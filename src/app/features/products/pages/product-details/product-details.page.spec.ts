@@ -84,7 +84,7 @@ describe('ProductDetailsPage', () => {
     expect(page.stock()).toBe(8);
     expect(page.displayedRating()).toEqual({ average: 4, count: 2 });
     expect(text()).toContain('Gold chair');
-    expect(text()).toContain('Product photo needed');
+    expect(text()).toContain('Main product photo');
     expect(text()).toContain('2 reviews');
   });
 

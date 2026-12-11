@@ -24,7 +24,7 @@ describe('CreateEventPage', () => {
     const fixture = TestBed.createComponent(CreateEventPage);
     fixture.detectChanges();
     const pageText = fixture.nativeElement.textContent;
-    expect(pageText).toContain('Let’s make it memorable');
+    expect(pageText).toContain('What are you celebrating?');
     expect(pageText).toContain('Event details');
     expect(pageText).toContain('Guests & budget');
     expect(pageText).toContain('A few more details');

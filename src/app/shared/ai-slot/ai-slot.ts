@@ -14,8 +14,8 @@ import { RouterLink } from '@angular/router';
   selector: 'app-ai-slot',
   imports: [RouterLink],
   template: `
-    <a class="ai-slot" [routerLink]="['/ai', feature()]" [queryParams]="params()">
-      <span aria-hidden="true">✨</span> {{ label() }}
+    <a class="ai-slot" [class.filled]="variant() === 'filled'" [routerLink]="['/ai', feature()]" [queryParams]="params()">
+      {{ label() }}
     </a>
   `,
   styles: `
@@ -23,11 +23,27 @@ import { RouterLink } from '@angular/router';
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      padding: 0.45rem 0.9rem;
-      border: 1px dashed currentColor;
+      min-block-size: 2.5rem;
+      padding: 0.45rem 1.1rem;
+      border: 1px solid currentColor;
       border-radius: 999px;
+      color: inherit;
       text-decoration: none;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      transition: background-color var(--speed, 180ms) var(--ease, ease), color var(--speed, 180ms) var(--ease, ease);
+    }
+    .ai-slot:hover {
+      background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+    /* The solid champagne pill (the main AI action next to outlined ones). */
+    .ai-slot.filled {
+      border-color: var(--c-gold, #f4be82);
+      background: var(--c-gold, #f4be82);
+      color: var(--c-on-gold, #3a2230);
+    }
+    .ai-slot.filled:hover {
+      background: #ffd5a9;
     }
   `,
 })
@@ -35,6 +51,8 @@ export class AiSlot {
   /** Slug of the AI feature, e.g. 'shopping-assistant' (see the list in RULES.md). */
   readonly feature = input.required<string>();
   readonly label = input('Ask AI');
+  /** `outline` (default) or `filled` (solid champagne pill). */
+  readonly variant = input<'outline' | 'filled'>('outline');
   readonly context = input<Record<string, string | number | boolean>>({});
 
   protected readonly params = computed(() => this.context());

@@ -101,7 +101,7 @@ import { RouterLink } from '@angular/router';
     }
 
     h2 {
-      font: 500 clamp(1.6rem, 2.7vw, 2.5rem)/1.12 Georgia, 'Times New Roman', serif;
+      font: 500 clamp(1.6rem, 2.7vw, 2.5rem)/1.12 var(--font-heading);
       letter-spacing: -.035em;
       text-wrap: balance;
     }
@@ -165,7 +165,7 @@ import { RouterLink } from '@angular/router';
       border-radius: 50%;
       color: var(--journey-brand);
       background: #fffdfa;
-      font: 1.5rem/1 Georgia, serif;
+      font: 1.5rem/1 var(--font-heading);
       transition: color .2s ease, background-color .2s ease, border-color .2s ease, transform .2s ease;
     }
 

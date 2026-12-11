@@ -48,14 +48,14 @@ describe('DashboardLayout sidebar', () => {
     expect(labels('seller').menu).toEqual(SELLER_NAV.map((item) => item.label));
     expect(labels('provider').menu).toEqual(PROVIDER_NAV.map((item) => item.label));
     expect(labels('admin').menu).toEqual(ADMIN_NAV.map((item) => item.label));
-    expect(labels('admin').workspace).toBe('Administration workspace');
-    expect(labels('provider').workspace).toBe('Service provider workspace');
+    expect(labels('admin').workspace).toBe('Admin');
+    expect(labels('provider').workspace).toBe('Provider dashboard');
   });
 
-  it('shows the large VELORA logo when expanded', () => {
+  it('shows the VELORA wordmark when expanded', () => {
     const fixture = createLayout();
     expect(shell(fixture).classList.contains('is-rail')).toBe(false);
-    expect(root(fixture).querySelector('app-velora-logo.logo-full.stacked')).not.toBeNull();
+    expect(root(fixture).querySelector('app-velora-logo.logo-full.wordmark')).not.toBeNull();
   });
 
   it('collapses into an icon rail, remembers it, and expands again', () => {

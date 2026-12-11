@@ -9,7 +9,7 @@ import { AuthService } from '@core/auth/auth.service';
 import { toAuthError } from '@core/auth/auth-error';
 import type { User } from '@data/models/user.model';
 import { FormFieldComponent } from '@shared/ui';
-import { AuthStageComponent } from '../../components/auth-stage.component';
+import { AuthSplitComponent } from '../../components/auth-split.component';
 import { BiometricOfferComponent } from '../../components/biometric-offer.component';
 import { FaceScanDialogComponent } from '../../components/face-scan-dialog.component';
 import { roleHomeUrl, safeReturnUrl } from '../../services/auth-redirect';
@@ -28,13 +28,13 @@ type LoginMethod = 'password' | 'face' | 'passkey';
 
 @Component({
   selector: 'app-login-page',
-  imports: [ReactiveFormsModule, RouterLink, FormFieldComponent, AuthStageComponent, BiometricOfferComponent, FaceScanDialogComponent],
+  imports: [ReactiveFormsModule, RouterLink, FormFieldComponent, AuthSplitComponent, BiometricOfferComponent, FaceScanDialogComponent],
   template: `
-    <app-auth-stage>
+    <app-auth-split mode="login">
     <section class="auth-panel">
       <header class="auth-header">
-        <h1>Log in</h1>
-        <p class="auth-sub">Welcome back to Velora</p>
+        <h1>Welcome back</h1>
+        <p class="auth-sub">Log in to continue planning.</p>
       </header>
 
       @if (pendingTargetUrl()) {
@@ -52,82 +52,51 @@ type LoginMethod = 'password' | 'face' | 'passkey';
             <input type="email" autocomplete="email" [formControl]="form.controls.email" />
           </app-form-field>
 
-          <fieldset class="methods">
-            <legend>Log in with</legend>
-            <div class="seg" [style.--count]="methodCount()" [style.--index]="methodIndex()">
-              <span class="pill" aria-hidden="true"></span>
-              <button type="button" [class.on]="method() === 'password'" [attr.aria-pressed]="method() === 'password'" (click)="onMethodClick('password')">Password</button>
-              @if (faceSupported()) {
-                <button type="button" [class.on]="method() === 'face'" [attr.aria-pressed]="method() === 'face'" (click)="onMethodClick('face')">Face</button>
-              }
-              @if (passkeySupported()) {
-                <button type="button" [class.on]="method() === 'passkey'" [attr.aria-pressed]="method() === 'passkey'" (click)="onMethodClick('passkey')">Passkey</button>
-              }
+          <app-form-field label="Password" [control]="form.controls.password" [required]="true">
+            <div class="password-box">
+              <input [type]="isPasswordShown() ? 'text' : 'password'" autocomplete="current-password" [formControl]="form.controls.password" />
+              <button type="button" class="eye" [attr.aria-label]="isPasswordShown() ? 'Hide password' : 'Show password'" [attr.aria-pressed]="isPasswordShown()" (click)="togglePassword()">
+                @if (isPasswordShown()) {
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c5 0 8.5 4 9.5 7a11 11 0 0 1-2.6 3.9M6.6 6.7A11 11 0 0 0 2.5 12c1 3 4.5 7 9.5 7 1.6 0 3-.4 4.2-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                } @else {
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12C3.5 9 7 5 12 5s8.5 4 9.5 7c-1 3-4.5 7-9.5 7s-8.5-4-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                }
+              </button>
             </div>
-          </fieldset>
+          </app-form-field>
+          <div class="forgot-row"><button type="button" class="link" [disabled]="isBusy()" (click)="onForgotPasswordClick()">Forgot password?</button></div>
 
-          @switch (method()) {
-            @case ('face') {
-              <p class="method-help">We look at your face with the camera, only on this device. Nothing is sent anywhere.</p>
-              <button type="button" class="primary" [disabled]="isBusy() || isFaceScanOpen()" (click)="onFaceClick()">Scan my face</button>
-            }
-            @case ('passkey') {
-              <p class="method-help">Use the fingerprint or Face ID of this device.</p>
-              <button type="button" class="primary" [disabled]="isBusy()" (click)="onPasskeyClick()">
-                {{ isBusy() ? 'Please wait...' : 'Use fingerprint / Face ID' }}
-              </button>
-            }
-            @default {
-              <app-form-field label="Password" [control]="form.controls.password" [required]="true">
-                <div class="password-box">
-                  <input [type]="isPasswordShown() ? 'text' : 'password'" autocomplete="current-password" [formControl]="form.controls.password" />
-                  <button type="button" class="eye" [attr.aria-label]="isPasswordShown() ? 'Hide password' : 'Show password'" [attr.aria-pressed]="isPasswordShown()" (click)="togglePassword()">
-                    @if (isPasswordShown()) {
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c5 0 8.5 4 9.5 7a11 11 0 0 1-2.6 3.9M6.6 6.7A11 11 0 0 0 2.5 12c1 3 4.5 7 9.5 7 1.6 0 3-.4 4.2-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
-                    } @else {
-                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12C3.5 9 7 5 12 5s8.5 4 9.5 7c-1 3-4.5 7-9.5 7s-8.5-4-9.5-7z"/><circle cx="12" cy="12" r="3"/></svg>
-                    }
-                  </button>
-                </div>
-              </app-form-field>
-
-              <button type="submit" class="primary" [disabled]="isBusy()">
-                {{ isBusy() ? 'Please wait...' : 'Log in' }}
-              </button>
-              <button type="button" class="link" [disabled]="isBusy()" (click)="onForgotPasswordClick()">Forgot password?</button>
-            }
-          }
+          <button type="submit" class="primary" [disabled]="isBusy()">
+            {{ isBusy() ? 'Please wait...' : 'Log in' }}
+          </button>
         </form>
 
         <p class="divider">or</p>
 
-        <button type="button" class="secondary" [disabled]="isBusy()" (click)="onGoogleClick()">Continue with Google</button>
+        <div class="alt-methods">
+          <button type="button" class="secondary" [disabled]="isBusy()" (click)="onGoogleClick()">Continue with Google</button>
+          @if (faceSupported()) {
+            <button type="button" class="secondary" [disabled]="isBusy() || isFaceScanOpen()" (click)="onFaceClick()">Face login</button>
+          }
+          @if (passkeySupported()) {
+            <button type="button" class="secondary" [disabled]="isBusy()" (click)="onPasskeyClick()">Use passkey</button>
+          }
+        </div>
 
-        <p class="switch">New here? <a routerLink="/auth/register">Create an account</a></p>
+        <p class="switch">Selling equipment or offering a venue? <a routerLink="/auth/register">Join as a business</a></p>
       }
 
       @if (isFaceScanOpen()) {
         <app-face-scan-dialog mode="unlock" (succeeded)="onFaceUnlocked($event)" (closed)="isFaceScanOpen.set(false)" />
       }
     </section>
-    </app-auth-stage>
+    </app-auth-split>
   `,
   styleUrl: '../../auth-shared.scss',
   styles: `
-    /* The three ways to log in: one control with a pill that slides to the chosen way. */
-    .methods { margin: 12px 0 6px; padding: 0; border: 0; }
-    /* The label stays for screen readers; the three buttons explain themselves. */
-    .methods legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
-    .seg { position: relative; display: grid; grid-template-columns: repeat(var(--count), 1fr); padding: 4px; background: var(--v-field); border: 1px solid var(--v-line); border-radius: 16px; box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.35); }
-    .seg button { position: relative; z-index: 1; block-size: 40px; padding: 0; font-size: 14px; font-weight: 600; color: var(--v-muted); background: none; border: 0; border-radius: 12px; transition: color 0.3s; }
-    .seg button.on { color: var(--v-gold); }
-    .pill { position: absolute; inset-block: 4px; inset-inline-start: 4px; inline-size: calc((100% - 8px) / var(--count)); transform: translateX(calc(var(--index) * 100%)); background: linear-gradient(180deg, rgb(244 190 130 / 0.22), rgb(244 190 130 / 0.1)); border: 1px solid rgb(244 190 130 / 0.35); border-radius: 12px; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
-    :host-context([dir='rtl']) .pill { transform: translateX(calc(var(--index) * -100%)); }
-    .method-help { margin: 12px 0 4px; font-size: 14px; color: var(--v-muted); }
-    .methods + .method-help, .methods + app-form-field { margin-block-start: 12px; }
-    .link { display: block; margin-inline: auto; }
-    form .link { margin-inline: 0; margin-block-start: 8px; }
-    @media (prefers-reduced-motion: reduce) { .pill, .seg button { transition: none; } }
+    .forgot-row { display: flex; justify-content: flex-end; margin-block: -.25rem .5rem; }
+    .forgot-row .link { padding: 0; font-weight: 800; }
+    form { display: grid; gap: .25rem; }
   `,
 })
 export class LoginPage {

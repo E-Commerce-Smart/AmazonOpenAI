@@ -54,15 +54,12 @@
     </div>
 
     <a class="sidebar-brand" routerLink="/" aria-label="VELORA home">
-      <app-velora-logo class="logo-full" variant="stacked" tone="dark" size="sidebar" [decorative]="true" />
+      <app-velora-logo class="logo-full" variant="wordmark" tone="dark" size="sidebar" [decorative]="true" />
       <app-velora-logo class="logo-rail" variant="monogram" tone="dark" size="rail" [decorative]="true" />
     </a>
 
     <div class="workspace">
       <span class="workspace-name">{{ area.workspace }}</span>
-      @if (userName()) {
-        <span class="workspace-user">{{ userName() }}</span>
-      }
     </div>
 
     <nav class="sidebar-nav" [attr.aria-label]="area.title">
@@ -142,6 +139,16 @@
         </svg>
         <span class="nav-label">Log out</span>
       </button>
+    </div>
+    <div class="ai-card">
+      <strong>AI assistant</strong>
+      <p>Write listings, price items and check returns.</p>
+      <a routerLink="/ai">Open tools →</a>
+    </div>
+
+    <div class="user-chip">
+      <span class="avatar" aria-hidden="true">{{ userInitials() || '·' }}</span>
+      <span class="who"><strong>{{ userName() || area.roleLabel }}</strong><small>{{ area.roleLabel }}</small></span>
     </div>
   </aside>
 

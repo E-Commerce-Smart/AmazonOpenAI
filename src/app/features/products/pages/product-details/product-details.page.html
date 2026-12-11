@@ -1,4 +1,3 @@
-<a class="breadcrumb" routerLink="/products">← Equipment marketplace</a>
 <app-data-state
   [loading]="loading()"
   [error]="error()"
@@ -7,246 +6,279 @@
   (retry)="load()"
 >
   @if (product(); as p) {
-    <header class="product-heading">
-      <div class="title-copy">
-        <span class="badge">{{ p.offerType }} · {{ p.condition }}</span>
-        <h1>{{ p.name }}</h1>
-        <p class="seller-line">
-          <a [routerLink]="['/companies', p.companyId]">{{ p.company.name }}</a>
-          <span aria-hidden="true">·</span> {{ p.location.city }}
-          <span class="rating">★ {{ displayedRating()?.average ?? p.rating.average }}/5</span>
-          <span class="muted">({{ displayedRating()?.count ?? p.rating.count }} reviews)</span>
-        </p>
-      </div>
-      <p class="description">{{ p.description }}</p>
-    </header>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a> <span aria-hidden="true">/</span>
+      <a routerLink="/products">Equipment</a> <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ p.name }}</span>
+    </nav>
 
-    <div class="split product-layout">
+    <div class="product-layout">
       <section class="gallery" aria-label="Product photos">
         @if (currentPhoto(); as image) {
           <img class="main-photo" [src]="image" [alt]="p.name" />
         } @else {
-          <div class="photo-placeholder" role="img" [attr.aria-label]="'No verified product photo for ' + p.name">
-            <span class="placeholder-icon" aria-hidden="true">✳</span>
-            <strong>Product photo needed</strong>
-            <span>The sample listing has no verified product photo yet.</span>
+          <div class="main-photo photo-placeholder" role="img" [attr.aria-label]="'No verified product photo for ' + p.name">
+            Main product photo
           </div>
         }
-        <div class="row">
-          @for (image of photos(); track image; let index = $index) {
-            <button
-              class="thumb"
-              [class.selected]="photo() === index"
-              [attr.aria-label]="'View photo ' + (index + 1)"
-              [attr.aria-pressed]="photo() === index"
-              (click)="photo.set(index)"
-            >
-              <img [src]="image" alt="" />
-            </button>
-          }
+        @if (photos().length > 1) {
+          <div class="thumbs">
+            @for (image of photos().slice(0, 4); track image; let index = $index) {
+              <button
+                class="thumb"
+                type="button"
+                [class.selected]="photo() === index"
+                [attr.aria-label]="'View photo ' + (index + 1)"
+                [attr.aria-pressed]="photo() === index"
+                (click)="photo.set(index)"
+              >
+                <img [src]="image" alt="" />
+              </button>
+            }
+          </div>
+        }
+
+        <div class="tabs" role="tablist" aria-label="Product information">
+          <button type="button" role="tab" [attr.aria-selected]="tab() === 'specs'" (click)="tab.set('specs')">Specifications</button>
+          <button type="button" role="tab" [attr.aria-selected]="tab() === 'terms'" (click)="tab.set('terms')">Rental terms</button>
+          <button type="button" role="tab" [attr.aria-selected]="tab() === 'reviews'" (click)="tab.set('reviews')">
+            Reviews ({{ displayedRating()?.count ?? p.rating.count }})
+          </button>
         </div>
-      </section>
-      <section class="product-info">
-        <p class="availability" [class.unavailable]="stock() === 0">
-          <span aria-hidden="true">●</span>
-          {{ stock() > 0 ? stock() + ' units available' : 'Currently unavailable' }}
-        </p>
-        @if (p.salePrice != null) {
-          <article class="commerce-card purchase-card">
-            <div class="price-heading">
-              <div>
-                <span class="eyebrow">PURCHASE</span>
-                <h2>Buy this item</h2>
-              </div>
-              <strong class="unit-price">{{ i18n.formatMoney(p.salePrice, p.currency) }} <small>each</small></strong>
-            </div>
-            <label class="quantity-field"
-              >Quantity
-              <input
-                #quantityBox
-                type="number"
-                min="1"
-                [max]="stock()"
-                [value]="quantity()"
-                [disabled]="stock() === 0"
-                [attr.aria-invalid]="saleTotal() === null && stock() > 0"
-                (input)="quantity.set(+quantityBox.value); cartAdded.set(false)" />
-            </label>
-            <div class="purchase-total">
-              <span>Subtotal for this quantity</span>
-              @if (saleTotal() != null) {
-                <strong>{{ i18n.formatMoney(saleTotal()!, p.currency) }}</strong>
-              } @else if (stock() === 0) {
-                <strong>Unavailable</strong>
+
+        @switch (tab()) {
+          @case ('specs') {
+            <div class="tab-panel">
+              <p class="description">{{ p.description }}</p>
+              @if (p.specifications.length) {
+                <div class="spec-table">
+                  <table>
+                    <thead><tr><th scope="col">Spec</th><th scope="col">Value</th></tr></thead>
+                    <tbody>
+                      @for (spec of p.specifications; track $index) {
+                        <tr>
+                          <th scope="row">{{ spec.label }}</th>
+                          <td>{{ spec.value }}</td>
+                        </tr>
+                      }
+                      <tr><th scope="row">Condition</th><td>{{ p.condition }}</td></tr>
+                    </tbody>
+                  </table>
+                </div>
               } @else {
-                <strong>Choose a valid quantity</strong>
+                <p class="muted">No additional specifications.</p>
               }
             </div>
+          }
+          @case ('terms') {
+            <div class="tab-panel">
+              @if (p.rentalTerms; as terms) {
+                <div class="spec-table">
+                  <table>
+                    <thead><tr><th scope="col">Term</th><th scope="col">Value</th></tr></thead>
+                    <tbody>
+                      <tr><th scope="row">Rental period</th><td>{{ terms.minDays }}–{{ terms.maxDays }} days</td></tr>
+                      <tr><th scope="row">Refundable deposit</th><td>{{ i18n.formatMoney(terms.depositAmount, p.currency) }}</td></tr>
+                      <tr><th scope="row">Delivery</th><td>{{ i18n.formatMoney(terms.deliveryFee, p.currency) }}</td></tr>
+                      <tr><th scope="row">Late fee</th><td>{{ i18n.formatMoney(terms.lateFeePerDay, p.currency) }} / day</td></tr>
+                      <tr><th scope="row">Cancellation</th><td>{{ terms.cancellationPolicy }}</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <p class="muted">This item is sold only; there are no rental terms.</p>
+              }
+            </div>
+          }
+          @case ('reviews') {
+            <div class="tab-panel reviews-panel" id="reviews">
+              @for (row of reviews(); track row.id) {
+                <article>
+                  <strong>{{ row.user.displayName }} · ★ {{ row.rating }}/5</strong>
+                  <p>{{ row.body }}</p>
+                </article>
+              } @empty {
+                <p class="muted">No reviews yet.</p>
+              }
+              @if (auth.profile()) {
+                <form [formGroup]="review" (ngSubmit)="postReview(p)">
+                  <label
+                    >Rating<select formControlName="rating">
+                      @for (rating of [5, 4, 3, 2, 1]; track rating) {
+                        <option [ngValue]="rating">{{ rating }}</option>
+                      }
+                    </select></label
+                  ><label
+                    >Your review<textarea formControlName="body" minlength="10" maxlength="1200" required></textarea></label
+                  ><button [disabled]="busy() || review.invalid">Post review</button>
+                </form>
+              } @else {
+                <a routerLink="/auth/login">Sign in to leave a review</a>
+              }
+            </div>
+          }
+        }
+      </section>
+
+      <section class="product-info">
+        <p class="status-badges">
+          <span class="pill">{{ p.condition === 'new' ? 'New' : p.condition }}</span>
+          <span class="pill stock" [class.unavailable]="stock() === 0">{{ stock() > 0 ? stock() + ' in stock' : 'Currently unavailable' }}</span>
+        </p>
+        <h1>{{ p.name }}</h1>
+        <p class="seller-line">
+          <span class="stars" aria-hidden="true">★★★★★</span>
+          <strong>{{ displayedRating()?.average ?? p.rating.average }}</strong>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="link-button" (click)="tab.set('reviews')">{{ displayedRating()?.count ?? p.rating.count }} reviews</button>
+          <span class="by">by <a [routerLink]="['/companies', p.companyId]">{{ p.company.name }}</a></span>
+          <span class="muted">{{ p.location.city }}</span>
+        </p>
+
+        <article class="buy-card">
+          @if (p.salePrice != null && p.rentPriceDaily != null) {
+            <div class="mode-toggle" role="group" aria-label="Buy or rent">
+              <button type="button" [attr.aria-pressed]="activeMode() === 'buy'" (click)="mode.set('buy')">Buy · {{ i18n.formatMoney(p.salePrice, p.currency) }}</button>
+              <button type="button" [attr.aria-pressed]="activeMode() === 'rent'" (click)="mode.set('rent')">Rent · {{ i18n.formatMoney(p.rentPriceDaily, p.currency) }} / day</button>
+            </div>
+          } @else if (p.salePrice != null) {
+            <p class="single-price"><strong>{{ i18n.formatMoney(p.salePrice, p.currency) }}</strong> <small>each</small></p>
+          } @else if (p.rentPriceDaily != null) {
+            <p class="single-price"><strong>{{ i18n.formatMoney(p.rentPriceDaily, p.currency) }}</strong> <small>/ day</small></p>
+          }
+
+          @if (activeMode() === 'buy' && p.salePrice != null) {
+            <div class="quantity-row">
+              <label for="buy-quantity">Quantity</label>
+              <div class="stepper">
+                <button type="button" aria-label="Fewer" [disabled]="stock() === 0" (click)="quantity.set(quantity() > 1 ? quantity() - 1 : 1); cartAdded.set(false)">−</button>
+                <input id="buy-quantity" #quantityBox type="number" min="1" [max]="stock()" [value]="quantity()" [disabled]="stock() === 0"
+                  [attr.aria-invalid]="saleTotal() === null && stock() > 0"
+                  (input)="quantity.set(+quantityBox.value); cartAdded.set(false)" />
+                <button type="button" aria-label="More" [disabled]="stock() === 0" (click)="quantity.set(quantity() + 1); cartAdded.set(false)">+</button>
+              </div>
+            </div>
+            <dl class="breakdown">
+              <div class="total">
+                <dt>Total</dt>
+                <dd>
+                  @if (saleTotal() != null) { {{ i18n.formatMoney(saleTotal()!, p.currency) }} }
+                  @else if (stock() === 0) { Unavailable }
+                  @else { Choose a valid quantity }
+                </dd>
+              </div>
+            </dl>
             @if (stock() > 0) {
-              <button class="add-cart" [disabled]="busy() || saleTotal() === null" (click)="buy(p)">
-                {{ auth.profile() ? 'Add to cart' : 'Log in to add to cart' }} <span aria-hidden="true">↗</span>
-              </button>
+              <div class="actions">
+                <button class="primary-action" type="button" [disabled]="busy() || saleTotal() === null" (click)="buy(p)">
+                  {{ auth.profile() ? 'Add to cart' : 'Log in to add to cart' }}
+                </button>
+              </div>
             } @else {
               <p class="error">Currently out of stock.</p>
             }
             @if (cartAdded()) {
               <div class="cart-success" role="status">
                 <span>{{ feedback() }}</span>
-                <a routerLink="/shop/cart">View cart and continue checkout <span aria-hidden="true">→</span></a>
+                <a routerLink="/shop/cart">View cart and continue checkout →</a>
               </div>
             } @else if (feedback()) {
               <p class="feedback" role="status">{{ feedback() }}</p>
             }
-            <small class="checkout-note">Add the item here, then review your order in the cart before checkout.</small>
-          </article>
-        }
-        @if (p.rentPriceDaily != null) {
-          <article class="commerce-card rental-card">
-            <div class="price-heading">
-              <div>
-                <span class="eyebrow">RENTAL</span>
-                <h2>Rent for your dates</h2>
+          } @else if (p.rentPriceDaily != null) {
+            <div class="date-row">
+              <label>Pick-up<input #from type="date" [min]="today" [value]="start()" (input)="start.set(from.value)" /></label>
+              <label>Return<input #to type="date" [min]="start() || today" [value]="end()" (input)="end.set(to.value)" /></label>
+            </div>
+            <div class="quantity-row">
+              <label for="rent-quantity">Quantity</label>
+              <div class="stepper">
+                <button type="button" aria-label="Fewer" (click)="rentQuantity.set(rentQuantity() > 1 ? rentQuantity() - 1 : 1)">−</button>
+                <input id="rent-quantity" #qty type="number" min="1" [max]="stock()" [value]="rentQuantity()" (input)="rentQuantity.set(+qty.value)" />
+                <button type="button" aria-label="More" (click)="rentQuantity.set(rentQuantity() + 1)">+</button>
               </div>
-              <strong class="unit-price">{{ i18n.formatMoney(p.rentPriceDaily, p.currency) }} <small>/ day</small></strong>
             </div>
-            @if (p.rentPriceWeekly != null) {
-              <p>{{ i18n.formatMoney(p.rentPriceWeekly, p.currency) }} / week</p>
-            }
-            <div class="grid">
-              <label
-                >Start date<input
-                  #from
-                  type="date"
-                  [min]="today"
-                  [value]="start()"
-                  (input)="start.set(from.value)" /></label
-              ><label
-                >Return date<input
-                  #to
-                  type="date"
-                  [min]="start() || today"
-                  [value]="end()"
-                  (input)="end.set(to.value)"
-              /></label>
-            </div>
-            <label
-              >Rental quantity<input
-                #qty
-                type="number"
-                min="1"
-                [max]="stock()"
-                [value]="rentQuantity()"
-                (input)="rentQuantity.set(+qty.value)"
-            /></label>
             @if (dateQuote(); as quote) {
-              <div class="quote" aria-label="Rental price breakdown">
-                <p>{{ quote.days }} rental days · {{ quote.available }} units available for these dates</p>
-                <p>Rental {{ i18n.formatMoney(quote.rentCost, p.currency) }}</p>
-                <p>Delivery {{ i18n.formatMoney(quote.deliveryFee, p.currency) }}</p>
-                <p>Refundable deposit {{ i18n.formatMoney(quote.depositAmount, p.currency) }}</p>
-                <strong>Total due {{ i18n.formatMoney(quote.totalDue, p.currency) }}</strong>
-              </div>
+              <dl class="breakdown" aria-label="Rental price breakdown">
+                <div><dt>{{ rentQuantity() }} × {{ i18n.formatMoney(p.rentPriceDaily, p.currency) }} × {{ quote.days }} days</dt><dd>{{ i18n.formatMoney(quote.rentCost, p.currency) }}</dd></div>
+                <div><dt>Delivery</dt><dd>{{ i18n.formatMoney(quote.deliveryFee, p.currency) }}</dd></div>
+                <div><dt>Refundable deposit</dt><dd>{{ i18n.formatMoney(quote.depositAmount, p.currency) }}</dd></div>
+                <div class="total"><dt>Total</dt><dd>{{ i18n.formatMoney(quote.totalDue, p.currency) }}</dd></div>
+              </dl>
+              <p class="availability-note">{{ quote.available }} units available for these dates</p>
               @if (quote.available >= rentQuantity()) {
-                @if (auth.profile()) {
-                  <a class="button" [routerLink]="['/rentals/details', p.id]"
-                    [queryParams]="{ startDate: start(), endDate: end(), quantity: rentQuantity() }">Continue to rental</a>
-                } @else {
-                  <a class="button" [routerLink]="['/auth/login']"
-                    [queryParams]="{ returnUrl: '/rentals/details/' + p.id }">Log in to rent</a>
-                }
+                <div class="actions">
+                  @if (auth.profile()) {
+                    <a class="primary-action" [routerLink]="['/rentals/details', p.id]"
+                      [queryParams]="{ startDate: start(), endDate: end(), quantity: rentQuantity() }">Rent now</a>
+                  } @else {
+                    <a class="primary-action" [routerLink]="['/auth/login']"
+                      [queryParams]="{ returnUrl: '/rentals/details/' + p.id }">Log in to rent</a>
+                  }
+                </div>
               } @else {
                 <p class="error">Not enough units are available for these dates.</p>
               }
             } @else if (start() && end()) {
-              <p>Choose an available date range and a valid quantity.</p>
+              <p class="muted">Choose an available date range and a valid quantity.</p>
+            } @else {
+              <p class="muted">Pick your dates to see the price.</p>
             }
-            @if (p.rentalTerms; as terms) {
-              <p>
-                {{ terms.minDays }}–{{ terms.maxDays }} days · Deposit
-                {{ i18n.formatMoney(terms.depositAmount, p.currency) }}
-              </p>
-              <p>{{ terms.cancellationPolicy }}</p>
-            }
-          </article>
-        }
+          }
+        </article>
+
+        <div class="info-tiles">
+          <p><strong>Delivery</strong><span>Across {{ p.location.city }}</span></p>
+          @if (p.rentalTerms; as terms) {
+            <p><strong>Min. rental</strong><span>{{ terms.minDays }} days</span></p>
+            <p><strong>Late fee</strong><span>{{ i18n.formatMoney(terms.lateFeePerDay, p.currency) }} / day</span></p>
+          }
+        </div>
+
         <app-ai-slot feature="rental-advisor" label="Should I buy or rent?" />
+
+        <article class="rating-card">
+          <div class="rating-top">
+            <span class="rating-number">{{ displayedRating()?.average ?? p.rating.average }}</span>
+            <div>
+              <span class="stars" aria-hidden="true">★★★★★</span>
+              <p>Based on {{ displayedRating()?.count ?? p.rating.count }} reviews</p>
+            </div>
+          </div>
+          <ul class="bars" aria-label="Rating breakdown">
+            @for (star of stars; track star) {
+              <li><span>{{ star }}</span><span class="bar"><span class="fill" [style.inline-size.%]="starShare(star)"></span></span></li>
+            }
+          </ul>
+          <button type="button" class="outline-action" (click)="tab.set('reviews')">Write a review</button>
+        </article>
       </section>
     </div>
+
     @if (relatedError()) {
       <p class="error">
         {{ relatedError() }} <button class="secondary" (click)="load()">Retry</button>
       </p>
     }
-    <section class="content-section specifications-section">
-      <h2>Specifications</h2>
-      @if (p.specifications.length) {
-        <div class="table">
-          <table>
-            <tbody>
-              @for (spec of p.specifications; track $index) {
-                <tr>
-                  <th scope="row">{{ spec.label }}</th>
-                  <td>{{ spec.value }}</td>
-                </tr>
+
+    <section class="content-section community-section">
+      <h2>Discussion</h2>
+      @for (row of comments(); track row.id) {
+        <article [class.nested]="row.parentId">
+          <strong>{{ row.user.displayName }}</strong>
+          <p>{{ row.body }}</p>
+          @if (auth.profile() && row.status === 'visible') {
+            <div class="row">
+              <button class="secondary" [disabled]="busy()" (click)="like(row)">Like · {{ row.likeCount }}</button
+              ><button class="secondary" (click)="reply.set(row.id)">Reply</button>
+              @if (row.userId === auth.profile()?.id) {
+                <button class="secondary" (click)="deleting.set(row)">Remove</button>
               }
-            </tbody>
-          </table>
-        </div>
-      } @else {
-        <p>No additional specifications.</p>
-      }
-    </section>
-    <div class="community-sections">
-      <section class="content-section community-section">
-        <h2>Customer reviews</h2>
-        @for (row of reviews(); track row.id) {
-          <article>
-            <strong>{{ row.user.displayName }} · ★ {{ row.rating }}/5</strong>
-            <p>{{ row.body }}</p>
-          </article>
-        } @empty {
-          <p>No reviews yet.</p>
-        }
-        @if (auth.profile()) {
-          <form [formGroup]="review" (ngSubmit)="postReview(p)">
-            <label
-              >Rating<select formControlName="rating">
-                @for (rating of [5, 4, 3, 2, 1]; track rating) {
-                  <option [ngValue]="rating">{{ rating }}</option>
-                }
-              </select></label
-            ><label
-              >Your review<textarea
-                formControlName="body"
-                minlength="10"
-                maxlength="1200"
-                required
-              ></textarea></label
-            ><button [disabled]="busy() || review.invalid">Post review</button>
-          </form>
-        } @else {
-          <a routerLink="/auth/login">Sign in to leave a review</a>
-        }
-      </section>
-      <section class="content-section community-section">
-        <h2>Discussion</h2>
-        @for (row of comments(); track row.id) {
-          <article [class.nested]="row.parentId">
-            <strong>{{ row.user.displayName }}</strong>
-            <p>{{ row.body }}</p>
-            @if (auth.profile() && row.status === 'visible') {
-              <div class="row">
-                <button class="secondary" [disabled]="busy()" (click)="like(row)">
-                  Like · {{ row.likeCount }}</button
-                ><button class="secondary" (click)="reply.set(row.id)">Reply</button>
-                @if (row.userId === auth.profile()?.id) {
-                  <button class="secondary" (click)="deleting.set(row)">Remove</button>
-                }
             </div>
           }
         </article>
       } @empty {
-        <p>Start the conversation.</p>
+        <p class="muted">Start the conversation.</p>
       }
       @if (deleting()) {
         <article>
@@ -266,9 +298,7 @@
           <div class="row">
             <button [disabled]="busy() || comment.invalid">Post</button>
             @if (reply()) {
-              <button type="button" class="secondary" (click)="reply.set(null)">
-                Cancel reply
-              </button>
+              <button type="button" class="secondary" (click)="reply.set(null)">Cancel reply</button>
             }
           </div>
         </form>
@@ -276,14 +306,14 @@
         <a routerLink="/auth/login">Sign in to join the discussion</a>
       }
     </section>
-    </div>
+
     <section class="content-section">
       <h2>Similar products</h2>
-      <div class="grid">
+      <div class="grid similar-grid">
         @for (item of similar(); track item.id) {
           <app-product-card [product]="item" [actions]="false" />
         } @empty {
-          <p>No similar products found.</p>
+          <p class="muted">No similar products found.</p>
         }
       </div>
     </section>

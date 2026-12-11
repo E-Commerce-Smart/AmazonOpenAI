@@ -1,78 +1,69 @@
-:host { display: block; }
-
-.featured {
-  --equipment-gutter: clamp(1rem, 4.1vw, 4rem);
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding-block: clamp(2.5rem, 4vw, 4rem) clamp(3rem, 5vw, 5rem);
-  padding-inline: var(--equipment-gutter);
-  background: radial-gradient(ellipse at 85% 0%, #ead6da 0%, transparent 42%), #faf5ee;
-  color: #371d2e;
+// "Featured equipment": four product cards (mockup 01-Home). The whole card is one link.
+:host {
+  display: block;
+  margin-inline: var(--home-inline, clamp(1rem, 4vw, 3.6rem));
 }
-
-.ribbon {
-  position: absolute;
-  z-index: -1;
-  inset-block-end: 0;
-  inset-inline-start: var(--equipment-gutter);
-  inline-size: calc(100% - 2 * var(--equipment-gutter));
-  height: clamp(3.5rem, 7vw, 7rem);
-}
-.ribbon-light { fill: #c9a7b7; opacity: .4; }
-.ribbon-dark { fill: #60344e; opacity: .8; }
-.ribbon-edge { fill: none; stroke: #e4ac72; vector-effect: non-scaling-stroke; }
-
-.section-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: .65rem 2rem;
-  margin-block-end: clamp(1.15rem, 2vw, 1.8rem);
-}
+:is(h2, h3, p) { margin: 0; }
 .eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin: 0 0 .45rem;
-  color: #8c552b;
-  font-size: .73rem;
-  font-weight: 750;
-  letter-spacing: .16em;
+  color: #9a5b13;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
-.eyebrow::after { content: ''; inline-size: clamp(1.25rem, 5vw, 4rem); border-block-start: 1px solid #c9925f; }
-h2, h3 { margin: 0; font-family: Georgia, 'Times New Roman', serif; }
-h2 { font-size: clamp(2rem, 4vw, 3.7rem); font-weight: 500; line-height: 1.06; letter-spacing: -.04em; }
-.catalog-link { color: #60344e; font-weight: 700; text-underline-offset: .28em; }
+.ribbon { display: none; }
+.section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin-block-end: 1.8rem;
+}
+h2 {
+  margin-block-start: 0.5rem;
+  color: var(--c-heading);
+  font-family: var(--font-heading);
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  font-weight: 400;
+  line-height: 1.15;
+}
+.catalog-link {
+  color: var(--c-heading);
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-underline-offset: 0.22em;
+}
 
 .equipment-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(.8rem, 1.5vw, 1.45rem);
+  gap: 1.7rem;
 }
 .equipment-card {
+  position: relative;
   display: flex;
-  min-inline-size: 0;
   flex-direction: column;
-  border: 1px solid #e2ccd1;
+  overflow: hidden;
+  border: 1px solid var(--c-border);
   border-radius: 1rem;
-  background: #fbf3eb;
-  box-shadow: 0 .15rem .15rem #48233416, 0 .65rem 1.1rem #48233415;
-  transition: translate .24s, box-shadow .24s;
+  background: var(--c-surface);
+  transition: transform var(--speed) var(--ease), box-shadow var(--speed) var(--ease);
 }
-.equipment-card:hover { translate: 0 -.2rem; box-shadow: 0 .8rem 1.3rem #48233425; }
+.equipment-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
 .product-media {
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 5 / 3;
+  aspect-ratio: 1 / 0.99;
   overflow: hidden;
-  border-radius: .94rem;
-  background: #eee1d8;
+  background: #eee1d6;
 }
-.product-media img, .illustration {
+.product-media img,
+.illustration {
   position: absolute;
   inset: 0;
   inline-size: 100%;
@@ -80,6 +71,86 @@ h2 { font-size: clamp(2rem, 4vw, 3.7rem); font-weight: 500; line-height: 1.06; l
   object-fit: cover;
 }
 .illustration { background: var(--preview) center var(--crop, 50%) / cover no-repeat; }
+.offer-badge {
+  position: absolute;
+  inset-block-start: 0.8rem;
+  inset-inline-start: 0.8rem;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  background: #241b24;
+  color: #f4be82;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+.photo-caption {
+  position: absolute;
+  inset-block-end: 0.5rem;
+  inset-inline-end: 0.5rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #241b24d9;
+  color: #faf5ee;
+  font-size: 0.64rem;
+}
+.photo-fallback { color: var(--c-muted); text-align: center; font-size: 0.85rem; }
+
+.details {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 1.15rem 1.1rem;
+}
+h3 {
+  color: var(--c-text);
+  font-family: var(--font);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.metadata { display: grid; gap: 0.15rem; }
+.rating,
+.supplier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--c-muted);
+  font-size: 0.78rem;
+}
+.rating strong { color: var(--c-text); }
+.star { color: var(--c-star); }
+// The supplier name sits on the rating line in the mockup, so its pin icon is not shown.
+.supplier svg { display: none; }
+.supplier::before { content: '·'; }
+.metadata { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.25rem; }
+.prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.5rem;
+  color: var(--c-muted);
+  font-size: 0.78rem;
+}
+.prices strong,
+.prices span strong {
+  color: var(--c-heading);
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+// The link covers the whole card, so the card has no separate button.
+.product-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  font-size: 0;
+  color: transparent;
+}
+.product-link span { display: none; }
+.product-link:focus-visible { outline-offset: -3px; border-radius: 1rem; }
+
+@media (max-width: 64rem) { .equipment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 30rem) { .equipment-grid { grid-template-columns: minmax(0, 1fr); } }
+
 // Pexels stock photo IDs in product order: 11450795, 29624008, 34585137, 722706,
 // 30897179, 17754275, 37815970, 40542431. These illustrate the seeded listings.
 [data-product='demo-product-1'] { --preview: url('./equipment-photos/demo-product-1.jpg'); --crop: 58%; }
@@ -90,82 +161,3 @@ h2 { font-size: clamp(2rem, 4vw, 3.7rem); font-weight: 500; line-height: 1.06; l
 [data-product='demo-product-16'] { --preview: url('./equipment-photos/demo-product-16.jpg'); }
 [data-product='demo-product-21'] { --preview: url('./equipment-photos/demo-product-21.jpg'); }
 [data-product='demo-product-23'] { --preview: url('./equipment-photos/demo-product-23.jpg'); }
-
-.offer-badge, .photo-caption {
-  position: absolute;
-  border-radius: 2rem;
-  padding: .3rem .68rem;
-}
-.offer-badge {
-  inset-block-start: .72rem;
-  inset-inline-start: .82rem;
-  background: #fff8ee;
-  color: #371d2e;
-  font-size: .75rem;
-  font-weight: 750;
-}
-.photo-caption {
-  inset-block-end: .5rem;
-  inset-inline-end: .5rem;
-  background: #241b24d9;
-  color: #faf5ee;
-  font-size: .67rem;
-}
-.photo-fallback { color: #60344e; text-align: center; font-size: .85rem; }
-.details {
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  flex: 1;
-  gap: .5rem;
-  padding: .85rem clamp(.75rem, 1.45vw, 1.45rem) 1rem;
-}
-h3 { color: #371d2e; font-size: clamp(1.13rem, 1.55vw, 1.5rem); line-height: 1.17; overflow-wrap: anywhere; }
-.metadata { display: grid; gap: .28rem; }
-.rating, .supplier, .prices {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: .25rem .4rem;
-  margin: 0;
-}
-.rating, .supplier { color: #653d4b; font-size: .85rem; }
-.rating strong { color: #371d2e; }
-.star { color: #8d513b; }
-.supplier svg {
-  align-self: center;
-  inline-size: .9rem;
-  fill: none;
-  stroke: #95634f;
-  stroke-width: 2;
-}
-.prices { align-self: end; gap: .3rem .7rem; color: #653d4b; font-size: .87rem; }
-.prices strong { color: #4f2038; font-size: 1.05rem; }
-.daily-price { padding-inline-start: .7rem; border-inline-start: 1px solid #c9925f; }
-.product-link {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-block-size: 2.7rem;
-  margin-block-start: .32rem;
-  padding: .5rem 2rem;
-  border-radius: .62rem;
-  background: linear-gradient(105deg, #dcaa73, #f6cf9f 52%, #e1ac76);
-  color: #2f1b23;
-  font-weight: 750;
-  text-align: center;
-  text-decoration: none;
-}
-.product-link:hover { background: #f4be82; }
-.product-link span { position: absolute; inset-inline-end: .82rem; }
-a:focus-visible { outline: 2px solid #60344e; outline-offset: 3px; }
-
-@media (max-width: 64rem) {
-  .equipment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 32rem) {
-  .equipment-grid { grid-template-columns: 1fr; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .equipment-card { transition: none; }
-  .equipment-card:hover { translate: none; }
-}

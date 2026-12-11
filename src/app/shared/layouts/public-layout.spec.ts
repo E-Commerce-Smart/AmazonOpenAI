@@ -108,13 +108,13 @@ describe('PublicLayout VELORA navbar and footer', () => {
     const links = [...fixture.nativeElement.querySelectorAll('a[aria-label="VELORA home"]')] as HTMLAnchorElement[];
     expect(links).toHaveLength(2);
     expect(links.every((link) => link.getAttribute('href') === '/')).toBe(true);
-    expect(fixture.nativeElement.querySelector('.footer-logo app-velora-logo.stacked')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.footer-logo app-velora-logo.wordmark')).not.toBeNull();
   });
 
-  it('has the four icon buttons: search, wishlist, cart (and the bell only when logged in)', () => {
+  it('has the icon buttons: search (box and icon), wishlist, cart (and the bell only when logged in)', () => {
     const guest = createLayout(null).nativeElement as HTMLElement;
     const hrefs = [...guest.querySelectorAll('.header-tools a')].map((link) => link.getAttribute('href'));
-    expect(hrefs).toEqual(['/products/search', '/products/wishlist', '/shop/cart']);
+    expect(hrefs).toEqual(['/products/search', '/products/search', '/products/wishlist', '/shop/cart']);
     expect(guest.querySelector('app-notification-bell')).toBeNull();
     TestBed.resetTestingModule();
     const member = createLayout({ role: 'customer', displayName: 'Lina' }).nativeElement as HTMLElement;
@@ -123,7 +123,7 @@ describe('PublicLayout VELORA navbar and footer', () => {
 
   it('shows Log in and Sign up to a visitor', () => {
     const labels = [...createLayout(null).nativeElement.querySelectorAll('.header-account a')].map((link) => (link as HTMLElement).textContent?.trim());
-    expect(labels).toEqual(['Log in', 'Sign up']);
+    expect(labels).toEqual(['Plan an event', 'Log in', 'Sign up']);
   });
 
   it('puts a Log out button at the end of the account menu', () => {

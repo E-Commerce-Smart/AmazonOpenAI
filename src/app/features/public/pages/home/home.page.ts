@@ -2,7 +2,6 @@ import { Component, inject, signal, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { DataStateComponent } from '@shared/ui';
-import { AiSlot } from '@shared/ai-slot/ai-slot';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ProductsRepository } from '@data/repositories/products.repository';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
@@ -17,7 +16,7 @@ import { FeaturedEquipmentComponent } from '../../components/featured-equipment.
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, DataStateComponent, AiSlot, HomeReviewsComponent, HomeDiscoveryComponent, FeaturedCompaniesComponent, FeaturedEquipmentComponent],
+  imports: [RouterLink, DataStateComponent, HomeReviewsComponent, HomeDiscoveryComponent, FeaturedCompaniesComponent, FeaturedEquipmentComponent],
   templateUrl: './home.page.html',
   styleUrl: './home.page.scss',
 })
@@ -139,6 +138,10 @@ export class HomePage {
       this.reviewsState.set({ loading: false, error: 'Unable to load reviews. Please try again.' });
     }
   }
+  /** The first four categories shown as quick links under the hero text. */
+  readonly popularCategories = computed(() => this.categories().slice(0, 4));
+  readonly defaultIntro =
+    'Discover exceptional venues, premium equipment and professional event services — and plan every occasion effortlessly with VELORA.';
   readonly hero = computed(() =>
     this.content().find((row) => row.key === 'home-hero' && row.locale === this.i18n.language()),
   );

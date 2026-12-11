@@ -47,6 +47,11 @@ export class CompanyProfilePage {
   readonly tabs = ['Products', 'Services', 'Packages', 'Gallery', 'Reviews'];
   readonly tab = signal('Products');
   private request = 0;
+
+  initials(name: string): string {
+    return name.split(' ').filter(Boolean).slice(0, 2).map((word) => word.charAt(0).toUpperCase()).join('');
+  }
+
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(() => void this.load());
   }

@@ -138,7 +138,7 @@ function wholeNumber(): ValidatorFn {
     .heading-icon { display:grid; flex:0 0 4rem; place-items:center; width:4rem; height:4rem; border-radius:1rem; background:#fae7da; color:var(--mauve); }
     .heading-icon svg { width:1.8rem; height:1.8rem; }
     .heading-icon svg,.form-section h2 svg,.total-icon svg,.submit-button svg { width:1.6rem; height:1.6rem; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-    :host :is(h1,h2,h3) { color:var(--plum); font-family:Georgia,'Times New Roman',serif; }
+    :host :is(h1,h2,h3) { color:var(--plum); font-family:var(--font-heading); }
     .service-summary { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(10rem,.8fr); align-items:center; gap:var(--space-3); margin-block-end:var(--space-4); padding:var(--space-3); border:1px solid var(--border); border-radius:1rem; background:var(--surface); }
     .service-name h2,.service-name p,.service-name .eyebrow { margin:0; }
     .service-name .eyebrow,.starting-price span { color:var(--muted); }

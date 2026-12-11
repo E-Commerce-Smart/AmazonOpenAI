@@ -1,4 +1,4 @@
-<a class="back-link" routerLink="/companies"><span aria-hidden="true">←</span> All companies</a>
+<nav class="v-breadcrumb" aria-label="Breadcrumb"><a routerLink="/">Home</a><span>/</span><a routerLink="/companies">Companies</a>@if (company(); as crumb) { <span>/</span><span aria-current="page">{{ crumb.name }}</span> }</nav>
 
 <app-data-state
   [loading]="loading()"
@@ -8,96 +8,72 @@
   (retry)="load()"
 >
   @if (company(); as item) {
-    <header class="profile-hero">
+    <header class="profile-card">
       <div class="cover-wrap">
         @if (item.coverUrl) {
           <img class="cover" [src]="item.coverUrl" alt="" fetchpriority="high" />
         } @else {
-          <div class="cover-placeholder" aria-hidden="true"><span>✳</span></div>
+          <div class="cover-placeholder" aria-hidden="true">Company cover photo</div>
         }
-        <div class="cover-shade"></div>
-        <p class="kicker">VENUEKIT · SUPPLIER PROFILE</p>
       </div>
 
-      <div class="profile-content">
-        <div class="identity-row">
-          @if (item.logoUrl) {
-            <img class="logo" [src]="item.logoUrl" alt="" />
-          } @else {
-            <span class="logo logo-placeholder" aria-hidden="true">{{ item.name.charAt(0) }}</span>
-          }
-          <div class="identity-copy">
-            <p class="provider-type">{{ item.businessType }} <span aria-hidden="true">·</span> {{ item.location.city }}</p>
-            <h1>{{ item.name }}</h1>
-          </div>
-          <div class="rating-summary" [attr.aria-label]="'Customer rating ' + item.rating.average + ' out of 5'">
-            <span aria-hidden="true">★</span>
-            <strong>{{ item.rating.average }}/5</strong>
-            <small>Customer rating</small>
-          </div>
+      <div class="identity-row">
+        @if (item.logoUrl) {
+          <img class="logo" [src]="item.logoUrl" alt="" />
+        } @else {
+          <span class="logo logo-placeholder" aria-hidden="true">{{ initials(item.name) }}</span>
+        }
+        <div class="identity-copy">
+          <h1>{{ item.name }} <span class="verified-pill">Verified</span></h1>
+          <p class="meta-line">
+            <span class="rating"><span class="star" aria-hidden="true">★</span><strong>{{ item.rating.average }}</strong> ({{ item.rating.count }} reviews)</span>
+            <span>{{ item.location.city }}</span>
+            <span>{{ item.businessType }}</span>
+          </p>
         </div>
-
-        <p class="description">{{ item.description }}</p>
-        <p class="address"><span aria-hidden="true">⌖</span> {{ item.location.city }}<span aria-hidden="true">·</span>{{ item.location.address }}</p>
-
-        <div class="profile-bottom-row">
-          <div class="stats" aria-label="Provider offerings">
-            <div class="stat"><strong>{{ item.stats.productCount }}</strong><span>Products</span></div>
-            <div class="stat"><strong>{{ item.stats.serviceCount }}</strong><span>Services</span></div>
-          </div>
-
-          <nav class="contact-actions" aria-label="Contact company">
-            <a class="contact-button primary-contact" [href]="'mailto:' + item.contact.email">
-              <span aria-hidden="true">✉</span> Email provider
-            </a>
-            <a class="contact-button" [href]="'tel:' + item.contact.phone">
-              <span aria-hidden="true">☎</span> Call provider
-            </a>
-            @if (item.contact.website) {
-              <a class="contact-button" [href]="item.contact.website" target="_blank" rel="noopener noreferrer">
-                <span aria-hidden="true">↗</span> Website
-              </a>
-            }
-          </nav>
-        </div>
+        <nav class="contact-actions" aria-label="Contact company">
+          <a class="v-btn v-btn-outline" [href]="'mailto:' + item.contact.email">Message</a>
+          <a class="v-btn" [href]="'tel:' + item.contact.phone">Request a quote</a>
+        </nav>
       </div>
+
+      <nav class="profile-tabs" aria-label="Company profile sections" role="tablist">
+        @for (option of tabs; track option) {
+          <button
+            type="button"
+            role="tab"
+            [id]="'tab-' + option.toLowerCase()"
+            [attr.aria-controls]="'panel-' + option.toLowerCase()"
+            [attr.aria-selected]="tab() === option"
+            [class.active]="tab() === option"
+            (click)="tab.set(option)"
+          >
+            {{ option }}@if (option === 'Products') { ({{ item.stats.productCount }}) }
+          </button>
+        }
+      </nav>
     </header>
 
-    <nav class="profile-tabs" aria-label="Company profile sections" role="tablist">
-      @for (option of tabs; track option) {
-        <button
-          type="button"
-          role="tab"
-          [id]="'tab-' + option.toLowerCase()"
-          [attr.aria-controls]="'panel-' + option.toLowerCase()"
-          [attr.aria-selected]="tab() === option"
-          [class.active]="tab() === option"
-          (click)="tab.set(option)"
-        >
-          {{ option }}
-        </button>
-      }
-    </nav>
+    <div class="profile-layout">
+      <aside class="side">
+        <section class="about-card">
+          <h2>About</h2>
+          <p>{{ item.description }}</p>
+          <dl>
+            <div><dt>Address</dt><dd>{{ item.location.address }}</dd></div>
+            <div><dt>Services</dt><dd>{{ item.stats.serviceCount }}</dd></div>
+            <div><dt>Products</dt><dd>{{ item.stats.productCount }}</dd></div>
+            @if (item.contact.website) { <div><dt>Website</dt><dd><a [href]="item.contact.website" target="_blank" rel="noopener noreferrer">Visit ↗</a></dd></div> }
+          </dl>
+        </section>
+        <section class="rfq-card">
+          <h2>Planning something big?</h2>
+          <p>Send one request and let suppliers bid on it.</p>
+          <a routerLink="/events/new">Start an RFQ →</a>
+        </section>
+      </aside>
 
     <section class="tab-panel" role="tabpanel" [id]="'panel-' + tab().toLowerCase()" [attr.aria-labelledby]="'tab-' + tab().toLowerCase()">
-      <div class="section-heading">
-        <div>
-          <p class="kicker">FROM {{ item.name.toUpperCase() }}</p>
-          <h2>{{ tab() }}</h2>
-        </div>
-        @if (tab() === 'Products') {
-          <p>Equipment available from this provider.</p>
-        } @else if (tab() === 'Services') {
-          <p>Event professionals and services offered by this company.</p>
-        } @else if (tab() === 'Packages') {
-          <p>Thoughtful bundles for your event.</p>
-        } @else if (tab() === 'Gallery') {
-          <p>A look at the company’s past work.</p>
-        } @else {
-          <p>Experiences shared by customers.</p>
-        }
-      </div>
-
       @if (tab() === 'Gallery') {
         <div class="catalog-grid gallery-grid">
           @for (photo of item.gallery; track photo.url) {
@@ -185,5 +161,6 @@
         </app-data-state>
       }
     </section>
+    </div>
   }
 </app-data-state>

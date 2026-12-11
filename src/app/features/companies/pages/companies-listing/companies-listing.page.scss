@@ -54,7 +54,7 @@ p {
 .panel-heading h2,
 .results-heading h2 {
   color: var(--ink);
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-heading);
   font-weight: 700;
 }
 
@@ -250,7 +250,7 @@ button:disabled {
 
 .company-content h3 {
   color: var(--ink);
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-heading);
   font-size: 1.45rem;
   font-weight: 700;
   line-height: 1.2;
@@ -317,7 +317,7 @@ button:disabled {
   border-radius: 0.55rem;
   background: var(--accent);
   color: #fffaf4;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-heading);
   font-weight: 700;
   text-decoration: none;
   transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;

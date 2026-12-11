@@ -10,6 +10,8 @@
   --seller-surface: #fffdf9;
   --c-bg: var(--seller-ivory);
   --c-surface: var(--seller-surface);
+  --c-heading: var(--seller-mauve);
+  --c-gold: var(--seller-gold);
   --c-text: var(--seller-plum);
   --c-muted: var(--seller-muted);
   --c-border: var(--seller-border);
@@ -20,47 +22,23 @@
   --c-success: #667452;
   --c-danger: #8b304c;
   --radius: 0.9rem;
-  --shadow: 0 0.75rem 2rem rgb(36 27 36 / 0.1);
+  --shadow: none;
   display: block;
   min-height: 100%;
   color: var(--seller-plum);
-  background:
-    radial-gradient(circle at 100% 0, rgb(244 190 130 / 0.2), transparent 24rem),
-    linear-gradient(180deg, #fffaf5 0, var(--seller-ivory) 32rem);
-  font-family: Manrope, "Segoe UI", Arial, sans-serif;
+  background: transparent;
 }
 
-:host .page { max-width: 84rem; padding: clamp(1rem, 2.4vw, 2rem); }
+:host .page { max-width: 84rem; padding: 1.5rem 1.75rem 3rem; margin: 0; }
 
-:host app-page-header {
-  display: block;
-  margin-block-end: 1.25rem;
-  padding: 1.1rem 1.25rem;
-  border: 1px solid rgb(96 52 78 / 0.18);
-  border-inline-start: 0.35rem solid var(--seller-gold);
-  border-radius: 1rem;
-  background: linear-gradient(110deg, #fffdf9 0%, #f8ede8 70%, #f2e5ea 100%);
-  box-shadow: 0 0.6rem 1.8rem rgb(36 27 36 / 0.08);
-}
+:host app-page-header { display: block; margin-block-end: 1.25rem; }
 
 :host h1,
 :host h2,
-:host h3,
-:host .panel-head strong,
-:host .summary strong,
-:host .kpis strong,
-:host .cards strong {
-  color: var(--seller-plum);
-  font-family: Georgia, "Times New Roman", serif;
-}
+:host h3 { color: var(--seller-mauve); font-family: var(--font-heading); font-weight: 400; }
+:host .panel-head h2, :host .panel h2 { color: var(--seller-plum); font: 700 1.1rem var(--font); }
 
-:host .eyebrow {
-  color: var(--seller-mauve) !important;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
+:host .eyebrow { color: var(--seller-muted) !important; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 
 :host .panel,
 :host .table-wrap,
@@ -71,85 +49,58 @@
 :host .repeat,
 :host .unit,
 :host .ai-card {
-  border-color: var(--seller-border) !important;
-  border-radius: 1rem !important;
-  background: linear-gradient(145deg, #fffdf9 0%, #fff9f3 100%) !important;
-  box-shadow: 0 0.65rem 1.8rem rgb(36 27 36 / 0.08);
+  border: 1px solid var(--seller-border) !important;
+  border-radius: 1.1rem !important;
+  background: var(--seller-surface) !important;
+  box-shadow: none;
 }
 
 :host .kpis article,
 :host .cards article,
 :host .summary article {
-  position: relative;
-  overflow: hidden;
   border: 1px solid var(--seller-border) !important;
-  border-block-start: 0.28rem solid var(--seller-gold) !important;
-  border-radius: 1rem !important;
-  background: linear-gradient(145deg, #fffdf9, #f8eee9) !important;
-  box-shadow: 0 0.5rem 1.35rem rgb(36 27 36 / 0.08);
+  border-radius: 1.1rem !important;
+  background: var(--seller-surface) !important;
+  box-shadow: none;
 }
-
-:host .kpis article::after,
-:host .cards article::after,
-:host .summary article::after {
-  position: absolute;
-  inset-block-start: -2.6rem;
-  inset-inline-end: -2.6rem;
-  width: 6rem;
-  height: 6rem;
-  border-radius: 50%;
-  background: rgb(201 167 183 / 0.18);
-  content: "";
-}
+:host .kpis article strong,
+:host .cards article strong,
+:host .summary article strong { color: var(--seller-mauve); font: 400 2rem var(--font-heading); }
 
 :host .toolbar,
 :host .filters,
 :host .tabs,
 :host .controls,
 :host .navigation,
-:host .section-head,
-:host .panel-head {
-  border-color: var(--seller-border) !important;
-  border-radius: 0.9rem;
-  background: var(--seller-ivory-shade);
-}
-
+:host .section-head { border-color: var(--seller-border) !important; border-radius: 0.9rem; background: transparent; }
 :host .toolbar,
 :host .filters,
 :host .controls,
-:host .navigation,
-:host .panel-head { padding: 0.75rem; }
+:host .navigation { padding: 0; }
+:host .panel-head { background: transparent; border: 0; padding: 0 0 0.75rem; }
 
 :host button,
 :host .button,
 :host a.button {
-  min-height: 2.35rem;
+  min-height: 2.5rem;
   border: 1px solid var(--seller-border);
-  border-radius: 999px;
-  background: #fffaf5;
+  border-radius: 0.75rem;
+  background: var(--seller-surface);
   color: var(--seller-plum);
   font-weight: 700;
-  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease, border-color 150ms ease;
 }
-
 :host button:hover:not(:disabled),
-:host .button:hover {
-  border-color: var(--seller-mauve);
-  box-shadow: 0 0.35rem 0.9rem rgb(96 52 78 / 0.16);
-  transform: translateY(-1px);
-}
+:host .button:hover { border-color: var(--seller-mauve); }
 
 :host button.primary,
 :host .primary.button,
 :host a.primary {
   border-color: transparent !important;
-  background: linear-gradient(135deg, var(--seller-mauve), #7d3f61) !important;
+  background: var(--seller-mauve) !important;
   color: #fffdf9 !important;
-  box-shadow: 0 0.45rem 1rem rgb(96 52 78 / 0.24);
 }
-
 :host button.primary:hover:not(:disabled),
-:host .primary.button:hover { background: linear-gradient(135deg, #75405f, var(--seller-mauve)) !important; }
+:host .primary.button:hover { background: #4d2a3f !important; }
 :host button:disabled { cursor: not-allowed; opacity: 0.55; }
 :host .danger,
 :host .danger-text,
@@ -159,42 +110,36 @@
 :host select,
 :host textarea {
   border: 1px solid var(--seller-border) !important;
-  border-radius: 0.7rem !important;
-  background: #fffdf9 !important;
+  border-radius: 0.75rem !important;
+  background: var(--seller-ivory) !important;
   color: var(--seller-plum) !important;
-  box-shadow: inset 0 1px 2px rgb(36 27 36 / 0.03);
 }
-
 :host input:focus,
 :host select:focus,
 :host textarea:focus {
   border-color: var(--seller-mauve) !important;
-  outline: 3px solid rgb(201 167 183 / 0.35) !important;
+  outline: 3px solid rgb(96 52 78 / 0.14) !important;
   outline-offset: 1px;
 }
 
 :host .table-wrap { overflow: auto; }
 :host .table-wrap table { width: 100%; border-collapse: separate !important; border-spacing: 0; }
-
 :host .table-wrap thead th {
   position: sticky;
   z-index: 1;
   inset-block-start: 0;
-  padding: 0.9rem 1rem !important;
-  border-color: rgb(255 255 255 / 0.14) !important;
-  background: linear-gradient(180deg, #6f3b59, var(--seller-mauve)) !important;
-  color: #fffaf5 !important;
-  font-size: 0.72rem !important;
+  padding: 0.85rem 1.1rem !important;
+  border-color: var(--seller-border) !important;
+  border-block-end: 1px solid var(--seller-border) !important;
+  background: var(--seller-surface) !important;
+  color: var(--seller-muted) !important;
+  font-size: 0.7rem !important;
+  font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-
-:host .table-wrap thead th:first-child { border-start-start-radius: 0.9rem; }
-:host .table-wrap thead th:last-child { border-start-end-radius: 0.9rem; }
-:host .table-wrap tbody td { padding: 0.95rem 1rem !important; border-color: #eadde3 !important; vertical-align: middle; }
-:host .table-wrap tbody tr:nth-child(even) { background: rgb(241 232 222 / 0.48); }
-:host .table-wrap tbody tr { transition: background 140ms ease; }
-:host .table-wrap tbody tr:hover { background: rgb(244 190 130 / 0.16) !important; }
+:host .table-wrap tbody td { padding: 0.9rem 1.1rem !important; border-color: #eadde3 !important; vertical-align: middle; }
+:host .table-wrap tbody tr:hover { background: rgb(241 232 222 / 0.5) !important; }
 :host .table-wrap tbody tr:last-child td { border-block-end: 0 !important; }
 :host .table-wrap td strong { color: var(--seller-plum); }
 :host .table-wrap td small { color: var(--seller-muted); }
@@ -202,7 +147,8 @@
 :host .table-wrap .actions button,
 :host .table-wrap .actions a { min-height: 2rem; padding: 0.35rem 0.7rem; font-size: 0.78rem; white-space: nowrap; }
 
-:host .tabs { display: flex; gap: 0.35rem; padding: 0.35rem; }
+:host .tabs { display: flex; gap: 0.35rem; padding: 0.3rem; background: var(--seller-ivory-shade); border-radius: 0.9rem; }
+:host .tabs button { border: 0; background: transparent; }
 :host .tabs button.active,
 :host .segmented button.active,
 :host .segmented button[aria-pressed="true"] {
@@ -216,35 +162,27 @@
 :host .error { border: 1px solid #d6a4b4; background: #f7e5ea !important; color: var(--c-danger); }
 
 :host .backdrop,
-:host .modal-backdrop { background: rgb(36 27 36 / 0.62) !important; backdrop-filter: blur(3px); }
+:host .modal-backdrop { background: rgb(36 27 36 / 0.62) !important; }
 :host .modal,
 :host .drawer { border: 1px solid var(--seller-border) !important; background: var(--seller-ivory) !important; box-shadow: 0 1.5rem 4rem rgb(36 27 36 / 0.28) !important; }
-
 :host .modal .head,
 :host .drawer .head,
-:host .drawer-head {
-  margin: -0.25rem -0.25rem 1rem;
-  padding: 0.8rem 1rem;
-  border-block-end: 1px solid var(--seller-border);
-  border-radius: 0.8rem;
-  background: linear-gradient(90deg, var(--seller-ivory-shade), #f4e1e7);
-}
+:host .drawer-head { margin: -0.25rem -0.25rem 1rem; padding: 0.8rem 1rem; border-block-end: 1px solid var(--seller-border); }
 
 :host .stock.good,
-:host .free { color: #566746 !important; }
+:host .free { color: #2f7d55 !important; }
 :host .booked { color: var(--seller-mauve) !important; }
 :host .blocked,
 :host .warning { color: #9a5b20 !important; }
-:host .calendar button { border-radius: 0.75rem !important; background: #fffdf9 !important; }
+:host .calendar button { border-radius: 0.75rem !important; background: var(--seller-surface) !important; }
 :host .calendar button:hover { border-color: var(--seller-gold) !important; background: #fff2e1 !important; }
 :host .chart .bar,
-:host .mix .sales { background: linear-gradient(180deg, var(--seller-gold), #d88c48) !important; }
+:host .mix .sales { background: var(--seller-gold) !important; }
 :host .mix .rentals { background: var(--seller-mauve) !important; }
 :host .mix .bookings { background: var(--seller-mauve-tint) !important; }
 
 @media (max-width: 48rem) {
   :host .page { padding: 0.8rem; }
-  :host app-page-header { padding: 0.9rem; }
   :host .table-wrap table { min-width: 50rem; }
   :host .toolbar,
   :host .filters,
