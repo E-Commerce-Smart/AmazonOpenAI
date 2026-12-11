@@ -26,7 +26,11 @@
   }
 
   <aside id="dashboard-sidebar" class="sidebar" [attr.aria-label]="area.title">
-    <div class="sidebar-top">
+    <div class="sidebar-head">
+      <a class="sidebar-brand" routerLink="/" aria-label="VELORA home">
+        <app-velora-logo class="logo-full" variant="wordmark" tone="dark" size="sidebar" [decorative]="true" />
+        <app-velora-logo class="logo-rail" variant="monogram" tone="dark" size="rail" [decorative]="true" />
+      </a>
       <button
         class="icon-button collapse-button"
         type="button"
@@ -44,6 +48,24 @@
           }
         </svg>
       </button>
+      <a
+        class="icon-button bell"
+        routerLink="/modules/notifications"
+        [attr.aria-label]="unreadCount() > 0 ? 'Notifications, ' + unreadCount() + ' unread' : 'Notifications'"
+        (mouseenter)="showTooltip('Notifications', $event)"
+        (mouseleave)="hideTooltip()"
+        (focus)="showTooltip('Notifications', $event)"
+        (blur)="hideTooltip()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          @for (shape of icons.bell; track shape) {
+            <path [attr.d]="shape" />
+          }
+        </svg>
+        @if (unreadCount() > 0) {
+          <span class="nav-badge" aria-hidden="true">{{ unreadCount() }}</span>
+        }
+      </a>
       <button class="icon-button close-button" type="button" aria-label="Close menu" (click)="isDrawerOpen.set(false)">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           @for (shape of icons.close; track shape) {
@@ -53,80 +75,14 @@
       </button>
     </div>
 
-    <a class="sidebar-brand" routerLink="/" aria-label="VELORA home">
-      <app-velora-logo class="logo-full" variant="stacked" tone="dark" size="sidebar" [decorative]="true" />
-      <app-velora-logo class="logo-rail" variant="monogram" tone="dark" size="rail" [decorative]="true" />
-    </a>
-
     <div class="workspace">
-      <span class="workspace-name">{{ area.workspace }}</span>
-      @if (userName()) {
-        <span class="workspace-user">{{ userName() }}</span>
-      }
-    </div>
-
-    <nav class="sidebar-nav" [attr.aria-label]="area.title">
-      @for (item of menu; track item.path) {
-        <a
-          class="nav-link"
-          [routerLink]="item.path"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-          [routerLinkActiveOptions]="{ exact: true }"
-          [attr.aria-label]="item.label"
-          (mouseenter)="showTooltip(item.label, $event)"
-          (mouseleave)="hideTooltip()"
-          (focus)="showTooltip(item.label, $event)"
-          (blur)="hideTooltip()"
-        >
-          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-            @for (shape of iconFor(item.path); track shape) {
-              <path [attr.d]="shape" />
-            }
-          </svg>
-          <span class="nav-label">{{ item.label }}</span>
-        </a>
-      }
-    </nav>
-
-    <div class="sidebar-utility">
-      <a
-        class="nav-link"
-        routerLink="/modules/notifications"
-        [attr.aria-label]="unreadCount() > 0 ? 'Notifications, ' + unreadCount() + ' unread' : 'Notifications'"
-        (mouseenter)="showTooltip('Notifications', $event)"
-        (mouseleave)="hideTooltip()"
-        (focus)="showTooltip('Notifications', $event)"
-        (blur)="hideTooltip()"
-      >
-        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-          @for (shape of icons.bell; track shape) {
-            <path [attr.d]="shape" />
-          }
-        </svg>
-        <span class="nav-label">Notifications</span>
-        @if (unreadCount() > 0) {
-          <span class="nav-badge" aria-hidden="true">{{ unreadCount() }}</span>
-        }
-      </a>
-      <a
-        class="nav-link"
-        routerLink="/"
-        aria-label="Back to VELORA"
-        (mouseenter)="showTooltip('Back to VELORA', $event)"
-        (mouseleave)="hideTooltip()"
-        (focus)="showTooltip('Back to VELORA', $event)"
-        (blur)="hideTooltip()"
-      >
-        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
-          @for (shape of icons.backToSite; track shape) {
-            <path [attr.d]="shape" />
-          }
-        </svg>
-        <span class="nav-label">Back to VELORA</span>
-      </a>
+      <span class="avatar" aria-hidden="true">{{ initial() }}</span>
+      <span class="who">
+        <span class="workspace-user">{{ userName() || area.title }}</span>
+        <span class="workspace-name">{{ area.workspace }}</span>
+      </span>
       <button
-        class="nav-link"
+        class="icon-button logout"
         type="button"
         aria-label="Log out"
         (click)="logout()"
@@ -135,14 +91,60 @@
         (focus)="showTooltip('Log out', $event)"
         (blur)="hideTooltip()"
       >
-        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
           @for (shape of icons.logout; track shape) {
             <path [attr.d]="shape" />
           }
         </svg>
-        <span class="nav-label">Log out</span>
       </button>
     </div>
+
+    <nav class="sidebar-nav" [attr.aria-label]="area.title">
+      @for (group of groups; track group.title) {
+        <p class="group-label">{{ group.title }}</p>
+        @for (item of group.items; track item.path) {
+          <a
+            class="nav-link"
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: true }"
+            [attr.aria-label]="item.label"
+            (mouseenter)="showTooltip(item.label, $event)"
+            (mouseleave)="hideTooltip()"
+            (focus)="showTooltip(item.label, $event)"
+            (blur)="hideTooltip()"
+          >
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+              @for (shape of iconFor(item.path); track shape) {
+                <path [attr.d]="shape" />
+              }
+            </svg>
+            <span class="nav-label">{{ item.label }}</span>
+          </a>
+        }
+      }
+    </nav>
+
+    <a
+      class="back-card"
+      routerLink="/"
+      aria-label="Back to VELORA"
+      (mouseenter)="showTooltip('Back to VELORA', $event)"
+      (mouseleave)="hideTooltip()"
+      (focus)="showTooltip('Back to VELORA', $event)"
+      (blur)="hideTooltip()"
+    >
+      <span class="back-text">
+        <strong>Back to VELORA</strong>
+        <small>Visit the storefront</small>
+      </span>
+      <svg class="back-icon" viewBox="0 0 24 24" aria-hidden="true">
+        @for (shape of icons.backToSite; track shape) {
+          <path [attr.d]="shape" />
+        }
+      </svg>
+    </a>
   </aside>
 
   @if (tooltip(); as tip) {

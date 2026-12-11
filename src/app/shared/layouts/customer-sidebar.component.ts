@@ -92,7 +92,7 @@ const GROUPS: SidebarGroup[] = [
   `,
   styles: `
     :host { display: block; --sb-ink: #faf5ee; --sb-muted: #b79fae; --sb-line: rgb(250 245 238 / .12); --sb-dark: #241b24; --sb-gold: #f4be82; }
-    .sidebar { display: flex; flex-direction: column; gap: 1rem; max-block-size: calc(100vh - 8rem); padding: 1rem; border-radius: 1.75rem; background: linear-gradient(180deg, #2e222e, #241b24); box-shadow: 0 1.2rem 2.5rem rgb(36 27 36 / .3); color: var(--sb-ink); }
+    .sidebar { display: flex; flex-direction: column; gap: 1rem; max-block-size: calc(100vh - 8rem); padding: 1rem; border-radius: 1.9rem; background: linear-gradient(170deg, #3a2a3a, #241b24); box-shadow: 0 1.5rem 3rem -1rem rgb(36 27 36 / .6); color: var(--sb-ink); }
     .profile { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: .6rem; padding: .75rem; border: 1px solid var(--sb-line); border-radius: 1.2rem; background: rgb(255 255 255 / .05); }
     .avatar { display: grid; place-items: center; inline-size: 2.7rem; block-size: 2.7rem; border-radius: 50%; background: var(--sb-gold); color: var(--sb-dark); font: 400 1.3rem var(--font-heading); }
     .who { display: grid; min-inline-size: 0; }
@@ -105,7 +105,7 @@ const GROUPS: SidebarGroup[] = [
     .dot { position: absolute; inset: -.35rem -.35rem auto auto; min-inline-size: 1.15rem; padding: .05rem .3rem; border-radius: 999px; background: #e9576a; color: #fff; font-size: .65rem; font-weight: 800; line-height: 1.2; text-align: center; }
     .nav { display: grid; flex: 1; align-content: start; gap: .2rem; min-block-size: 0; overflow-y: auto; scrollbar-width: none; }
     .nav::-webkit-scrollbar { display: none; }
-    .group-label { margin: .9rem .6rem .35rem; color: var(--sb-muted); font-size: .68rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .group-label { margin: .9rem .6rem .35rem; color: #9d8799; font-size: .65rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
     .group-label:first-child { margin-block-start: .2rem; }
     .nav-link { position: relative; display: flex; align-items: center; gap: .8rem; min-block-size: clamp(2.2rem, 4.8vh, 2.9rem); padding-inline: .5rem .9rem; border: 1px solid transparent; border-radius: .95rem; color: rgb(250 245 238 / .82); font: 600 .93rem var(--font); text-decoration: none; transition: background-color .25s ease, border-color .25s ease, color .25s ease, transform .25s ease; }
     .nav-icon { box-sizing: content-box; flex: none; inline-size: 1.2rem; block-size: 1.2rem; padding: .35rem; border-radius: .7rem; background: rgb(255 255 255 / .07); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: background-color .25s ease, color .25s ease, transform .25s ease; }
@@ -115,10 +115,11 @@ const GROUPS: SidebarGroup[] = [
     .nav-link:hover .nav-icon { background: var(--sb-gold); color: var(--sb-dark); transform: scale(1.08) rotate(-6deg); }
     .nav-link:active { transform: scale(.98); }
     .nav-link.active { border-color: rgb(244 190 130 / .3); background: linear-gradient(90deg, rgb(244 190 130 / .22), rgb(244 190 130 / .05)); color: #fff; }
-    .nav-link.active .nav-icon { background: var(--sb-gold); color: var(--sb-dark); }
+    .nav-link.active { box-shadow: inset 0 0 0 1px rgb(244 190 130 / .2); }
+    .nav-link.active .nav-icon { background: var(--sb-gold); box-shadow: 0 0 1.1rem rgb(244 190 130 / .55); color: var(--sb-dark); }
     .nav-link.active::before { transform: scaleY(1); }
     .nav-link.active:hover { transform: none; }
-    .plan { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .85rem 1rem; border-radius: 1.1rem; background: linear-gradient(135deg, #f4be82, #e9a869); color: var(--sb-dark); text-decoration: none; transition: transform .25s ease, box-shadow .25s ease; }
+    .plan { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .85rem 1rem; border-radius: 1.1rem; background: linear-gradient(135deg, #f4be82, #e8a15e); color: var(--sb-dark); text-decoration: none; transition: transform .25s ease, box-shadow .25s ease; }
     .plan strong { display: block; font-size: .95rem; }
     .plan small { font-size: .75rem; opacity: .75; }
     .plan-arrow { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; border-radius: 50%; background: var(--sb-dark); color: var(--sb-gold); transition: transform .25s ease; }

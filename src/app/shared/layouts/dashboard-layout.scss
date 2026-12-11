@@ -63,27 +63,27 @@ button {
   display: flex;
   flex-direction: column;
   inline-size: var(--sidebar-w);
-  padding: 0.9rem 0.8rem;
-  border-radius: 1.75rem;
-  background: linear-gradient(180deg, #2e222e 0%, #241b24 100%);
-  box-shadow: 0 1.2rem 2.5rem rgb(36 27 36 / 0.35);
+  padding: 1rem 0.8rem;
+  border-radius: 1.9rem;
+  background: linear-gradient(170deg, #3a2a3a 0%, #241b24 100%);
+  box-shadow: 0 1.5rem 3rem -1rem rgb(36 27 36 / 0.6);
   color: var(--sb-ink);
   transition: inline-size var(--sidebar-speed) ease;
 }
 
-.sidebar-top {
-  display: flex;
-  justify-content: flex-end;
-}
 .icon-button {
   display: inline-grid;
   place-items: center;
-  inline-size: 2.5rem;
-  block-size: 2.5rem;
+  position: relative;
+  flex: 0 0 auto;
+  inline-size: 2.2rem;
+  block-size: 2.2rem;
+  padding: 0;
   border: 1px solid rgb(244 190 130 / 0.28);
   border-radius: 50%;
   background: rgb(244 190 130 / 0.1);
   color: var(--sb-gold);
+  text-decoration: none;
   transition:
     background-color 0.25s ease,
     color 0.25s ease,
@@ -104,6 +104,17 @@ button {
 .icon-button:active {
   transform: scale(0.94);
 }
+// Log out warns with a soft red instead of gold.
+.icon-button.logout:hover {
+  border-color: #f09a9a;
+  background: #f09a9a;
+  box-shadow: 0 0 0 4px rgb(240 154 154 / 0.2);
+  color: #3a1618;
+}
+.icon-button svg {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+}
 .collapse-button:hover svg {
   transform: translateX(-2px);
 }
@@ -119,7 +130,8 @@ button {
   display: none;
 }
 .icon-button svg,
-.nav-icon {
+.nav-icon,
+.back-icon {
   inline-size: 1.3rem;
   block-size: 1.3rem;
   flex: 0 0 auto;
@@ -130,40 +142,79 @@ button {
   stroke-linejoin: round;
 }
 
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.1rem 0.3rem 0.9rem;
+}
 .sidebar-brand {
   display: flex;
-  justify-content: center;
-  margin-block: 0.2rem 0.7rem;
-  padding-block-end: 0.8rem;
-  border-block-end: 1px solid var(--sb-line);
+  flex: 1;
+  align-items: center;
+  min-inline-size: 0;
 }
 .logo-rail {
   display: none;
 }
-// The logo and the menu rows grow and shrink with the height of the window, so the whole menu always fits without a scroll bar.
 .sidebar-brand .logo-full.logo-full {
-  --mono-h: clamp(2.6rem, 8vh, 4.2rem);
-  --word-h: clamp(1.3rem, 3.6vh, 1.9rem);
+  --word-h: 1.45rem;
 }
 
+// The person card: a round initial, the name, the workspace, and the log out button.
 .workspace {
-  display: grid;
-  gap: 0.15rem;
-  margin: 0 0.4rem 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-block-end: 0.5rem;
+  padding: 0.6rem;
+  border-radius: 1.15rem;
+  background: rgb(255 255 255 / 0.06);
 }
-.workspace-name {
-  color: var(--sb-gold);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  inline-size: 2.4rem;
+  block-size: 2.4rem;
+  border-radius: 50%;
+  background: var(--sb-gold);
+  color: var(--sb-active);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.who {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
 }
 .workspace-user {
   overflow: hidden;
-  color: var(--sb-muted);
-  font-size: 0.85rem;
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.workspace-name {
+  overflow: hidden;
+  color: var(--sb-muted);
+  font-size: 0.72rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Small uppercase titles that split the menu into groups.
+.group-label {
+  margin: 0.7rem 0.7rem 0.25rem;
+  color: #9d8799;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.group-label:first-child {
+  margin-block-start: 0.1rem;
 }
 
 .sidebar-nav {
@@ -180,12 +231,42 @@ button {
     display: none;
   }
 }
-.sidebar-utility {
+// The gold card at the bottom takes the person back to the storefront.
+.back-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  margin-block-start: 0.6rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 1.15rem;
+  background: linear-gradient(135deg, #f4be82, #e8a15e);
+  color: #2e222e;
+  text-decoration: none;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.back-text {
   display: grid;
-  gap: 0.15rem;
-  margin-block-start: 0.4rem;
-  padding-block-start: 0.5rem;
-  border-block-start: 1px solid var(--sb-line);
+  min-inline-size: 0;
+}
+.back-text strong {
+  font-size: 0.86rem;
+}
+.back-text small {
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+.back-icon {
+  transition: transform 0.25s ease;
+}
+.back-card:hover {
+  box-shadow: 0 0.6rem 1.4rem rgb(244 190 130 / 0.32);
+  transform: translateY(-2px);
+}
+.back-card:hover .back-icon {
+  transform: translateX(-3px);
 }
 
 .nav-link {
@@ -252,23 +333,16 @@ button {
 .nav-link:active {
   transform: scale(0.98);
 }
-// Log out warns with a soft red instead of gold.
-button.nav-link:hover {
-  border-color: rgb(255 130 130 / 0.3);
-  background: linear-gradient(90deg, rgb(255 110 110 / 0.16), rgb(255 110 110 / 0.03));
-}
-button.nav-link:hover .nav-icon {
-  background: #f09a9a;
-  color: #3a1618;
-}
 .nav-badge {
-  margin-inline-start: auto;
-  min-inline-size: 1.3rem;
+  position: absolute;
+  inset-block-start: -0.35rem;
+  inset-inline-end: -0.35rem;
+  min-inline-size: 1.1rem;
   padding: 0.05rem 0.4rem;
   border-radius: 999px;
   background: var(--sb-gold);
   color: var(--sb-active);
-  font-size: 0.72rem;
+  font-size: 0.65rem;
   font-weight: 800;
   line-height: 1.3;
   text-align: center;
@@ -288,8 +362,12 @@ button.nav-link:hover .nav-icon {
   background: linear-gradient(90deg, rgb(244 190 130 / 0.22), rgb(244 190 130 / 0.05));
   color: #fff;
 }
+.nav-link.active {
+  box-shadow: inset 0 0 0 1px rgb(244 190 130 / 0.2);
+}
 .nav-link.active .nav-icon {
   background: var(--sb-gold);
+  box-shadow: 0 0 1.1rem rgb(244 190 130 / 0.55);
   color: var(--sb-active);
 }
 .nav-link.active::before {
@@ -329,12 +407,22 @@ button.nav-link:hover .nav-icon {
 
 /* ------------------------------------------------------------ Wide screens */
 
-@media (max-height: 44rem) {
-  .workspace-user {
+@media (max-height: 50rem) {
+  .workspace-name,
+  .back-text small {
     display: none;
   }
   .sidebar {
     padding-block: 0.7rem;
+  }
+  .sidebar-head {
+    padding-block-end: 0.6rem;
+  }
+  .workspace {
+    padding-block: 0.45rem;
+  }
+  .group-label {
+    margin-block-start: 0.45rem;
   }
   .nav-link {
     font-size: 0.88rem;
@@ -348,51 +436,57 @@ button.nav-link:hover .nav-icon {
 }
 
 @media (min-width: 64rem) {
-  // The collapse button floats in the corner so the logo can start at the very top.
-  .sidebar-top {
-    position: absolute;
-    inset-block-start: 0.8rem;
-    inset-inline-end: 0.8rem;
-    z-index: 1;
-  }
-  .icon-button {
-    inline-size: 2.2rem;
-    block-size: 2.2rem;
-  }
-  .is-rail .sidebar-top {
-    position: static;
-  }
   .content {
     margin-inline-start: calc(var(--sidebar-w) + var(--sidebar-gap) * 2);
     transition: margin-inline-start var(--sidebar-speed) ease;
   }
 
-  // Collapsed: a narrow floating rail with only the V monogram and the icons.
+  // Collapsed: a narrow floating rail with the V monogram, the buttons and only the icons.
   .is-rail {
     --sidebar-w: var(--sidebar-rail-w);
   }
   .is-rail .sidebar {
     padding-inline: 0.6rem;
   }
-  .is-rail .sidebar-top {
-    justify-content: center;
+  .is-rail .sidebar-head {
+    flex-direction: column;
+    gap: 0.6rem;
+    padding-inline: 0;
+  }
+  .is-rail .sidebar-brand {
+    flex: none;
   }
   .is-rail .logo-full,
-  .is-rail .workspace {
+  .is-rail .who,
+  .is-rail .avatar,
+  .is-rail .back-text {
     display: none;
   }
   .is-rail .logo-rail {
     display: inline-flex;
   }
-  .is-rail .sidebar-brand {
-    margin-block-start: 0.7rem;
+  .is-rail .workspace {
+    justify-content: center;
+    padding: 0.4rem;
+    background: none;
+  }
+  // The groups become thin lines in the rail.
+  .is-rail .group-label {
+    block-size: 1px;
+    margin: 0.5rem 0.9rem;
+    background: var(--sb-line);
+    font-size: 0;
+  }
+  .is-rail .group-label:first-child {
+    display: none;
   }
   .is-rail .nav-link {
     justify-content: center;
+    gap: 0;
     padding-inline: 0;
   }
   // In the rail the label leaves the layout completely. A zero-width label that is allowed to wrap
-  // used to break "Back to VELORA" into one letter per line and stretch the link 220px tall.
+  // used to break a long name into one letter per line and stretch the link 220px tall.
   .is-rail .nav-label {
     position: absolute;
     inline-size: 1px;
@@ -401,20 +495,12 @@ button.nav-link:hover .nav-icon {
     white-space: nowrap;
     opacity: 0;
   }
-  .is-rail .nav-link {
-    gap: 0;
-  }
   .is-rail .nav-link::before {
     inset-inline-start: 0.12rem;
   }
-  // In the rail the unread number sits on the corner of the bell.
-  .is-rail .nav-badge {
-    position: absolute;
-    inset-block-start: 0.3rem;
-    inset-inline-end: 0.55rem;
-    min-inline-size: 1.05rem;
-    padding-inline: 0.25rem;
-    font-size: 0.65rem;
+  .is-rail .back-card {
+    justify-content: center;
+    padding: 0.6rem;
   }
 }
 
@@ -495,6 +581,8 @@ button.nav-link:hover .nav-icon {
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
   .content,
+  .back-card,
+  .back-icon,
   .nav-link,
   .nav-link .nav-icon,
   .nav-link::before,
@@ -505,6 +593,8 @@ button.nav-link:hover .nav-icon {
   }
   .nav-link:hover,
   .nav-link:hover .nav-icon,
+  .back-card:hover,
+  .back-card:hover .back-icon,
   .icon-button:hover {
     transform: none;
   }
