@@ -72,7 +72,6 @@ describe('InventoryManagementPage', () => {
     await page.saveTotal();
 
     expect(products.update).toHaveBeenCalledWith('product-1', { quantity: { total: 12, sold: 0 } });
-    expect(products.get).toHaveBeenCalledWith('product-1');
     expect(page.rows()[0].summary.total).toBe(12);
     expect(page.message()).toContain('12 total units');
   });

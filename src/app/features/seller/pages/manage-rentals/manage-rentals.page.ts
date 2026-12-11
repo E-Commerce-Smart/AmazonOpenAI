@@ -4,6 +4,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
+import { NotificationService } from '@core/notifications';
 import type { Rental } from '@data/models/rental.model';
 import { RentalsRepository } from '@data/repositories/rentals.repository';
 import { AiSlot } from '@shared/ai-slot/ai-slot';
@@ -11,6 +12,7 @@ import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHea
 import { RENTAL_STATUS_TRANSITIONS, canTransition, type RentalStatus, todayKey } from '../../seller.logic';
 
 const LOAD_ERROR = 'We could not load rental requests. Please try again.';
+const NOTIFIABLE_STATUSES: RentalStatus[] = ['approved', 'rejected', 'delivered', 'returned'];
 
 @Component({
   selector: 'app-manage-rentals-page',
@@ -111,6 +113,7 @@ const LOAD_ERROR = 'We could not load rental requests. Please try again.';
 export class ManageRentalsPage {
   private readonly auth = inject(AuthService);
   private readonly rentalsRepository = inject(RentalsRepository);
+  private readonly notifications = inject(NotificationService);
   readonly rentals = signal<Rental[]>([]);
   readonly isLoading = signal(true);
   readonly loadError = signal<string | null>(null);
@@ -162,6 +165,7 @@ export class ManageRentalsPage {
   }
 
   async changeStatus(rental: Rental, nextStatus: RentalStatus, conditionNotes?: string): Promise<void> {
+    if (this.isSaving() || this.rentals().find((item) => item.id === rental.id)?.status !== rental.status) return;
     if (!this.canMove(rental, nextStatus)) return;
     this.isSaving.set(true); this.actionError.set(null);
     try {
@@ -173,6 +177,10 @@ export class ManageRentalsPage {
       const updated = await firstValueFrom(this.rentalsRepository.update(rental.id, changes));
       this.rentals.update((all) => all.map((item) => item.id === rental.id ? updated : item));
       if (this.selectedRental()?.id === rental.id) this.selectedRental.set(updated);
+      if (NOTIFIABLE_STATUSES.includes(nextStatus) && updated.status === nextStatus && rental.userId && rental.userId !== userId) {
+        await this.notifications.notify(rental.userId, 'rental', 'Rental update',
+          `Your rental ${rental.rentalNo} is now ${nextStatus}.`, `/rentals/${encodeURIComponent(rental.id)}`);
+      }
     } catch { this.actionError.set('The rental status could not be updated. Please try again.'); }
     finally { this.isSaving.set(false); }
   }
