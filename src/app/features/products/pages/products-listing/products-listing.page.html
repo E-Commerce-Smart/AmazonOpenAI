@@ -1,17 +1,5 @@
-<section class="catalog-hero" aria-labelledby="catalog-title">
-  <div class="hero-copy">
-    <a class="hero-brand" routerLink="/" aria-label="Velora home"><img src="/brand/velora-wordmark-ivory.webp" alt="Velora" /></a>
-    <p class="kicker">THE LUXURY EVENT MARKETPLACE</p>
-    <h1 id="catalog-title">Equipment<br />Marketplace</h1>
-    <p class="hero-description">Discover equipment to buy or rent from trusted event suppliers in your city.</p>
-    <div class="hero-promises" aria-label="Marketplace benefits">
-      <span><b aria-hidden="true">◇</b> Curated suppliers</span><i></i><span><b aria-hidden="true">♧</b> Trusted quality</span><i></i><span><b aria-hidden="true">▢</b> Event ready</span>
-    </div>
-  </div>
-  <img class="hero-photo" src="/home/olive-grove-reception.webp" alt="An elegant outdoor event setup" />
-</section>
-<div class="catalog-actions">
-  <nav class="row modes" aria-label="Equipment offer type">
+<div class="catalog-toolbar">
+  <nav class="modes" aria-label="Equipment offer type">
     <button
       type="button"
       [class.secondary]="!!params().get('offer')"
@@ -31,20 +19,23 @@
       (click)="setFilter('offer', 'rent')"
     ><span aria-hidden="true">▢</span> Browse rentals</button>
   </nav>
-  <div class="row quick-links">
+  <nav class="row quick-links" aria-label="Catalog shortcuts">
     <a routerLink="/products/search">Advanced search</a>
     <a routerLink="/products/compare">Compare ({{ comparison.ids().length }})</a>
     <a routerLink="/products/wishlist">Wishlist</a>
-  </div>
+  </nav>
 </div>
-<nav class="catalog-actions" aria-labelledby="equipment-tools-title">
-  <strong id="equipment-tools-title">AI equipment tools</strong>
-  <div class="row quick-links">
+<section class="ai-tools-panel" aria-labelledby="equipment-tools-title">
+  <div class="ai-tools-heading">
+    <span class="ai-tools-kicker">PERSONALIZED SUPPORT</span>
+    <strong id="equipment-tools-title">AI equipment tools</strong>
+  </div>
+  <div class="ai-tool-links">
     <app-ai-slot feature="equipment-recommendation" label="Recommend equipment" />
     <app-ai-slot feature="visual-search" label="Search by photo" />
     <app-ai-slot feature="shopping-assistant" label="Shopping assistant" />
   </div>
-</nav>
+</section>
 <div class="split catalog">
   <section class="catalog-filters" aria-labelledby="filter-title">
     <div class="filters-heading">

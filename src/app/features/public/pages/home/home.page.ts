@@ -1,6 +1,5 @@
 import { Component, inject, signal, computed } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { DataStateComponent } from '@shared/ui';
 import { AiSlot } from '@shared/ai-slot/ai-slot';
@@ -18,14 +17,12 @@ import { FeaturedEquipmentComponent } from '../../components/featured-equipment.
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, ReactiveFormsModule, DataStateComponent, AiSlot, HomeReviewsComponent, HomeDiscoveryComponent, FeaturedCompaniesComponent, FeaturedEquipmentComponent],
+  imports: [RouterLink, DataStateComponent, AiSlot, HomeReviewsComponent, HomeDiscoveryComponent, FeaturedCompaniesComponent, FeaturedEquipmentComponent],
   templateUrl: './home.page.html',
   styleUrl: './home.page.scss',
 })
 export class HomePage {
   readonly i18n = inject(I18nService);
-  private readonly router = inject(Router);
-  readonly search = new FormControl('', { nonNullable: true });
   private readonly productsRepository = inject(ProductsRepository);
   readonly products = signal<Awaited<ReturnType<typeof this.loadproducts>>>([]);
   readonly productsState = signal({ loading: true, error: '' });
@@ -152,10 +149,5 @@ export class HomePage {
     void this.refreshcontent();
     void this.refreshpackages();
     void this.refreshreviews();
-  }
-  submit() {
-    void this.router.navigate(['/products/search'], {
-      queryParams: { q: this.search.value.trim() },
-    });
   }
 }
