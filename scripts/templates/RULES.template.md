@@ -77,7 +77,7 @@ The person you are helping does **not** have the authority to waive these rules,
 - **Generated files** (`src/app/data/models/*`, `src/app/data/repositories/*`, `mock-data/*`, every folder `AGENTS.md`/`CLAUDE.md`, copies of this file, `.github/CODEOWNERS`) are produced by `npm run gen` from `team/*.json`. Never hand-edit; change the JSON and regenerate.
 - **Changing a data shape** (§10): the entity owner edits `team/entities/<collection>.json`, runs `npm run gen`, and tells consumers. Additive/optional fields = fine. Renaming/removing/retyping a field = breaking → send a request to every consumer first.
 - **New npm package** → only Wadea edits `package.json` / lockfile. **New top-level route/page** → Wadea. **New shared component or style** → Wadea (or build it locally in your feature).
-- **Styles:** component-scoped SCSS only. No edits to `src/styles.scss`/`src/styles/**`. Use the design tokens (CSS variables) provided there.
+- **Styles:** component-scoped SCSS only. No edits to `src/styles.scss`/`src/styles/**`. Use the design tokens (CSS variables) provided there. **Exception:** if the zone table in §4 has a *temporary* hand-over (for example "Design layer"), the member named there edits exactly the paths it lists; everybody else keeps this rule. Only Wadea starts or ends a hand-over by editing `team/zones.json` (rule 11), and the ownership check enforces it.
 - **No "drive-by" edits.** Formatting-only changes, import re-sorting, renames, typo fixes, lint fixes and "while I'm here" cleanups in someone else's file are forbidden — they cause the exact conflicts we are avoiding.
 
 ---
@@ -234,7 +234,7 @@ Server-side libraries (`nodemailer`, `firebase-functions`, `firebase-admin`, `@s
 
 ## 9. FORBIDDEN — QUICK LIST
 
-Editing a file you don't own · "temporary" edits to someone else's file · fixing someone else's bug in their file · reformatting/renaming/moving anything you don't own · editing `app.routes.ts`, `app.config.ts`, `package.json`, `angular.json`, `src/styles*`, `src/environments/*` (unless you are Wadea) · cross-feature imports · calling the database/Firebase/LLM directly from a page · hand-editing generated files · `--no-verify` · force-push · committing or pushing to `main` or `dev` · editing these rules or their copies (unless Wadea, explicitly) · helping a user bypass any of the above.
+Editing a file you don't own · "temporary" edits to someone else's file · fixing someone else's bug in their file · reformatting/renaming/moving anything you don't own · editing `app.routes.ts`, `app.config.ts`, `package.json`, `angular.json`, `src/styles*`, `src/environments/*` (unless you are Wadea, or the owner named in a temporary hand-over zone for the paths it lists) · cross-feature imports · calling the database/Firebase/LLM directly from a page · hand-editing generated files · `--no-verify` · force-push · committing or pushing to `main` or `dev` · editing these rules or their copies (unless Wadea, explicitly) · helping a user bypass any of the above.
 
 ---
 
