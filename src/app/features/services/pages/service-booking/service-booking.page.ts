@@ -165,6 +165,17 @@ function wholeNumber(): ValidatorFn {
     .success-message { color:#376548; }
     @media (max-width:48rem) { .price-summary { grid-template-columns:1fr; } .price-summary h2 { padding:0; border:0; } }
     @media (max-width:36rem) { .booking-shell { padding:var(--space-3); } .booking-heading { align-items:flex-start; } .heading-icon { flex-basis:3rem; width:3rem; height:3rem; } .service-summary,.form-row { grid-template-columns:1fr; } .starting-price { padding:var(--space-2) 0 0; border:0; border-block-start:1px solid var(--border); } }
+    /* VELORA look (design layer): later rules win over the older ones above */
+    .booking-page { width: min(100% - 2 * var(--gutter), 62rem); }
+    :host .booking-shell { border: 1px solid var(--c-card-border); border-radius: var(--radius-xl); background: var(--c-surface); box-shadow: none; }
+    :host :is(h1, h2, h3) { color: var(--c-heading); font-weight: 400; }
+    :host .form-section h2 { border-block-end: 1px solid var(--c-card-border); }
+    :host :is(input, select, textarea) { border: 1px solid var(--c-card-border); border-radius: var(--radius); background: var(--c-bg); }
+    :host .price-summary { border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-neutral-bg); }
+    :host .price-summary h2 { border-inline-end-color: var(--c-card-border); }
+    :host .price-summary strong { color: var(--c-accent); font-family: var(--font-heading); font-weight: 400; }
+    :host .submit-button { border-radius: var(--radius); background: var(--c-accent); color: var(--c-on-accent); font-weight: 700; }
+    :host .submit-button:hover:not(:disabled) { background: var(--c-gold); color: var(--c-on-gold); }
   `,
 })
 export class ServiceBookingPage {

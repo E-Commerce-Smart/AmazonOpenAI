@@ -191,6 +191,18 @@ interface CalendarDay {
     .review-card h3, .review-card p { margin-block: var(--space-2); }
     @media (max-width: 56rem) { .detail-hero { grid-template-columns:minmax(0,1fr) minmax(15rem,18rem); } .calendar-body { grid-template-columns:1fr; } .legend { display:flex; } }
     @media (max-width: 42rem) { .detail-hero { grid-template-columns:1fr; } .details-grid { grid-template-columns:1fr; } .title-row { align-items:flex-start; flex-direction:column; } .review-layout { grid-template-columns:1fr; } .review-summary { border-inline-end:0; border-block-end:1px solid var(--c-border); } .gallery { grid-template-columns:minmax(0,2fr) minmax(5rem,.9fr); grid-template-rows:repeat(2,minmax(5rem,1fr)); } .gallery img:first-child { min-height:12rem; } .calendar-day { min-height:2rem; } }
+    /* VELORA look (design layer): later rules win over the older ones above */
+    .venue-details-page { width: min(100% - 2 * var(--gutter), var(--width-content)); }
+    :host h1 { color: var(--c-accent); font-family: var(--font-heading); font-size: clamp(1.9rem, 3.4vw, 2.75rem); font-weight: 400; }
+    :host :is(h2, h3) { color: var(--c-heading); font-family: var(--font-heading); font-weight: 400; }
+    :host .breadcrumbs a { text-decoration: underline; }
+    :host :is(.capacity-card, .content-card, .detail-card) { border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface) !important; box-shadow: none; }
+    /* the booking card has no coloured title bar: a plain serif heading */
+    :host .capacity-card h2 { margin: 0 0 var(--space-3); padding: var(--space-3) 0 0; background: transparent !important; color: var(--c-heading) !important; font-size: 1.25rem; font-weight: 400; }
+    :host .booking-price strong { color: var(--c-accent); font-family: var(--font-heading); font-weight: 400; }
+    :host .book-button { min-block-size: 3.25rem; border: 0; border-radius: var(--radius) !important; background: var(--c-accent) !important; color: var(--c-on-accent) !important; box-shadow: none; font-weight: 700; }
+    :host .book-button:hover { background: var(--c-gold) !important; color: var(--c-on-gold) !important; }
+    :host :is(.gallery img, .image-placeholder) { border-radius: var(--radius-xl); }
   `,
 })
 export class VenueDetailsPage {

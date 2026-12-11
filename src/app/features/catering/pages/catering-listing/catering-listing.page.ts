@@ -144,6 +144,20 @@ const READ_TIMEOUT_MS = 10000;
     .pagination button { padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; cursor: pointer; }
     .pagination button:disabled { opacity: .55; cursor: not-allowed; }
     @media (prefers-reduced-motion: reduce) { .wishlist-heart { transition:none; } }
+    /* VELORA look (design layer): later rules win over the older ones above */
+    .catering-page { width: min(100% - 2 * var(--gutter), var(--width-content)); }
+    :host .filters { gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
+    :host .filters label { color: var(--c-eyebrow); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    :host .filters :is(input, select) { border: 1px solid var(--c-card-border); border-radius: var(--radius); background: var(--c-bg); color: var(--c-text); font-size: 0.95rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+    :host .offer-card { border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5) !important; background: var(--c-surface) !important; box-shadow: none; }
+    :host .offer-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgb(36 27 36 / 0.12); }
+    :host .offer-card h2 { color: var(--c-heading) !important; font-family: var(--font-heading); font-size: 1.2rem; font-weight: 400; }
+    :host .offer-card .eyebrow { color: var(--c-eyebrow); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+    :host .offer-card .price { color: var(--c-accent); font-size: 1.05rem; }
+    :host .offer-content :is(.amenity-list, .tag-list) li { border-radius: 999px; background: var(--c-neutral-bg); color: var(--c-accent); font-size: 0.8rem; font-weight: 700; }
+    :host .details-link { border: 0 !important; border-radius: var(--radius) !important; background-color: var(--c-accent) !important; color: var(--c-on-accent) !important; font-weight: 700; }
+    :host .details-link:hover { background-color: var(--c-gold) !important; color: var(--c-on-gold) !important; }
+    :host .pagination button { min-block-size: 2.75rem; border-radius: var(--radius); }
   `,
 })
 export class CateringListingPage {
