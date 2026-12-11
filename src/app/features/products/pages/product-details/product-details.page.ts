@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { DataStateComponent } from '@shared/ui';
+import { AiSlot } from '@shared/ai-slot/ai-slot';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { ActivatedRoute } from '@angular/router';
@@ -26,7 +27,7 @@ import { ratingFromVisibleReviews } from './product-details.logic';
 
 @Component({
   selector: 'app-product-details',
-  imports: [RouterLink, ReactiveFormsModule, DataStateComponent, ProductCardComponent],
+  imports: [RouterLink, ReactiveFormsModule, DataStateComponent, ProductCardComponent, AiSlot],
   templateUrl: './product-details.page.html',
   styleUrl: './product-details.page.scss',
 })
