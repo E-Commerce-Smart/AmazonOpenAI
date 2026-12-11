@@ -123,7 +123,13 @@ describe('PublicLayout VELORA navbar and footer', () => {
 
   it('shows Log in and Sign up to a visitor', () => {
     const labels = [...createLayout(null).nativeElement.querySelectorAll('.header-account a')].map((link) => (link as HTMLElement).textContent?.trim());
-    expect(labels).toEqual(['Log in', 'Sign up']);
+    // "Plan an event" is the gold outline button next to the account buttons.
+    expect(labels).toEqual(['Plan an event', 'Log in', 'Sign up']);
+  });
+
+  it('keeps Plan an event out of the middle links', () => {
+    const labels = [...createLayout(null).nativeElement.querySelectorAll('.main-nav a')].map((link) => (link as HTMLElement).textContent?.trim());
+    expect(labels).not.toContain('Plan an event');
   });
 
   it('puts a Log out button at the end of the account menu', () => {

@@ -20,6 +20,7 @@ import { PUBLIC_NAV } from './nav.generated';
 import { SOCIAL_LINKS } from './social-links';
 
 const MAX_BADGE_NUMBER = 99;
+const PLAN_EVENT_PATH = '/events';
 /** Scrolled more than this many pixels: the navbar becomes more solid. */
 const SCROLLED_AFTER_PX = 24;
 
@@ -63,6 +64,10 @@ const BUYER_LINKS: SpaceLink[] = [
 export class PublicLayout {
   protected readonly auth = inject(AuthService);
   protected readonly nav = PUBLIC_NAV;
+  /** The navbar middle: every link except "Plan an event", which has its own button. */
+  protected readonly mainLinks = PUBLIC_NAV.filter((item) => item.path !== PLAN_EVENT_PATH);
+  protected readonly planEventPath = PLAN_EVENT_PATH;
+  protected readonly planEventLabel = PUBLIC_NAV.find((item) => item.path === PLAN_EVENT_PATH)?.label ?? 'Plan an event';
   protected readonly marketplaceLinks = PUBLIC_NAV.filter(
     (item) => item.path !== '/' && item.path !== '/events',
   );

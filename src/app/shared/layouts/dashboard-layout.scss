@@ -32,6 +32,15 @@
   --c-success: #2f7d55;
   --c-warning: #9a5b13;
   --c-danger: #b3261e;
+  --c-card-border: #e6d7de;
+  --c-success-bg: #e3f1e9;
+  --c-warning-bg: #fbe9d4;
+  --c-danger-bg: #fde8e6;
+  --c-neutral-bg: #f3e6ec;
+  --c-eyebrow: #9a5b13;
+  --c-panel-dark: #241b24;
+  --c-on-panel-dark: #faf5ee;
+  --c-gold-hover: #ffd5a9;
   --shadow: 0 1px 2px rgb(36 27 36 / 0.06), 0 6px 18px rgb(36 27 36 / 0.1);
   color-scheme: light;
   color: var(--c-text);
@@ -64,8 +73,8 @@ button {
   inline-size: var(--sidebar-w);
   padding: 1rem 0.9rem;
   border-radius: 1.75rem;
-  background: linear-gradient(180deg, #683a54 0%, #5a3048 100%);
-  box-shadow: 0 1.2rem 2.5rem rgb(36 27 36 / 0.35);
+  background: var(--c-panel-dark);
+  box-shadow: 0 1.2rem 2.5rem rgb(36 27 36 / 0.3);
   color: var(--sb-ink);
   transition: inline-size var(--sidebar-speed) ease;
 }
@@ -161,10 +170,10 @@ button {
   align-items: center;
   gap: 0.85rem;
   inline-size: 100%;
-  min-block-size: 3rem;
+  min-block-size: 2.75rem;
   padding-inline: 0.9rem;
   border: 0;
-  border-radius: 0.95rem;
+  border-radius: var(--radius);
   background: transparent;
   color: rgb(250 245 238 / 0.88);
   font-size: 0.93rem;
@@ -200,22 +209,38 @@ button {
   transition: opacity 0.18s ease;
 }
 
-// The page you are on: Dark Plum pill, gold icon, ivory label and a slim gold edge.
+// The page you are on: a soft gold wash with gold text and icon.
 .nav-link.active {
-  background: var(--sb-active);
-  color: var(--sb-ink);
+  background: rgb(244 190 130 / 0.16);
+  color: var(--sb-gold);
 }
 .nav-link.active .nav-icon {
   color: var(--sb-gold);
 }
-.nav-link.active::before {
-  content: '';
-  position: absolute;
-  inset-block: 24%;
-  inset-inline-start: 0.28rem;
-  inline-size: 3px;
-  border-radius: 999px;
-  background: var(--sb-gold);
+
+// The AI assistant card above the bottom links (only when the sidebar is wide).
+.ai-card {
+  display: grid;
+  gap: 0.35rem;
+  margin-block-end: 0.5rem;
+  padding: 1rem;
+  border-radius: var(--radius-lg);
+  background: #30232f;
+  color: var(--sb-muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.ai-card strong {
+  color: var(--sb-gold);
+  font-size: 0.88rem;
+}
+.ai-card .ai-link {
+  color: var(--sb-ink);
+  font-weight: 800;
+}
+.ai-card:hover .ai-link {
+  text-decoration: underline;
 }
 
 .rail-tooltip {
@@ -264,6 +289,7 @@ button {
   .is-rail .sidebar-top {
     justify-content: center;
   }
+  .is-rail .ai-card,
   .is-rail .logo-full,
   .is-rail .workspace {
     display: none;

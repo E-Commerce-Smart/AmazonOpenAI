@@ -13,7 +13,7 @@
       <!-- On a wide screen the children of this box sit directly in the pill; on a phone it is the drop-down menu. -->
       <div id="public-navigation" class="header-links" [class.is-open]="menuOpen()">
         <nav class="main-nav" aria-label="Main navigation">
-          @for (item of nav; track item.path) {
+          @for (item of mainLinks; track item.path) {
             <a
               [routerLink]="item.path"
               routerLinkActive="active"
@@ -32,6 +32,8 @@
         <div class="header-account">
           <!-- On a phone this box is the drop-down menu, so the pickers sit inside it. -->
           <app-header-preferences />
+          <!-- "Plan an event" is a gold outline button next to the account buttons, not a link in the middle. -->
+          <a class="plan" [routerLink]="planEventPath" routerLinkActive="active" ariaCurrentWhenActive="page">{{ planEventLabel }}</a>
           @if (auth.isAuthenticated()) {
             <div class="my-space">
               <button
