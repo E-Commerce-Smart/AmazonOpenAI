@@ -1,0 +1,123 @@
+.catalog {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.catalog-filters {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid #e5cfc4;
+  border-radius: 1rem;
+  background: #fffaf5;
+  box-shadow: 0 .35rem 1rem #60344e0d;
+}
+
+.filters-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem .75rem;
+  padding: .8rem 1rem;
+  background: linear-gradient(125deg, #351e2d, var(--accent));
+  color: #fff8ef;
+}
+
+.filters-heading h2 {
+  margin: 0;
+  color: inherit;
+  font: 600 1.5rem/1.2 Georgia, 'Times New Roman', serif;
+}
+
+.clear-filters {
+  padding-block: .3rem;
+  color: #f8d4ac;
+  font-size: .76rem;
+  font-weight: 700;
+  text-underline-offset: .2em;
+}
+
+.filter-groups {
+  display: grid;
+  gap: .9rem;
+  padding: .9rem 1rem 1rem;
+}
+
+.filter-group,
+.price-range {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.filter-group > legend {
+  inline-size: 100%;
+  padding: 0 0 .4rem;
+  border-block-end: 1px solid #ecdcd3;
+  color: var(--accent);
+  font-size: .78rem;
+  font-weight: 750;
+}
+
+.filter-fields {
+  display: grid;
+  gap: .63rem;
+  margin-block-start: .65rem;
+}
+
+.filter-group > legend svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin-inline-end: .4rem;
+  vertical-align: -.18rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.catalog-filters label,
+.price-range > legend {
+  padding: 0;
+  color: var(--ink);
+  font-size: .82rem;
+  font-weight: 700;
+}
+
+.catalog-filters :is(select, input) {
+  box-sizing: border-box;
+  min-block-size: 2.55rem;
+  border-color: #ddc8bd;
+  border-radius: .5rem;
+  padding: .45rem .6rem;
+  background: #fffcf8;
+  font-size: .86rem;
+  font-weight: 500;
+}
+
+.price-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+  margin-block-start: .28rem;
+}
+
+.price-inputs label {
+  color: var(--muted);
+  font-size: .74rem;
+}
+
+@media (min-width: 53rem) {
+  .catalog { grid-template-columns: 18rem minmax(0, 1fr); }
+
+  .catalog-filters {
+    --filter-top: calc(var(--nav-offset, 6.9rem) + .5rem);
+    position: sticky;
+    inset-block-start: var(--filter-top);
+    grid-template-rows: auto minmax(0, 1fr);
+    max-block-size: calc(100dvh - var(--filter-top) - 1rem);
+  }
+
+  .filter-groups { overflow-y: auto; scrollbar-width: thin; }
+}

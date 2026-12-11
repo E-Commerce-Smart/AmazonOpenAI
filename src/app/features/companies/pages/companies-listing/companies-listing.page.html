@@ -1,21 +1,9 @@
 <div class="companies-page">
-  <header class="directory-hero">
-    <div class="hero-copy">
+  <header class="page-heading">
+    <div>
       <p class="eyebrow">VENUEKIT DIRECTORY</p>
-      <h1>Find your event team.</h1>
-      <p class="hero-description">
-        Explore trusted equipment suppliers, venues, event services and caterers in one place.
-      </p>
-      <div class="hero-note" aria-label="Directory information">
-        <span class="note-mark" aria-hidden="true">✳</span>
-        <span>Compare providers and open a profile to see what they offer.</span>
-      </div>
-    </div>
-    <div class="hero-decoration" aria-hidden="true">
-      <span class="decoration-orbit orbit-one"></span>
-      <span class="decoration-orbit orbit-two"></span>
-      <span class="decoration-spark">✳</span>
-      <span class="decoration-caption">Made for<br />memorable days</span>
+      <h1>Companies</h1>
+      <p>Explore trusted event suppliers, venues, services and caterers.</p>
     </div>
   </header>
 
@@ -23,7 +11,7 @@
     <div class="panel-heading">
       <div>
         <p class="eyebrow">REFINE YOUR SEARCH</p>
-        <h2 id="filters-title">Find the right provider</h2>
+        <h2 id="filters-title">Find the right company</h2>
       </div>
       <button class="clear-button" type="button" (click)="clearFilters()">Reset filters</button>
     </div>
@@ -111,30 +99,20 @@
             </div>
 
             <div class="company-content">
-              <p class="company-type">{{ company.businessType }}</p>
-              <div class="company-identity">
-                @if (company.logoUrl) {
-                  <img class="company-logo" [src]="company.logoUrl" alt="" loading="lazy" />
-                } @else {
-                  <span class="company-logo logo-placeholder" aria-hidden="true">{{ company.name.charAt(0) }}</span>
-                }
-                <div class="company-heading">
-                  <h3>{{ company.name }}</h3>
-                </div>
-              </div>
-
+              <p class="company-type">{{ company.businessType }} · {{ company.location.city }}</p>
+              <h3>{{ company.name }}</h3>
               <p class="company-description">{{ company.description }}</p>
 
               <div class="company-meta">
-                <span class="company-location"><span aria-hidden="true">⌖</span> {{ company.location.city }}</span>
                 <span class="rating-badge" [attr.aria-label]="'Rating ' + company.rating.average + ' out of 5'">
-                  <span aria-hidden="true">★</span> {{ company.rating.average }}
+                  <span aria-hidden="true">★</span> {{ company.rating.average }} / 5
                 </span>
+                <span class="review-count">{{ company.rating.count }} reviews</span>
               </div>
 
               <div class="company-stats" aria-label="Company offerings">
-                <span><strong>{{ company.stats.productCount }}</strong> products</span>
-                <span><strong>{{ company.stats.serviceCount }}</strong> services</span>
+                <span>{{ company.stats.productCount }} products</span>
+                <span>{{ company.stats.serviceCount }} services</span>
               </div>
               <a class="profile-link" [routerLink]="['/companies', company.id]">
                 View profile <span aria-hidden="true">↗</span>

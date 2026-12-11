@@ -1,21 +1,20 @@
 <div class="home">
-  <header class="hero">
+  <header class="hero" aria-labelledby="home-title">
+    <div class="hero-visual" aria-hidden="true">
+      <video
+        class="hero-video"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        poster="/home/olive-grove-reception.webp"
+      >
+        <source src="/home/velora-hero.mp4" type="video/mp4" />
+      </video>
+    </div>
+
     <div class="hero-copy">
-      <a class="velora-lockup" routerLink="/" aria-label="Velora home">
-        <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id="home-velora-gold" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#fff0c4" />
-              <stop offset=".48" stop-color="#f4be82" />
-              <stop offset="1" stop-color="#c88342" />
-            </linearGradient>
-          </defs>
-          <path d="M4 7h12l12 21L40 7h8L32 39a5 5 0 0 1-9 0L4 7Z" fill="url(#home-velora-gold)" />
-          <path d="M17 7h11l7 11-6 10L17 7Z" fill="#60344e" opacity=".92" />
-        </svg>
-        <span>VELORA</span>
-      </a>
-      <p class="eyebrow">THE EVENT MARKETPLACE</p>
       @if (hero()?.title; as title) {
         <h1 id="home-title">{{ title }}</h1>
       } @else if (i18n.language() === 'ar') {
@@ -26,123 +25,33 @@
       <p class="intro">{{ hero()?.body || i18n.t('hero.description') }}</p>
 
       <nav class="hero-actions" aria-label="Equipment and event planning">
-        <a class="hero-primary" routerLink="/products" [queryParams]="{ offer: 'rent' }">
-          Rent equipment <span aria-hidden="true">↗</span>
+        <a class="hero-primary" routerLink="/products">
+          Rent and shop equipment <span aria-hidden="true">↗</span>
         </a>
-        <a class="hero-secondary" routerLink="/products" [queryParams]="{ offer: 'sale' }">
-          Shop equipment
+        <a class="hero-text-link" routerLink="/events/create">
+          Plan an event <span aria-hidden="true">→</span>
         </a>
-        <a class="hero-text-link" routerLink="/events/create">Plan an event</a>
       </nav>
-
-      <form class="search" role="search" (submit)="$event.preventDefault(); submit()">
-        <label class="visually-hidden" for="home-search">{{ i18n.t('search.label') }}</label>
-        <input
-          id="home-search"
-          type="search"
-          [formControl]="search"
-          placeholder="Chairs, lighting, venues…"
-        />
-        <button type="submit" [attr.aria-label]="i18n.t('search.action')">
-          Search <span aria-hidden="true">↗</span>
-        </button>
-      </form>
-    </div>
-
-    <div class="hero-visual">
-      <img
-        src="home/olive-grove-reception.webp"
-        alt="An evening reception among olive trees, with long tables and warm string lights"
-        fetchpriority="high"
-      />
-      <span class="velvet-curtain curtain-left" aria-hidden="true"></span>
-      <span class="velvet-curtain curtain-right" aria-hidden="true"></span>
-      <a class="photo-link" routerLink="/venues">
-        Explore venues <span class="photo-arrow" aria-hidden="true">↗</span>
-      </a>
     </div>
   </header>
 
-  <app-home-discovery [categories]="categories()" />
-
-  <section class="section" aria-labelledby="equipment-title">
-    <div class="section-head">
-      <div class="heading-copy">
-        <p class="eyebrow">HANDPICKED FOR YOUR EVENT</p>
-        <h2 id="equipment-title">Featured equipment</h2>
-      </div>
-      <a class="text-link" routerLink="/products">View catalog <span aria-hidden="true">↗</span></a>
-    </div>
-    <app-data-state
-      [loading]="productsState().loading"
-      [error]="productsState().error"
-      [empty]="!products().length"
-      emptyTitle="No equipment to feature yet"
-      (retry)="refreshproducts()"
-    >
-      <div class="cards equipment-cards">
-        @for (product of products(); track product.id) {
-          <article class="product-card">
-            <a
-              class="product-photo"
-              [routerLink]="['/products', product.id]"
-              [attr.aria-label]="product.name"
-            >
-              @if (product.images[0]; as photo) {
-                <img [src]="photo" alt="" loading="lazy" />
-              }
-              <span class="badge">{{
-                product.offerType === 'both'
-                  ? 'Buy or rent'
-                  : product.offerType === 'rent'
-                    ? 'Rental'
-                    : 'For sale'
-              }}</span>
-            </a>
-            <div class="card-content">
-              <div class="card-heading">
-                <h3>
-                  <a [routerLink]="['/products', product.id]">{{ product.name }}</a>
-                </h3>
-                <small
-                  class="rating"
-                  [attr.aria-label]="'Rating ' + product.rating.average + ' out of 5'"
-                  >★ {{ product.rating.average }}</small
-                >
-              </div>
-              <p>{{ product.company.name }}</p>
-              <div class="prices">
-                @if (product.salePrice != null) {
-                  <strong>{{ i18n.formatMoney(product.salePrice, product.currency) }}</strong>
-                }
-                @if (product.rentPriceDaily != null) {
-                  <span
-                    >{{ i18n.formatMoney(product.rentPriceDaily, product.currency) }} / day</span
-                  >
-                }
-              </div>
-              <a class="hero-primary card-cta" [routerLink]="['/products', product.id]">
-                View product <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-          </article>
-        }
-      </div>
-    </app-data-state>
-  </section>
-
   <section class="planning" aria-labelledby="planning-title">
     <div>
-      <p class="eyebrow">AI planning tools</p>
+      <p class="eyebrow">AI PLANNING TOOLS</p>
       <h2 id="planning-title">A little help getting started.</h2>
       <p>Describe what you’re planning, or search for equipment using a reference photo.</p>
     </div>
-    <nav aria-label="AI planning tools" class="planning-actions">
-      <app-ai-slot feature="equipment-recommendation" label="Recommend equipment" />
-      <app-ai-slot feature="visual-search" label="Search with a photo" />
-      <app-ai-slot feature="shopping-assistant" label="Find what you need" />
-    </nav>
+    <app-ai-slot feature="shopping-assistant" label="Tell us what you need and let AI find it" />
   </section>
+
+  <app-home-discovery [categories]="categories()" />
+
+  <app-featured-equipment
+    [products]="products()"
+    [loading]="productsState().loading"
+    [error]="productsState().error"
+    (retry)="refreshproducts()"
+  />
 
   <app-featured-companies [companies]="companies()" [loading]="companiesState().loading" [error]="companiesState().error" (retry)="refreshcompanies()" />
 
