@@ -112,12 +112,12 @@ const READ_TIMEOUT_MS = 10000;
     .offer-card h2 { color:#241b24; font-family:Georgia,'Times New Roman',serif; }
     :host { display:block; background:var(--c-bg); color:var(--c-text); --c-bg:#faf5ee; --c-surface:#fffaf4; --c-text:#261b23; --c-muted:#62525d; --c-border:#e3d8d0; --c-accent:#60344e; --c-accent-soft:#f3e6ee; --c-on-accent:#fff7ec; }
     :host { display: block; }
-    .catering-page { width: min(100% - 2rem, 76rem); margin-inline: auto; padding-block: var(--space-5); }
-    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-3); margin-block: var(--space-4); padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
+    .catering-page { width: min(100% - 2 * var(--gutter), 76rem); margin-inline: auto; padding-block: var(--space-5); }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-3); margin-block: var(--space-4); padding: var(--space-4); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
     label { display: grid; gap: var(--space-1); font-weight: 600; }
-    input, select { min-width: 0; padding: var(--space-2); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; }
+    input, select { min-width: 0; padding: var(--space-2); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); color: var(--c-text); font: inherit; }
     .offer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4); align-items:stretch; }
-    .offer-card { overflow: hidden; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
+    .offer-card { overflow: hidden; border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
     .offer-card { display:flex; flex-direction:column; height:100%; }
     .card-image { position:relative; width:100%; height:12rem; background:var(--c-bg); }
     .card-image img, .image-placeholder { display:block; width:100%; height:100%; object-fit:cover; background:var(--c-bg); }
@@ -141,7 +141,7 @@ const READ_TIMEOUT_MS = 10000;
     .card-action { display:flex; margin-top:auto; padding-top:var(--space-2); }
     .card-action .details-link { width:100%; min-height:2.75rem; align-items:center; }
     .pagination { display: flex; justify-content: center; align-items: center; gap: var(--space-3); margin-block-start: var(--space-5); }
-    .pagination button { padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; cursor: pointer; }
+    .pagination button { padding: var(--space-2) var(--space-3); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); color: var(--c-text); font: inherit; cursor: pointer; }
     .pagination button:disabled { opacity: .55; cursor: not-allowed; }
     @media (prefers-reduced-motion: reduce) { .wishlist-heart { transition:none; } }
     /* VELORA look (design layer): later rules win over the older ones above */

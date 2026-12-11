@@ -1,15 +1,15 @@
 .admin-page { container-type: inline-size; max-inline-size: none; padding: clamp(.5rem, 1vw, 1rem); }
-.product-table-scroll { border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: 0 .5rem 1.5rem #241b2409; }
+.product-table-scroll { border: 1px solid var(--c-card-border); border-radius: 1.25rem; background: var(--c-surface); }
 .product-table { inline-size: 100%; table-layout: fixed; }
 .col-product { width: 26%; } .col-category { width: 16%; } .col-price { width: 11%; } .col-status { width: 13%; } .col-actions { width: 34%; }
-.product-table thead th { background: var(--c-accent); color: #fff; font-size: .66rem; text-transform: uppercase; }
+.product-table thead th { background: var(--c-surface-2); color: var(--c-accent); font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .product-table th, .product-table td { padding: 1.25rem; overflow-wrap: anywhere; }
 .product-table thead th:first-child { border-start-start-radius: .9rem; } .product-table thead th:last-child { border-start-end-radius: .9rem; }
 .product-table tr > :nth-child(n + 3) { text-align: center; }
 
 
 .product-table tbody th, .product-table td { background: transparent; font-size: .8rem; vertical-align: middle; }
-.product-table tbody tr:nth-child(even) { background: #f7f0e8; }
+.product-table tbody tr:nth-child(even) { background: transparent; }
 .product-table tbody tr:hover { background: #f3e6ec; }
 .product-table tbody tr:last-child > * { border-block-end: 0; }
 .product-cell { display: flex; align-items: center; gap: .85rem; min-inline-size: 0; }
@@ -23,7 +23,7 @@
 .row-actions button { white-space: nowrap; flex-shrink: 0; min-block-size: 2rem; margin: 0; padding: .3rem .5rem; border-radius: 999px; font-size: .66rem; }
 .product-table app-status-badge { margin: 0; white-space: nowrap; }
 .sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
-.product-dialog { inline-size: min(48rem, calc(100% - 2rem)); max-block-size: calc(100dvh - 2rem); overflow-y: auto; padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); color: var(--c-text); box-shadow: 0 1.5rem 5rem #241b2440; }
+.product-dialog { inline-size: min(48rem, calc(100% - 2rem)); max-block-size: calc(100dvh - 2rem); overflow-y: auto; padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--c-card-border); border-radius: 1.25rem; background: var(--c-surface); color: var(--c-text); box-shadow: 0 1.5rem 5rem #241b2440; }
 .product-dialog::backdrop { background: #241b2499; }
 .dialog-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
 .dialog-heading button { flex-shrink: 0; }

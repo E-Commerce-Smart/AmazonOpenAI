@@ -1,13 +1,13 @@
 .admin-page { container-type: inline-size; max-inline-size: none; padding: clamp(.5rem, 1vw, 1rem); }
-.listings-table-wrap { border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: 0 .5rem 1.5rem #241b2409; }
+.listings-table-wrap { border: 1px solid var(--c-card-border); border-radius: 1.25rem; background: var(--c-surface); }
 .listings-table { inline-size: 100%; table-layout: fixed; }
 .col-listing { width: 40%; } .col-company { width: 24%; } .col-status { width: 16%; } .col-actions { width: 20%; }
-.listings-table thead th { background: var(--c-accent); color: #fff; font-size: .66rem; text-transform: uppercase; }
+.listings-table thead th { background: var(--c-surface-2); color: var(--c-accent); font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .listings-table th, .listings-table td { padding: 1.25rem; overflow-wrap: anywhere; }
 .listings-table tr > :nth-child(n + 3) { text-align: center; }
 .listings-table thead th:first-child { border-start-start-radius: .9rem; } .listings-table thead th:last-child { border-start-end-radius: .9rem; }
 .listings-table tbody th, .listings-table td { background: transparent; font-size: .8rem; vertical-align: middle; }
-.listings-table tbody tr:nth-child(even) { background: #f7f0e8; }
+.listings-table tbody tr:nth-child(even) { background: transparent; }
 .listings-table tbody tr:hover { background: #f3e6ec; }
 .listings-table tbody tr:last-child > * { border-block-end: 0; }
 .listing-cell { display: flex; align-items: center; gap: .85rem; min-inline-size: 0; }

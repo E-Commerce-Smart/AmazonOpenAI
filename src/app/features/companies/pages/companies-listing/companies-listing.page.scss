@@ -20,7 +20,7 @@ p {
 
 .companies-page {
   display: grid;
-  width: min(100% - 2rem, 76rem);
+  width: min(100% - 2 * var(--gutter), 76rem);
   gap: clamp(1.4rem, 3vw, 2rem);
   margin-inline: auto;
   padding-block: 2rem 4rem;

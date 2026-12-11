@@ -1,10 +1,10 @@
 
 .admin-page { container-type: inline-size; max-inline-size: none; padding: clamp(.5rem,1vw,1rem); }
-.transaction-table-wrap { border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: 0 .5rem 1.5rem #241b2409; }
+.transaction-table-wrap { border: 1px solid var(--c-card-border); border-radius: 1.25rem; background: var(--c-surface); }
 .transaction-table { inline-size: 100%; table-layout: fixed; }
 .col-transaction { width: 17%; } .col-customer { width: 20%; } .col-date { width: 10%; } .col-total { width: 11%; } .col-status { width: 14%; } .col-actions { width: 28%; }
 .transaction-table th, .transaction-table td { padding: 1.25rem; overflow-wrap: anywhere; vertical-align: middle; }
-.transaction-table thead th { background: var(--c-accent); color: #fff; font-size: .66rem; text-transform: uppercase; }
+.transaction-table thead th { background: var(--c-surface-2); color: var(--c-accent); font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .transaction-table thead th:first-child { border-start-start-radius: .9rem; } .transaction-table thead th:last-child { border-start-end-radius: .9rem; }
 .transaction-table tr > :nth-child(n+3) { text-align: center; }
 .transaction-table tbody th, .transaction-table td { background: transparent; font-size: .8rem; }
@@ -12,7 +12,7 @@
 .transaction-table small { display: block; margin-block-start: .4rem; font-weight: 400; color: var(--c-muted); font-size: .7rem; }
 .transaction-id { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .transaction-date, .transaction-total { font-variant-numeric: tabular-nums; }
-.transaction-table tbody tr:nth-child(even) { background: #f7f0e8; } .transaction-table tbody tr:hover { background: #f3e6ec; }
+.transaction-table tbody tr:nth-child(even) { background: transparent; } .transaction-table tbody tr:hover { background: #f3e6ec; }
 .transaction-table tbody tr:last-child > * { border-block-end: 0; }
 .transaction-table app-status-badge { margin: 0; white-space: nowrap; }
 .row-actions { display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: .5rem; }

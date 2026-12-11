@@ -94,10 +94,10 @@ const NOTIFIABLE_STATUSES: RentalStatus[] = ['approved', 'rejected', 'delivered'
   styles: `
     .page { max-width: var(--width-content); margin: var(--space-4) auto; padding-inline: var(--gutter); }
     .toolbar, .drawer-head, .modal-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-    .toolbar { padding: var(--space-3); margin-block-end: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
+    .toolbar { padding: var(--space-3); margin-block-end: var(--space-3); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
     label { display: grid; gap: var(--space-1); font-weight: 600; } select, textarea { min-width: 12rem; }
     .count, small, .eyebrow { color: var(--c-muted); } small { display: block; margin-block-start: .2rem; }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
     table { width: 100%; border-collapse: collapse; } th, td { padding: .85rem; border-block-end: 1px solid var(--c-border); text-align: start; vertical-align: top; } th { color: var(--c-muted); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
     .actions { display: flex; flex-wrap: wrap; gap: var(--space-1); min-width: 16rem; } button { cursor: pointer; } .primary { background: var(--c-accent); color: var(--c-on-accent); border-color: transparent; } .danger-text { color: var(--c-danger); } .warning { color: var(--c-warning); }
     .link { padding: 0; border: 0; background: transparent; color: var(--c-accent); font-weight: 700; }

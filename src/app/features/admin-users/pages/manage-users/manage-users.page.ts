@@ -147,7 +147,7 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
   styles: `
     /* Cards, table and buttons follow the design system (only design-token colours) */
     .page { max-width: var(--width-content); margin: var(--space-4) auto; padding-inline: var(--gutter); }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: var(--shadow); margin-block-end: var(--space-3); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--c-card-border); border-radius: 1.25rem; background: var(--c-surface); margin-block-end: var(--space-3); }
     table { inline-size: 100%; border-collapse: collapse; }
     th, td { text-align: start; padding: var(--space-3); border-block-end: 1px solid var(--c-border); }
     th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--c-muted); background: var(--c-accent-soft); }
@@ -156,7 +156,7 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
     tbody tr:last-child td { border-block-end: none; }
     td.buttons { display: table-cell; white-space: nowrap; }
     td.buttons button { margin-inline-end: var(--space-2); }
-    .panel { border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-4); margin-block: var(--space-3); }
+    .panel { border: 1px solid var(--c-card-border); border-radius: 1.25rem; background: var(--c-surface); padding: var(--space-4); margin-block: var(--space-3); }
     .panel h2 { margin: 0 0 var(--space-2); font-size: 1.35rem; }
     .buttons { display: flex; gap: var(--space-2); flex-wrap: wrap; }
     button { border-radius: 999px; font-weight: 600; padding: 0.45rem 1.1rem; }

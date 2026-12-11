@@ -90,14 +90,14 @@ import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHea
     </section>
   `,
   styles: `
-    .my-events-page { width: min(100% - 2rem, 72rem); margin: 2rem auto 4rem; }
+    .my-events-page { width: min(100% - 2 * var(--gutter), 72rem); margin: 2rem auto 4rem; }
     .create-link, .empty-create { color: var(--c-heading); font-weight: 700; text-underline-offset: .2em; }
     .list-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 1.5rem 0; }
     .list-toolbar p { margin: 0; color: var(--c-muted); }
     .status-filter { display: flex; align-items: center; gap: .75rem; font-weight: 650; }
     .status-filter select { min-width: 10rem; min-height: 2.8rem; padding: .55rem .8rem; border: 1px solid var(--c-border); border-radius: .8rem; color: var(--c-text); background: var(--c-surface); font: inherit; }
     .event-list { display: grid; gap: 1rem; }
-    .event-card { padding: clamp(1.15rem, 3vw, 2rem); border: 1px solid var(--c-border); border-radius: 1rem; background: linear-gradient(145deg, var(--c-surface), var(--c-bg)); box-shadow: var(--shadow); }
+    .event-card { padding: clamp(1.15rem, 3vw, 2rem); border: 1px solid var(--c-card-border); border-radius: 1.25rem; background: var(--c-surface); }
     .card-topline { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
     .event-type, .eyebrow { margin: 0 0 .35rem; color: var(--c-muted); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
     .card-topline h2 { margin: 0; color: var(--c-heading); font-family: var(--font-heading); font-size: clamp(1.25rem, 3vw, 1.7rem); }
@@ -116,7 +116,7 @@ import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHea
     .dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; margin-block-end: 1rem; }
     .dialog-heading h2 { margin: 0; color: var(--c-heading); font-family: var(--font-heading); font-size: 1.8rem; }
     .icon-button { width: 2.5rem; height: 2.5rem; border: 1px solid var(--c-border); border-radius: 50%; color: var(--c-heading); background: var(--c-surface); font-size: 1.5rem; cursor: pointer; }
-    .form-group { margin-block-end: 1rem; overflow: hidden; border: 1px solid var(--c-border); border-radius: .9rem; background: var(--c-surface); }
+    .form-group { margin-block-end: 1rem; overflow: hidden; border: 1px solid var(--c-card-border); border-radius: 1.25rem; background: var(--c-surface); }
     .form-group h3 { margin: 0 0 .9rem; padding: .65rem 1rem; color: var(--c-heading); background: var(--c-accent-soft); font-family: var(--font-heading); font-size: 1.2rem; }
     .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem 1rem; padding: 0 1rem 1rem; }
     .field-wide { grid-column: 1 / -1; }

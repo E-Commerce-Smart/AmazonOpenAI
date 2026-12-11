@@ -117,7 +117,7 @@ import { MarkerPhotoComponent } from './marker-photo.component';
       inline-size: 1.7rem; block-size: 1.7rem; border-radius: 50%; background: var(--c-accent); color: #fff; font-size: .85rem; font-weight: 700;
     }
     .linked { display: block; margin-block-start: .2rem; color: var(--c-accent); font-size: .9rem; font-weight: 600; }
-    .card { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-block-end: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
+    .card { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-block-end: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
     .card.missing { background: repeating-linear-gradient(135deg, var(--c-surface-2), var(--c-surface-2) 8px, var(--c-surface) 8px, var(--c-surface) 16px); color: var(--c-muted); }
     .card-main { display: grid; gap: var(--space-1); }
     .cost { color: var(--c-accent); white-space: nowrap; }

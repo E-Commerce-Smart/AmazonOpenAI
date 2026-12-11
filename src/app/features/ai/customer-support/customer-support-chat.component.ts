@@ -74,7 +74,7 @@ const MAX_QUESTION_LENGTH = 500;
     .launcher { inline-size: 3.5rem; block-size: 3.5rem; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 1.8rem; line-height: 1; background: var(--c-accent); color: var(--c-on-accent); border-color: transparent; box-shadow: var(--shadow); }
 
     /* The chat window */
-    .chat { inline-size: min(24rem, calc(100vw - 2rem)); block-size: min(32rem, 70vh); display: flex; flex-direction: column; border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: var(--shadow); overflow: hidden; animation: chat-in var(--speed) var(--ease) backwards; }
+    .chat { inline-size: min(24rem, calc(100vw - 2rem)); block-size: min(32rem, 70vh); display: flex; flex-direction: column; border: 1px solid var(--c-card-border); border-radius: 1.25rem; background: var(--c-surface); overflow: hidden; animation: chat-in var(--speed) var(--ease) backwards; }
     @keyframes chat-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
     .chat-head { display: flex; justify-content: space-between; align-items: center; padding: var(--space-3); background: var(--c-accent); color: var(--c-on-accent); }
     .chat-head div { display: flex; flex-direction: column; line-height: 1.3; }

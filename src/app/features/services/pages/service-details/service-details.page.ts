@@ -131,7 +131,7 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     .book-button:hover { background:#f4be82; color:#241b24; }
     :host { display:block; background:var(--c-bg); color:var(--c-text); --c-bg:#faf5ee; --c-surface:#fffaf4; --c-text:#261b23; --c-muted:#62525d; --c-border:#e3d8d0; --c-accent:#60344e; --c-accent-soft:#f3e6ee; --c-on-accent:#fff7ec; }
     :host { display: block; }
-    .details-page { width: min(100% - 2rem, 72rem); margin-inline: auto; padding-block: var(--space-5); }
+    .details-page { width: min(100% - 2 * var(--gutter), 72rem); margin-inline: auto; padding-block: var(--space-5); }
     .breadcrumbs { display:flex; flex-wrap:wrap; gap:.55rem; margin-block-end:var(--space-2); color:var(--c-muted); font-size:.9rem; }
     .breadcrumbs a { color:var(--c-accent); text-decoration:none; }
     .title-row { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); }
@@ -161,7 +161,7 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     th, td { padding: var(--space-3); border: 1px solid var(--c-border); text-align: start; vertical-align: top; }
     thead { background: var(--c-bg); }
     .two-column { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
-    .provider { padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
+    .provider { padding: var(--space-4); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
     .provider h2, .provider p { margin-block: var(--space-1); }
     .reviews-heading h2 { margin-block-end: var(--space-2); }
     .review-card { padding-block: var(--space-3); border-block-start: 1px solid var(--c-border); }

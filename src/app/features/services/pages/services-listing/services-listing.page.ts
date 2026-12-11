@@ -133,13 +133,13 @@ const SERVICE_KINDS: Service['kind'][] = ['planning', 'decoration', 'photography
     :host .details-link:hover { background:#f4be82!important; color:#241b24!important; }
     :host { display:block; background:var(--c-bg); color:var(--c-text); --c-bg:#faf5ee; --c-surface:#fffaf4; --c-text:#261b23; --c-muted:#62525d; --c-border:#e3d8d0; --c-accent:#60344e; --c-accent-soft:#f3e6ee; --c-on-accent:#fff7ec; }
     :host { display: block; }
-    .services-page { width: min(100% - 2rem, 76rem); margin-inline: auto; padding-block: var(--space-5); }
-    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); margin-block: var(--space-4); padding: var(--space-4); background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); }
+    .services-page { width: min(100% - 2 * var(--gutter), 76rem); margin-inline: auto; padding-block: var(--space-5); }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); margin-block: var(--space-4); padding: var(--space-4); background: var(--c-surface); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); }
     label { display: grid; gap: var(--space-1); font-weight: 600; }
-    select, input { min-width: 0; padding: var(--space-2); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; }
+    select, input { min-width: 0; padding: var(--space-2); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); color: var(--c-text); font: inherit; }
     .service-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-4); }
     .service-grid { align-items: stretch; }
-    .service-card { overflow: hidden; border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: 0 5px 18px rgb(38 27 35 / .08); transition: transform 180ms ease, box-shadow 180ms ease; }
+    .service-card { overflow: hidden; border: 1px solid var(--c-card-border); border-radius: 1.25rem; background: var(--c-surface); box-shadow: 0 5px 18px rgb(38 27 35 / .08); transition: transform 180ms ease, box-shadow 180ms ease; }
     .service-card { display:flex; flex-direction:column; height:100%; }
     .service-card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgb(38 27 35 / .14); }
     .card-image { position:relative; width:100%; height:12rem; background:#d8c0ad; }
@@ -166,7 +166,7 @@ const SERVICE_KINDS: Service['kind'][] = ['planning', 'decoration', 'photography
     .card-action .details-link { width:100%; min-height:2.75rem; align-items:center; }
     .details-link:hover { background:#f4be82; border-color:#f4be82; color:#241b24; }
     .pagination { display: flex; justify-content: center; align-items: center; gap: var(--space-3); margin-block-start: var(--space-5); }
-    .pagination button { padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; cursor: pointer; }
+    .pagination button { padding: var(--space-2) var(--space-3); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); color: var(--c-text); font: inherit; cursor: pointer; }
     .pagination button:disabled { opacity: .55; cursor: not-allowed; }
     @media (prefers-reduced-motion: reduce) { .wishlist-heart { transition:none; } }
     .favorite-message { min-height:1.4rem; color:var(--c-accent); }

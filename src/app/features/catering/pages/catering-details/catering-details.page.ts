@@ -114,7 +114,7 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
   styles: `
     :host { display:block; background:#faf5ee; color:#261b23; --surface:#fffaf4; --muted:#62525d; --border:#e3d8d0; --plum:#241b24; --mauve:#60344e; --gold:#f4be82; --radius:1rem; --shadow:0 5px 18px rgb(38 27 35 / .08); }
     :host { display: block; }
-    .catering-details-page { width: min(100% - 2rem, 72rem); margin-inline: auto; padding-block: var(--space-5); }
+    .catering-details-page { width: min(100% - 2 * var(--gutter), 72rem); margin-inline: auto; padding-block: var(--space-5); }
     .breadcrumbs { display:flex; flex-wrap:wrap; gap:.55rem; margin-block-end:var(--space-2); color:var(--muted); font-size:.9rem; }
     .breadcrumbs a { color:#60344e; text-decoration:none; }
     :host :is(h1,h2,h3) { color:var(--plum); font-family:Georgia,'Times New Roman',serif; }

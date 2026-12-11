@@ -84,12 +84,12 @@ import { AiSlot } from '@shared/ai-slot/ai-slot';
     </section>
   `,
   styles: `
-    .event-details-page { width: min(100% - 2rem, 68rem); margin: 2rem auto 4rem; }
+    .event-details-page { width: min(100% - 2 * var(--gutter), 68rem); margin: 2rem auto 4rem; }
     .back-link { color: var(--c-heading); font-weight: 700; text-underline-offset: .2em; }
     .event-hero { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block-end: 1rem; padding: clamp(1.1rem, 3vw, 1.8rem); border: 1px solid var(--c-border); border-radius: 1rem; background: linear-gradient(110deg, #fffaf4, var(--c-accent-soft)); }
     .event-hero h2 { margin: 0 0 .6rem; color: var(--c-heading); font-family: var(--font-heading); font-size: clamp(1.4rem, 3vw, 2rem); }
     .eyebrow { margin: 0 0 .4rem; color: var(--c-muted); font-size: .75rem; font-weight: 750; letter-spacing: .1em; }
-    .info-panel, .linked-panel, .schedule-panel { padding: 1rem 1.2rem; border: 1px solid var(--c-border); border-radius: .9rem; background: var(--c-surface); }
+    .info-panel, .linked-panel, .schedule-panel { padding: 1rem 1.2rem; border: 1px solid var(--c-card-border); border-radius: 1.25rem; background: var(--c-surface); }
     .info-panel h3, .panel-heading h3 { margin: 0; color: var(--c-heading); font-family: var(--font-heading); font-size: 1.25rem; }
     .summary-row { display: flex; flex-wrap: wrap; gap: .6rem 1rem; padding-block: .8rem; color: var(--c-text); }
     .summary-row span + span::before { content: '•'; margin-inline-end: 1rem; color: var(--c-accent-tint); }

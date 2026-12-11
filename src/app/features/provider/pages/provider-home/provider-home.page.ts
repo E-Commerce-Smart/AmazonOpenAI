@@ -123,7 +123,7 @@ const QUICK_LINKS: QuickLink[] = [
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); margin-block-end: var(--space-4); }
     .stat, .panel { padding: var(--space-3) var(--space-4); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
     .stat.attention { border-color: var(--c-gold); background: var(--c-gold-soft); }
-    .number { margin: var(--space-1) 0 0; font-family: var(--font-heading); font-size: 1.9rem; font-weight: 700; color: var(--c-heading); }
+    .number { margin: var(--space-1) 0 0; font-family: var(--font-heading); font-size: 1.9rem; font-weight: 400; color: var(--c-heading); }
     .number span { font-size: 1rem; font-weight: 400; color: var(--c-muted); }
     .hint, small, .empty { color: var(--c-muted); font-size: .85rem; }
     .hint { margin: 0; }
