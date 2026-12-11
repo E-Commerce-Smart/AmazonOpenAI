@@ -359,7 +359,8 @@ main:focus {
 
 /* ---------------------------------------------------------------- Phone and tablet */
 
-@media (max-width: 78rem) {
+// 90rem, not less: the seven links, the tools and the account buttons need about 1440px to fit in one row.
+@media (max-width: 90rem) {
   .layout {
     --nav-offset: 5.7rem;
   }

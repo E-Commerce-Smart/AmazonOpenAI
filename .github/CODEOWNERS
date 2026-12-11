@@ -87,6 +87,7 @@ AGENTS.md                                                              @WadeaYH
 /mock-data/companies.json                                              @taimaafreahat
 /team/entities/carts.json                                              @WadeaYH
 /mock-data/addresses.json                                              @AlaaFrihat
+/src/app/features/ai-hub/                                              @WadeaYH
 /src/app/features/seller/                                              @sararjoub
 /src/app/features/events/                                              @raghadalkdearat-prog
 /src/app/features/venues/                                              @saraaldoulat2749-art
