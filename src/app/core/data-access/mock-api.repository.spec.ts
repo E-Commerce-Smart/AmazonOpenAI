@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { RealtimeDbService } from '@core/firebase/realtime-db.service';
-import { MockApiRepository, selectRows } from './mock-api.repository';
+import { MockApiRepository, fillMissingList, selectRows } from './mock-api.repository';
 
 interface Thing {
   id: string;
@@ -52,6 +52,15 @@ function key(object: Record<string, unknown>, path: string): boolean {
 @Injectable()
 class ThingsRepository extends MockApiRepository<Thing> {
   protected readonly collection = 'things';
+}
+
+/** Same collection, but it says which list fields are required (the real list is generated from the entity JSON). */
+@Injectable()
+class ListThingsRepository extends MockApiRepository<Thing> {
+  protected readonly collection = 'things';
+  protected override listFieldPaths(): string[][] {
+    return [['tags'], ['pricing', 'extras'], ['options', 'values']];
+  }
 }
 
 describe('selectRows', () => {
@@ -143,5 +152,47 @@ describe('MockApiRepository on the database', () => {
     const created = await firstValueFrom(repository.create({ name: 'Chair', status: 'draft', price: 5 }));
     await firstValueFrom(repository.delete(created.id));
     expect(await firstValueFrom(repository.list())).toEqual([]);
+  });
+});
+
+describe('required lists the database dropped', () => {
+  it('fillMissingList puts [] where a list is missing and keeps a list that is there', () => {
+    const row: Record<string, unknown> = { tags: ['a'], images: undefined };
+    fillMissingList(row, ['tags']);
+    fillMissingList(row, ['images']);
+    expect(row).toEqual({ tags: ['a'], images: [] });
+  });
+
+  it('fillMissingList goes inside an object and inside each item of a list, and ignores a missing parent', () => {
+    const row: Record<string, unknown> = { pricing: { base: 5 }, options: [{ name: 'a' }, { name: 'b', values: ['x'] }] };
+    fillMissingList(row, ['pricing', 'extras']);
+    fillMissingList(row, ['options', 'values']);
+    fillMissingList(row, ['location', 'tags']);
+    expect(row).toEqual({ pricing: { base: 5, extras: [] }, options: [{ name: 'a', values: [] }, { name: 'b', values: ['x'] }] });
+  });
+
+  describe('in the repository', () => {
+    let repository: ListThingsRepository;
+    let database: FakeDatabase;
+
+    beforeEach(() => {
+      database = new FakeDatabase();
+      TestBed.configureTestingModule({ providers: [ListThingsRepository, { provide: RealtimeDbService, useValue: database }] });
+      repository = TestBed.inject(ListThingsRepository);
+    });
+
+    it('list and get give [] for a required list that was not stored', async () => {
+      database.stored['data/things/t1'] = { name: 'Chair', status: 'published', price: 1, pricing: { base: 1 }, options: [{ name: 'a' }] };
+      const [row] = await firstValueFrom(repository.list());
+      expect(row).toMatchObject({ id: 't1', tags: [], pricing: { base: 1, extras: [] }, options: [{ name: 'a', values: [] }] });
+      const one = await firstValueFrom(repository.get('t1'));
+      expect(one).toMatchObject({ tags: [], pricing: { extras: [] } });
+    });
+
+    it('does not change a row that already has its lists', async () => {
+      database.stored['data/things/t2'] = { name: 'Table', status: 'published', price: 2, tags: ['wood'] };
+      const [row] = await firstValueFrom(repository.list());
+      expect((row as unknown as { tags: string[] }).tags).toEqual(['wood']);
+    });
   });
 });

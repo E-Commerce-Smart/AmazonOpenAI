@@ -6,12 +6,15 @@
 //   this.products.list({ status: 'published' }).subscribe((rows) => (this.items = rows));
 //
 // Good to know: the Realtime Database does not store empty lists or empty objects, so a field like
-// `images: []` comes back as missing. Write `row.images ?? []` when you read a list field.
+// `images: []` is saved as missing. This base puts `[]` back for every REQUIRED list field of the entity when it
+// reads a row (the list of fields is generated: list-fields.generated.ts), so `row.images.length` is safe.
+// Optional lists (`images?: string[]`) stay missing: write `row.images ?? []` for those.
 import { inject } from '@angular/core';
 import { from, type Observable } from 'rxjs';
 import { databasePaths } from '@core/firebase/database-paths';
 import { RealtimeDbService } from '@core/firebase/realtime-db.service';
 import { dataChanges } from './data-changes';
+import { LIST_FIELDS } from './list-fields.generated';
 
 export type ListParams = Record<string, string | number | boolean>;
 
@@ -60,6 +63,20 @@ export function selectRows<T extends object>(rows: T[], params: ListParams = {})
   return result;
 }
 
+/** Puts `[]` where a required list is missing. A step into a list goes into each item. */
+export function fillMissingList(target: unknown, path: string[]): void {
+  if (!target || typeof target !== 'object') return;
+  const [first, ...rest] = path;
+  const record = target as Record<string, unknown>;
+  if (rest.length === 0) {
+    if (record[first] === undefined || record[first] === null) record[first] = [];
+    return;
+  }
+  const next = record[first];
+  if (Array.isArray(next)) next.forEach((item) => fillMissingList(item, rest));
+  else fillMissingList(next, rest);
+}
+
 /** The database refuses `undefined`, so drop every field that has no value. */
 function withoutUndefined<V>(value: V): V {
   return JSON.parse(JSON.stringify(value)) as V;
@@ -73,6 +90,16 @@ export abstract class MockApiRepository<T extends { id: string; createdAt: strin
   /** The collection name, e.g. 'products'. Set by each generated repository. */
   protected abstract readonly collection: string;
   private readonly database = inject(RealtimeDbService);
+
+  /** The required list fields of this collection, from the entity JSON. A test may override it. */
+  protected listFieldPaths(): string[][] {
+    return LIST_FIELDS[this.collection] ?? [];
+  }
+
+  private withLists(row: T): T {
+    for (const path of this.listFieldPaths()) fillMissingList(row, path);
+    return row;
+  }
 
   /**
    * Get many rows. Params filter, search, sort and page them:
@@ -109,7 +136,7 @@ export abstract class MockApiRepository<T extends { id: string; createdAt: strin
     const stored = await this.database.read<Record<string, T | null>>(databasePaths.collection(this.collection));
     const rows: T[] = [];
     for (const [id, row] of Object.entries(stored ?? {})) {
-      if (row) rows.push({ ...row, id });
+      if (row) rows.push(this.withLists({ ...row, id }));
     }
     return selectRows(rows, params);
   }
@@ -117,7 +144,7 @@ export abstract class MockApiRepository<T extends { id: string; createdAt: strin
   private async loadOne(id: string): Promise<T> {
     const row = await this.database.read<T>(databasePaths.record(this.collection, id));
     if (!row) throw notFound(this.collection, id);
-    return { ...row, id };
+    return this.withLists({ ...row, id });
   }
 
   private async saveNew(data: Omit<T, 'id' | 'createdAt' | 'updatedAt'>): Promise<T> {

@@ -746,11 +746,10 @@ Money reports for the company.
 
 ## Rules specific to this page
 - Plain calculations over repositories; filter payments with status paid only.
+- No AI button on this page: no AI feature explains financial numbers (the Seller Assistant needs a product photo).
 
 ## AI part
-Add this to the template and import `AiSlot` from `@shared/ai-slot/ai-slot`:
-- `<app-ai-slot feature="seller-assistant" label="Explain these numbers" />` — place: Button under the cards. (the feature "AI Seller Assistant" is built by Eyad).
-That is ALL you do for AI. The tag only shows a button that opens /ai/<feature>; the AI owner builds that page. Keep the tag even though the target page may still be a placeholder.
+This page has no AI part. Do not add one.
 
 ## Standard requirements (every page)
 - Standalone component, `inject()`, `@if` / `@for`, signals for state; no `any`; one class per file.
