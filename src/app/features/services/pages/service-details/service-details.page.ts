@@ -46,6 +46,7 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
                 <li><span>Areas</span><strong>{{ (currentService.coveredLocations ?? []).length || 'Ask' }}</strong></li>
               </ul>
 
+              <div class="pair">
               <section class="block">
                 <h2>About this service</h2>
                 <p>{{ currentService.description }}</p>
@@ -55,6 +56,7 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
                 <h2>What is included</h2>
                 <p class="scope"><span class="tick" aria-hidden="true">✓</span><span>{{ currentService.scope }}</span></p>
               </section>
+              </div>
 
               <section class="block">
                 <h2>Packages</h2>
@@ -78,6 +80,7 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
                 }
               </section>
 
+              <div class="pair">
               <section class="block">
                 <h2>Service locations</h2>
                 @if ((currentService.coveredLocations ?? []).length > 0) {
@@ -98,6 +101,7 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
                   <ul class="pills blocked">@for (day of currentService.availability.blockedDates ?? []; track day) { <li>{{ day | date: 'MMM d, y' }}</li> }</ul>
                 }
               </section>
+              </div>
 
               <section class="block reviews">
                 <h2>Customer reviews ({{ currentService.rating.count }})</h2>
@@ -166,7 +170,9 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     .fact-row li { display:grid; gap:.35rem; align-content:start; padding:1rem 1.1rem; border-radius:1rem; background:var(--c-surface-2); }
     .fact-row span, .book-facts span, .date-tiles span { color:var(--c-muted); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; }
     .fact-row strong { font-size:.95rem; line-height:1.3; text-transform:capitalize; }
-    .block { display:grid; gap:1.1rem; padding:1.75rem 2rem; border:1px solid var(--c-border); border-radius:1.4rem; background:var(--c-surface); }
+    .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem; align-items:stretch; }
+    .pair>.block { align-content:start; }
+    .block { display:grid; gap:1.1rem; padding:1.5rem 1.6rem; border:1px solid var(--c-border); border-radius:1.4rem; background:var(--c-surface); }
     .block h2 { padding-block-end:1rem; border-block-end:1px solid var(--c-border); font-size:1.45rem; }
     .block p { margin:0; line-height:1.7; }
     .muted { color:var(--c-muted); }
@@ -184,9 +190,9 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     .pills { display:flex; flex-wrap:wrap; gap:.6rem; margin:0; padding:0; list-style:none; }
     .pills li { padding:.5rem 1.1rem; border:1px solid var(--c-border); border-radius:999px; background:var(--c-bg); font-size:.9rem; }
     .pills.blocked li { border-color:#e8c9c9; background:#fbeeee; color:#8a3b3b; }
-    .date-tiles { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+    .date-tiles { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
     .date-tiles div { display:grid; gap:.3rem; padding:1rem 1.2rem; border-radius:1rem; background:var(--c-surface-2); }
-    .date-tiles strong { font:400 1.25rem var(--font-heading); color:var(--c-heading); }
+    .date-tiles strong { font:400 1.1rem var(--font-heading); color:var(--c-heading); }
     .empty-note { padding:1.25rem; border:1px dashed var(--c-border); border-radius:1rem; color:var(--c-muted); text-align:center; }
     .book-box { position:sticky; inset-block-start:7.8rem; display:grid; gap:1rem; padding:1.75rem; border:1px solid var(--c-border); border-radius:1.5rem; background:var(--c-surface); }
     .from-label { margin:0; color:var(--c-muted); font-size:.75rem; letter-spacing:.08em; text-transform:uppercase; }
@@ -212,6 +218,7 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     .review-card h3 { margin-block:.5rem 0; font-size:1.05rem; }
     .review-card p { margin-block:.4rem 0; }
     .review-error { color:var(--c-muted); }
+    @media (max-width:48rem) { .pair { grid-template-columns:1fr; } }
     @media (max-width:60rem) { .detail-hero { grid-template-columns:1fr; } .book-box { position:static; order:-1; } .fact-row { grid-template-columns:repeat(2,minmax(0,1fr)); } .fact-row .wide { grid-column:1 / -1; } }
     @media (max-width:42rem) { .title-row { align-items:flex-start; flex-direction:column; } .review-layout, .date-tiles { grid-template-columns:1fr; } .block { padding:1.4rem 1.25rem; } .gallery { grid-template-columns:1fr 1fr; grid-template-rows:12rem 6rem; } .gallery img:first-child { grid-column:1 / -1; grid-row:auto; } .gallery.single { grid-template-rows:14rem; } }
 
