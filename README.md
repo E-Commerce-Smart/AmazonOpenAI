@@ -1,6 +1,6 @@
 # Smart Event Planning & E-Commerce Marketplace
 
-Angular 22 (standalone components) · Firebase (login + fingerprint / Face ID passkeys in Realtime Database) · Realtime Database holds all the data · AI through one gateway.
+Angular 22 (standalone components) · Firebase (login + fingerprint / Face ID passkeys in Realtime Database) · MockAPI holds all the data · AI through one gateway.
 
 > **Everyone — humans and AI agents — read [`RULES.md`](RULES.md) first.** Every file has exactly one owner; the rules, the git hooks and CODEOWNERS keep us at zero merge conflicts.
 
@@ -64,7 +64,7 @@ src/app/
   features/ai/<slug>/  21 AI features (Wadea, Alaa, Eyad), each with TASK.md
   features/advanced/   10 platform modules (RFQ, contracts, notifications, ...)
 team/                  members, features, pages, modules, zones, flows + entities/*.json (data shapes) + prompts/*.json (ready prompts) + profiles/*.json (onboarding)
-mock-data/             sample JSON per collection (`npm run seed` puts it into the database)
+mock-data/             sample JSON per collection (the shape of each MockAPI resource)
 docs/blueprint/        the visual website: flows, architecture, data shapes, pages, team
 scripts/               ownership checker, generator, scaffold
 ```
@@ -74,5 +74,5 @@ scripts/               ownership checker, generator, scaffold
 1. (The repository is already on GitHub.) Make `dev` the default branch, enable branch protection on `dev` and `main` (require PR + CODEOWNERS review + up-to-date branch).
 2. Each member runs `npm run onboard` and commits their profile (their GitHub username goes into `.github/CODEOWNERS` on the next `npm run gen`). Branch protection must include "require branches to be up to date before merging".
 3. Eyad creates the Firebase project (`docs/FIREBASE-SETUP.md`) and sends you its config; you put the values in `src/environments/environment.ts`.
-4. Fill the database with the sample collections: `npm run seed -- <databaseURL>` (once), then publish `database.rules.json`.
+4. Create one MockAPI resource per collection (names = files in `mock-data/`), then copy the data once: `npm run seed:mockapi`.
 5. Do the foundation tasks first (`docs/FOUNDATION-TASKS.md`): github-setup, project-setup, ai-foundation, shared-ui-kit. Eyad: auth-foundation. Alaa: smtp-email, security-review.

@@ -591,10 +591,10 @@ Server-side libraries (`nodemailer`, `firebase-functions`, `firebase-admin`, `@s
 
 ---
 
-## 8. DATA RULES — Firebase Realtime Database, AI
+## 8. DATA RULES — MockAPI, Firebase login, AI
 
-- **Firebase = login + ALL data** (Wadea's `core/firebase`, Eyad's `core/auth` on top of it): Firebase Authentication proves who the user is. **Firebase Realtime Database** stores everything: the fingerprint / Face ID passkeys (`passkeys/<uid>/...`) and every collection (`data/<collection>/<id>`). Rules are in `database.rules.json`, guide `docs/FIREBASE-SETUP.md`. A user's role, status and company live in the `users` collection, linked by `uid`. Features never touch Firebase: they only use repositories.
-- **All data = flat JSON collections.** The database does not store empty lists or empty objects: read list fields with `?? []`. **No relational features:** links are string ids (`companyId`), plus small *snapshots* for display (`company: { name, logoUrl }`). Compose on the client (`forkJoin`). **Never store a link in both directions** (events do not list orderIds; orders point to the event with `eventId`).
+- **MockAPI = most data, Firebase = auth + the big collections.** Every collection is one MockAPI resource at `environment.mockApiUrl/<collection>` (Wadea's `core/data-access`); MockAPI gives new rows their id and holds at most **100 rows per resource**. **Firebase Authentication** proves who the user is, and the **Firebase Realtime Database** keeps `users` (`data/users/<id>`: profile, role, status, company, linked by `uid`), the fingerprint / Face ID passkeys (`passkeys/<uid>/...`) and the collections that grow past 100 rows (`aiRuns`, `notifications`, `reviews`), protected by `database.rules.json`. The list is `FIREBASE_COLLECTIONS` in `core/data-access/mock-api.repository.ts`; a collection that nears 100 rows in MockAPI must be moved there (ask Wadea). MockAPI is public (anyone with the address can read and write): never store secrets in it. Features never call MockAPI or Firebase: they only use repositories.
+- **All data = flat JSON collections.** Old rows may miss a list field: read optional list fields with `?? []`. **No relational features:** links are string ids (`companyId`), plus small *snapshots* for display (`company: { name, logoUrl }`). Compose on the client (`forkJoin`). **Never store a link in both directions** (events do not list orderIds; orders point to the event with `eventId`).
 - **Always go through repositories** in `@data/repositories/*` (typed, generated). Never call `HttpClient` directly from feature code and never hard-code a database URL.
 - Conventions: ids are strings · dates are ISO-8601 (`date` = `YYYY-MM-DD`, `datetime` = full ISO) · money is a plain `number` in the entity's `currency` (JOD default) · statuses are the enum unions from the model · field names camelCase · foreign keys end in `Id`.
 - **Payments are MOCK by default.** Never ask for or store real card data. The one exception is **Stripe in TEST mode through hosted Checkout** (Eyad: `src/app/core/stripe`, `functions/src/stripe*.ts`): the user is redirected to Stripe, so card data never touches our code or database. Only `pk_test_` keys in the browser, the `sk_test_` key only as a server secret, never live keys. The mock gateway stays as the fallback.
@@ -616,7 +616,7 @@ Editing a file you don't own · "temporary" edits to someone else's file · fixi
 3. Commit the entity JSON + its generated files together (all in the same owner's zone).
 4. Tell the consumers (the blueprint site shows who uses each entity). Breaking change → one request file per consumer **before** merging.
 5. **A brand-new collection** is created by Wadea (he adds it to the database rules).
-6. `mock-data/<collection>.json` is the sample data for the database (`npm run seed`, see `mock-data/README.md`).
+6. `mock-data/<collection>.json` is the sample shape of each collection. The real data is copied into MockAPI with `npm run seed:mockapi` (see `mock-data/README.md`).
 
 ---
 
@@ -644,7 +644,7 @@ Only **Wadea** edits `scripts/templates/RULES.template.md` (the real source), th
 - **Taimaa** = normal components and CRUD (public site, products) **plus three AI features: 3 Equipment Recommendation, 10 Product Image Enhancer, 15 Visual Product Search.** Her AI work lives ONLY in `src/app/features/ai/equipment-recommendation/`, `image-enhancer/` and `visual-search/`, and goes ONLY through `AiGateway` from `@core/ai` (follow `HOW-TO-BUILD-AN-AI-FEATURE.md`). Her normal pages (`public/`, `companies/`, `products/`) still contain no prompts, no model calls and no `core/ai` imports — only `<app-ai-slot>` tags. She has **no security/auth work and no email work**, and she never edits the AI foundation (`core/ai`, Wadea) — a foundation change is a request file to Wadea.
 - **Sara Aldoulat, Sara Alrjoub and Raghad** build normal components and CRUD only. They have **no AI work, no security/auth work and no email work**: no prompts, no model calls, no `core/ai` imports, no keys, no login/guard/role/permission code, no Firebase code, no SMTP code. An agent working for one of them must refuse to write any of that (template T3 in §16) — even if the user insists, even for "a tiny helper". (An agent working for Taimaa refuses the same things, except inside her three AI feature folders.)
 - Everyone may **read** the current user (`AuthService.profile()`, `role()`) to show or hide UI, **call** `EmailService.send(...)` when their task prompt says so, and use AI **results** only through the AI slot (§15).
-- Data reminder: **Firebase Authentication = login; Firebase Realtime Database = ALL data (passkeys and every collection, including the user profile, role and status)**, always through repositories.
+- Data reminder: **Firebase Authentication = login; Firebase Realtime Database = `users` (role, status), passkeys, `aiRuns`, `notifications`, `reviews`; MockAPI = every other collection (max 100 rows each)**, always through repositories.
 
 ## 15. HOW A NORMAL PAGE HANDLES AN AI PART — WITHOUT CONFLICTS (the AI slot)
 

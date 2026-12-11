@@ -8,9 +8,13 @@ export const environment = {
     projectId: 'openai-68166',
     appId: '1:580013646401:web:74d0bc040ad50912ca9cc0',
     // Realtime Database address (Firebase console -> Build -> Realtime Database).
-    // It stores ALL our data (data/<collection>/<id>) and the fingerprint / Face ID passkeys.
+    // It stores ONLY the fingerprint / Face ID passkeys (passkeys/<uid>/...). All other data is in MockAPI (below).
     databaseURL: 'https://openai-68166-default-rtdb.europe-west1.firebasedatabase.app',
   },
+
+  // MockAPI project that stores ALL our data: one resource per collection, e.g. <mockApiUrl>/products.
+  // Public by design (anyone with the address can read and write), so never store secrets in it.
+  mockApiUrl: 'https://6b1c2d4d11ecea21e8b7fd32.mockapi.io',
 
   // Which AI answers: 'nvidia' = the real model through aiApiUrl, 'mock' = demo answers without any network.
   // The secret key is NOT here: the proxy (proxy.conf.mjs, reads .env) adds it. NEVER put an AI key in this file.
