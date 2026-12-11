@@ -146,6 +146,7 @@ AGENTS.md                                                              @WadeaYH
 /src/app/data/models/order.model.ts                                    @WadeaYH
 /team/entities/contactMessages.json                                    @taimaafreahat
 /src/app/features/ai/visual-search/                                    @taimaafreahat
+/src/app/features/admin-moderation/                                    @WadeaYH
 /src/app/data/models/review.model.ts                                   @taimaafreahat
 /src/app/data/models/rental.model.ts                                   @WadeaYH
 /src/app/data/models/ai-run.model.ts                                   @WadeaYH
@@ -241,6 +242,8 @@ AGENTS.md                                                              @WadeaYH
 /src/app/shared/layouts/                                               @Eyad-03
 /src/app/shared/ui-demo/                                               @Eyad-03
 /src/app/shared/not-found/                                             @Eyad-03
+/src/app/features/admin-moderation/                                    @WadeaYH
+/src/app/shared/layouts/nav.generated.ts                               @WadeaYH
 TASK.md                                                                @WadeaYH
 TASKS.md                                                               @WadeaYH
 CLAUDE.md                                                              @WadeaYH

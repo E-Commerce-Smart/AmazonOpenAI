@@ -168,6 +168,7 @@ If the request is not in this table, run `npm run who -- <path>`; the answer is 
 | `src/app/features/account/` | **Alaa** | #38 My Profile; #39 My Addresses; #40 My Reviews |
 | `src/app/features/seller/` | **Sara Alrjoub** | #41 Dashboard Home; #42 Manage Products; #43 Manage Rentals; #44 Inventory Management; #45 Manage Services; #46 Manage Bookings; #47 Availability Calendar; #48 Manage Orders; #49 Financial Reports; #50 Company Profile Management |
 | `src/app/features/admin/` | **Raghad** | #51 Admin Dashboard Home; #54 Manage Products (Admin); #55 Manage Services & Venues; #56 Manage Categories; #57 Manage Orders & Rentals; #58 Manage Bookings (Admin); #59 Reports & Analytics |
+| `src/app/features/admin-moderation/` | **Wadea** | #68 Reviews & Comments |
 | `src/app/features/admin-users/` | **Alaa** | #52 Manage Users |
 | `src/app/features/admin-companies/` | **Alaa** | #53 Manage Companies |
 | `src/app/features/provider/` | **Wadea** | #60 Provider Home; #61 My Offers; #62 Bookings; #63 Calendar; #64 Reports; #65 Profile |
@@ -268,9 +269,9 @@ Owns the repository (GitHub, branch protection, CODEOWNERS), the platform core (
 - Notifications (module 28) and four AI features: Shopping Assistant (6), Rental Advisor (7), Availability Assistant (8), Dynamic Pricing Advisor (19).
 - Review every request file about AI or GitHub and route it to the right core member (auth -> Eyad, email -> Alaa).
 
-**Owns folders:** `src/app/features/rentals`, `src/app/features/shop`, `src/app/features/provider`, `src/app/features/dashboard`, `src/app/features/ai-hub`, 5 module folders
+**Owns folders:** `src/app/features/rentals`, `src/app/features/shop`, `src/app/features/admin-moderation`, `src/app/features/provider`, `src/app/features/dashboard`, `src/app/features/ai-hub`, 5 module folders
 
-**Owns pages:** #11, #12, #13, #14, #15, #30, #31, #32, #33, #34, #35, #60, #61, #62, #63, #64, #65, #66, #67 · **modules:** #6, #7, #8, #19, #28 · **entities:** aiRuns, carts, notifications, orders, payments, rentals
+**Owns pages:** #11, #12, #13, #14, #15, #30, #31, #32, #33, #34, #35, #60, #61, #62, #63, #64, #65, #66, #67, #68 · **modules:** #6, #7, #8, #19, #28 · **entities:** aiRuns, carts, notifications, orders, payments, rentals
 
 **Tasks of Wadea** — every task has a FULL ready prompt (what it is, minimum result, how to test, connections, what to build, finish checklist) in [docs/tasks/wadea.md](docs/tasks/wadea.md); print one with the command shown:
 - GitHub: repository, protection, CODEOWNERS — `—` — `npm run task -- github-setup`
@@ -296,6 +297,7 @@ Owns the repository (GitHub, branch protection, CODEOWNERS), the platform core (
 - Page #65 Profile — `/provider/profile` — `npm run task -- 65`
 - Page #66 My Dashboard — `/dashboard` — `npm run task -- 66`
 - Page #67 AI Tools — `/ai` — `npm run task -- 67`
+- Page #68 Reviews & Comments — `/admin/moderation` — `npm run task -- 68`
 - AI feature #6 AI Shopping Assistant — `/ai/shopping-assistant` — `npm run task -- shopping-assistant`
 - AI feature #7 AI Rental Advisor — `/ai/rental-advisor` — `npm run task -- rental-advisor`
 - AI feature #8 AI Availability Assistant — `/ai/availability-assistant` — `npm run task -- availability-assistant`

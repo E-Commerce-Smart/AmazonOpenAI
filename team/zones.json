@@ -41,6 +41,15 @@
       ]
     },
     {
+      "owner": "wadea",
+      "label": "Admin moderation page + the generated menu (kept out of the design hand-over)",
+      "priority": 60,
+      "paths": [
+        "src/app/features/admin-moderation/**",
+        "src/app/shared/layouts/nav.generated.ts"
+      ]
+    },
+    {
       "owner": "eyad",
       "label": "Design layer (temporary: VELORA redesign)",
       "priority": 50,
