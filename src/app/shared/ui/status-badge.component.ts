@@ -19,19 +19,18 @@ export function statusTone(status: string): StatusTone {
   template: `<span class="badge" [class]="tone()">@if (icon()) { <span class="icon" aria-hidden="true">{{ icon() }}</span> } @else { <span class="dot"></span> }{{ status() }}</span>`,
   styles: `
     .badge {
-      display: inline-flex; align-items: center; gap: .4rem; padding: .15rem .7rem; border-radius: 999px;
-      font-size: .8rem; font-weight: 600; text-transform: capitalize; border: 1px solid currentColor;
-      background: color-mix(in srgb, currentColor 10%, transparent);
+      display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .65rem; border-radius: 999px;
+      font-size: .75rem; font-weight: 800; text-transform: capitalize;
       animation: pop var(--speed) var(--ease) backwards;
     }
-    .icon { font-size: .75rem; font-weight: 700; line-height: 1; }
+    .icon { font-size: .75rem; font-weight: 800; line-height: 1; }
     .dot { inline-size: .45rem; block-size: .45rem; border-radius: 50%; background: currentColor; }
     /* waiting statuses breathe so they look "in progress" */
     .wait .dot { animation: breathe 1.6s ease-in-out infinite; }
-    .good { color: var(--c-success); }
-    .wait { color: var(--c-warning); }
-    .bad { color: var(--c-danger); }
-    .neutral { color: var(--c-muted); }
+    .good { color: var(--c-success); background: var(--c-success-bg); }
+    .wait { color: var(--c-warning); background: var(--c-warning-bg); }
+    .bad { color: var(--c-danger); background: var(--c-danger-bg); }
+    .neutral { color: var(--c-muted); background: var(--c-surface-2); }
     @keyframes pop { from { opacity: 0; transform: scale(.85); } }
     @keyframes breathe { 50% { opacity: .3; } }
   `,

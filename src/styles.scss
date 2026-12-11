@@ -18,7 +18,7 @@ button {
   font-weight: 600;
   color: var(--c-accent);
   background: var(--c-surface);
-  border: 1px solid var(--c-accent);
+  border: 1.5px solid var(--c-accent);
   border-radius: var(--radius);
   padding: .5rem 1rem;
   cursor: pointer;
@@ -30,7 +30,7 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 button.primary, a.button-primary { color: var(--c-on-accent); background: var(--c-accent); border-color: var(--c-accent); }
 button.primary:hover:not(:disabled) { background: var(--c-accent-hover); border-color: var(--c-accent-hover); }
 button.accent { color: var(--c-on-gold); background: var(--c-gold); border-color: var(--c-gold); }
-button.accent:hover:not(:disabled) { background: #ffd5a9; border-color: #ffd5a9; }
+button.accent:hover:not(:disabled) { background: var(--c-gold-hover); border-color: var(--c-gold-hover); }
 button.danger { color: var(--c-on-accent); background: var(--c-danger); border-color: var(--c-danger); }
 :focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 
@@ -40,7 +40,7 @@ input, select, textarea {
   background: var(--c-surface);
   border: 1px solid var(--c-border);
   border-radius: var(--radius);
-  padding: .55rem .8rem;
+  padding: .65rem .9rem;
   transition: border-color var(--speed) var(--ease), box-shadow var(--speed) var(--ease);
 }
 input::placeholder, textarea::placeholder { color: var(--c-muted); opacity: .8; }

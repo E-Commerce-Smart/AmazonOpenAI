@@ -15,7 +15,7 @@ import { Component, computed, input } from '@angular/core';
     /* a light stripe slides over each grey line (shimmer) */
     .line {
       block-size: 1rem; border-radius: var(--radius);
-      background: linear-gradient(90deg, var(--c-border) 25%, var(--c-surface) 50%, var(--c-border) 75%);
+      background: linear-gradient(90deg, var(--c-surface-2) 25%, var(--c-surface) 50%, var(--c-surface-2) 75%);
       background-size: 300% 100%;
       animation: shimmer 1.4s linear infinite;
     }

@@ -16,15 +16,18 @@ import { Component, input } from '@angular/core';
     </ol>
   `,
   styles: `
-    .steps { display: flex; margin: 0 0 var(--space-4); padding: 0; list-style: none; }
-    li { flex: 1; display: grid; justify-items: center; gap: var(--space-1); position: relative; color: var(--c-muted); font-size: .85rem; font-weight: 600; }
-    /* the line between two circles */
-    li:not(:first-child)::before { content: ''; position: absolute; inset-block-start: 1.25rem; inset-inline-end: 50%; inline-size: 100%; block-size: 3px; border-radius: 3px; background: var(--c-border); }
-    li.done:not(:first-child)::before, li.current:not(:first-child)::before { background: var(--c-accent); }
-    .mark { position: relative; z-index: 1; display: grid; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 50%; border: 2px solid var(--c-border); background: var(--c-surface); font-family: var(--font-heading); }
-    .done .mark { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-on-accent); }
-    .current .mark { border-color: var(--c-gold); background: var(--c-gold); color: #241b24; box-shadow: 0 0 0 5px var(--c-accent-soft); }
-    .done, .current { color: var(--c-text); }
+    /* dots with the label beside them and a short line between two steps; done = green, current = mauve */
+    .steps { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 var(--space-4); padding: 0; list-style: none; }
+    li { display: flex; align-items: center; gap: 10px; color: var(--c-muted); font-size: .875rem; font-weight: 700; }
+    li:not(:first-child)::before { content: ''; flex: 0 1 60px; inline-size: 60px; min-inline-size: 12px; block-size: 2px; margin-inline-end: 2px; border-radius: 2px; background: var(--c-border); }
+    li.done:not(:first-child)::before, li.current:not(:first-child)::before { background: var(--c-success); }
+    .mark { display: grid; place-items: center; flex: 0 0 auto; inline-size: 30px; block-size: 30px; border-radius: 50%; border: 2px solid var(--c-border); background: var(--c-surface); font-size: .875rem; }
+    .done { color: var(--c-success); }
+    .done .mark { background: var(--c-success); border-color: var(--c-success); color: var(--c-on-accent); }
+    .current { color: var(--c-heading); }
+    .current .mark { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-on-accent); box-shadow: 0 0 0 4px var(--c-accent-soft); }
+    /* on a phone only the current step keeps its words */
+    @media (max-width: 520px) { li:not(.current) .label { display: none; } li:not(:first-child)::before { inline-size: 24px; } }
   `,
 })
 export class StepperComponent {

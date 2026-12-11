@@ -9,6 +9,7 @@ import { PageHeaderComponent } from './page-header.component';
     <app-page-header id="plain" title="Plain" subtitle="No banner" />
     <app-page-header id="hero" hero title="Hero" subtitle="With banner" />
     <app-page-header id="off" [hero]="false" title="Off" />
+    <app-page-header id="eyebrow" eyebrow="Equipment" title="With eyebrow" />
   `,
 })
 class HostComponent {}
@@ -30,5 +31,13 @@ describe('PageHeaderComponent', () => {
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('#hero h1')?.textContent).toBe('Hero');
     expect(root.querySelector('#hero .sub')?.textContent).toBe('With banner');
+  });
+
+  it('shows the small eyebrow line only when it is given', () => {
+    const fixture = TestBed.createComponent(HostComponent);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('#eyebrow .eyebrow')?.textContent).toBe('Equipment');
+    expect(root.querySelector('#plain .eyebrow')).toBeNull();
   });
 });

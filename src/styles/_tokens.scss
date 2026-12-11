@@ -15,6 +15,7 @@
   --c-heading: #60344e;         // headings use the brand mauve
   // Lines
   --c-border: #d8c5cf;
+  --c-card-border: #e6d7de;     // the thin line around cards and panels (softer than --c-border, used on inputs)
   // Brand
   --c-accent: #60344e;          // Deep Mauve: primary buttons, links, active items
   --c-accent-hover: #4b2740;
@@ -24,20 +25,35 @@
   --c-gold: #f4be82;            // Champagne Gold: highlights, call-to-action on dark
   --c-gold-soft: #fbe9d4;
   --c-on-gold: #3a2230;
+  --c-gold-hover: #ffd5a9;
   // Status
   --c-success: #2f7d55;
   --c-warning: #9a5b13;
   --c-danger: #b3261e;
   --c-star: #e0a03a;
+  // Status badges: a soft background for each tone (the text colour is the tone colour above)
+  --c-success-bg: #e3f1e9;
+  --c-warning-bg: #fbe9d4;
+  --c-danger-bg: #fde8e6;
+  --c-neutral-bg: #f3e6ec;
+  // Small headline above a section title (eyebrow), and the dark panels with gold accents
+  --c-eyebrow: #9a5b13;
+  --c-panel-dark: #241b24;
+  --c-on-panel-dark: #faf5ee;
   // Shape and depth
   --shadow: 0 1px 2px rgb(36 27 36 / .06), 0 6px 18px rgb(36 27 36 / .10);
-  --radius: .7rem;
-  --radius-lg: 1rem;
+  --radius: .75rem;             // buttons and fields: 12px
+  --radius-lg: 1rem;            // cards: 16px
+  --radius-xl: 1.5rem;          // big panels: 24px
   --radius-pill: 999px;
   --space-1: .25rem; --space-2: .5rem; --space-3: 1rem; --space-4: 1.5rem; --space-5: 2.5rem;
   // Type: serif headings, clean UI text; Arabic has its own matching pair (see index.html for the font links)
   --font-heading: 'Libre Baskerville', 'Noto Serif Arabic', Georgia, 'Times New Roman', serif;
   --font: 'Manrope', 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  // Page width: content is 1360px wide (cart and checkout 1240px) with a side padding that grows with the screen
+  --width-content: 1360px;
+  --width-narrow: 1240px;
+  --gutter: clamp(16px, 3vw, 40px);
   // Motion: one speed and one curve everywhere, so the whole app feels the same.
   --speed: 180ms;
   --ease: cubic-bezier(.2, .8, .2, 1);
@@ -51,6 +67,7 @@
   --c-muted: #c9a7b7;
   --c-heading: #f4be82;
   --c-border: #4a3a48;
+  --c-card-border: #3d2f3b;
   --c-accent: #f4be82;          // on dark, the champagne gold carries the brand
   --c-accent-hover: #ffd5a9;
   --c-accent-soft: #3a2a38;
@@ -62,6 +79,13 @@
   --c-success: #5cc58f;
   --c-warning: #f0b04a;
   --c-danger: #ff8a7e;
+  --c-success-bg: rgb(92 197 143 / .16);
+  --c-warning-bg: rgb(240 176 74 / .16);
+  --c-danger-bg: rgb(255 138 126 / .16);
+  --c-neutral-bg: #3a2a38;
+  --c-eyebrow: #f4be82;
+  --c-panel-dark: #120d12;
+  --c-on-panel-dark: #f6efe9;
   --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 6px 18px rgb(0 0 0 / .45);
 }
 

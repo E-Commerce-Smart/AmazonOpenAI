@@ -9,6 +9,7 @@ import { Component, input } from '@angular/core';
   template: `
     <header class="head" [class.hero]="hero()">
       <div>
+        @if (eyebrow()) { <p class="eyebrow">{{ eyebrow() }}</p> }
         <h1>{{ title() }}</h1>
         @if (subtitle()) { <p class="sub">{{ subtitle() }}</p> }
       </div>
@@ -18,11 +19,12 @@ import { Component, input } from '@angular/core';
   styles: `
     .head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; margin-block-end: var(--space-4); animation: slide-in var(--speed) var(--ease) backwards; }
     @keyframes slide-in { from { opacity: 0; transform: translateY(-8px); } }
-    h1 { margin: 0; font-size: 1.75rem; color: var(--c-heading); }
+    .eyebrow { margin: 0 0 var(--space-1); font-size: .75rem; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; color: var(--c-eyebrow); }
+    h1 { margin: 0; font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 400; color: var(--c-heading); }
     .sub { margin: var(--space-1) 0 0; color: var(--c-muted); }
     .actions { display: flex; gap: var(--space-2); align-items: center; }
     /* hero: same gradient as the AI pages (Deep Mauve to Dark Plum, a soft Champagne Gold glow in the corner) */
-    .hero { align-items: center; padding: var(--space-4); border-radius: var(--radius-lg); color: #faf5ee; background: radial-gradient(circle at 90% 0%, rgb(244 190 130 / 0.35), transparent 55%), linear-gradient(135deg, #3a2230, #60344e); box-shadow: var(--shadow); }
+    .hero { align-items: center; padding: var(--space-4); border-radius: var(--radius-xl); color: #faf5ee; background: radial-gradient(circle at 90% 0%, rgb(244 190 130 / 0.35), transparent 55%), linear-gradient(135deg, #3a2230, #60344e); box-shadow: var(--shadow); }
     .hero h1 { color: #faf5ee; font-family: var(--font-heading); }
     .hero .sub { color: rgb(250 245 238 / 0.8); }
     .hero .actions ::ng-deep a { color: var(--c-gold); }
@@ -31,5 +33,7 @@ import { Component, input } from '@angular/core';
 export class PageHeaderComponent {
   readonly title = input.required<string>();
   readonly subtitle = input('');
+  /** A short line above the title (optional). */
+  readonly eyebrow = input('');
   readonly hero = input(false, { transform: (value: boolean | string) => value === '' || value === true || value === 'true' });
 }

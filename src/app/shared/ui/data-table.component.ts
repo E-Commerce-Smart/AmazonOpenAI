@@ -32,11 +32,11 @@ export interface TableColumn {
     </div>
   `,
   styles: `
-    .wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: var(--radius-lg); box-shadow: var(--shadow); background: var(--c-surface); }
+    .wrap { overflow-x: auto; border: 1px solid var(--c-card-border); border-radius: var(--radius-lg); background: var(--c-surface); }
     table { inline-size: 100%; border-collapse: collapse; background: var(--c-surface); }
     caption { text-align: start; padding: var(--space-2) 0; color: var(--c-muted); }
-    th, td { text-align: start; padding: var(--space-2) var(--space-3); border-block-end: 1px solid var(--c-border); }
-    th { font-weight: 700; background: var(--c-surface-2); color: var(--c-heading); font-size: .85rem; letter-spacing: .02em; }
+    th, td { text-align: start; padding: 14px var(--space-3); border-block-end: 1px solid var(--c-card-border); }
+    th { font-weight: 700; background: var(--c-surface-2); color: var(--c-heading); font-size: .78rem; letter-spacing: .02em; }
     tbody tr:last-child td { border-block-end: 0; }
     /* rows slide in one after the other */
     tbody tr { animation: row-in 280ms var(--ease) backwards; animation-delay: calc(var(--row, 0) * 30ms); transition: background-color var(--speed) var(--ease); }

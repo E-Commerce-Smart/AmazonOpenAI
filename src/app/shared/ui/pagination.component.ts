@@ -27,7 +27,12 @@ export function totalPages(total: number, pageSize: number): number {
       </nav>
     }
   `,
-  styles: `.nav { display: flex; justify-content: center; align-items: center; gap: var(--space-3); margin-block: var(--space-3); }`,
+  styles: `
+    .nav { display: flex; justify-content: center; align-items: center; gap: 12px; margin-block: var(--space-3); }
+    /* big square-ish buttons, the page indicator is a mauve pill */
+    button { min-block-size: 44px; padding-inline: 16px; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-accent); }
+    span { display: inline-grid; place-items: center; min-block-size: 44px; padding-inline: 16px; border-radius: var(--radius); background: var(--c-accent); color: var(--c-on-accent); font-weight: 700; }
+  `,
 })
 export class PaginationComponent {
   readonly total = input.required<number>();
