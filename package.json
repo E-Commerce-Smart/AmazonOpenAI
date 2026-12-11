@@ -19,6 +19,7 @@
     "begin": "node scripts/team.mjs begin",
     "seed": "node scripts/seed-database.mjs",
     "seed:demo": "node scripts/seed-demo-data.mjs",
+    "seed:mockapi": "node scripts/seed-mockapi.mjs",
     "seed:accounts": "node scripts/seed-demo-accounts.mjs",
     "verify": "node scripts/team.mjs verify",
     "onboard": "node scripts/team.mjs onboard",
