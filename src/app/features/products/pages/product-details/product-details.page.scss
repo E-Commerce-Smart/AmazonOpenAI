@@ -173,8 +173,8 @@
   font-size: 0.95rem;
 }
 
-.content-section { gap: 0.9rem; margin-block: 2.5rem 0; }
-.similar-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.content-section { gap: .9rem; margin-block: 2.5rem 0; }
+.similar-grid { display: grid; gap: 1.1rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 @media (max-width: 64rem) {
   .product-layout { grid-template-columns: minmax(0, 1fr); }
