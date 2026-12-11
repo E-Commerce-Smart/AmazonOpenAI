@@ -109,14 +109,14 @@ const CANCEL_ERROR = 'We could not cancel the order. Please try again.';
     </section>
   `,
   styles: `
-    .page { max-width: 44rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    h2 { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; margin-block-end: var(--space-1); }
-    h3 { margin-block: var(--space-4) var(--space-1); font-size: 1.05rem; }
+    .page { max-width: 48rem; margin: var(--space-4) auto; padding-inline: var(--gutter); }
+    h2 { font-family: var(--font-heading); font-weight: 400; display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; margin-block-end: var(--space-1); }
+    h3 { margin-block: var(--space-4) var(--space-1); color: var(--c-eyebrow); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
     .line { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-1); }
     dl { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-4); margin-block-start: var(--space-2); }
     dt { color: var(--c-muted); }
     dd { margin: 0; }
-    .total { font-weight: 700; }
+    .total { padding-block-start: var(--space-2); border-block-start: 1px dashed var(--c-card-border); font-weight: 700; }
     .small { color: var(--c-muted); font-size: 0.9rem; }
     .problem { color: var(--c-danger); }
     .timeline { list-style: none; padding: 0; display: grid; gap: var(--space-1); }

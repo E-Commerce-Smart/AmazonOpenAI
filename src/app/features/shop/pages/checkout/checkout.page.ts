@@ -111,12 +111,12 @@ const MAX_NOTES_LENGTH = 300;
     </section>
   `,
   styles: `
-    .page { max-width: 64rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    h2 { margin-block: 0 var(--space-3); font-size: 1.15rem; color: var(--c-heading); }
+    .page { max-width: var(--width-narrow); margin: var(--space-4) auto; padding-inline: var(--gutter); }
+    h2 { margin-block: 0 var(--space-3); font-family: var(--font-heading); font-size: 1.25rem; font-weight: 400; color: var(--c-heading); }
     /* the form on the left, the order summary stays in view on the right (below the form on a phone) */
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: var(--space-4); align-items: start; }
     form { display: grid; gap: var(--space-3); }
-    .card, .summary-card { padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
+    .card, .summary-card { padding: var(--space-4); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
     .card { display: grid; gap: var(--space-2); }
     .summary-card { position: sticky; inset-block-start: var(--space-3); }
     @media (max-width: 52rem) { .layout { grid-template-columns: 1fr; } .summary-card { position: static; order: -1; } }

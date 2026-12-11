@@ -123,22 +123,26 @@ const NO_EVENT = '';
 
   `,
   styles: `
-    .page { max-width: 64rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    h2 { margin-block: var(--space-4) var(--space-2); color: var(--c-heading); }
+    .page { max-width: var(--width-narrow); margin: var(--space-4) auto; padding-inline: var(--gutter); }
+    /* section labels ("Purchases", "Rentals") are small eyebrows, like in the VELORA design */
+    h2 { margin-block: var(--space-4) var(--space-2); color: var(--c-eyebrow); font-family: var(--font); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
     /* the lines on the left, the order summary stays in view on the right (below the lines on a phone) */
-    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: var(--space-4); align-items: start; }
-    .side-column { position: sticky; inset-block-start: var(--space-3); display: grid; gap: var(--space-3); }
-    .side-column h2 { margin-block: 0; font-size: 1.15rem; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: var(--space-4); align-items: start; }
+    .side-column { position: sticky; inset-block-start: var(--space-3); display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
+    .side-column h2 { margin-block: 0; color: var(--c-heading); font-family: var(--font-heading); font-size: 1.25rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
     @media (max-width: 52rem) { .layout { grid-template-columns: 1fr; } .side-column { position: static; } }
-    .summary { padding: var(--space-3) var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
-    .summary p { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-1); }
+    .summary { padding: 0; border: 0; background: transparent; }
+    .summary + .summary { padding-block-start: var(--space-3); border-block-start: 1px dashed var(--c-card-border); }
+    .summary p { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-2); color: var(--c-muted); }
+    .summary p strong { color: var(--c-text); }
     .summary .small { display: block; }
-    .total { padding-block-start: var(--space-2); border-block-start: 1px solid var(--c-border); font-size: 1.15rem; }
-    .checkout { display: block; box-sizing: border-box; inline-size: 100%; margin-block-start: var(--space-3); padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius); background: var(--c-accent); color: var(--c-on-accent); font-size: 1rem; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+    .total { padding-block-start: var(--space-3); border-block-start: 1px dashed var(--c-card-border); color: var(--c-heading); font-size: 1.15rem; }
+    .total strong { color: var(--c-accent); font-size: 1.3rem; }
+    .checkout { display: block; box-sizing: border-box; inline-size: 100%; margin-block-start: var(--space-3); padding: 0.85rem var(--space-3); border: 0; border-radius: var(--radius); background: var(--c-accent); color: var(--c-on-accent); font-size: 1rem; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
     .checkout:disabled { opacity: 0.5; cursor: not-allowed; }
     .small { color: var(--c-muted); font-size: 0.9rem; }
     .problem { color: var(--c-danger); }
-    .event-link { display: grid; gap: var(--space-1); margin-block: var(--space-3); padding: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); }
+    .event-link { display: grid; gap: var(--space-1); margin-block: var(--space-3); padding: var(--space-3); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
     .event-link label { font-weight: 600; }
     .event-link p { margin: 0; }
   `,

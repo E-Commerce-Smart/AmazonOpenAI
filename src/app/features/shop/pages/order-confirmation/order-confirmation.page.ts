@@ -102,41 +102,41 @@ const LOAD_ERROR = 'We could not load your order. Please try again.';
     </section>
   `,
   styles: `
-    .page { max-width: 44rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    h2 { color: var(--c-heading); }
+    .page { max-width: 44rem; margin: var(--space-4) auto; padding-inline: var(--gutter); }
+    h2 { color: var(--c-heading); font-family: var(--font-heading); font-weight: 400; }
     /* success header: same plum banner as the other shop pages */
-    .hero { display: grid; justify-items: center; gap: var(--space-2); margin-block-end: var(--space-4); padding: var(--space-5, 2rem) var(--space-4); border-radius: var(--radius-lg); text-align: center; color: #faf5ee; background: radial-gradient(circle at 90% 0%, rgb(244 190 130 / 0.35), transparent 55%), linear-gradient(135deg, #3a2230, #60344e); box-shadow: var(--shadow); }
-    .hero h1 { margin: 0; font-family: var(--font-heading); font-size: 1.6rem; color: #faf5ee; }
-    .hero .sub { margin: 0; color: rgb(250 245 238 / 0.8); }
-    .check { display: grid; place-items: center; box-sizing: content-box; padding: var(--space-3); border-radius: 50%; border: 3px solid var(--c-gold); background: #60344e; color: var(--c-gold); animation: pop 0.4s var(--ease, ease-out); }
+    .hero { display: grid; justify-items: center; gap: var(--space-2); margin-block-end: var(--space-4); padding: var(--space-5, 2rem) var(--space-4); border-radius: var(--radius-xl); text-align: center; color: var(--c-on-panel-dark); background: var(--c-panel-dark); }
+    .hero h1 { margin: 0; font-family: var(--font-heading); font-size: 1.75rem; font-weight: 400; color: var(--c-on-panel-dark); }
+    .hero .sub { margin: 0; color: var(--c-on-panel-dark); opacity: 0.8; }
+    .check { display: grid; place-items: center; box-sizing: content-box; padding: var(--space-3); border-radius: 50%; border: 3px solid var(--c-gold); background: transparent; color: var(--c-gold); animation: pop 0.4s var(--ease, ease-out); }
     @keyframes pop { from { transform: scale(0.6); opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .check { animation: none; } }
     .numbers { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin: 0; }
-    .pill { padding: 0.25rem 0.9rem; border-radius: 999px; background: var(--c-gold); color: #241b24; font-weight: 700; }
+    .pill { padding: 0.25rem 0.9rem; border-radius: 999px; background: var(--c-gold); color: var(--c-on-gold); font-weight: 700; }
     /* waiting for Stripe's webhook: a calm spinner, then the page switches to the check */
     .spinner { inline-size: 3.4rem; block-size: 3.4rem; border: 4px solid rgb(244 190 130 / 0.3); border-block-start-color: var(--c-gold); border-radius: 50%; animation: spin 0.9s linear infinite; }
     .small-spinner { display: inline-block; inline-size: 1.1rem; block-size: 1.1rem; border-width: 3px; vertical-align: middle; border-color: var(--c-border); border-block-start-color: var(--c-accent); }
     @keyframes spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
-    .pending-card { margin: 0 0 var(--space-3); padding: var(--space-3); border: 1px dashed var(--c-accent); border-radius: var(--radius-lg); background: var(--c-surface-2); font-weight: 600; text-align: center; }
+    .pending-card { margin: 0 0 var(--space-3); padding: var(--space-3); border: 1px dashed var(--c-accent); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); font-weight: 600; text-align: center; }
     .note { margin: 0 0 var(--space-3); font-weight: 600; text-align: center; }
-    .order { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-3) var(--space-4); margin-block-end: var(--space-3); }
+    .order { border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); padding: var(--space-3) var(--space-4); margin-block-end: var(--space-3); }
     .order h2 { font-size: 1.1rem; margin: 0 0 var(--space-2); }
     .order p { margin: var(--space-2) 0 0; }
     .items { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
     .items li { display: flex; align-items: center; gap: var(--space-2); }
     .items li span { flex: 1; }
     .items img { border-radius: var(--radius); object-fit: cover; }
-    .totals { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-3); margin: var(--space-3) 0 0; padding-block-start: var(--space-2); border-block-start: 1px solid var(--c-border); }
+    .totals { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-3); margin: var(--space-3) 0 0; padding-block-start: var(--space-2); border-block-start: 1px dashed var(--c-card-border); }
     .totals dt, .totals dd { margin: 0; }
     .totals dd { text-align: end; }
     /* the Total is bold and underlined in gold */
     .grand { font-weight: 700; font-size: 1.1rem; }
-    dd.grand { text-decoration: underline; text-decoration-color: var(--c-gold); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+    dd.grand { color: var(--c-accent); font-size: 1.3rem; }
     /* "What happens next": a soft strip of three short steps */
     .next { list-style: none; counter-reset: next; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--space-2); }
-    .next li { counter-increment: next; display: grid; gap: var(--space-1); align-content: start; padding: var(--space-3); border-radius: var(--radius-lg); background: var(--c-surface-2); font-size: 0.9rem; color: var(--c-muted); }
-    .next li::before { content: counter(next); display: grid; place-items: center; inline-size: 1.8rem; block-size: 1.8rem; border-radius: 50%; background: var(--c-gold); color: var(--c-on-gold); font-weight: 700; }
+    .next li { counter-increment: next; display: grid; gap: var(--space-1); align-content: start; padding: var(--space-3); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); font-size: 0.9rem; color: var(--c-muted); }
+    .next li::before { content: counter(next); display: grid; place-items: center; inline-size: 1.8rem; block-size: 1.8rem; border-radius: 50%; background: var(--c-neutral-bg); color: var(--c-accent); font-weight: 700; }
     .next strong { color: var(--c-heading); font-size: 1rem; }
     .buttons { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-block-start: var(--space-4); }
     .buttons a { flex: 1; min-inline-size: 10rem; box-sizing: border-box; min-block-size: 2.75rem; display: grid; place-items: center; padding: 0.5rem 1rem; border: 1px solid var(--c-accent); border-radius: var(--radius); text-decoration: none; font-weight: 600; text-align: center; }

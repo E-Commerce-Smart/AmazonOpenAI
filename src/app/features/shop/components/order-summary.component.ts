@@ -29,17 +29,18 @@ import type { CheckoutGroup, OrderTotals } from '../services/checkout.logic';
     </dl>
   `,
   styles: `
-    .group { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-2) var(--space-3); margin-block-end: var(--space-2); }
-    h3 { margin: 0 0 var(--space-2); font-size: 1rem; }
+    .group { border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); padding: var(--space-3); margin-block-end: var(--space-2); }
+    h3 { margin: 0 0 var(--space-2); color: var(--c-eyebrow); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
     .item { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-1); }
     .note { color: var(--c-muted); font-size: 0.9rem; margin: 0 0 var(--space-1); }
     .problem { color: var(--c-danger); margin: 0 0 var(--space-1); }
-    .totals { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-3); margin-block: var(--space-3); padding: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface-2); }
+    .totals { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2) var(--space-3); margin-block: var(--space-3); padding: var(--space-3); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
     .totals dt, .totals dd { margin: 0; }
+    .totals dt { color: var(--c-muted); }
     .totals dd { text-align: end; }
-    /* the Total is bold and has a line above it */
-    dd.grand { text-decoration: underline; text-decoration-color: var(--c-gold); text-decoration-thickness: 3px; text-underline-offset: 4px; }
-    .grand { padding-block-start: var(--space-2); border-block-start: 1px solid var(--c-border); font-weight: 700; font-size: 1.15rem; }
+    /* the Total is big and mauve with a dashed line above it */
+    .grand { padding-block-start: var(--space-3); border-block-start: 1px dashed var(--c-card-border); color: var(--c-heading); font-weight: 700; font-size: 1.15rem; }
+    dd.grand { color: var(--c-accent); font-size: 1.3rem; }
   `,
 })
 export class OrderSummaryComponent {
