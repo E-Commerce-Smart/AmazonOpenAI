@@ -58,7 +58,7 @@ export interface ConfirmedRating {
     </section>
   `,
   styles: `
-    .result { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-4); margin-block-start: var(--space-3); }
+    .result { border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); padding: var(--space-4); margin-block-start: var(--space-3); }
     h2 { margin: 0 0 var(--space-3); font-family: var(--font-heading); font-size: 1.3rem; color: var(--c-heading); }
     .findings { display: grid; gap: var(--space-2); margin: 0 0 var(--space-3); padding: 0; list-style: none; }
     .findings li { padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface-2); }

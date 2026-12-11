@@ -101,7 +101,7 @@ import { MarkerPhotoComponent } from './marker-photo.component';
     </section>
   `,
   styles: `
-    .result { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-4); margin-block-start: var(--space-3); }
+    .result { border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); padding: var(--space-4); margin-block-start: var(--space-3); }
     .head { margin-block-end: var(--space-3); }
     .eyebrow { margin: 0; color: var(--c-muted); font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
     h2 { margin: var(--space-1) 0; font-family: var(--font-heading); font-size: 1.5rem; color: var(--c-heading); }

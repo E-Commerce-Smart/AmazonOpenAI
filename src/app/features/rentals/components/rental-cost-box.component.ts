@@ -26,11 +26,11 @@ import type { RentalQuote } from '@core/rental-engine';
     </section>
   `,
   styles: `
-    .box { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); padding: var(--space-3) var(--space-4); box-shadow: var(--shadow); }
-    h2 { margin: 0 0 var(--space-2); font-size: 1.1rem; }
+    .box { border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); padding: var(--space-4); }
+    h2 { margin: 0 0 var(--space-2); font-family: var(--font-heading); font-weight: 400; font-size: 1.15rem; }
     dl { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-3); margin: 0; }
     dd { margin: 0; text-align: end; }
-    .total { font-weight: 700; padding-block-start: var(--space-2); border-block-start: 1px solid var(--c-border); }
+    .total { color: var(--c-accent); font-weight: 700; padding-block-start: var(--space-2); border-block-start: 1px dashed var(--c-card-border); }
     .hint { color: var(--c-muted); margin: 0; }
   `,
 })

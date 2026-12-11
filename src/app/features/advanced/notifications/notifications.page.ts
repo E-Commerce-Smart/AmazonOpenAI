@@ -78,7 +78,7 @@ const ACTION_ERROR = 'That did not work. Please try again.';
     .toolbar { display: flex; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; margin-block-end: var(--space-3); }
     .toolbar .active { font-weight: 700; }
     ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
-    li { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-2) var(--space-3); }
+    li { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); padding: var(--space-2) var(--space-3); }
     li.unread { border-inline-start: 4px solid var(--c-accent); }
     p { margin: 0 0 var(--space-1); }
     .title { font-weight: 600; }

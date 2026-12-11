@@ -72,11 +72,11 @@ const LOAD_ERROR = 'We could not load your rental. Please try again.';
     </section>
   `,
   styles: `
-    .page { max-width: 40rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    .details { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-4); }
+    .page { max-width: 40rem; margin: var(--space-4) auto; padding-inline: var(--gutter); }
+    .details { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-4); padding: var(--space-4); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
     dt { color: var(--c-muted); }
     dd { margin: 0; }
-    .total { font-weight: 700; }
+    .total { color: var(--c-accent); font-weight: 700; }
     .buttons { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-block-start: var(--space-4); }
   `,
 })

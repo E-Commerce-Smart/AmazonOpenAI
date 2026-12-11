@@ -128,7 +128,7 @@ function areaOrPhoto(group: AbstractControl): ValidationErrors | null {
     </form>
   `,
   styles: `
-    .card { padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
+    .card { padding: var(--space-4); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
     h2 { margin: 0 0 var(--space-3); font-family: var(--font-heading); font-size: 1.3rem; color: var(--c-heading); }
     .steps { display: flex; align-items: center; margin: 0 0 var(--space-3); padding: 0; list-style: none; }
     .steps li { display: flex; flex: 1; align-items: center; gap: var(--space-2); color: var(--c-muted); font-size: .85rem; font-weight: 600; }

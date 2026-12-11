@@ -113,9 +113,9 @@ const CANCEL_ERROR = 'We could not cancel the rental. Please try again.';
     </section>
   `,
   styles: `
-    .page { max-width: 44rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    h2 { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; margin-block-end: var(--space-1); }
-    h3 { margin-block: var(--space-4) var(--space-1); font-size: 1.05rem; }
+    .page { max-width: 48rem; margin: var(--space-4) auto; padding-inline: var(--gutter); }
+    h2 { font-family: var(--font-heading); font-weight: 400; display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; margin-block-end: var(--space-1); }
+    h3 { margin-block: var(--space-4) var(--space-1); color: var(--c-eyebrow); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.15em; text-transform: uppercase; }
     dl { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-4); margin: 0; }
     dt { color: var(--c-muted); }
     dd { margin: 0; }

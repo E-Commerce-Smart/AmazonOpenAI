@@ -94,7 +94,7 @@ export interface ModeChange {
     .result { margin-block-start: var(--space-4); display: grid; gap: var(--space-3); }
     .head h2 { margin: 0; font-family: var(--font-heading); font-size: 1.5rem; color: var(--c-heading); }
     .head p { margin: var(--space-1) 0 0; color: var(--c-muted); }
-    .zone { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); overflow: hidden; }
+    .zone { border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); overflow: hidden; }
     .zone-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-3); background: var(--c-surface-2); }
     h3 { margin: 0; font-size: 1.05rem; color: var(--c-heading); }
     .subtotal { padding: .2rem .7rem; border-radius: var(--radius-pill); background: var(--c-gold-soft); color: var(--c-on-gold); font-size: .85rem; }
@@ -107,7 +107,7 @@ export interface ModeChange {
     .mode { display: inline-flex; inline-size: fit-content; padding: 2px; border: 1px solid var(--c-border); border-radius: var(--radius-pill); background: var(--c-surface-2); }
     .mode button { padding: .15rem .9rem; border: 0; border-radius: var(--radius-pill); background: transparent; box-shadow: none; font-size: .85rem; cursor: pointer; }
     .mode button.on { background: var(--c-accent); color: var(--c-on-accent); }
-    .summary { padding: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
+    .summary { padding: var(--space-3); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
     .total { margin: 0 0 var(--space-2); font-size: 1.15rem; }
     .total.over { color: var(--c-danger); }
     .meter { block-size: .5rem; border-radius: var(--radius-pill); background: var(--c-surface-2); overflow: hidden; }

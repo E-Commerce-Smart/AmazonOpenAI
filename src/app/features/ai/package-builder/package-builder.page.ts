@@ -141,7 +141,7 @@ const SAVE_ERROR = 'We could not save the package. Please try again.';
     .lead { margin: 0; max-inline-size: 36rem; color: #ead9e1; font-size: 1.05rem; }
     .perks { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
     .perks li { padding: .3rem .8rem; border: 1px solid rgb(244 190 130 / .4); border-radius: var(--radius-pill); font-size: .85rem; color: #ffe7cc; }
-    .card { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
+    .card { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
     .card .primary { justify-self: start; }
     .banner { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius); border: 1px solid var(--c-border); background: var(--c-surface); }
     .banner.problem { border-color: var(--c-danger); }
@@ -158,7 +158,7 @@ const SAVE_ERROR = 'We could not save the package. Please try again.';
     .chip:has(input:focus-visible) { outline: 2px solid var(--c-gold); outline-offset: 2px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--space-3); }
     select, input[type='number'], input[type='text'], textarea { inline-size: 100%; max-inline-size: 28rem; }
-    .result { margin-block-start: var(--space-4); padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
+    .result { margin-block-start: var(--space-4); padding: var(--space-4); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
     .result h2 { margin: 0 0 var(--space-3); font-family: var(--font-heading); font-size: 1.3rem; color: var(--c-heading); }
     .price { padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--c-surface-2); color: var(--c-heading); font-size: 1.1rem; }
     .small, .note { color: var(--c-muted); font-size: 0.9rem; }

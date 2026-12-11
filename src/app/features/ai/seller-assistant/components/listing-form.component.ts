@@ -96,7 +96,7 @@ function pricesMatchOffer(group: AbstractControl): ValidationErrors | null {
     </form>
   `,
   styles: `
-    .card { display: grid; gap: var(--space-3); margin-block-start: var(--space-3); padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
+    .card { display: grid; gap: var(--space-3); margin-block-start: var(--space-3); padding: var(--space-4); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
     h2 { margin: 0; font-family: var(--font-heading); font-size: 1.3rem; color: var(--c-heading); }
     input[type='text'], textarea, select, input[type='number'] { inline-size: 100%; max-inline-size: 36rem; }
     .buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }

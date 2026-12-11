@@ -114,14 +114,14 @@ const NEW_ADDRESS = '';
     </section>
   `,
   styles: `
-    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    .line { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-2) var(--space-3); margin-block-end: var(--space-2); }
+    .page { max-width: var(--width-narrow); margin: var(--space-4) auto; padding-inline: var(--gutter); }
+    .line { border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); padding: var(--space-2) var(--space-3); margin-block-end: var(--space-2); }
     .line h3, .line p { margin: 0 0 var(--space-1); }
     .small { color: var(--c-muted); font-size: 0.9rem; }
     .total { font-weight: 700; }
     .problem { color: var(--c-danger); margin: 0; }
     .check { display: flex; gap: var(--space-2); align-items: flex-start; }
-    form { display: grid; gap: var(--space-2); max-width: 28rem; }
+    form { display: grid; gap: var(--space-2); max-width: 28rem; padding: var(--space-4); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
   `,
 })
 export class RentalCheckoutPage {

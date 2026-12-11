@@ -118,7 +118,7 @@ const KIND_LABEL: Record<ComingUpKind, string> = { event: 'Event', booking: 'Boo
     h2 { margin: 0; font-size: 1rem; color: var(--c-heading); }
     .cta { background: var(--c-gold); border-color: transparent; color: var(--c-on-gold); font-weight: 700; }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--space-3); margin-block-end: var(--space-4); }
-    .stat, .panel { padding: var(--space-3) var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
+    .stat, .panel { padding: var(--space-3) var(--space-4); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
     .stat { color: inherit; text-decoration: none; transition: border-color var(--speed) var(--ease); }
     .stat:hover { border-color: var(--c-accent); }
     .number { margin: var(--space-1) 0 0; font-family: var(--font-heading); font-size: 1.9rem; font-weight: 700; color: var(--c-heading); }

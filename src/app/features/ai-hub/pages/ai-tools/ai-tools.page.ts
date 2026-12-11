@@ -56,7 +56,7 @@ import { accessLabel, accessNote, canOpenTool, filterTools, toolsOfGroup, visibl
     h2 { margin: 0; color: var(--c-heading); }
     .sentence { margin: var(--space-1) 0 var(--space-3); color: var(--c-muted); }
     .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: var(--space-3); }
-    .card { display: grid; gap: var(--space-2); align-content: start; padding: var(--space-3) var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
+    .card { display: grid; gap: var(--space-2); align-content: start; padding: var(--space-3) var(--space-4); border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
     .card h3 { margin: 0; font-size: 1.05rem; color: var(--c-heading); }
     .card p { margin: 0; }
     .who { color: var(--c-muted); font-size: 0.85rem; }

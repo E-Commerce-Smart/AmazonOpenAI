@@ -104,15 +104,15 @@ const CART_ERROR = 'We could not add the rental to your cart. Please try again.'
     </section>
   `,
   styles: `
-    .page { max-width: 60rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    .page { max-width: var(--width-content); margin: var(--space-4) auto; padding-inline: var(--gutter); }
     .layout { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-4); }
     @media (max-width: 48rem) { .layout { grid-template-columns: 1fr; } }
-    .photo { max-width: 100%; border-radius: var(--radius); }
+    .photo { max-width: 100%; border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); }
     form { display: grid; gap: var(--space-3); max-width: 24rem; }
     .problem { color: var(--c-danger); margin: 0; }
     .ok { color: var(--c-success); margin: 0; }
     aside { display: grid; gap: var(--space-3); align-content: start; }
-    .terms h2 { font-size: 1.1rem; }
+    .terms h2 { font-family: var(--font-heading); font-weight: 400; font-size: 1.1rem; }
     .terms ul { padding-inline-start: var(--space-4); margin: 0; }
   `,
 })

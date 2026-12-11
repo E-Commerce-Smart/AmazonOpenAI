@@ -30,7 +30,7 @@ const PAY_ERROR = 'The payment page could not be opened. Please try again.';
     }
   `,
   styles: `
-    .box { margin-block: var(--space-3); padding: var(--space-3); border: 1px solid var(--c-accent); border-radius: var(--radius-lg); background: var(--c-surface); }
+    .box { margin-block: var(--space-3); padding: var(--space-3); border: 1px solid var(--c-accent); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); }
     p { margin: 0 0 var(--space-2); }
     .problem { color: var(--c-danger); }
   `,

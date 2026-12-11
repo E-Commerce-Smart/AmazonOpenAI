@@ -89,7 +89,7 @@ const SAVE_ERROR = 'We could not save the new price. Please try again.';
   styles: `
     .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
     select { display: block; margin-block: var(--space-1) var(--space-3); min-width: 16rem; }
-    .stats, .suggestion { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-3); margin-block-end: var(--space-3); }
+    .stats, .suggestion { border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); padding: var(--space-3); margin-block-end: var(--space-3); }
     .stats h2, .suggestion h2 { margin: 0 0 var(--space-2); font-size: 1.1rem; }
     .stats p, .suggestion p { margin: 0 0 var(--space-1); }
     .secondary { margin-inline-start: var(--space-2); }
