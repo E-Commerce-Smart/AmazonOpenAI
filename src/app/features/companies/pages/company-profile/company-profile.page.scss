@@ -54,13 +54,10 @@ app-data-state {
   display: block;
   overflow: hidden;
   padding: 0;
-  border: 1px solid #60344E55;
-  border-radius: 1.5rem;
+  border: 0;
+  border-radius: var(--radius-xl);
   color: #FAF5EE;
-  background:
-    radial-gradient(ellipse at 90% 100%, #60344E 0, transparent 42%),
-    linear-gradient(132deg, #241B24, #60344E);
-  box-shadow: 0 1.25rem 3.5rem #120d141f;
+  background: var(--c-panel-dark);
 }
 
 .cover-wrap {
@@ -159,7 +156,8 @@ app-data-state {
   color: #FAF5EE;
   font-size: clamp(2rem, 5vw, 3.8rem);
   line-height: 1;
-  letter-spacing: -0.055em;
+  font-family: var(--font-heading);
+  font-weight: 400;
   overflow-wrap: anywhere;
 }
 
@@ -342,8 +340,8 @@ app-data-state {
   gap: 0.75rem;
   overflow: hidden;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 1rem;
+  border: 1px solid var(--c-card-border);
+  border-radius: 1.25rem;
   background: var(--surface);
 }
 
@@ -554,12 +552,3 @@ app-data-state {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
-/* VELORA look (design layer): later rules win over the older ones above */
-.profile-hero { border-radius: var(--radius-xl); background: var(--c-panel-dark); box-shadow: none; }
-.identity-copy h1 { font-family: var(--font-heading); font-weight: 400; letter-spacing: 0; }
-.catalog-card,
-.review-card { border-color: var(--c-card-border); border-radius: calc(var(--radius) * 1.5); box-shadow: none; }
-.section-heading h2 { font-family: var(--font-heading); font-weight: 400; letter-spacing: 0; }
-.contact-button { border-radius: var(--radius); }
-.primary-contact { background: var(--c-gold); color: var(--c-on-gold); }

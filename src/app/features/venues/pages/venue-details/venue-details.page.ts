@@ -114,8 +114,9 @@ interface CalendarDay {
   `,
   styles: `
     :host { display:block; background:#faf5ee; color:#261b23; --c-bg:#faf5ee; --c-surface:#fffaf4; --c-text:#261b23; --c-muted:#62525d; --c-border:#e3d8d0; --c-accent:#60344e; --c-accent-soft:#f1e8de; --c-on-accent:#fffaf4; --c-heading:#60344e; --radius:.75rem; --shadow:0 6px 18px rgb(36 27 36 / .09); }
-    :host :is(h1,h2,h3) { color:#60344e; font-family:Georgia,'Times New Roman',serif; }
-    .venue-details-page { width:min(100% - 2rem,80rem); margin-inline:auto; padding-block:var(--space-5); }
+    :host :is(h1,h2,h3) { color:var(--c-heading); font-family:var(--font-heading); font-weight:400; }
+    :host h1 { color:var(--c-accent); font-size:clamp(1.9rem,3.4vw,2.75rem); }
+    .venue-details-page { width:min(100% - 2 * var(--gutter),var(--width-content)); margin-inline:auto; padding-block:var(--space-5); }
     .breadcrumbs { display:flex; flex-wrap:wrap; gap:.55rem; margin-block-end:var(--space-2); color:var(--c-muted); font-size:.9rem; }
     .breadcrumbs a { color:var(--c-accent); text-decoration:none; }
     .title-row { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); }
@@ -131,11 +132,11 @@ interface CalendarDay {
     .gallery .image-placeholder { grid-column:1 / -1; min-height:17rem; display:grid; place-items:center; }
     .hero-main>p { margin-block:.45rem; }
     .image-placeholder { display: grid; place-items: center; color: var(--c-muted); }
-    .capacity-card, .content-card { padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); box-shadow:var(--shadow); }
+    .capacity-card, .content-card { padding: var(--space-4); border: 1px solid var(--c-card-border); border-radius: 1.25rem; background: var(--c-surface); }
     .capacity-card { overflow:hidden; padding:0 var(--space-4) var(--space-4); align-self:start; }
-    .capacity-card h2 { margin:0 calc(-1 * var(--space-4)) var(--space-3); padding:var(--space-3) var(--space-4); background:#60344e; color:#fffaf4; font:700 1.3rem Georgia,'Times New Roman',serif; }
+    .capacity-card h2 { margin:0 0 var(--space-3); padding:var(--space-3) 0 0; font-size:1.25rem; }
     .booking-price { display:flex; align-items:baseline; gap:.5rem; padding-block:var(--space-2) var(--space-3); border-block-end:1px solid var(--c-border); }
-    .booking-price strong { color:#60344e; font:700 1.7rem Georgia,'Times New Roman',serif; }
+    .booking-price strong { color:var(--c-accent); font:400 1.7rem var(--font-heading); }
     .booking-fact { display:flex; align-items:center; gap:.75rem; padding-block:var(--space-2); border-block-end:1px solid var(--c-border); }
     .fact-icon,.detail-icon { display:grid; flex:0 0 2.75rem; place-items:center; width:2.75rem; height:2.75rem; border:1px solid #e3d8d0; border-radius:50%; background:#f1e8de; color:#60344e; }
     .fact-icon svg,.detail-icon svg { width:1.4rem; height:1.4rem; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
@@ -143,13 +144,13 @@ interface CalendarDay {
     .fact-text span { color:var(--c-muted); }
     .rating-line { display:flex; align-items:center; gap:var(--space-2); }
     .capacity-card p { margin-block: var(--space-2); }
-    .book-button { display:flex; justify-content:center; align-items:center; min-height:3.25rem; width:100%; margin-block-start:var(--space-3); padding:.8rem 1rem; border:0; border-radius:.65rem; background:#60344e; color:#fffaf4; text-decoration:none; font-weight:700; transition:background-color .2s,color .2s; }
-    .book-button:hover { background:#f4be82; color:#241b24; }
+    .book-button { display:flex; justify-content:center; align-items:center; min-height:3.25rem; width:100%; margin-block-start:var(--space-3); padding:.8rem 1rem; border:0; border-radius:.75rem; background:var(--c-accent); color:var(--c-on-accent); text-decoration:none; font-weight:700; transition:background-color .2s,color .2s; }
+    .book-button:hover { background:var(--c-gold); color:var(--c-on-gold); }
     .unavailable { color: var(--c-danger); font-weight: 700; }
     .muted, .content-card small { color: var(--c-muted); }
     .details-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); align-items:stretch; gap: var(--space-3); margin-block: var(--space-4); }
-    .detail-card { display:flex; flex-direction:column; gap:.5rem; padding:var(--space-4); border:1px solid #e3d8d0; border-radius:.75rem; background:#fffaf4; box-shadow:var(--shadow); }
-    .detail-card h2 { display:flex; align-items:center; gap:var(--space-2); margin:0; color:#60344e; font:700 1.25rem Georgia,'Times New Roman',serif; }
+    .detail-card { display:flex; flex-direction:column; gap:.5rem; padding:var(--space-4); border:1px solid var(--c-card-border); border-radius:1.25rem; background:var(--c-surface); }
+    .detail-card h2 { display:flex; align-items:center; gap:var(--space-2); margin:0; font-size:1.25rem; }
     .detail-card ul { margin-block:.2rem 0; padding-inline-start:1.5rem; line-height:1.7; }
     .calendar-section { padding:var(--space-4); border-color:#e3d8d0; background:#fffaf4; }
     :host .calendar-section { margin-block-end:var(--space-4); }
@@ -191,18 +192,6 @@ interface CalendarDay {
     .review-card h3, .review-card p { margin-block: var(--space-2); }
     @media (max-width: 56rem) { .detail-hero { grid-template-columns:minmax(0,1fr) minmax(15rem,18rem); } .calendar-body { grid-template-columns:1fr; } .legend { display:flex; } }
     @media (max-width: 42rem) { .detail-hero { grid-template-columns:1fr; } .details-grid { grid-template-columns:1fr; } .title-row { align-items:flex-start; flex-direction:column; } .review-layout { grid-template-columns:1fr; } .review-summary { border-inline-end:0; border-block-end:1px solid var(--c-border); } .gallery { grid-template-columns:minmax(0,2fr) minmax(5rem,.9fr); grid-template-rows:repeat(2,minmax(5rem,1fr)); } .gallery img:first-child { min-height:12rem; } .calendar-day { min-height:2rem; } }
-    /* VELORA look (design layer): later rules win over the older ones above */
-    .venue-details-page { width: min(100% - 2 * var(--gutter), var(--width-content)); }
-    :host h1 { color: var(--c-accent); font-family: var(--font-heading); font-size: clamp(1.9rem, 3.4vw, 2.75rem); font-weight: 400; }
-    :host :is(h2, h3) { color: var(--c-heading); font-family: var(--font-heading); font-weight: 400; }
-    :host .breadcrumbs a { text-decoration: underline; }
-    :host :is(.capacity-card, .content-card, .detail-card) { border: 1px solid var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface) !important; box-shadow: none; }
-    /* the booking card has no coloured title bar: a plain serif heading */
-    :host .capacity-card h2 { margin: 0 0 var(--space-3); padding: var(--space-3) 0 0; background: transparent !important; color: var(--c-heading) !important; font-size: 1.25rem; font-weight: 400; }
-    :host .booking-price strong { color: var(--c-accent); font-family: var(--font-heading); font-weight: 400; }
-    :host .book-button { min-block-size: 3.25rem; border: 0; border-radius: var(--radius) !important; background: var(--c-accent) !important; color: var(--c-on-accent) !important; box-shadow: none; font-weight: 700; }
-    :host .book-button:hover { background: var(--c-gold) !important; color: var(--c-on-gold) !important; }
-    :host :is(.gallery img, .image-placeholder) { border-radius: var(--radius-xl); }
   `,
 })
 export class VenueDetailsPage {
