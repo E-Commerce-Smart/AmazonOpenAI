@@ -71,6 +71,40 @@ export class CompaniesListingPage {
   constructor() {
     void this.refreshcompanies();
   }
+  readonly kindOptions = [
+    { value: '', label: 'All' },
+    { value: 'equipment', label: 'Equipment' },
+    { value: 'service', label: 'Services' },
+    { value: 'venue', label: 'Venues' },
+    { value: 'catering', label: 'Catering' },
+  ];
+  readonly hasActiveFilters = computed(
+    () => !!(this.query() || this.city() || this.kind() || this.minRating()),
+  );
+  onSearch(event: Event) {
+    this.query.set((event.target as HTMLInputElement).value);
+    this.page.set(1);
+  }
+  onCity(event: Event) {
+    this.city.set((event.target as HTMLSelectElement).value);
+    this.page.set(1);
+  }
+  onRating(event: Event) {
+    this.minRating.set(Number((event.target as HTMLSelectElement).value));
+    this.page.set(1);
+  }
+  onSort(event: Event) {
+    this.sort.set((event.target as HTMLSelectElement).value === 'name' ? 'name' : 'rating');
+    this.page.set(1);
+  }
+  onKind(value: string) {
+    this.kind.set(value);
+    this.page.set(1);
+  }
+  /** Two letters of the company name, shown when the company has no logo. */
+  initials(name: string): string {
+    return name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]?.toUpperCase()).join('');
+  }
   clearFilters() {
     this.query.set('');
     this.city.set('');
