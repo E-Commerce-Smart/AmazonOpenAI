@@ -155,14 +155,8 @@
         "Revenue split: sales vs rentals vs bookings as three coloured bars."
       ],
       "rules": [
-        "Plain calculations over repositories; filter payments with status paid only."
-      ],
-      "ai": [
-        {
-          "feature": "seller-assistant",
-          "label": "Explain these numbers",
-          "where": "Button under the cards."
-        }
+        "Plain calculations over repositories; filter payments with status paid only.",
+        "No AI button on this page: no AI feature explains financial numbers (the Seller Assistant needs a product photo)."
       ]
     },
     "company-profile-management": {
