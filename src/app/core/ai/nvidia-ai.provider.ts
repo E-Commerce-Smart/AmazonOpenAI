@@ -6,7 +6,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '@env/environment';
 import { prepareImage } from './ai-image';
-import { AiError } from './ai-errors';
+import { AiError, type AiErrorCode } from './ai-errors';
 import { extractJson } from './ai-json';
 import type { AiItemType, AiProvider, AiRequest, AiResponse, AiSuggestedItem } from './ai.contract';
 import {
@@ -21,6 +21,14 @@ import {
 } from './nvidia-image';
 
 /** Text + images + JSON answers. Tested: valid JSON in about 5 seconds. */
+/** 429 means "too fast", 502/503/504 mean NVIDIA itself is down for a while, anything else is a plain failure. */
+function errorCodeOf(error: unknown): AiErrorCode {
+  if (!(error instanceof HttpErrorResponse)) return 'failed';
+  if (error.status === 429) return 'rate-limited';
+  if (error.status === 502 || error.status === 503 || error.status === 504) return 'unavailable';
+  return 'failed';
+}
+
 export const NVIDIA_MODEL = 'nvidia/nemotron-3.5-super-vl-120b-a12b';
 
 const ITEM_TYPES: AiItemType[] = ['product', 'service', 'venue', 'catering'];
@@ -105,7 +113,7 @@ export class NvidiaAiProvider implements AiProvider {
     try {
       return await firstValueFrom(this.http.post<ImageAnswer>(environment.aiImageApiUrl, body));
     } catch (error) {
-      throw new AiError(error instanceof HttpErrorResponse && error.status === 429 ? 'rate-limited' : 'failed');
+      throw new AiError(errorCodeOf(error));
     }
   }
 
@@ -137,7 +145,7 @@ export class NvidiaAiProvider implements AiProvider {
         }),
       );
     } catch (error) {
-      throw new AiError(error instanceof HttpErrorResponse && error.status === 429 ? 'rate-limited' : 'failed');
+      throw new AiError(errorCodeOf(error));
     }
   }
 }
