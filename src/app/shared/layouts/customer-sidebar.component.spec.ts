@@ -4,7 +4,7 @@ import { Router, provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
 import { NotificationService } from '@core/notifications';
-import { DashboardSidebarComponent } from './dashboard-sidebar.component';
+import { CustomerSidebarComponent } from './customer-sidebar.component';
 
 function setup(unread = 0) {
   const logout = vi.fn().mockResolvedValue(undefined);
@@ -15,13 +15,13 @@ function setup(unread = 0) {
       { provide: NotificationService, useValue: { unread: signal(unread) } },
     ],
   });
-  const fixture = TestBed.createComponent(DashboardSidebarComponent);
+  const fixture = TestBed.createComponent(CustomerSidebarComponent);
   fixture.componentRef.setInput('name', 'Lina');
   fixture.detectChanges();
   return { fixture, element: fixture.nativeElement as HTMLElement, logout };
 }
 
-describe('DashboardSidebarComponent', () => {
+describe('CustomerSidebarComponent', () => {
   it('shows the name, the account label and every customer link in two groups', () => {
     const { element } = setup();
     expect(element.querySelector('.workspace-name')?.textContent).toContain('Customer');

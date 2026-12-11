@@ -14,7 +14,6 @@ import { FavoritesRepository } from '@data/repositories/favorites.repository';
 import { OrdersRepository } from '@data/repositories/orders.repository';
 import { RentalsRepository } from '@data/repositories/rentals.repository';
 import { DataStateComponent, StatusBadgeComponent } from '@shared/ui';
-import { DashboardSidebarComponent } from '../../components/dashboard-sidebar.component';
 import { summarize, todayKey, type ComingUpKind, type DashboardSummary } from '../../my-dashboard.logic';
 
 const LOAD_ERROR = 'We could not load your dashboard. Please try again.';
@@ -23,12 +22,10 @@ const KIND_LABEL: Record<ComingUpKind, string> = { event: 'Event', booking: 'Boo
 
 @Component({
   selector: 'app-my-dashboard-page',
-  imports: [CurrencyPipe, DatePipe, RouterLink, DataStateComponent, StatusBadgeComponent, DashboardSidebarComponent],
+  imports: [CurrencyPipe, DatePipe, RouterLink, DataStateComponent, StatusBadgeComponent],
   template: `
 
     <section class="page">
-      <app-dashboard-sidebar class="side" [name]="firstName()" />
-
       <div class="main">
         <header class="head">
           <h1>{{ greeting() }}, {{ firstName() }}</h1>
@@ -119,8 +116,7 @@ const KIND_LABEL: Record<ComingUpKind, string> = { event: 'Event', booking: 'Boo
   styles: `
 
     :host { display: block; }
-    .side { position: sticky; inset-block-start: 8rem; }
-    .page { display: grid; grid-template-columns: 16.5rem minmax(0, 1fr); gap: 2rem; align-items: start; inline-size: min(100%, 80rem); margin: var(--space-3) auto var(--space-6); }
+    .page { inline-size: min(100%, 80rem); margin: var(--space-3) auto var(--space-6); }
     .head h1 { margin: 0; font-size: 2.6rem; line-height: 1.1; }
     .head p { margin: .3rem 0 1.5rem; color: var(--c-muted); }
     h2 { margin: 0; font-size: 1rem; color: var(--c-text); }
@@ -146,7 +142,7 @@ const KIND_LABEL: Record<ComingUpKind, string> = { event: 'Event', booking: 'Boo
     .row span:first-child { display: grid; flex: 1; }
     .row .total { flex: none; font-weight: 800; }
     .row:hover strong { color: var(--c-accent); }
-    @media (max-width: 56rem) { .page { grid-template-columns: 1fr; } .side { position: static; } .next-card { flex-direction: column; align-items: flex-start; } }
+    @media (max-width: 56rem) { .next-card { flex-direction: column; align-items: flex-start; } }
   
   `,
 })

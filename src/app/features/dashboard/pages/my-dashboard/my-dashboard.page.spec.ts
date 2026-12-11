@@ -1,4 +1,3 @@
-import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -23,8 +22,8 @@ function setup(options: { orders?: unknown[]; events?: unknown[]; fail?: boolean
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
-      { provide: NotificationService, useValue: { createRemindersOnce, unread: signal(0) } },
-      { provide: AuthService, useValue: { whenReady: () => Promise.resolve(), profile: () => ({ id: 'u1', displayName: 'Lina Haddad' }), logout: () => Promise.resolve() } },
+      { provide: NotificationService, useValue: { createRemindersOnce } },
+      { provide: AuthService, useValue: { whenReady: () => Promise.resolve(), profile: () => ({ id: 'u1', displayName: 'Lina Haddad' }) } },
       { provide: OrdersRepository, useValue: read(options.orders ?? [ORDER]) },
       { provide: RentalsRepository, useValue: read([]) },
       { provide: BookingsRepository, useValue: read([]) },

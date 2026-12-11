@@ -1,9 +1,10 @@
 // The customer sidebar: the same look as the seller / provider / admin sidebar (dark panel, gold icon tiles, hover effects).
+// The public layout shows it next to every customer page (dashboard, orders, rentals, bookings, events, wishlist, account).
 import { Component, computed, inject, input } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { NotificationService } from '@core/notifications';
-import { NAV_ICONS, SIDEBAR_ACTION_ICONS } from '@shared/layouts/nav-icons';
+import { NAV_ICONS, SIDEBAR_ACTION_ICONS } from './nav-icons';
 
 interface SidebarLink {
   label: string;
@@ -43,7 +44,7 @@ const GROUPS: SidebarGroup[] = [
 ];
 
 @Component({
-  selector: 'app-dashboard-sidebar',
+  selector: 'app-customer-sidebar',
   imports: [RouterLink, RouterLinkActive],
   template: `
     <aside class="sidebar" aria-label="My space">
@@ -129,7 +130,7 @@ const GROUPS: SidebarGroup[] = [
     @media (prefers-reduced-motion: reduce) { .nav-link, .nav-icon, .nav-link::before, .round, .plan, .plan-arrow { transition: none; } .nav-link:hover, .nav-link:hover .nav-icon, .round:hover, .plan:hover, .plan:hover .plan-arrow { transform: none; } }
   `,
 })
-export class DashboardSidebarComponent {
+export class CustomerSidebarComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 

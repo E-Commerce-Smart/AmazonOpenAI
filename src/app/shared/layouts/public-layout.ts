@@ -13,6 +13,8 @@ import { AuthService } from '@core/auth/auth.service';
 import { CartCountService } from '@core/cart/cart-count.service';
 import { NotificationBellComponent } from '@core/notifications';
 import { VeloraLogoComponent } from '../ui/velora-logo.component';
+import { AccountShellComponent } from './account-shell.component';
+import { isAccountPath } from './account-paths';
 import { HeaderPreferencesComponent } from './header-preferences.component';
 // The one place the shared layout loads a feature: the support chat bubble on every page (Alaa's request). It is lazy, see @defer in the html.
 import { CustomerSupportChatComponent } from '../../features/ai/customer-support/customer-support-chat.component';
@@ -45,6 +47,7 @@ const BUYER_LINKS: SpaceLink[] = [
   selector: 'app-public-layout',
   imports: [
     RouterOutlet,
+    AccountShellComponent,
     RouterLink,
     RouterLinkActive,
     CustomerSupportChatComponent,
@@ -81,6 +84,12 @@ export class PublicLayout {
   protected readonly isHome = signal(false);
   protected readonly firstLetter = computed(() => (this.auth.profile()?.displayName ?? 'A').trim().charAt(0).toUpperCase());
   protected readonly isSpaceOpen = signal(false);
+  /** The customer's own pages (orders, rentals...) show the customer sidebar, so moving between them keeps the menu. */
+  protected readonly isAccountPage = signal(false);
+  protected readonly hasAccountSidebar = computed(
+    () => this.isAccountPage() && this.auth.isAuthenticated() && this.auth.profile()?.role === 'customer',
+  );
+  protected readonly firstName = computed(() => this.auth.profile()?.displayName?.split(' ')[0] || 'there');
   /** The role decides the first link: sellers and admins also get their dashboard. */
   protected readonly spaceLinks = computed<SpaceLink[]>(() => {
     const role = this.auth.profile()?.role;
@@ -96,12 +105,14 @@ export class PublicLayout {
   constructor() {
     const router = this.router;
     this.isHome.set(isHomeUrl(router.url));
+    this.isAccountPage.set(isAccountPath(router.url));
     this.updateScrolled();
     router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
       if (event instanceof NavigationEnd || event instanceof NavigationSkipped) {
         this.menuOpen.set(false);
         this.isSpaceOpen.set(false);
         this.isHome.set(isHomeUrl(router.url));
+        this.isAccountPage.set(isAccountPath(router.url));
       }
     });
   }

@@ -114,7 +114,9 @@
     </div>
   </header>
 
-  <main id="page-content" tabindex="-1"><router-outlet /></main>
+  <main id="page-content" tabindex="-1">
+    <app-account-shell [showSidebar]="hasAccountSidebar()" [name]="firstName()"><router-outlet /></app-account-shell>
+  </main>
   <!-- AI customer support bubble (page #14) on every page. @defer loads it in its own chunk once the browser is idle, so it never slows the first paint. -->
   @defer (on idle) {
     <app-customer-support-chat />
