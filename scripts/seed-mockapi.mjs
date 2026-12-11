@@ -5,22 +5,34 @@
 //   npm run seed:mockapi -- <file.json>        copies a saved export instead ({ "products": { "<id>": {...} }, ... })
 //   add --dry-run to see what would be sent without sending it
 //
-// The users collection (auth data) is NOT copied: it stays in Firebase.
+// The Firebase collections (FIREBASE_COLLECTIONS: auth data and the ones bigger than MockAPI's 100-row limit) are NOT
+// copied: they stay in Firebase. Their rows can point to MockAPI rows (users.companyId, reviews.targetId...), so the
+// script writes them re-linked to the new ids in mockapi-copy/firebase-<collection>.local.json: import each file in the
+// Firebase console (Realtime Database -> data/<collection> -> three dots -> Import JSON). Logging in is needed to write there.
 // MockAPI gives every new row its own id (1, 2, 3...). Our rows point to each other by id (companyId, productId, ...),
 // so the copy has two steps:
 //   1. send every row and remember "old id -> new id"
 //   2. replace every old id inside every row by its new id, and save the rows that changed
 // It refuses to write into a resource that already has rows, so running it twice never makes duplicates.
+// It also keeps a copy of the source data and the id map in mockapi-copy/ (*.local.json: never committed).
 // Every resource must exist first: MockAPI dashboard -> project -> "New resource" with the collection name.
-import { readdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const ENVIRONMENT_FILE = 'src/environments/environment.ts';
 const PAUSE_BETWEEN_CALLS_MS = 120; // be gentle: MockAPI answers 429 when called too fast
 const WAIT_AFTER_TOO_MANY_MS = 3000;
 const MAX_TRIES = 5;
-// Auth data stays in Firebase (same list as FIREBASE_COLLECTIONS in src/app/core/data-access/mock-api.repository.ts). Its ids do not change,
-// so links to it (userId, ownerUserId...) stay right.
-const FIREBASE_COLLECTIONS = ['users'];
+// Stay in Firebase (same list as FIREBASE_COLLECTIONS in src/app/core/data-access/mock-api.repository.ts).
+// Their ids do not change, so links to them (userId, ownerUserId...) stay right.
+const FIREBASE_COLLECTIONS = ['users', 'aiRuns', 'notifications', 'reviews'];
+const OUTPUT_FOLDER = 'mockapi-copy';
+
+function saveLocalFile(name, value) {
+  mkdirSync(OUTPUT_FOLDER, { recursive: true });
+  const path = `${OUTPUT_FOLDER}/${name}.local.json`;
+  writeFileSync(path, JSON.stringify(value, null, 2));
+  return path;
+}
 
 /** Reads a string setting such as mockApiUrl: '...' from environment.ts, so the address is written in one place only. */
 function readSetting(name) {
@@ -87,6 +99,7 @@ async function check(baseUrl) {
 
 async function copy(baseUrl, fileArgument, isDryRun) {
   const source = await loadSource(fileArgument);
+  if (!isDryRun) console.log(`✔ Backup of the source data: ${saveLocalFile('source-backup', source)}`);
   const known = new Set(collectionNames());
   const unknown = Object.keys(source).filter((collection) => !known.has(collection));
   if (unknown.length > 0) console.log(`⚠ Skipped (stays in Firebase, or not a collection of ours): ${unknown.join(', ')}`);
@@ -125,6 +138,18 @@ async function copy(baseUrl, fileArgument, isDryRun) {
     if (JSON.stringify(updated) === JSON.stringify(row)) continue;
     await callMockApi('PUT', `${baseUrl}/${collection}/${row.id}`, updated);
     fixed += 1;
+  }
+
+  saveLocalFile('id-map', Object.fromEntries(newIdOf));
+
+  // The Firebase collections keep their rows, but their links must point to the new MockAPI ids.
+  for (const collection of FIREBASE_COLLECTIONS) {
+    const rows = source[collection];
+    if (!rows) continue;
+    const relinked = replaceIds(rows, newIdOf);
+    if (JSON.stringify(relinked) === JSON.stringify(rows)) continue;
+    const path = saveLocalFile(`firebase-${collection}`, relinked);
+    console.log(`▶ Import ${path} in the Firebase console at data/${collection} (its links now use the new ids).`);
   }
 
   const keptIds = newIdOf.size === 0 ? 'MockAPI kept our ids' : `${newIdOf.size} ids changed, ${fixed} rows re-linked`;
