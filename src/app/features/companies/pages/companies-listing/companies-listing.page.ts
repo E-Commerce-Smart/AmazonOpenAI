@@ -101,10 +101,6 @@ export class CompaniesListingPage {
     this.kind.set(value);
     this.page.set(1);
   }
-  /** Two letters of the company name, shown when the company has no logo. */
-  initials(name: string): string {
-    return name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]?.toUpperCase()).join('');
-  }
   clearFilters() {
     this.query.set('');
     this.city.set('');

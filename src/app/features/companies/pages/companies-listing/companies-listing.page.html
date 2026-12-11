@@ -71,23 +71,22 @@
               <div class="cover-placeholder" aria-hidden="true"></div>
             }
             <span class="type-badge">{{ company.businessType }}</span>
+            <span class="rating-badge" [attr.aria-label]="'Rating ' + company.rating.average + ' out of 5'"><span aria-hidden="true">★</span> {{ company.rating.average }} <small>({{ company.rating.count }})</small></span>
           </div>
 
           <div class="company-body">
-            <div class="company-head">
-              <span class="company-logo" aria-hidden="true">
-                @if (company.logoUrl) { <img [src]="company.logoUrl" alt="" loading="lazy" /> } @else { {{ initials(company.name) }} }
-              </span>
-              <div>
-                <h2>{{ company.name }}</h2>
-                <p class="company-city">{{ company.location.city }}</p>
-              </div>
+            <div>
+              <h2>{{ company.name }}</h2>
+              <p class="company-city">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>
+                {{ company.location.city }}
+              </p>
             </div>
             <p class="company-description">{{ company.description }}</p>
-            <div class="company-foot">
-              <span class="rating-badge" [attr.aria-label]="'Rating ' + company.rating.average + ' out of 5'"><span aria-hidden="true">★</span> {{ company.rating.average }} <small>({{ company.rating.count }})</small></span>
-              <span class="company-stats">{{ company.stats.productCount }} products · {{ company.stats.serviceCount }} services</span>
-            </div>
+            <ul class="company-stats" aria-label="Company offerings">
+              <li><strong>{{ company.stats.productCount }}</strong> {{ company.stats.productCount === 1 ? 'product' : 'products' }}</li>
+              <li><strong>{{ company.stats.serviceCount }}</strong> {{ company.stats.serviceCount === 1 ? 'service' : 'services' }}</li>
+            </ul>
             <a class="profile-link" [routerLink]="['/companies', company.id]">View profile <span aria-hidden="true">→</span></a>
           </div>
         </article>
