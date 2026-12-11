@@ -11,7 +11,7 @@
   --shell-accent: #f4be82;
   --shell-on-accent: #3a2230;
   // Space the page leaves for the floating navbar (the home page starts under it).
-  --nav-offset: 6.9rem;
+  --nav-offset: 7.4rem;
 }
 
 .layout.on-home {
@@ -61,7 +61,7 @@ main:focus {
   inset-inline: 0;
   // Above the page, below dialogs and the support chat bubble.
   z-index: 100;
-  padding: 0.9rem clamp(0.75rem, 2.5vw, 2.5rem) 0;
+  padding: 1.4rem clamp(0.75rem, 2.8vw, 2.5rem) 0;
   // The strip around the pill must not block clicks on the page behind it.
   pointer-events: none;
 }
@@ -71,24 +71,20 @@ main:focus {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  max-inline-size: 93.75rem;
-  min-block-size: 4.9rem;
+  max-inline-size: 90rem;
+  min-block-size: 4.75rem;
   margin-inline: auto;
-  padding-inline: 1.2rem 0.85rem;
-  border: 1px solid rgb(244 190 130 / 0.2);
+  padding-inline: 1.75rem 0.85rem;
   border-radius: 9999px;
-  background: rgb(36 27 36 / 0.62);
-  box-shadow: 0 0.6rem 2rem rgb(36 27 36 / 0.25);
+  background: rgb(36 27 36 / 0.82);
+  box-shadow: 0 0.9rem 2.2rem rgb(36 27 36 / 0.3);
   color: var(--shell-ink);
   backdrop-filter: blur(18px) saturate(1.2);
   pointer-events: auto;
-  transition:
-    background-color 0.25s ease,
-    box-shadow 0.25s ease;
 }
 // Pages without a dark hero need a more solid start so the links stay readable.
 .layout:not(.on-home) .header-pill {
-  background: rgb(36 27 36 / 0.88);
+  background: var(--shell-bg);
 }
 .site-header.is-scrolled .header-pill {
   background: rgb(36 27 36 / 0.92);
@@ -109,8 +105,8 @@ main:focus {
   flex: 0 0 auto;
   inline-size: 1px;
   block-size: 2.2rem;
-  margin-inline: 0.6rem 0.4rem;
-  background: linear-gradient(transparent, rgb(244 190 130 / 0.45), transparent);
+  margin-inline: 1.1rem 0.5rem;
+  background: rgb(250 245 238 / 0.18);
 }
 
 .header-links,
@@ -127,16 +123,18 @@ main:focus {
 .main-nav {
   order: 2;
   flex: 1;
-  justify-content: center;
-  gap: 0.1rem;
+  justify-content: flex-start;
+  gap: 0.2rem;
   min-inline-size: 0;
 }
 .header-tools {
   order: 3;
-  gap: 0.15rem;
+  flex: 0 0 auto;
+  gap: 0.2rem;
 }
 .header-account {
   order: 4;
+  flex: 0 0 auto;
   gap: 0.5rem;
   margin-inline-start: 0.35rem;
 }
@@ -145,23 +143,74 @@ main:focus {
   display: inline-flex;
   align-items: center;
   min-block-size: 2.5rem;
-  padding: 0.4rem 0.78rem;
+  position: relative;
+  padding: 0.4rem 0.8rem;
   border-radius: 999px;
   color: var(--shell-soft);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 600;
   white-space: nowrap;
-  transition:
-    color 0.2s ease,
-    background-color 0.2s ease;
 }
 .main-nav a:hover {
   background: var(--shell-hover);
   color: var(--shell-ink);
 }
 .main-nav a.active {
-  background: rgb(244 190 130 / 0.2);
+  background: rgb(244 190 130 / 0.14);
   color: var(--shell-accent);
+}
+// A small gold dot under the open page.
+.main-nav a.active::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 0.28rem;
+  inset-inline-start: 50%;
+  inline-size: 0.28rem;
+  block-size: 0.28rem;
+  margin-inline-start: -0.14rem;
+  border-radius: 50%;
+  background: var(--shell-accent);
+}
+
+/* The search box of the desktop navbar (a link to the search page; Ctrl/⌘ + K opens it too). */
+.search-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex: 0 0 auto;
+  inline-size: 10.6rem;
+  block-size: 2.65rem;
+  padding-inline: 0.9rem 0.6rem;
+  border: 1px solid rgb(250 245 238 / 0.14);
+  border-radius: 999px;
+  background: rgb(250 245 238 / 0.07);
+  color: var(--shell-muted);
+  font-size: 0.85rem;
+}
+.search-box:hover {
+  border-color: rgb(244 190 130 / 0.5);
+}
+.search-box .tool-icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+.search-placeholder {
+  flex: 1;
+}
+.search-box kbd {
+  padding: 0.12rem 0.4rem;
+  border-radius: 0.4rem;
+  background: rgb(250 245 238 / 0.14);
+  color: var(--shell-soft);
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.tool-link.search-icon {
+  display: none;
+}
+.menu-preferences {
+  display: none;
 }
 
 /* Icon buttons: search, wishlist, notifications, cart. */
@@ -174,9 +223,6 @@ main:focus {
   block-size: 2.6rem;
   border-radius: 50%;
   color: var(--shell-ink);
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
 }
 .tool-link:hover {
   background: var(--shell-hover);
@@ -214,33 +260,40 @@ main:focus {
 /* Guest buttons and the account menu. */
 .login,
 .signup,
+.plan-event,
 .space-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-block-size: 2.55rem;
-  padding: 0.4rem 1.15rem;
+  min-block-size: 2.65rem;
+  padding: 0.4rem 1.2rem;
   border-radius: 999px;
   font-size: 0.9rem;
   font-weight: 700;
   white-space: nowrap;
-  transition:
-    background-color 0.2s ease,
-    color 0.2s ease,
-    border-color 0.2s ease,
-    transform 0.2s ease;
 }
-.login,
-.space-toggle {
-  border: 1px solid rgb(244 190 130 / 0.55);
+.space-toggle,
+.plan-event {
+  border: 1px solid rgb(244 190 130 / 0.6);
   background: transparent;
+  color: var(--shell-accent);
+}
+.space-toggle {
   color: var(--shell-ink);
 }
-.login:hover,
-.space-toggle:hover {
+.space-toggle:hover,
+.plan-event:hover {
   border-color: var(--shell-accent);
   background: rgb(244 190 130 / 0.14);
+}
+.login {
+  padding-inline: 0.9rem;
+  border: 1px solid transparent;
+  color: var(--shell-ink);
+}
+.login:hover {
+  color: var(--shell-accent);
 }
 .signup {
   border: 1px solid transparent;
@@ -249,7 +302,6 @@ main:focus {
 }
 .signup:hover {
   background: #ffd5a9;
-  transform: translateY(-1px);
 }
 
 .space-toggle {
@@ -334,7 +386,6 @@ main:focus {
   inline-size: 1.05rem;
   block-size: 0.8rem;
   border-block: 1.7px solid currentColor;
-  transition: border-color 0.2s ease;
 }
 .menu-icon::before {
   content: '';
@@ -359,18 +410,26 @@ main:focus {
 
 /* ---------------------------------------------------------------- Phone and tablet */
 
-// 90rem, not less: the seven links, the tools and the account buttons need about 1440px to fit in one row.
-@media (max-width: 90rem) {
+// Below 75rem the links, the search box and the account buttons no longer fit in one row.
+@media (max-width: 75rem) {
   .layout {
-    --nav-offset: 5.7rem;
+    --nav-offset: 6.2rem;
   }
   .header-pill {
     min-block-size: 4.1rem;
     padding-inline: 0.9rem 0.6rem;
   }
   .brand-logo-wide,
-  .brand-divider {
+  .brand-divider,
+  .search-box {
     display: none;
+  }
+  .tool-link.search-icon {
+    display: inline-grid;
+  }
+  .menu-preferences {
+    display: block;
+    margin-block-end: 0.6rem;
   }
   .brand-logo-small {
     display: inline-flex;
@@ -447,7 +506,17 @@ main:focus {
   .header-links.is-open {
     animation: none;
   }
-  .signup:hover {
-    transform: none;
+}
+
+// Medium screens: the links and the account buttons need all the room, so the search box shows only its icon.
+@media (max-width: 87.5rem) {
+  .search-box {
+    inline-size: 2.65rem;
+    padding-inline: 0;
+    justify-content: center;
+  }
+  .search-placeholder,
+  .search-box kbd {
+    display: none;
   }
 }

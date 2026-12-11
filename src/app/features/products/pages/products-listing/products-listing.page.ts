@@ -130,6 +130,21 @@ export class ProductsListingPage {
         return filtered.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     }
   });
+  readonly pageCount = computed(() => Math.max(1, Math.ceil(this.filtered().length / 12)));
+  /** The page buttons: all of them when there are few, otherwise the first, the neighbours of the current page and the last. */
+  readonly pageNumbers = computed<(number | '…')[]>(() => {
+    const count = this.pageCount();
+    const current = this.page();
+    if (count <= 6) return Array.from({ length: count }, (_, index) => index + 1);
+    const wanted = new Set([1, count, current - 1, current, current + 1].filter((n) => n >= 1 && n <= count));
+    const numbers = [...wanted].sort((a, b) => a - b);
+    const result: (number | '…')[] = [];
+    numbers.forEach((number, index) => {
+      if (index > 0 && number - numbers[index - 1] > 1) result.push('…');
+      result.push(number);
+    });
+    return result;
+  });
   readonly visible = computed(() =>
     this.filtered().slice((this.page() - 1) * 12, this.page() * 12),
   );

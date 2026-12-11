@@ -1,139 +1,115 @@
-<div class="catalog-toolbar">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a routerLink="/">Home</a> <span aria-hidden="true">/</span> <span aria-current="page">Equipment</span>
+</nav>
+
+<header class="page-head">
+  <div>
+    <h1>Equipment catalog</h1>
+    <p>Buy or rent chairs, staging, lighting and sound from trusted suppliers.</p>
+  </div>
   <nav class="modes" aria-label="Equipment offer type">
-    <button
-      type="button"
-      [class.secondary]="!!params().get('offer')"
-      [attr.aria-pressed]="!params().get('offer')"
-      (click)="setFilter('offer', '')"
-    ><span aria-hidden="true">▦</span> All equipment</button>
-    <button
-      type="button"
-      [class.secondary]="params().get('offer') !== 'sale'"
-      [attr.aria-pressed]="params().get('offer') === 'sale'"
-      (click)="setFilter('offer', 'sale')"
-    ><span aria-hidden="true">♧</span> Shop to buy</button>
-    <button
-      type="button"
-      [class.secondary]="params().get('offer') !== 'rent'"
-      [attr.aria-pressed]="params().get('offer') === 'rent'"
-      (click)="setFilter('offer', 'rent')"
-    ><span aria-hidden="true">▢</span> Browse rentals</button>
+    <button type="button" [attr.aria-pressed]="!params().get('offer')" (click)="setFilter('offer', '')">All equipment</button>
+    <button type="button" [attr.aria-pressed]="params().get('offer') === 'sale'" (click)="setFilter('offer', 'sale')">Shop to buy</button>
+    <button type="button" [attr.aria-pressed]="params().get('offer') === 'rent'" (click)="setFilter('offer', 'rent')">Browse rentals</button>
   </nav>
-  <nav class="row quick-links" aria-label="Catalog shortcuts">
-    <a routerLink="/products/search">Advanced search</a>
-    <a routerLink="/products/compare">Compare ({{ comparison.ids().length }})</a>
-    <a routerLink="/products/wishlist">Wishlist</a>
-  </nav>
-</div>
-<section class="ai-tools-panel" aria-labelledby="equipment-tools-title">
-  <div class="ai-tools-heading">
-    <span class="ai-tools-kicker">PERSONALIZED SUPPORT</span>
-    <strong id="equipment-tools-title">AI equipment tools</strong>
+</header>
+
+<section class="ai-banner" aria-labelledby="equipment-tools-title">
+  <span class="ai-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" /></svg>
+  </span>
+  <div class="ai-copy">
+    <strong id="equipment-tools-title">Not sure what you need?</strong>
+    <span>Let AI recommend a setup, or search with a photo.</span>
   </div>
   <div class="ai-tool-links">
     <app-ai-slot feature="equipment-recommendation" label="Recommend equipment" />
     <app-ai-slot feature="visual-search" label="Search by photo" />
-    <app-ai-slot feature="shopping-assistant" label="Shopping assistant" />
+    <app-ai-slot feature="shopping-assistant" label="Shopping assistant" variant="filled" />
   </div>
 </section>
-<div class="split catalog">
-  <section class="catalog-filters" aria-labelledby="filter-title">
+
+<div class="catalog">
+  <aside class="catalog-filters" aria-labelledby="filter-title">
     <div class="filters-heading">
       <h2 id="filter-title">Filters</h2>
-      <a class="clear-filters" routerLink="/products">Clear all filters</a>
+      <a class="clear-filters" routerLink="/products">Clear all</a>
     </div>
-    <div class="filter-groups">
-      <fieldset class="filter-group">
-        <legend><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>Browse equipment</legend>
-        <div class="filter-fields">
-          <label>Category
-            <select #category [value]="params().get('category') || ''" (change)="setFilter('category', category.value)">
-              <option value="">All categories</option>
-              @for (item of categoryOptions; track item.slug) {
-                <option [value]="item.slug">{{ item.name }}</option>
-              }
-            </select>
-          </label>
-          <label>City
-            <select #city [value]="params().get('city') || ''" (change)="setFilter('city', city.value)">
-              <option value="">All cities</option>
-              @for (item of cities(); track item) {
-                <option>{{ item }}</option>
-              }
-            </select>
-          </label>
-          <label>Company
-            <select #company [value]="params().get('company') || ''" (change)="setFilter('company', company.value)">
-              <option value="">All companies</option>
-              @for (item of companies(); track item[0]) {
-                <option [value]="item[0]">{{ item[1] }}</option>
-              }
-            </select>
-          </label>
-        </div>
-      </fieldset>
-      <fieldset class="filter-group">
-        <legend><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></svg>Offer &amp; availability</legend>
-        <div class="filter-fields">
-          <label>Offer type
-            <select #offer [value]="params().get('offer') || ''" (change)="setFilter('offer', offer.value)">
-              <option value="">Buy or rent</option>
-              <option value="sale">Sale</option>
-              <option value="rent">Rent</option>
-              <option value="both">Both</option>
-            </select>
-          </label>
-          <label>Available on
-            <input #date type="date" [value]="params().get('date') || ''" (change)="setFilter('date', date.value)" />
-          </label>
-        </div>
-      </fieldset>
-      <fieldset class="filter-group">
-        <legend><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h8l10 10-7 7L4 11 3 4Z"/><circle cx="8" cy="8" r="1"/></svg>Price &amp; rating</legend>
-        <div class="filter-fields">
-          <fieldset class="price-range">
-            <legend>Price range ({{ i18n.currency() }})</legend>
-            <div class="price-inputs">
-              <label>Min
-                <input #min type="number" min="0" placeholder="0"
-                  [value]="params().get('min') || ''" (change)="setFilter('min', min.value)" />
-              </label>
-              <label>Max
-                <input #max type="number" min="0" placeholder="Any"
-                  [value]="params().get('max') || ''" (change)="setFilter('max', max.value)" />
-              </label>
-            </div>
-          </fieldset>
-          <label>Minimum rating
-            <select #rating [value]="params().get('rating') || ''" (change)="setFilter('rating', rating.value)">
-              <option value="">Any rating</option>
-              <option value="3">3 stars</option>
-              <option value="4">4 stars</option>
-              <option value="5">5 stars</option>
-            </select>
-          </label>
-        </div>
-      </fieldset>
-    </div>
-  </section>
-  <section>
+    <label>Category
+      <select #category [value]="params().get('category') || ''" (change)="setFilter('category', category.value)">
+        <option value="">All categories</option>
+        @for (item of categoryOptions; track item.slug) {
+          <option [value]="item.slug">{{ item.name }}</option>
+        }
+      </select>
+    </label>
+    <label>City
+      <select #city [value]="params().get('city') || ''" (change)="setFilter('city', city.value)">
+        <option value="">All cities</option>
+        @for (item of cities(); track item) {
+          <option>{{ item }}</option>
+        }
+      </select>
+    </label>
+    <label>Company
+      <select #company [value]="params().get('company') || ''" (change)="setFilter('company', company.value)">
+        <option value="">All companies</option>
+        @for (item of companies(); track item[0]) {
+          <option [value]="item[0]">{{ item[1] }}</option>
+        }
+      </select>
+    </label>
+    <fieldset class="price-range">
+      <legend>Price range ({{ i18n.currency() }})</legend>
+      <div class="price-inputs">
+        <input #min type="number" min="0" placeholder="Min" aria-label="Minimum price"
+          [value]="params().get('min') || ''" (change)="setFilter('min', min.value)" />
+        <input #max type="number" min="0" placeholder="Max" aria-label="Maximum price"
+          [value]="params().get('max') || ''" (change)="setFilter('max', max.value)" />
+      </div>
+    </fieldset>
+    <label>Minimum rating
+      <select #rating [value]="params().get('rating') || ''" (change)="setFilter('rating', rating.value)">
+        <option value="">Any rating</option>
+        <option value="3">3 stars</option>
+        <option value="4">4 stars</option>
+        <option value="5">5 stars</option>
+      </select>
+    </label>
+    <label>Available on
+      <input #date type="date" [value]="params().get('date') || ''" (change)="setFilter('date', date.value)" />
+    </label>
+    <button class="show-results" type="button" (click)="results.scrollIntoView({ behavior: 'smooth', block: 'start' })">
+      Show {{ filtered().length }} results
+    </button>
+  </aside>
+
+  <section #results class="catalog-results" aria-label="Equipment results">
     <div class="results-bar">
       <div class="results-title">
-        <h2>Equipment results</h2>
-        <span class="result-count">{{ filtered().length }} found</span>
+        <strong class="result-count">{{ filtered().length }} items</strong>
+        @if (params().get('city'); as activeCity) {
+          <button type="button" class="chip" (click)="setFilter('city', '')">{{ activeCity }} <span aria-hidden="true">×</span><span class="sr-only">Remove filter</span></button>
+        }
+        @if (params().get('category'); as activeCategory) {
+          <button type="button" class="chip" (click)="setFilter('category', '')">{{ activeCategory }} <span aria-hidden="true">×</span><span class="sr-only">Remove filter</span></button>
+        }
       </div>
-      <label
-        >Sort by<select
-          #sort
-          [value]="params().get('sort') || ''"
-          (change)="setFilter('sort', sort.value)"
+      <div class="results-tools">
+        <a class="compare-link" routerLink="/products/compare">Compare ({{ comparison.ids().length }})</a>
+        <label
+          >Sort by<select
+            #sort
+            [value]="params().get('sort') || ''"
+            (change)="setFilter('sort', sort.value)"
+          >
+            <option value="">Most popular</option>
+            <option value="price-asc">Lowest price</option>
+            <option value="price-desc">Highest price</option>
+            <option value="rating">Top rated</option>
+          </select></label
         >
-          <option value="">Newest</option>
-          <option value="price-asc">Lowest price</option>
-          <option value="price-desc">Highest price</option>
-          <option value="rating">Top rated</option>
-        </select></label
-      >
+      </div>
     </div>
     <p role="status">{{ message() }}</p>
     <app-data-state
@@ -148,30 +124,28 @@
           <a routerLink="/products">Clear filters</a>
         </div>
       } @else {
-      <div class="grid">
-        @for (product of visible(); track product.id) {
-          <app-product-card
-            [product]="product"
-            [saved]="(usingGuestWishlist() && guestWishlist.productIds().includes(product.id)) || savedProducts().has(product.id)"
-            [compared]="comparison.ids().includes(product.id)"
-            (compare)="compare($event)"
-            (save)="save($event)"
-          />
-        }
-      </div>
-      <nav class="pagination" aria-label="Product results pages">
-        <button type="button" [disabled]="page() <= 1" (click)="setFilter('page', (page() - 1).toString())">
-          Previous
-        </button>
-        <span aria-current="page" aria-live="polite">Page {{ page() }}</span>
-        <button
-          type="button"
-          [disabled]="page() * 12 >= filtered().length"
-          (click)="setFilter('page', (page() + 1).toString())"
-        >
-          Next
-        </button>
-      </nav>
+        <div class="grid">
+          @for (product of visible(); track product.id) {
+            <app-product-card
+              [product]="product"
+              [saved]="(usingGuestWishlist() && guestWishlist.productIds().includes(product.id)) || savedProducts().has(product.id)"
+              [compared]="comparison.ids().includes(product.id)"
+              (compare)="compare($event)"
+              (save)="save($event)"
+            />
+          }
+        </div>
+        <nav class="pagination" aria-label="Product results pages">
+          <button type="button" class="page-arrow" aria-label="Previous page" [disabled]="page() <= 1" (click)="setFilter('page', (page() - 1).toString())">←</button>
+          @for (number of pageNumbers(); track $index) {
+            @if (number === '…') {
+              <span class="page-gap" aria-hidden="true">…</span>
+            } @else {
+              <button type="button" class="page-number" [attr.aria-current]="number === page() ? 'page' : null" (click)="setFilter('page', number.toString())">{{ number }}</button>
+            }
+          }
+          <button type="button" class="page-arrow" aria-label="Next page" [disabled]="page() >= pageCount()" (click)="setFilter('page', (page() + 1).toString())">→</button>
+        </nav>
       }
     </app-data-state>
   </section>

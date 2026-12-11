@@ -1,6 +1,6 @@
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { DeferBlockBehavior, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { describe, expect, it } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
 import { CartCountService } from '@core/cart/cart-count.service';
@@ -29,12 +29,12 @@ describe('PublicLayout "My space" menu', () => {
     expect(fixture.nativeElement.querySelector('.space-toggle')).toBeNull();
   });
 
-  it('gives a customer the dashboard, cart, orders, rentals, bookings, events and wishlist', () => {
+  it('gives a customer only the dashboard and the profile (the other pages are in the customer sidebar)', () => {
     const labels = openMySpace(createLayout({ role: 'customer', displayName: 'Lina' }));
-    expect(labels).toEqual(['Dashboard', 'AI tools', 'Cart', 'My orders', 'My rentals', 'My bookings', 'My events', 'Wishlist', 'My profile']);
+    expect(labels).toEqual(['Dashboard', 'My profile']);
   });
 
-  it('adds the seller dashboard for a company and the admin dashboard for an admin', () => {
+  it('gives a company, provider and admin their own dashboard and the profile', () => {
     expect(openMySpace(createLayout({ role: 'company', displayName: 'Rami' }))[0]).toBe('Seller dashboard');
     TestBed.resetTestingModule();
     expect(openMySpace(createLayout({ role: 'provider', displayName: 'Hala' }))[0]).toBe('Provider dashboard');
@@ -108,13 +108,13 @@ describe('PublicLayout VELORA navbar and footer', () => {
     const links = [...fixture.nativeElement.querySelectorAll('a[aria-label="VELORA home"]')] as HTMLAnchorElement[];
     expect(links).toHaveLength(2);
     expect(links.every((link) => link.getAttribute('href') === '/')).toBe(true);
-    expect(fixture.nativeElement.querySelector('.footer-logo app-velora-logo.stacked')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.footer-logo app-velora-logo.wordmark')).not.toBeNull();
   });
 
-  it('has the four icon buttons: search, wishlist, cart (and the bell only when logged in)', () => {
+  it('has the icon buttons: search (box and icon), wishlist, cart (and the bell only when logged in)', () => {
     const guest = createLayout(null).nativeElement as HTMLElement;
     const hrefs = [...guest.querySelectorAll('.header-tools a')].map((link) => link.getAttribute('href'));
-    expect(hrefs).toEqual(['/products/search', '/products/wishlist', '/shop/cart']);
+    expect(hrefs).toEqual(['/products/search', '/products/search', '/products/wishlist', '/shop/cart']);
     expect(guest.querySelector('app-notification-bell')).toBeNull();
     TestBed.resetTestingModule();
     const member = createLayout({ role: 'customer', displayName: 'Lina' }).nativeElement as HTMLElement;
@@ -123,7 +123,7 @@ describe('PublicLayout VELORA navbar and footer', () => {
 
   it('shows Log in and Sign up to a visitor', () => {
     const labels = [...createLayout(null).nativeElement.querySelectorAll('.header-account a')].map((link) => (link as HTMLElement).textContent?.trim());
-    expect(labels).toEqual(['Log in', 'Sign up']);
+    expect(labels).toEqual(['Plan an event', 'Log in', 'Sign up']);
   });
 
   it('puts a Log out button at the end of the account menu', () => {
@@ -147,5 +147,42 @@ describe('PublicLayout VELORA navbar and footer', () => {
     const fixture = createLayout(null);
     expect(fixture.nativeElement.querySelector('.copyright')?.textContent).toContain(`© ${new Date().getFullYear()} VELORA`);
     expect(fixture.nativeElement.querySelector('.social-list')).toBeNull();
+  });
+});
+
+describe('PublicLayout customer sidebar', () => {
+  @Component({ template: '' })
+  class EmptyPage {}
+
+  async function openAt(url: string, profile: { role: string; displayName: string } | null) {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '**', component: EmptyPage }]),
+        { provide: CartCountService, useValue: { count: signal(0) } },
+        { provide: NotificationService, useValue: { unread: signal(0), startPolling: () => undefined, stopPolling: () => undefined } },
+        { provide: AuthService, useValue: { isAuthenticated: () => profile !== null, profile: () => profile, logout: () => undefined } },
+      ],
+    });
+    await TestBed.inject(Router).navigateByUrl(url);
+    const fixture = TestBed.createComponent(PublicLayout);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('shows next to the customer pages of a logged-in customer', async () => {
+    const page = await openAt('/shop/orders', { role: 'customer', displayName: 'Lina Haddad' });
+    expect(page.querySelector('app-customer-sidebar')).not.toBeNull();
+    expect(page.querySelector('app-customer-sidebar .workspace-user')?.textContent).toContain('Lina');
+  });
+
+  it('is not shown on public pages, in the shopping flow, or to a visitor or a seller', async () => {
+    const customer = { role: 'customer', displayName: 'Lina' };
+    expect((await openAt('/products', customer)).querySelector('app-customer-sidebar')).toBeNull();
+    TestBed.resetTestingModule();
+    expect((await openAt('/rentals/checkout', customer)).querySelector('app-customer-sidebar')).toBeNull();
+    TestBed.resetTestingModule();
+    expect((await openAt('/shop/orders', null)).querySelector('app-customer-sidebar')).toBeNull();
+    TestBed.resetTestingModule();
+    expect((await openAt('/shop/orders', { role: 'company', displayName: 'Rami' })).querySelector('app-customer-sidebar')).toBeNull();
   });
 });

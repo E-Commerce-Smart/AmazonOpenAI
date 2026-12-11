@@ -22,8 +22,8 @@ import { DataStateComponent, PageHeaderComponent } from '@shared/ui';
   template: `
     <section class="admin-page">
       <header class="admin-hero">
-        <p class="eyebrow">ADMINISTRATION <span aria-hidden="true">✦</span> Platform overview</p>
-        <app-page-header title="Admin dashboard" subtitle="A thoughtful overview of your marketplace, all in one place." />
+        <app-page-header title="Platform overview" subtitle="Everything happening on VELORA today." />
+        <a class="export" routerLink="/admin/reports">Export report</a>
       </header>
       <app-data-state [loading]="isLoading()" [error]="error()" [empty]="counts().length === 0" (retry)="load()">
         <div class="stat-grid">

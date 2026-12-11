@@ -1,0 +1,324 @@
+// Second part of the dashboard sidebar styles (the first part is dashboard-layout.scss). Split so each file stays under the style budget.
+// The head, the person card, the group titles and the back card, then the page area and the responsive rules.
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.1rem 0.3rem 0.9rem;
+}
+.sidebar-brand {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-inline-size: 0;
+}
+.logo-rail {
+  display: none;
+}
+.sidebar-brand .logo-full.logo-full {
+  --word-h: 1.45rem;
+}
+
+// The person card: a round initial, the name, the workspace, and the log out button.
+.workspace {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-block-end: 0.5rem;
+  padding: 0.6rem;
+  border-radius: 1.15rem;
+  background: rgb(255 255 255 / 0.06);
+}
+.avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  inline-size: 2.4rem;
+  block-size: 2.4rem;
+  border-radius: 50%;
+  background: var(--sb-gold);
+  color: var(--sb-active);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.who {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+.workspace-user {
+  overflow: hidden;
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.workspace-name {
+  overflow: hidden;
+  color: var(--sb-muted);
+  font-size: 0.72rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Small uppercase titles that split the menu into groups.
+.group-label {
+  margin: 0.7rem 0.7rem 0.25rem;
+  color: #9d8799;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.group-label:first-child {
+  margin-block-start: 0.1rem;
+}
+
+// The gold card at the bottom takes the person back to the storefront.
+.back-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  margin-block-start: 0.6rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 1.15rem;
+  background: linear-gradient(135deg, #f4be82, #e8a15e);
+  color: #2e222e;
+  text-decoration: none;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.back-text {
+  display: grid;
+  min-inline-size: 0;
+}
+.back-text strong {
+  font-size: 0.86rem;
+}
+.back-text small {
+  font-size: 0.72rem;
+  opacity: 0.75;
+}
+.back-icon {
+  transition: transform 0.25s ease;
+}
+.back-card:hover {
+  box-shadow: 0 0.6rem 1.4rem rgb(244 190 130 / 0.32);
+  transform: translateY(-2px);
+}
+.back-card:hover .back-icon {
+  transform: translateX(-3px);
+}
+
+/* ------------------------------------------------------------ Page area */
+
+.content {
+  min-inline-size: 0;
+  padding: 1.5rem;
+}
+.mobile-bar,
+.backdrop {
+  display: none;
+}
+
+/* ------------------------------------------------------------ Wide screens */
+
+@media (max-height: 50rem) {
+  .workspace-name,
+  .back-text small {
+    display: none;
+  }
+  .sidebar {
+    padding-block: 0.7rem;
+  }
+  .sidebar-head {
+    padding-block-end: 0.6rem;
+  }
+  .workspace {
+    padding-block: 0.45rem;
+  }
+  .group-label {
+    margin-block-start: 0.45rem;
+  }
+  .nav-link {
+    font-size: 0.88rem;
+  }
+  .nav-label {
+    line-height: 1.15;
+  }
+  .nav-link .nav-icon {
+    padding: 0.25rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .content {
+    margin-inline-start: calc(var(--sidebar-w) + var(--sidebar-gap) * 2);
+    transition: margin-inline-start var(--sidebar-speed) ease;
+  }
+
+  // Collapsed: a narrow floating rail with the V monogram, the buttons and only the icons.
+  .is-rail {
+    --sidebar-w: var(--sidebar-rail-w);
+  }
+  .is-rail .sidebar {
+    padding-inline: 0.6rem;
+  }
+  .is-rail .sidebar-head {
+    flex-direction: column;
+    gap: 0.6rem;
+    padding-inline: 0;
+  }
+  .is-rail .sidebar-brand {
+    flex: none;
+  }
+  .is-rail .logo-full,
+  .is-rail .who,
+  .is-rail .avatar,
+  .is-rail .back-text {
+    display: none;
+  }
+  .is-rail .logo-rail {
+    display: inline-flex;
+  }
+  .is-rail .workspace {
+    justify-content: center;
+    padding: 0.4rem;
+    background: none;
+  }
+  // The groups become thin lines in the rail.
+  .is-rail .group-label {
+    block-size: 1px;
+    margin: 0.5rem 0.9rem;
+    background: var(--sb-line);
+    font-size: 0;
+  }
+  .is-rail .group-label:first-child {
+    display: none;
+  }
+  .is-rail .nav-link {
+    justify-content: center;
+    gap: 0;
+    padding-inline: 0;
+  }
+  // In the rail the label leaves the layout completely. A zero-width label that is allowed to wrap
+  // used to break a long name into one letter per line and stretch the link 220px tall.
+  .is-rail .nav-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0;
+  }
+  .is-rail .nav-link::before {
+    inset-inline-start: 0.12rem;
+  }
+  .is-rail .back-card {
+    justify-content: center;
+    padding: 0.6rem;
+  }
+}
+
+/* ------------------------------------------------------------ Phone and tablet: off-canvas drawer */
+
+@media (max-width: 63.99rem) {
+  .sidebar {
+    z-index: 15;
+  }
+  .icon-button.collapse-button {
+    display: none;
+  }
+  .icon-button.close-button {
+    display: inline-grid;
+  }
+  .mobile-bar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.7rem 1rem;
+    // Always Dark Plum like the VELORA navbar, so the ivory logo and icons stay readable in light and dark mode.
+    border-block-end: 1px solid rgb(244 190 130 / 0.3);
+    background: var(--sb-active);
+  }
+  .mobile-brand {
+    display: inline-flex;
+  }
+  .sidebar {
+    --hidden-shift: calc(-100% - 1.5rem);
+    inset-block: 0.75rem;
+    inset-inline-start: 0.75rem;
+    inline-size: min(19rem, calc(100vw - 1.5rem));
+    visibility: hidden;
+    // Where the closed drawer waits: off the left edge, or off the right edge in Arabic (RTL).
+    transform: translateX(var(--hidden-shift));
+    transition:
+      transform var(--sidebar-speed) ease,
+      visibility 0s linear var(--sidebar-speed);
+  }
+  :host-context([dir='rtl']) .sidebar {
+    --hidden-shift: calc(100% + 1.5rem);
+  }
+  .is-drawer-open .sidebar {
+    visibility: visible;
+    transform: none;
+    transition:
+      transform var(--sidebar-speed) ease,
+      visibility 0s;
+  }
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 12;
+    display: block;
+    border: 0;
+    background: rgb(36 27 36 / 0.55);
+    animation: fade-in 0.2s ease-out;
+  }
+  .content {
+    padding: 1rem;
+  }
+}
+
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .content,
+  .back-card,
+  .back-icon,
+  .nav-link,
+  .nav-link .nav-icon,
+  .nav-link::before,
+  .nav-label,
+  .icon-button,
+  .icon-button svg {
+    transition: none;
+  }
+  .nav-link:hover,
+  .nav-link:hover .nav-icon,
+  .back-card:hover,
+  .back-card:hover .back-icon,
+  .icon-button:hover {
+    transform: none;
+  }
+  .rail-tooltip,
+  .backdrop {
+    animation: none;
+  }
+}

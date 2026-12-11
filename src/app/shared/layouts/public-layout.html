@@ -5,8 +5,8 @@
   <header class="site-header" [class.is-scrolled]="isScrolled()">
     <div class="header-pill">
       <a class="brand" routerLink="/" aria-label="VELORA home">
-        <app-velora-logo class="brand-logo-wide" variant="horizontal" tone="dark" size="navbar" [decorative]="true" />
-        <app-velora-logo class="brand-logo-small" variant="horizontal" tone="dark" size="mobile" [decorative]="true" />
+        <app-velora-logo class="brand-logo-wide" variant="wordmark" tone="dark" size="navbar" [decorative]="true" />
+        <app-velora-logo class="brand-logo-small" variant="wordmark" tone="dark" size="mobile" [decorative]="true" />
       </a>
       <span class="brand-divider" aria-hidden="true"></span>
 
@@ -31,8 +31,9 @@
 
         <div class="header-account">
           <!-- On a phone this box is the drop-down menu, so the pickers sit inside it. -->
-          <app-header-preferences />
+          <app-header-preferences class="menu-preferences" />
           @if (auth.isAuthenticated()) {
+            <a class="plan-event" routerLink="/events/new">Plan an event</a>
             <div class="my-space">
               <button
                 class="space-toggle"
@@ -55,6 +56,7 @@
               }
             </div>
           } @else {
+            <a class="plan-event" routerLink="/events/new">Plan an event</a>
             <a class="login" routerLink="/auth/login">Log in</a>
             <a class="signup" routerLink="/auth/register">Sign up</a>
           }
@@ -63,7 +65,15 @@
 
       <!-- Icons stay visible on every screen size: search, wishlist, notifications, cart. -->
       <div class="header-tools">
-        <a class="tool-link" routerLink="/products/search" aria-label="Search the marketplace" title="Search">
+        <a class="search-box" routerLink="/products/search" aria-label="Search the marketplace (Ctrl+K)">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="M16 16l4.5 4.5" />
+          </svg>
+          <span class="search-placeholder">Search...</span>
+          <kbd aria-hidden="true">⌘K</kbd>
+        </a>
+        <a class="tool-link search-icon" routerLink="/products/search" aria-label="Search the marketplace" title="Search">
           <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="11" cy="11" r="6.5" />
             <path d="M16 16l4.5 4.5" />
@@ -104,18 +114,19 @@
     </div>
   </header>
 
-  <main id="page-content" tabindex="-1"><router-outlet /></main>
+  <main id="page-content" tabindex="-1">
+    <app-account-shell [showSidebar]="hasAccountSidebar()" [name]="firstName()"><router-outlet /></app-account-shell>
+  </main>
   <!-- AI customer support bubble (page #14) on every page. @defer loads it in its own chunk once the browser is idle, so it never slows the first paint. -->
   @defer (on idle) {
     <app-customer-support-chat />
   }
 
   <footer class="site-footer">
-    <img class="footer-watermark" src="/brand/velora-monogram.webp" alt="" aria-hidden="true" width="663" height="404" />
     <div class="footer-inner">
       <div class="footer-brand">
         <a class="footer-logo" routerLink="/" aria-label="VELORA home">
-          <app-velora-logo variant="stacked" tone="dark" size="footer" [decorative]="true" />
+          <app-velora-logo variant="wordmark" tone="dark" size="footer" [decorative]="true" />
         </a>
         <p class="footer-tagline">Exceptional events. Effortless planning.</p>
         <p class="footer-about">
@@ -169,6 +180,7 @@
       <nav class="footer-bottom-links" aria-label="More">
         <a routerLink="/contact">Help</a>
         <a routerLink="/modules/language-currency">Language and currency</a>
+        <app-header-preferences />
       </nav>
     </div>
   </footer>

@@ -52,10 +52,19 @@ describe('DashboardLayout sidebar', () => {
     expect(labels('provider').workspace).toBe('Service provider workspace');
   });
 
-  it('shows the large VELORA logo when expanded', () => {
+  it('shows the VELORA wordmark when expanded', () => {
     const fixture = createLayout();
     expect(shell(fixture).classList.contains('is-rail')).toBe(false);
-    expect(root(fixture).querySelector('app-velora-logo.logo-full.stacked')).not.toBeNull();
+    expect(root(fixture).querySelector('app-velora-logo.logo-full.wordmark')).not.toBeNull();
+  });
+
+  it('puts every link under a title, and shows the person card and the back to VELORA card', () => {
+    const fixture = createLayout();
+    const titles = [...root(fixture).querySelectorAll('.group-label')].map((node) => node.textContent?.trim());
+    expect(titles).toEqual(['Overview', 'Catalog', 'Operations', 'Business']);
+    expect(root(fixture).querySelector('.workspace-user')?.textContent?.trim()).toBe('Rami Haddad');
+    expect(root(fixture).querySelector('.avatar')?.textContent?.trim()).toBe('R');
+    expect(root(fixture).querySelector('a.back-card')?.getAttribute('href')).toBe('/');
   });
 
   it('collapses into an icon rail, remembers it, and expands again', () => {
@@ -118,7 +127,7 @@ describe('DashboardLayout sidebar', () => {
   it('logs out through the existing AuthService', () => {
     const logout = vi.fn();
     const fixture = createLayout('seller', logout);
-    const logoutButton = [...root(fixture).querySelectorAll('.sidebar-utility button.nav-link')][0] as HTMLElement;
+    const logoutButton = [...root(fixture).querySelectorAll('.workspace button.logout')][0] as HTMLElement;
     logoutButton.click();
     expect(logout).toHaveBeenCalledTimes(1);
   });
@@ -126,7 +135,7 @@ describe('DashboardLayout sidebar', () => {
   it('goes to the home page after logging out', async () => {
     const fixture = createLayout('seller', vi.fn().mockResolvedValue(undefined));
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
-    const logoutButton = [...root(fixture).querySelectorAll('.sidebar-utility button.nav-link')][0] as HTMLElement;
+    const logoutButton = [...root(fixture).querySelectorAll('.workspace button.logout')][0] as HTMLElement;
     logoutButton.click();
     await fixture.whenStable();
     expect(navigate).toHaveBeenCalledWith('/');
@@ -162,12 +171,12 @@ describe('dashboard notifications', () => {
     stopPolling.mockClear();
   });
 
-  const bellLink = (fixture: ReturnType<typeof createLayout>) => root(fixture).querySelector('.sidebar-utility a[href="/modules/notifications"]') as HTMLElement;
+  const bellLink = (fixture: ReturnType<typeof createLayout>) => root(fixture).querySelector('a.bell[href="/modules/notifications"]') as HTMLElement;
 
   it('has a Notifications link that goes to the notification page', () => {
     const fixture = createLayout();
     expect(bellLink(fixture)).not.toBeNull();
-    expect(bellLink(fixture).textContent).toContain('Notifications');
+    expect(bellLink(fixture).getAttribute('aria-label')).toBe('Notifications');
     expect(bellLink(fixture).querySelector('.nav-badge')).toBeNull();
   });
 

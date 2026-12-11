@@ -6,7 +6,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import type { Cart } from '@data/models/cart.model';
 import { AiSlot } from '@shared/ai-slot/ai-slot';
-import { ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, StepperComponent } from '@shared/ui';
+import { ConfirmDialogComponent, DataStateComponent, StepperComponent } from '@shared/ui';
 import { SHOP_STEPS } from '../../shop-steps';
 import { CartLineComponent } from '../../components/cart-line.component';
 import {
@@ -25,14 +25,11 @@ const NO_EVENT = '';
 
 @Component({
   selector: 'app-shopping-cart-page',
-  imports: [DecimalPipe, RouterLink, AiSlot, CartLineComponent, ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, StepperComponent],
+  imports: [DecimalPipe, RouterLink, AiSlot, CartLineComponent, ConfirmDialogComponent, DataStateComponent, StepperComponent],
   template: `
     <section class="page">
-      <app-page-header hero title="Shopping cart" subtitle="Your purchases and rentals.">
-        <a routerLink="/products">Continue shopping</a>
-      </app-page-header>
-
       <app-stepper [steps]="steps" [current]="1" />
+      <h1 class="cart-title">Your cart @if (entries().length > 0) { <small>({{ entries().length }} {{ entries().length === 1 ? 'item' : 'items' }})</small> }</h1>
 
       @if (saveError()) { <p class="problem" role="alert">{{ saveError() }}</p> }
 
@@ -59,26 +56,32 @@ const NO_EVENT = '';
           </div>
         }
 
-        @if (buyEntries().length > 0) {
-          <h2>Purchases</h2>
-          @for (entry of buyEntries(); track entry.line.lineId) {
-            <app-cart-line [entry]="entry" [currency]="currency()" [isBusy]="isSaving()" (quantityChange)="changeQuantity(entry, $event)" (remove)="askRemove(entry)" />
-          }
+        @if (rentEntries().length > 0) {
+          <section class="group">
+            <h2>Rentals</h2>
+            @for (entry of rentEntries(); track entry.line.lineId) {
+              <app-cart-line [entry]="entry" [currency]="currency()" [isBusy]="isSaving()" (quantityChange)="changeQuantity(entry, $event)" (remove)="askRemove(entry)" />
+            }
+          </section>
         }
 
-        @if (rentEntries().length > 0) {
-          <h2>Rentals</h2>
-          @for (entry of rentEntries(); track entry.line.lineId) {
-            <app-cart-line [entry]="entry" [currency]="currency()" [isBusy]="isSaving()" (quantityChange)="changeQuantity(entry, $event)" (remove)="askRemove(entry)" />
-          }
+        @if (buyEntries().length > 0) {
+          <section class="group">
+            <h2>Purchases</h2>
+            @for (entry of buyEntries(); track entry.line.lineId) {
+              <app-cart-line [entry]="entry" [currency]="currency()" [isBusy]="isSaving()" (quantityChange)="changeQuantity(entry, $event)" (remove)="askRemove(entry)" />
+            }
+          </section>
         }
+
+        <a class="continue" routerLink="/products">← Continue shopping</a>
 
         <!-- AI SLOT: a card under the cart lines. The AI owner builds /ai/shopping-assistant. -->
         <app-ai-slot feature="shopping-assistant" label="Anything missing for your event?" />
         </div>
 
         <aside class="side-column" aria-label="Order summary">
-          <h2>Order summary</h2>
+          <h2 class="summary-title">Order summary</h2>
           @if (buyEntries().length > 0) {
             <div class="summary" aria-label="Purchases total">
               <p>Subtotal <strong>{{ buySummary().subtotal | number: '1.2-3' }} {{ currency() }}</strong></p>
@@ -123,23 +126,30 @@ const NO_EVENT = '';
 
   `,
   styles: `
-    .page { max-width: 64rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    h2 { margin-block: var(--space-4) var(--space-2); color: var(--c-heading); }
-    /* the lines on the left, the order summary stays in view on the right (below the lines on a phone) */
-    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: var(--space-4); align-items: start; }
-    .side-column { position: sticky; inset-block-start: var(--space-3); display: grid; gap: var(--space-3); }
-    .side-column h2 { margin-block: 0; font-size: 1.15rem; }
+    :host { display: block; }
+    .page { inline-size: min(100%, 66rem); margin: var(--space-4) auto var(--space-6); padding-inline: var(--space-3); }
+    .cart-title { margin: 0 0 1.75rem; font-size: 2.6rem; line-height: 1.1; }
+    .cart-title small { color: var(--c-muted); font-size: 1.3rem; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 2rem; align-items: start; }
+    .group { margin-block-end: 1.25rem; padding: 1.5rem; border: 1px solid var(--c-border); border-radius: 1.2rem; background: var(--c-surface); }
+    .group h2 { margin: 0 0 1rem; color: #8a5a12; font: 800 .78rem var(--font); letter-spacing: .1em; text-transform: uppercase; }
+    .continue { display: inline-block; margin-block-start: .5rem; font-weight: 700; }
+    .side-column { position: sticky; inset-block-start: 8rem; display: grid; gap: 0; padding: 1.6rem; border: 1px solid var(--c-border); border-radius: 1.2rem; background: var(--c-surface); box-shadow: var(--shadow); }
+    .summary-title { margin: 0 0 1rem; font-size: 1.5rem; }
     @media (max-width: 52rem) { .layout { grid-template-columns: 1fr; } .side-column { position: static; } }
-    .summary { padding: var(--space-3) var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
-    .summary p { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-1); }
+    .summary { padding-block: .5rem 1rem; }
+    .summary + .summary { border-block-start: 1px dashed var(--c-border); padding-block-start: 1rem; }
+    .summary p { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0 0 .5rem; color: var(--c-muted); }
+    .summary p strong { color: var(--c-text); font-weight: 400; }
     .summary .small { display: block; }
-    .total { padding-block-start: var(--space-2); border-block-start: 1px solid var(--c-border); font-size: 1.15rem; }
-    .checkout { display: block; box-sizing: border-box; inline-size: 100%; margin-block-start: var(--space-3); padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius); background: var(--c-accent); color: var(--c-on-accent); font-size: 1rem; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
-    .checkout:disabled { opacity: 0.5; cursor: not-allowed; }
-    .small { color: var(--c-muted); font-size: 0.9rem; }
+    .summary .total { color: var(--c-text); font-weight: 700; font-size: 1rem; }
+    .summary .total strong { color: var(--c-heading); font: 400 1.5rem var(--font-heading); }
+    .checkout { display: block; box-sizing: border-box; inline-size: 100%; margin-block-start: 1rem; padding: .95rem 1rem; border: 0; border-radius: .9rem; background: var(--c-accent); color: var(--c-on-accent); font-size: 1rem; font-weight: 800; text-align: center; text-decoration: none; cursor: pointer; }
+    .checkout:disabled { opacity: .5; cursor: not-allowed; }
+    .small { color: var(--c-muted); font-size: .9rem; }
     .problem { color: var(--c-danger); }
-    .event-link { display: grid; gap: var(--space-1); margin-block: var(--space-3); padding: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); }
-    .event-link label { font-weight: 600; }
+    .event-link { display: grid; gap: var(--space-1); margin-block-end: 1.25rem; padding: var(--space-3); border: 1px solid var(--c-border); border-radius: 1.2rem; background: var(--c-surface); }
+    .event-link label { font-weight: 700; }
     .event-link p { margin: 0; }
   `,
 })

@@ -7,14 +7,66 @@ import { AuthService } from '@core/auth/auth.service';
 import { NotificationService } from '@core/notifications';
 import { VeloraLogoComponent } from '../ui/velora-logo.component';
 import { iconForPath, SIDEBAR_ACTION_ICONS } from './nav-icons';
-import { ADMIN_NAV, PROVIDER_NAV, SELLER_NAV } from './nav.generated';
+import { ADMIN_NAV, NavItem, PROVIDER_NAV, SELLER_NAV } from './nav.generated';
+
+/** A titled block of menu links, like "Catalog" or "Operations". */
+interface MenuGroup {
+  title: string;
+  items: NavItem[];
+}
+
+/** The menus are plain lists (generated), so each area says here which links go under which title. */
+interface GroupPlan {
+  title: string;
+  paths: string[];
+}
 
 /** What the sidebar shows for each area (app.routes.ts sets data: { area }). */
 const AREAS = {
-  seller: { title: 'Company dashboard', workspace: 'Company workspace', menu: SELLER_NAV },
-  provider: { title: 'Provider dashboard', workspace: 'Service provider workspace', menu: PROVIDER_NAV },
-  admin: { title: 'Admin', workspace: 'Administration workspace', menu: ADMIN_NAV },
+  seller: {
+    title: 'Company dashboard',
+    workspace: 'Company workspace',
+    menu: SELLER_NAV,
+    groups: [
+      { title: 'Overview', paths: ['/seller'] },
+      { title: 'Catalog', paths: ['/seller/products', '/seller/rentals', '/seller/inventory', '/seller/services'] },
+      { title: 'Operations', paths: ['/seller/bookings', '/seller/calendar', '/seller/orders'] },
+      { title: 'Business', paths: ['/seller/reports', '/seller/profile'] },
+    ],
+  },
+  provider: {
+    title: 'Provider dashboard',
+    workspace: 'Service provider workspace',
+    menu: PROVIDER_NAV,
+    groups: [
+      { title: 'Overview', paths: ['/provider'] },
+      { title: 'Operations', paths: ['/provider/services', '/provider/bookings', '/provider/calendar'] },
+      { title: 'Business', paths: ['/provider/reports', '/provider/profile'] },
+    ],
+  },
+  admin: {
+    title: 'Admin',
+    workspace: 'Administration workspace',
+    menu: ADMIN_NAV,
+    groups: [
+      { title: 'Overview', paths: ['/admin'] },
+      { title: 'People', paths: ['/admin/users', '/admin/companies'] },
+      { title: 'Catalog', paths: ['/admin/products', '/admin/services-venues', '/admin/categories'] },
+      { title: 'Operations', paths: ['/admin/orders-rentals', '/admin/bookings', '/admin/reports'] },
+    ],
+  },
 };
+
+/** Puts every menu link under its title. A link that no group names is added to the last group, so nothing is ever lost. */
+function buildGroups(menu: NavItem[], plans: GroupPlan[]): MenuGroup[] {
+  const groups = plans.map((plan) => ({
+    title: plan.title,
+    items: plan.paths.map((path) => menu.find((item) => item.path === path)).filter((item): item is NavItem => !!item),
+  }));
+  const unplaced = menu.filter((item) => !plans.some((plan) => plan.paths.includes(item.path)));
+  if (unplaced.length > 0 && groups.length > 0) groups[groups.length - 1].items.push(...unplaced);
+  return groups.filter((group) => group.items.length > 0);
+}
 
 /** The collapsed state is only a layout preference, so it is safe to keep on this device. */
 export const SIDEBAR_COLLAPSED_KEY = 'velora.sidebar.collapsed';
@@ -48,7 +100,7 @@ function saveCollapsedPreference(isCollapsed: boolean): void {
   selector: 'app-dashboard-layout',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, VeloraLogoComponent],
   templateUrl: './dashboard-layout.html',
-  styleUrl: './dashboard-layout.scss',
+  styleUrls: ['./dashboard-layout.scss', './dashboard-sidebar-parts.scss'],
   host: {
     '(document:keydown.escape)': 'closeDrawerFromKeyboard()',
   },
@@ -59,8 +111,9 @@ export class DashboardLayout implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly areaKey: keyof typeof AREAS = inject(ActivatedRoute).snapshot.data['area'] ?? 'seller';
   protected readonly area = AREAS[this.areaKey];
-  protected readonly menu = this.area.menu;
+  protected readonly groups = buildGroups(this.area.menu, this.area.groups);
   protected readonly userName = () => this.auth.profile()?.displayName ?? '';
+  protected readonly initial = () => (this.userName().charAt(0) || this.area.title.charAt(0)).toUpperCase();
   protected readonly icons = SIDEBAR_ACTION_ICONS;
   protected readonly unreadCount = this.notificationService.unread;
   protected readonly iconFor = iconForPath;

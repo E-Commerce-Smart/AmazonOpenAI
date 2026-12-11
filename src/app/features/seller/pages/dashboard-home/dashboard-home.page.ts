@@ -13,62 +13,100 @@ import { OrdersRepository } from '@data/repositories/orders.repository';
 import { ProductsRepository } from '@data/repositories/products.repository';
 import { RentalsRepository } from '@data/repositories/rentals.repository';
 import { AiSlot } from '@shared/ai-slot/ai-slot';
-import { DataStateComponent, PageHeaderComponent, StatusBadgeComponent } from '@shared/ui';
+import { DataStateComponent, StatusBadgeComponent } from '@shared/ui';
 import { todayKey } from '../../seller.logic';
 
 type RevenuePeriod = 'week' | 'month' | 'year';
 interface RevenuePoint { label: string; total: number; height: number; }
 interface TopProduct { id: string; name: string; units: number; revenue: number; }
+interface AttentionGroup { label: string; count: number; link: string; tone: 'gold' | 'mauve' | 'red'; }
 interface AttentionItem { label: string; detail: string; status: string; link: string; }
 
 @Component({
   selector: 'app-dashboard-home-page',
   styleUrls: ['../../seller-theme.scss'],
-  imports: [CurrencyPipe, RouterLink, AiSlot, DataStateComponent, PageHeaderComponent, StatusBadgeComponent],
+  imports: [CurrencyPipe, RouterLink, AiSlot, DataStateComponent, StatusBadgeComponent],
   template: `
+
     <section class="page">
-      <app-page-header title="Seller dashboard" subtitle="A clear view of sales, rentals, bookings, and stock.">
-        <app-ai-slot feature="seller-assistant" label="Ask the AI seller assistant" />
-      </app-page-header>
+      <header class="page-head">
+        <div>
+          <h1>Good morning@if (greetingName()) {, {{ greetingName() }}}</h1>
+          <p>Here’s your business this month.</p>
+        </div>
+        <div class="head-actions">
+          <app-ai-slot feature="seller-assistant" label="Ask the AI seller assistant" />
+          <a class="add-product" routerLink="/seller/products">+ Add product</a>
+        </div>
+      </header>
       <app-data-state [loading]="isLoading()" [error]="loadError()" [empty]="allRecordsEmpty()" emptyTitle="Your dashboard is ready" emptyMessage="Add products and services to start seeing business insights." (retry)="load()">
         <div class="kpis">
-          <article><span>Sales revenue</span><strong>{{ salesRevenue() | currency:'JOD':'symbol':'1.3-3' }}</strong><small>Paid and fulfilled orders</small></article>
-          <article><span>Rental revenue</span><strong>{{ rentalRevenue() | currency:'JOD':'symbol':'1.3-3' }}</strong><small>Active and completed rentals</small></article>
+          <article class="dark"><span>Sales revenue</span><strong>{{ salesRevenue() | currency:'JOD':'symbol':'1.0-0' }}</strong><small>Paid and fulfilled orders</small></article>
+          <article><span>Rental revenue</span><strong>{{ rentalRevenue() | currency:'JOD':'symbol':'1.0-0' }}</strong><small>Active and completed rentals</small></article>
           <article><span>Active rentals</span><strong>{{ activeRentals() }}</strong><small>Currently holding stock</small></article>
-          <article><span>Pending bookings</span><strong>{{ pendingBookings() }}</strong><small>Awaiting your decision</small></article>
+          <article><span>Pending bookings</span><strong>{{ pendingBookings() }}</strong><small class="warn">Awaiting your decision</small></article>
           <article [class.alert]="lowStockProducts() > 0"><span>Low stock</span><strong>{{ lowStockProducts() }}</strong><small>Products with 3 units or fewer</small></article>
         </div>
         <div class="layout">
           <section class="panel chart-panel">
-            <div class="panel-head"><div><p class="eyebrow">Performance</p><h2>Revenue trend</h2></div><div class="segmented" aria-label="Revenue period">@for (period of periods; track period) { <button type="button" [class.active]="revenuePeriod() === period" (click)="revenuePeriod.set(period)">{{ period }}</button> }</div></div>
+            <div class="panel-head"><h2>Revenue trend</h2><div class="segmented" aria-label="Revenue period">@for (period of periods; track period) { <button type="button" [class.active]="revenuePeriod() === period" (click)="revenuePeriod.set(period)">{{ period }}</button> }</div></div>
             <div class="chart" [attr.aria-label]="'Revenue chart by ' + revenuePeriod()">
               @for (point of revenuePoints(); track point.label) { <div class="bar-cell"><strong>{{ point.total | currency:'JOD':'symbol':'1.0-0' }}</strong><div class="bar" [style.height.%]="point.height"></div><span>{{ point.label }}</span></div> }
             </div>
           </section>
           <section class="panel attention">
-            <div class="panel-head"><div><p class="eyebrow">Action centre</p><h2>Needs attention</h2></div><span class="pill">{{ attentionItems().length }}</span></div>
+            <div class="panel-head"><h2>Needs your attention</h2></div>
             @if (attentionItems().length === 0) { <p class="quiet">Everything is on track.</p> }
-            @for (item of attentionItems(); track item.label + item.detail) { <a [routerLink]="item.link"><div><strong>{{ item.label }}</strong><small>{{ item.detail }}</small></div><app-status-badge [status]="item.status" /></a> }
+            @for (group of attentionGroups(); track group.label) { <a [routerLink]="group.link" [class]="'tone-' + group.tone"><span class="count">{{ group.count }}</span><strong>{{ group.label }}</strong><span class="arrow" aria-hidden="true">→</span></a> }
+            @for (item of attentionItems(); track item.label + item.detail) { <a class="detail-row" [routerLink]="item.link"><div><strong>{{ item.label }}</strong><small>{{ item.detail }}</small></div><app-status-badge [status]="item.status" /></a> }
           </section>
         </div>
         <section class="panel">
-          <div class="panel-head"><div><p class="eyebrow">Customer demand</p><h2>Top products</h2></div><a routerLink="/seller/products">Manage products →</a></div>
+          <div class="panel-head"><h2>Top products</h2><a routerLink="/seller/products">Manage products →</a></div>
           @if (topProducts().length === 0) { <p class="quiet">Product sales will appear here.</p> }
           @else { <div class="table-wrap"><table><thead><tr><th>Product</th><th>Units sold</th><th>Revenue</th></tr></thead><tbody>@for (product of topProducts(); track product.id) { <tr><td>{{ product.name }}</td><td>{{ product.units }}</td><td>{{ product.revenue | currency:'JOD':'symbol':'1.3-3' }}</td></tr> }</tbody></table></div> }
         </section>
-        <section class="ai-card"><div><p class="eyebrow">Smart pricing</p><h2>Improve margins without guessing</h2><p>Review demand and availability before changing a price.</p></div><app-ai-slot feature="pricing-advisor" label="Get pricing suggestions" /></section>
+        <section class="ai-card"><div><p class="eyebrow">Smart pricing</p><h2>Improve margins without guessing</h2><p>Review demand and availability before changing a price.</p></div><app-ai-slot feature="pricing-advisor" label="Get pricing suggestions" variant="filled" /></section>
       </app-data-state>
     </section>
+  
   `,
   styles: `
-    .page { max-width: 78rem; margin: var(--space-4) auto; padding-inline: var(--space-3); } .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-3); } .kpis article, .panel, .ai-card { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); box-shadow: var(--shadow); } .kpis article { display: grid; gap: .35rem; padding: var(--space-3); border-block-start: 3px solid var(--c-accent); } .kpis article.alert { border-block-start-color: var(--c-warning); } .kpis span, small, .eyebrow, .quiet { color: var(--c-muted); } .kpis strong { font-size: 1.35rem; }
-    .layout { display: grid; grid-template-columns: 1.65fr 1fr; gap: var(--space-3); margin-block: var(--space-3); } .panel { padding: var(--space-3); } .panel-head, .ai-card { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); } h2, .eyebrow { margin: 0; } .eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
-    .segmented { display: inline-flex; padding: .2rem; border-radius: 999px; background: var(--c-bg); } .segmented button { border: 0; background: transparent; text-transform: capitalize; } .segmented button.active { color: var(--c-on-accent); background: var(--c-accent); }
-    .chart { display: flex; align-items: flex-end; gap: var(--space-2); min-height: 16rem; padding-block-start: var(--space-4); } .bar-cell { display: grid; grid-template-rows: 1.5rem 1fr 1.5rem; align-items: end; justify-items: center; flex: 1; height: 13rem; min-width: 2.5rem; } .bar-cell strong { font-size: .68rem; color: var(--c-muted); } .bar { width: min(2.4rem, 72%); min-height: .25rem; border-radius: .45rem .45rem 0 0; background: linear-gradient(180deg, var(--c-accent), color-mix(in srgb, var(--c-accent) 60%, var(--c-success))); } .bar-cell span { font-size: .72rem; color: var(--c-muted); }
-    .pill { min-width: 2rem; padding: .25rem .65rem; border-radius: 999px; text-align: center; background: var(--c-accent-soft); color: var(--c-accent); font-weight: 700; } .attention a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); border-block-end: 1px solid var(--c-border); color: inherit; text-decoration: none; } .attention small { display: block; margin-block-start: .2rem; }
-    .table-wrap { overflow-x: auto; } table { width: 100%; border-collapse: collapse; margin-block-start: var(--space-2); } th, td { padding: .75rem; border-block-end: 1px solid var(--c-border); text-align: start; } th { color: var(--c-muted); font-size: .75rem; text-transform: uppercase; }
-    .ai-card { padding: var(--space-4); margin-block-start: var(--space-3); background: linear-gradient(135deg, var(--c-accent-soft), var(--c-surface)); } .ai-card p { margin-block: .3rem 0; color: var(--c-muted); }
-    @media (max-width: 64rem) { .kpis { grid-template-columns: repeat(2, 1fr); } .layout { grid-template-columns: 1fr; } } @media (max-width: 38rem) { .kpis { grid-template-columns: 1fr; } .panel-head, .ai-card { align-items: flex-start; flex-direction: column; } }
+
+    .page { max-width: 84rem; padding: 1.5rem 1.75rem 3rem; }
+    .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-block-end: 1.5rem; }
+    .page-head h1 { margin: 0; font-size: 2.2rem; line-height: 1.15; }
+    .page-head p { margin: .25rem 0 0; color: var(--c-muted); }
+    .head-actions { display: flex; align-items: center; gap: .75rem; }
+    .add-product { padding: .8rem 1.3rem; border-radius: .8rem; background: var(--c-accent); color: var(--c-on-accent); font-weight: 800; text-decoration: none; }
+    .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.1rem; }
+    .kpis article { display: grid; gap: .3rem; padding: 1.2rem 1.3rem; border: 1px solid var(--c-border); border-radius: 1.1rem; background: var(--c-surface); }
+    .kpis article.dark { background: #241b24 !important; border-color: #241b24 !important; }
+    .kpis article.dark span { color: #e8dce3; } .kpis article.dark strong { color: var(--c-gold); } .kpis article.dark small { color: #7fd1a3; }
+    .kpis span { color: var(--c-accent); font-size: .82rem; font-weight: 700; } .kpis small { color: var(--c-muted); font-size: .82rem; } .kpis small.warn { color: #9a5b13; font-weight: 700; }
+    .kpis strong { font-size: 2rem !important; line-height: 1.1; }
+    .kpis article.alert strong { color: #b3261e; }
+    .layout { display: grid; grid-template-columns: 1.65fr 1fr; gap: 1.25rem; margin-block: 1.25rem; }
+    .panel { padding: 1.5rem; }
+    .panel-head, .ai-card { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .panel-head h2, .ai-card h2 { margin: 0; } .eyebrow { margin: 0; }
+    .quiet { color: var(--c-muted); }
+    .segmented { display: inline-flex; padding: .2rem; border-radius: .75rem; background: var(--c-bg); } .segmented button { min-height: 2rem; border: 0; background: transparent; text-transform: capitalize; } .segmented button.active { color: var(--c-on-accent); background: var(--c-accent); }
+    .chart { display: flex; align-items: flex-end; gap: 1rem; min-height: 16rem; padding-block-start: 1.5rem; border-block-end: 1px solid var(--c-border); }
+    .bar-cell { display: grid; grid-template-rows: 1.5rem 1fr 1.5rem; align-items: end; justify-items: center; flex: 1; height: 14rem; min-width: 2.5rem; } .bar-cell strong { font-size: .68rem; color: var(--c-muted); }
+    .bar { width: min(5.5rem, 90%); min-height: .25rem; border-radius: .5rem .5rem 0 0; background: var(--c-accent) !important; } .bar-cell span { font-size: .78rem; color: var(--c-muted); }
+    .attention { display: grid; align-content: start; gap: .75rem; }
+    .attention > a { display: flex; align-items: center; gap: .9rem; padding: .85rem 1rem; border-radius: .9rem; color: var(--c-text); text-decoration: none; }
+    .attention .count { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; border-radius: .6rem; color: #fff; font-weight: 800; font-size: .85rem; }
+    .attention .arrow { margin-inline-start: auto; }
+    .tone-gold { background: #fbe9d4; } .tone-gold .count { background: #9a5b13; }
+    .tone-mauve { background: #f1e3ec; } .tone-mauve .count { background: var(--c-accent); }
+    .tone-red { background: #fde7e4; } .tone-red .count { background: #b3261e; }
+    .attention .detail-row { justify-content: space-between; padding: .5rem .25rem; border-block-end: 1px solid var(--c-border); border-radius: 0; } .attention small { display: block; color: var(--c-muted); }
+    .table-wrap { overflow-x: auto; margin-block-start: .75rem; } table { width: 100%; border-collapse: collapse; } th, td { text-align: start; }
+    .ai-card { padding: 1.5rem; margin-block-start: 1.25rem; background: #241b24 !important; color: #e8dce3; } .ai-card h2 { color: var(--c-gold); } .ai-card p { margin-block: .3rem 0; color: #c9a7b7; }
+    @media (max-width: 64rem) { .kpis { grid-template-columns: repeat(2, 1fr); } .layout { grid-template-columns: 1fr; } } @media (max-width: 38rem) { .kpis { grid-template-columns: 1fr; } .page-head, .panel-head, .ai-card { align-items: flex-start; flex-direction: column; } }
+  
   `,
 })
 export class DashboardHomePage {
@@ -89,6 +127,18 @@ export class DashboardHomePage {
     const items: AttentionItem[] = []; for (const rental of this.rentals().filter((r) => r.status === 'requested').slice(0, 3)) items.push({ label: 'Rental approval', detail: rental.product.name, status: rental.status, link: '/seller/rentals' });
     for (const booking of this.bookings().filter((b) => b.status === 'pending').slice(0, 3)) items.push({ label: 'Booking request', detail: booking.refName, status: booking.status, link: '/seller/bookings' });
     for (const rental of this.rentals().filter((r) => ['delivered', 'active'].includes(r.status) && r.endDate < todayKey()).slice(0, 3)) items.push({ label: 'Late return', detail: rental.product.name, status: 'late', link: '/seller/rentals' }); return items.slice(0, 6);
+  });
+  readonly greetingName = computed(() => this.auth.profile()?.displayName ?? '');
+  /** One coloured row per kind of task, with how many there are (the single rows stay listed below). */
+  readonly attentionGroups = computed<AttentionGroup[]>(() => {
+    const groups: AttentionGroup[] = [];
+    const tones = { 'Rental approval': 'gold', 'Booking request': 'mauve', 'Late return': 'red' } as const;
+    for (const item of this.attentionItems()) {
+      const existing = groups.find((group) => group.label === item.label);
+      if (existing) existing.count += 1;
+      else groups.push({ label: item.label, count: 1, link: item.link, tone: tones[item.label as keyof typeof tones] ?? 'mauve' });
+    }
+    return groups;
   });
   readonly revenuePoints = computed<RevenuePoint[]>(() => this.buildRevenuePoints(this.revenuePeriod()));
 

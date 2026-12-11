@@ -26,7 +26,7 @@
 .compare-heading h1 {
   max-inline-size: none;
   color: var(--ink);
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-heading);
   font-size: clamp(2.2rem, 4vw, 3.2rem);
   font-weight: 700;
   letter-spacing: -0.04em;
@@ -146,7 +146,7 @@ tbody tr:last-child > * {
 
 .product-column a {
   color: var(--accent);
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-heading);
   font-weight: 700;
   text-underline-offset: 0.2em;
 }

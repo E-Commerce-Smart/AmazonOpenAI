@@ -3,10 +3,10 @@
 // The pictures live in public/brand/ (cut from the official logo, transparent background).
 import { Component, computed, input } from '@angular/core';
 
-export type VeloraLogoVariant = 'horizontal' | 'stacked' | 'monogram';
+export type VeloraLogoVariant = 'horizontal' | 'stacked' | 'monogram' | 'wordmark';
 /** `light` = for a light background (plum letters). `dark` = for a dark background (ivory letters). */
 export type VeloraLogoTone = 'light' | 'dark';
-export type VeloraLogoSize = 'navbar' | 'mobile' | 'footer' | 'sidebar' | 'rail';
+export type VeloraLogoSize = 'navbar' | 'mobile' | 'footer' | 'sidebar' | 'rail' | 'auth';
 
 const MONOGRAM_SRC = '/brand/velora-monogram.webp';
 const WORDMARK_PLUM_SRC = '/brand/velora-wordmark.webp';
@@ -26,7 +26,9 @@ const WORDMARK_HEIGHT = 192;
     '[attr.aria-hidden]': 'decorative() ? "true" : null',
   },
   template: `
-    <img class="monogram" [src]="monogramSrc" alt="" [attr.width]="monogramWidth" [attr.height]="monogramHeight" />
+    @if (variant() !== 'wordmark') {
+      <img class="monogram" [src]="monogramSrc" alt="" [attr.width]="monogramWidth" [attr.height]="monogramHeight" />
+    }
     @if (variant() !== 'monogram') {
       <img class="wordmark" [src]="wordmarkSrc()" alt="" [attr.width]="wordmarkWidth" [attr.height]="wordmarkHeight" />
     }
@@ -68,6 +70,12 @@ const WORDMARK_HEIGHT = 192;
     /* Navbar: monogram about 44px, wordmark about 26px high (cap height near 20px). */
     :host(.size-navbar) { --mono-h: 2.75rem; --word-h: 1.65rem; }
     :host(.size-mobile) { --mono-h: 2.25rem; --word-h: 1.3rem; }
+    /* The wordmark alone (the VELORA look): navbar, footer, sidebar and the login picture. */
+    :host(.wordmark.size-navbar) { --word-h: 1.4rem; }
+    :host(.wordmark.size-mobile) { --word-h: 1.2rem; }
+    :host(.wordmark.size-footer) { --word-h: 1.7rem; }
+    :host(.wordmark.size-sidebar) { --word-h: 1.35rem; }
+    :host(.wordmark.size-auth) { --word-h: 1.8rem; }
     /* Footer: the largest brand block. */
     :host(.size-footer) { --mono-h: 6rem; --word-h: 2.7rem; }
     :host(.size-footer.stacked) { gap: 0.8rem; }
