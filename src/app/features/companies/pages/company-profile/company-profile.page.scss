@@ -554,3 +554,12 @@ app-data-state {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* VELORA look (design layer): later rules win over the older ones above */
+.profile-hero { border-radius: var(--radius-xl); background: var(--c-panel-dark); box-shadow: none; }
+.identity-copy h1 { font-family: var(--font-heading); font-weight: 400; letter-spacing: 0; }
+.catalog-card,
+.review-card { border-color: var(--c-card-border); border-radius: calc(var(--radius) * 1.5); box-shadow: none; }
+.section-heading h2 { font-family: var(--font-heading); font-weight: 400; letter-spacing: 0; }
+.contact-button { border-radius: var(--radius); }
+.primary-contact { background: var(--c-gold); color: var(--c-on-gold); }

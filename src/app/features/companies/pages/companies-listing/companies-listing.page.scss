@@ -365,3 +365,17 @@ button:disabled {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* VELORA look (design layer): later rules win over the older ones above */
+.companies-page { width: min(100% - 2 * var(--gutter), var(--width-content)); }
+.eyebrow { color: var(--c-eyebrow); }
+.page-heading h1,
+.panel-heading h2,
+.results-heading h2 { font-family: var(--font-heading); font-weight: 400; }
+.page-heading h1 { color: var(--c-accent); }
+.filters-panel { border-color: var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); box-shadow: none; }
+.result-count { border-color: var(--c-card-border); background: var(--c-neutral-bg); color: var(--c-accent); }
+.company-card { border-color: var(--c-card-border); border-radius: calc(var(--radius) * 1.5); background: var(--c-surface); box-shadow: none; }
+.company-card:hover { box-shadow: 0 12px 28px rgb(36 27 36 / 0.12); }
+.profile-link { border: 0; border-radius: var(--radius); font-family: inherit; }
+.profile-link:hover { background: var(--c-gold); color: var(--c-on-gold); }
