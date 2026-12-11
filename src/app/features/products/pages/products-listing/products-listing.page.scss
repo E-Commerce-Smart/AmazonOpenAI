@@ -123,3 +123,24 @@
 .catalog app-product-card{--card-text:var(--ink);--card-muted:var(--muted);--card-surface:var(--surface);--card-line:var(--line);--card-link:var(--accent)}
 @media(max-width:64rem){.catalog-toolbar{grid-template-columns:minmax(0,1fr)}.quick-links{justify-content:flex-start}.ai-tools-panel{grid-template-columns:minmax(0,1fr);gap:.65rem}.ai-tool-links{justify-content:flex-start}}
 @media(max-width:45rem){.catalog-toolbar{padding:.55rem}.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.4rem),1fr));inline-size:100%;border-radius:.85rem}.modes button{justify-content:flex-start;padding-inline:.65rem;font-size:.78rem}.quick-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.quick-links>a{min-inline-size:0;padding-inline:.3rem;font-size:.71rem}.ai-tools-panel{padding:.8rem}.ai-tool-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- VELORA design: title block, toolbar, dark AI panel ---- */
+.page-head { margin-block-end: 1.25rem; }
+.crumbs { margin-block-end: .5rem; color: var(--c-muted); font-size: .8rem; }
+.crumbs a { color: var(--c-muted); }
+.crumbs span { color: var(--c-text); font-weight: 600; }
+h1.page-title { max-inline-size: none; margin: 0; color: var(--c-heading); font-family: var(--font-heading); font-size: clamp(2rem, 3.4vw, 2.75rem); font-weight: 400; letter-spacing: -.01em; line-height: 1.1; }
+.page-sub { margin: .5rem 0 0; color: var(--c-muted); font-size: 1rem; }
+.catalog-toolbar { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.modes { padding: .3rem; border: 1px solid var(--c-card-border); background: var(--c-surface-2); }
+.modes button { min-block-size: 2.75rem; font-weight: 700; }
+.modes button[aria-pressed='true'] { border-color: var(--c-panel-dark); background: var(--c-panel-dark); color: var(--c-on-panel-dark); }
+.quick-links > a { border-color: var(--c-card-border); background: var(--c-surface); color: var(--c-accent); }
+.ai-tools-panel { padding: 1.1rem 1.5rem; border: 0; border-radius: var(--radius-xl); background: var(--c-panel-dark); color: var(--c-on-panel-dark); }
+.ai-tools-kicker { color: var(--c-gold); }
+.ai-tools-heading strong { color: var(--c-on-panel-dark); font-family: var(--font); font-size: 1.05rem; }
+.ai-tool-links app-ai-slot ::ng-deep a { min-block-size: 2.75rem; padding: .5rem 1.1rem; border: 1.5px solid var(--c-gold); border-radius: var(--radius-pill); color: var(--c-gold); font-weight: 700; text-decoration: none; }
+.ai-tool-links app-ai-slot ::ng-deep a:hover { background: rgb(244 190 130 / .14); }
+.ai-tool-links app-ai-slot:last-child ::ng-deep a { background: var(--c-gold); color: var(--c-on-gold); }
+.ai-tool-links app-ai-slot:last-child ::ng-deep a:hover { background: var(--c-gold-hover); }
+.catalog .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; }

@@ -87,3 +87,9 @@
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* ---- VELORA design: 44px buttons, the page indicator is a mauve pill ---- */
+.pagination { border-block-start: 0; }
+.pagination button { min-block-size: 2.75rem; padding-inline: 1.1rem; border-radius: var(--radius); border-color: var(--c-border); background: var(--c-surface); color: var(--c-accent); }
+.pagination button:disabled { border-color: var(--c-card-border); background: var(--c-surface-2); color: var(--c-muted); }
+.pagination [aria-current] { display: inline-grid; place-items: center; min-block-size: 2.75rem; padding-inline: 1.1rem; border-radius: var(--radius); background: var(--c-accent); color: var(--c-on-accent); }

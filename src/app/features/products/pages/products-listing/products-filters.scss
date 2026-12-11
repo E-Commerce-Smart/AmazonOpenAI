@@ -121,3 +121,17 @@
 
   .filter-groups { overflow-y: auto; scrollbar-width: thin; }
 }
+
+/* ---- VELORA design: a white filters card (no dark bar), a calm results bar, round pagination ---- */
+.catalog-filters { border-color: var(--c-card-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: none; }
+.filters-heading { padding: 1.15rem 1.25rem .4rem; background: transparent; color: var(--c-text); }
+.filters-heading h2 { color: var(--c-text); font: 700 1.1rem/1.2 var(--font); }
+.clear-filters { color: var(--c-accent); }
+.filter-groups { padding: .6rem 1.25rem 1.25rem; }
+.filter-group > legend { color: var(--c-text); border-block-end-color: var(--c-card-border); }
+.catalog-filters :is(select, input) { min-block-size: 2.75rem; border-color: var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
+.results-bar { border-block-end: 0; padding-block-start: 0; }
+.results-bar .results-title { grid-column: 1; justify-content: flex-start; text-align: start; }
+.results-bar .results-title h2 { font-family: var(--font); font-size: 1.1rem; font-weight: 700; }
+.result-count { border-color: var(--c-card-border); background: var(--c-neutral-bg); color: var(--c-accent); }
+@media (min-width: 70.01rem) { .results-bar { grid-template-columns: minmax(0, 1fr) auto; } }
