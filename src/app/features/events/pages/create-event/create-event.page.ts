@@ -55,7 +55,7 @@ const MAX_ATTENDEES = 100_000;
                   <app-form-field label="Estimated budget (JOD)" [control]="form.controls.budget" [required]="true"><input type="number" min="0" [formControl]="form.controls.budget" /></app-form-field>
                   @if (perGuestBudget() !== null) { <p class="hint">Around {{ perGuestBudget() }} JOD per guest</p> }
                 </div>
-                <div class="budget-ai"><span aria-hidden="true">✧</span><app-ai-slot feature="budget-planner" label="Plan my budget with AI" /></div>
+                <div class="budget-ai"><span class="budget-ai-text"><span aria-hidden="true">✧</span> Not sure what to budget? Let AI suggest a split.</span><app-ai-slot feature="budget-planner" label="Plan my budget with AI" /></div>
               </div>
             </section>
 
@@ -117,7 +117,8 @@ const MAX_ATTENDEES = 100_000;
     .section-heading p { margin: .15rem 0 0; color: var(--c-muted); font-size: .88rem; }
     .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; align-items: start; }
     .field-wide { grid-column: 1 / -1; }
-    .budget-ai { display: flex; align-items: center; gap: .6rem; align-self: center; padding: .6rem .85rem; border-radius: .8rem; color: var(--c-heading); background: var(--c-surface-2); }
+    .budget-ai { display: flex; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; padding: .75rem 1rem; border-radius: .9rem; color: var(--c-heading); background: var(--c-surface-2); }
+    .budget-ai-text { font-size: .9rem; font-weight: 600; }
     .hint { margin: .4rem 0 0 .15rem; color: var(--c-muted); font-size: .82rem; }
     textarea { resize: vertical; min-height: 7rem; }
     .problem { margin: 0; padding: .8rem 1rem; border-radius: .8rem; color: var(--c-danger); background: #fff0ed; }
