@@ -1,13 +1,191 @@
-@use '../../marketplace-design';
-.compare-image{inline-size:9rem;block-size:6rem;margin-block-end:.7rem}thead th{min-inline-size:12rem}
-@supports (animation-timeline: view()) {
-  :is(article, app-product-card, .company-card, .product-card, .info-card, .feature-card) {
-    animation: card-enter linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 38%;
-  }
-  @keyframes card-enter { from { opacity: .35; translate: 0 1rem; } to { opacity: 1; translate: 0 0; } }
+@use '../../_marketplace-design';
+
+.compare-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-block-end: 1.5rem;
+  padding: 0.5rem 0 1.25rem;
+  border-block-end: 1px solid var(--line);
 }
-@media (prefers-reduced-motion: reduce) {
-  :is(article, app-product-card, .company-card, .product-card, .info-card, .feature-card) { animation: none !important; scroll-behavior: auto !important; }
+
+.compare-heading > div:first-child {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.compare-heading .kicker {
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.compare-heading h1 {
+  max-inline-size: none;
+  color: var(--ink);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(2.2rem, 4vw, 3.2rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+}
+
+.compare-heading p:last-child {
+  max-inline-size: 38rem;
+  color: var(--muted);
+}
+
+.heading-actions {
+  flex: 0 0 auto;
+}
+
+.browse-link,
+.clear-button {
+  display: inline-flex;
+  min-height: 2.7rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.6rem;
+  background: var(--accent);
+  color: #fffaf4;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.browse-link:hover {
+  border-color: var(--gold, #f4be82);
+  background: var(--gold, #f4be82);
+  color: var(--ink);
+}
+
+.clear-button {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.clear-button:hover {
+  border-color: var(--accent);
+  background: var(--panel);
+  color: var(--accent);
+}
+
+[role='status']:not(:empty) {
+  margin-block: 0 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.table {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: 0 5px 18px rgb(38 27 35 / 0.08);
+}
+
+table {
+  inline-size: 100%;
+  min-inline-size: 48rem;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+td,
+th {
+  padding: 0.9rem 1rem;
+  border-block-end: 1px solid var(--line);
+  color: var(--ink);
+  text-align: start;
+  vertical-align: middle;
+}
+
+thead th {
+  background: var(--surface);
+  font-weight: 700;
+}
+
+thead th:first-child,
+tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  min-inline-size: 10rem;
+  background: #f1e8de;
+  font-weight: 700;
+}
+
+tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+.product-column {
+  min-inline-size: 13rem;
+  text-align: center;
+}
+
+.compare-image {
+  inline-size: 9rem;
+  block-size: 6rem;
+  margin: 0 auto 0.65rem;
+  border-radius: 0.7rem;
+  background: #f1e8de;
+  object-fit: cover;
+}
+
+.product-column a {
+  color: var(--accent);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+td.best {
+  background: #f4be8233;
+  color: var(--accent);
+  font-weight: 800;
+}
+
+tbody td .row {
+  gap: 0.55rem;
+}
+
+tbody td .row a {
+  font-weight: 700;
+}
+
+tbody td .row button {
+  min-height: 2.4rem;
+  border-color: var(--line);
+  border-radius: 0.55rem;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 0.88rem;
+}
+
+tbody td .row button:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: #f1e8de;
+}
+
+@media (max-width: 650px) {
+  .compare-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .heading-actions {
+    width: 100%;
+  }
 }

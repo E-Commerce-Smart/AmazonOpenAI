@@ -1,13 +1,16 @@
-<header><p class="kicker">Side-by-side comparison</p>
-  <h1>Compare products</h1>
-  <p>Compare up to four products side by side.</p>
-  <div class="row">
-    <a routerLink="/products">Browse equipment</a>
+<div class="compare-heading">
+  <div>
+    <p class="kicker">SIDE-BY-SIDE COMPARISON</p>
+    <h1>Compare products</h1>
+    <p>Review prices, availability and details together to choose what fits your event.</p>
+  </div>
+  <div class="row heading-actions">
+    <a class="browse-link" routerLink="/products">Browse equipment <span aria-hidden="true">↗</span></a>
     @if (comparison.ids().length) {
-      <button class="secondary" (click)="comparison.clear()">Clear all</button>
+      <button class="secondary clear-button" type="button" (click)="comparison.clear()">Clear all</button>
     }
   </div>
-</header>
+</div>
 <p role="status">{{ feedback() }}</p>
 <app-data-state
   [loading]="productsState().loading"
@@ -20,8 +23,9 @@
         <tr>
           <th scope="col">Attribute</th>
           @for (item of selected(); track item.id) {
-            <th scope="col">
-              @if (item.images[0]; as image) { <img class="compare-image" [src]="image" [alt]="item.name" loading="lazy"> }<a [routerLink]="['/products', item.id]">{{ item.name }}</a>
+            <th class="product-column" scope="col">
+              @if (item.images[0]; as image) { <img class="compare-image" [src]="image" [alt]="item.name" loading="lazy"> }
+              <a [routerLink]="['/products', item.id]">{{ item.name }}</a>
             </th>
           }
         </tr>

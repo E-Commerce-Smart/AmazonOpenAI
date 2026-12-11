@@ -9,17 +9,24 @@ import { productPhotos } from './product-photo.logic';
   imports: [RouterLink],
   template: `@let item = product();
     <article class="product-card">
-      @if (photoFor(item); as photo) {
-        <a class="product-photo" [routerLink]="['/products', item.id]" [attr.aria-label]="'View ' + item.name">
-          <img [src]="photo" [alt]="item.name" loading="lazy" />
-          <span class="offer-badge">{{ item.offerType === 'both' ? 'Buy or rent' : item.offerType === 'rent' ? 'For rent' : 'For sale' }}</span>
-        </a>
-      } @else {
-        <a class="photo-placeholder" [routerLink]="['/products', item.id]" [attr.aria-label]="'View ' + item.name">
-          <span aria-hidden="true">✳</span>
-          <strong>Product photo needed</strong>
-        </a>
-      }
+      <div class="product-visual">
+        @if (photoFor(item); as photo) {
+          <a class="product-photo" [routerLink]="['/products', item.id]" [attr.aria-label]="'View ' + item.name">
+            <img [src]="photo" [alt]="item.name" loading="lazy" />
+          </a>
+        } @else {
+          <a class="photo-placeholder" [routerLink]="['/products', item.id]" [attr.aria-label]="'View ' + item.name">
+            <span aria-hidden="true">✳</span>
+            <strong>Product photo needed</strong>
+          </a>
+        }
+        <span class="offer-badge">{{ item.offerType === 'both' ? 'Buy or rent' : item.offerType === 'rent' ? 'For rent' : 'For sale' }}</span>
+        @if (actions()) {
+          <button class="favorite-button" type="button" [disabled]="saved()" [attr.aria-pressed]="saved()" [attr.aria-label]="saved() ? 'Saved to wishlist' : 'Save to wishlist'" [title]="saved() ? 'Saved to wishlist' : 'Save to wishlist'" (click)="save.emit(item)">
+            <span aria-hidden="true">{{ saved() ? '♥' : '♡' }}</span>
+          </button>
+        }
+      </div>
       <div class="card-body">
         <div class="card-heading">
           <h3><a [routerLink]="['/products', item.id]">{{ item.name }}</a></h3>
@@ -40,7 +47,6 @@ import { productPhotos } from './product-photo.logic';
         </p>
         @if (actions()) {
           <div class="card-actions">
-            <button type="button" [disabled]="saved()" (click)="save.emit(item)">{{ saved() ? 'Saved' : 'Save' }}</button>
             <button type="button" [attr.aria-pressed]="compared()" (click)="compare.emit(item.id)">{{ compared() ? 'Remove compare' : 'Compare' }}</button>
           </div>
         }
@@ -56,25 +62,26 @@ import { productPhotos } from './product-photo.logic';
       flex-direction: column;
       height: 100%;
       overflow: hidden;
-      border: 1px solid var(--card-line, var(--line, #e3d8d0));
-      border-radius: 1.1rem;
+      border: 1px solid #e3d8d0;
+      border-radius: 1rem;
       color: var(--card-text, var(--ink, #19272a));
       box-sizing: border-box;
-      background: var(--card-surface, var(--surface, white));
-      box-shadow: 0 .6rem 1.5rem #261b2310;
+      background: #fffaf4;
+      box-shadow: 0 5px 18px rgb(38 27 35 / .08);
       transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
     }
     article:hover {
       transform: translateY(-3px);
       border-color: color-mix(in srgb, var(--card-link, #80566d) 35%, var(--card-line, #e3d8d0));
-      box-shadow: 0 1rem 2rem #261b231b;
+      box-shadow: 0 10px 26px rgb(38 27 35 / .14);
     }
+    .product-visual { position: relative; }
     .product-photo {
       position: relative;
       display: block;
       overflow: hidden;
-      aspect-ratio: 1.55;
-      background: var(--card-surface, white);
+      height: 9.5rem;
+      background: #faf5ee;
     }
     .product-photo img {
       width: 100%;
@@ -94,16 +101,40 @@ import { productPhotos } from './product-photo.logic';
       font-size: .7rem;
       font-weight: 800;
       text-transform: capitalize;
+      pointer-events: none;
     }
+    .favorite-button {
+      position: absolute;
+      inset-block-start: .65rem;
+      inset-inline-end: .65rem;
+      display: grid;
+      width: 2.5rem;
+      height: 2.5rem;
+      place-items: center;
+      padding: 0;
+      border: 1px solid rgb(96 52 78 / .16);
+      border-radius: 50%;
+      background: #fffaf4;
+      color: #60344e;
+      box-shadow: 0 3px 12px rgb(36 27 36 / .16);
+      font-size: 1.55rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 180ms ease, background-color 180ms ease, color 180ms ease;
+    }
+    .favorite-button:hover:not(:disabled) { transform: scale(1.08); background: #60344e; color: #fffaf4; }
+    .favorite-button[aria-pressed="true"] { background: #60344e; color: #fffaf4; }
+    .favorite-button:focus-visible { outline: 3px solid #f4be82; outline-offset: 3px; }
+    .favorite-button:disabled { opacity: 1; cursor: default; }
     .photo-placeholder {
       width: 100%;
-      aspect-ratio: 1.55;
+      height: 9.5rem;
       display: grid;
       place-content: center;
       justify-items: center;
       gap: .45rem;
-      border: 1px dashed var(--card-line, var(--line, #cfe0d9));
-      background: var(--card-surface, var(--surface, white));
+      border: 1px dashed #e3d8d0;
+      background: #faf5ee;
       color: var(--card-text, var(--ink, #19272a));
       text-decoration: none;
     }
@@ -122,7 +153,7 @@ import { productPhotos } from './product-photo.logic';
       justify-content: space-between;
       gap: .55rem;
     }
-    h3 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 1.2rem; line-height: 1.2; }
+    h3 { margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: 1.15rem; line-height: 1.25; }
     h3 a { color: var(--card-text, var(--ink, #19272a)); text-decoration: none; }
     h3 a:hover { color: var(--card-link, #80566d); }
     .rating {
@@ -146,27 +177,36 @@ import { productPhotos } from './product-photo.logic';
     .view-link {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: .5rem;
       margin-block-start: auto;
-      padding: .68rem .8rem;
+      padding: .62rem .8rem;
+      min-height: 2.8rem;
+      border: 1px solid #60344e;
       border-radius: .55rem;
-      color: white;
-      background: linear-gradient(135deg, #6b173f, #87234e);
-      font-weight: 800;
+      color: #fffaf4;
+      background: #60344e;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-weight: 700;
       text-decoration: none;
+      transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
     }
+    .view-link:hover { border-color: #f4be82; color: #241b24; background: #f4be82; }
     button:disabled {
       opacity: 0.72;
       cursor: default;
     }
     button {
-      border: 1px solid var(--card-line, #e3d8d0);
+      border: 1px solid #e3d8d0;
       border-radius: .5rem;
       padding: .38rem .6rem;
-      background: var(--card-surface, white);
-      color: var(--card-link, var(--accent, #80566d));
+      background: #fffaf4;
+      color: #60344e;
       cursor: pointer;
+    }
+    .card-actions button { min-height: 2.25rem; padding: .38rem .65rem; font-size: .82rem; }
+    @media (max-width: 40rem) {
+      .product-photo, .photo-placeholder { height: 11rem; }
     }
   `,
 })

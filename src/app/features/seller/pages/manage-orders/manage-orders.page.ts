@@ -3,6 +3,7 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
+import { NotificationService } from '@core/notifications';
 import type { Order } from '@data/models/order.model';
 import { OrdersRepository } from '@data/repositories/orders.repository';
 import { ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent, pageSlice } from '@shared/ui';
@@ -68,8 +69,10 @@ const PAGE_SIZE = 10;
 export class ManageOrdersPage {
   private readonly auth = inject(AuthService);
   private readonly ordersRepository = inject(OrdersRepository);
+  private readonly notifications = inject(NotificationService);
   readonly orders = signal<Order[]>([]);
   readonly isLoading = signal(true);
+  readonly isSaving = signal(false);
   readonly loadError = signal<string | null>(null);
   readonly actionError = signal<string | null>(null);
   readonly actionMessage = signal<string | null>(null);
@@ -98,7 +101,9 @@ export class ManageOrdersPage {
   async confirmCancel(): Promise<void> { const order = this.orderToCancel(); this.orderToCancel.set(null); if (order) await this.changeStatus(order, 'cancelled'); }
 
   async changeStatus(order: Order, status: OrderStatus): Promise<void> {
+    if (this.isSaving() || this.orders().find((item) => item.id === order.id)?.status !== order.status) return;
     if (!canTransition(ORDER_STATUS_TRANSITIONS, order.status, status)) return;
+    this.isSaving.set(true);
     this.actionError.set(null); this.actionMessage.set(null);
     try {
       const now = new Date().toISOString(); const byUserId = this.auth.profile()?.id ?? 'seller';
@@ -106,6 +111,11 @@ export class ManageOrdersPage {
       this.orders.update((all) => all.map((item) => item.id === order.id ? updated : item));
       if (this.selectedOrder()?.id === order.id) this.selectedOrder.set(updated);
       this.actionMessage.set(`Order ${order.orderNo} is now ${status}.`);
+      if (updated.status === status && order.userId && order.userId !== byUserId) {
+        await this.notifications.notify(order.userId, 'order', 'Order update',
+          `Your order ${order.orderNo} is now ${status}.`, `/shop/orders/${encodeURIComponent(order.id)}`);
+      }
     } catch { this.actionError.set('The order could not be updated. Please try again.'); }
+    finally { this.isSaving.set(false); }
   }
 }

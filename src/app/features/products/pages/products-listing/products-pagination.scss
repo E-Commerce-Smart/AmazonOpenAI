@@ -1,0 +1,89 @@
+.results-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: .75rem 1rem;
+  padding: .65rem .15rem .95rem;
+  border-block-end: 1px solid var(--line);
+}
+
+.results-bar .results-title { grid-column: 2; }
+.result-count {
+  padding: .28rem .65rem;
+  border: 1px solid #ead2ba;
+  border-radius: 2rem;
+  background: #f8ecde;
+  color: var(--accent);
+  font-size: .76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.results-bar label {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  font-size: .8rem;
+  white-space: nowrap;
+}
+.results-bar select { inline-size: auto; padding: .42rem .65rem; }
+
+.no-results {
+  display: grid;
+  justify-items: center;
+  gap: .65rem;
+  padding: clamp(1.4rem, 4vw, 3rem) 1rem;
+  border: 1px solid #e8d5c8;
+  border-radius: 1rem;
+  background: #fffaf5;
+  text-align: center;
+}
+.no-results p { max-inline-size: 36ch; color: var(--muted); font-size: .9rem; }
+.no-results a {
+  margin-block-start: .25rem;
+  padding: .5rem .9rem;
+  border-radius: .55rem;
+  background: var(--accent);
+  color: var(--button-text);
+  font-size: .86rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 70rem) {
+  .results-bar { grid-template-columns: minmax(0, 1fr); }
+  .results-bar .results-title { grid-column: 1; }
+  .results-bar label { justify-self: center; }
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.5rem, 1.4vw, 1rem);
+  margin-block-start: clamp(1.35rem, 2.5vw, 2rem);
+  padding-block: .85rem .3rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.pagination button {
+  min-block-size: 2.55rem;
+  border-radius: 2rem;
+  padding: .45rem .9rem;
+  font-size: .87rem;
+}
+
+.pagination button:disabled {
+  opacity: 1;
+  border-color: var(--line);
+  background: var(--panel);
+  color: var(--muted);
+}
+
+.pagination [aria-current] {
+  padding-inline: .25rem;
+  color: var(--accent);
+  font-size: .87rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
