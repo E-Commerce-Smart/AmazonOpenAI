@@ -108,6 +108,14 @@ describe('NvidiaAiProvider', () => {
     (await nextRequest()).flush('slow down', { status: 429, statusText: 'Too Many Requests' });
     await expect(limited).rejects.toMatchObject({ code: 'rate-limited' });
   });
+
+  it('a 502, 503 or 504 means the AI service is down for a while: "unavailable" with a clear message', async () => {
+    for (const status of [502, 503, 504]) {
+      const pending = provider.run({ feature: 'test', prompt: 'Plan' });
+      (await nextRequest()).flush({ error: { message: 'content safety screening is temporarily unavailable' } }, { status, statusText: 'Service Unavailable' });
+      await expect(pending).rejects.toMatchObject({ code: 'unavailable', message: 'The AI service is temporarily down. Please try again in a few minutes.' });
+    }
+  });
 });
 
 describe('NvidiaAiProvider - product image enhancer', () => {
