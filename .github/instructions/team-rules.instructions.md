@@ -149,7 +149,6 @@ If the request is not in this table, run `npm run who -- <path>`; the answer is 
 | **Wadea** | AI Service (foundation) | `src/app/core/ai/**` |
 | **Eyad** | Authentication | `src/app/core/auth/**` |
 | **Eyad** | Stripe payments (test mode) | `src/app/core/stripe/**` `functions/src/stripe*.ts` |
-| **Eyad** | Design layer (temporary: VELORA redesign) | `src/styles/**` `src/styles.scss` `src/index.html` `public/**` `src/app/shared/ui/**` `src/app/shared/ui-demo/**` `src/app/shared/layouts/**` `src/app/shared/not-found/**` `src/app/shared/ai-slot/**` `src/app/features/**/*.page.ts` `src/app/features/**/*.component.ts` `src/app/features/**/*.page.spec.ts` `src/app/features/**/*.component.spec.ts` `src/app/features/**/*.scss` `src/app/features/**/*.html` |
 | **Alaa** | Email / SMTP | `src/app/core/email/**` `functions/**` |
 | **Taimaa** | i18n & currency | `src/app/core/i18n/**` |
 | **Wadea** | Repository, tooling & docs | `angular.json` `package.json` `package-lock.json` `tsconfig*.json` `.github/**` `.githooks/**` `.vscode/**` `.editorconfig` `.prettierrc` `.gitignore` `.gitattributes` `scripts/**` `team/**` `docs/**` `README.md` `mock-data/README.md` `RULES.md` `AGENTS.md` `CLAUDE.md` `GEMINI.md` `AGENT.md` `.kiro/**` `.amazonq/**` `CONVENTIONS.md` `.cursorrules` `.cursor/**` `.windsurfrules` `.clinerules` `.roorules` `.aiderrules` `.junie/**` `.augment/**` `.trae/**` `.continue/**` `.zed/**` `**/AGENTS.md` `**/CLAUDE.md` |
