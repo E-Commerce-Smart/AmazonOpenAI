@@ -1,26 +1,137 @@
 @use '../../marketplace-design';
-.grid > article {
-  padding: 0.7rem;
-}
-.grid > article > button {
-  justify-self: start;
-}
-app-product-card {
-  --card-text: var(--ink);
-  --card-muted: var(--muted);
-  --card-surface: var(--surface);
-  --card-line: var(--line);
-  --card-link: var(--accent);
-}
 
-@supports (animation-timeline: view()) {
-  :is(article, app-product-card, .company-card, .product-card, .info-card, .feature-card) {
-    animation: card-enter linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 38%;
-  }
-  @keyframes card-enter { from { opacity: .35; translate: 0 1rem; } to { opacity: 1; translate: 0 0; } }
+:host { --surface: #fcf5ed; }
+
+.favorites-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  min-block-size: clamp(15rem, 24vw, 24rem);
+  padding: clamp(1.6rem, 5vw, 5rem) clamp(1rem, 6vw, 6rem);
+  overflow: hidden;
+  border-radius: 1.35rem;
+  background: linear-gradient(90deg, #faf2e9 10%, #faf2e9 38%, #faf2e922 72%),
+    url('/home/olive-grove-reception.webp') center 53% / cover;
+  color: var(--ink);
 }
-@media (prefers-reduced-motion: reduce) {
-  :is(article, app-product-card, .company-card, .product-card, .info-card, .feature-card) { animation: none !important; scroll-behavior: auto !important; }
+.hero-copy { position: relative; z-index: 1; }
+.favorites-hero .kicker {
+  margin-block-end: .55rem;
+  color: #925427;
+  font-size: .76rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.favorites-hero h1 {
+  max-inline-size: none;
+  color: #4b273d;
+  font: 500 clamp(2.6rem, 5.5vw, 5rem)/1.04 Georgia, 'Times New Roman', serif;
+  letter-spacing: -.045em;
+}
+.favorites-hero p:not(.kicker) { max-inline-size: 32ch; margin-block-start: .7rem; color: #725564; }
+.hero-heart {
+  position: absolute;
+  inset-inline-end: 13%;
+  inset-block-start: 26%;
+  inline-size: clamp(5rem, 11vw, 11rem);
+  fill: none;
+  stroke: #ffdaa9;
+  stroke-width: 1.1;
+  filter: drop-shadow(0 0 .4rem #f4be82);
+}
+.hero-wave { position: absolute; inset: auto 0 0; inline-size: 100%; block-size: 3.5rem; fill: #faf5ee; }
+
+.favorites-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem 1rem;
+  margin-block: clamp(1.15rem, 2.2vw, 2rem);
+}
+.favorites-tabs { display: flex; flex-wrap: wrap; gap: .55rem; }
+.favorites-tabs button, .favorites-controls select {
+  border: 1px solid #e8cfc1;
+  border-radius: 2rem;
+  background: #fcf5ed;
+  color: var(--accent);
+  font-size: .88rem;
+}
+.favorites-tabs button { display: flex; align-items: center; gap: .45rem; }
+.favorites-tabs button[aria-pressed='true'] {
+  border-color: #ad7287;
+  background: linear-gradient(110deg, #60344e, #492138);
+  color: #fff7ef;
+  box-shadow: none;
+}
+.favorites-tabs svg, .favorite-heart svg { inline-size: 1.15rem; }
+.favorites-tabs svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.favorites-controls select { inline-size: auto; min-inline-size: 9rem; }
+.favorites-results { margin-block-start: .75rem; }
+.favorites-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.85rem, 1.6vw, 1.5rem); }
+.favorite-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-color: #e9cfc0;
+  border-radius: 1.15rem;
+  box-shadow: 0 .45rem 1.2rem #60344e15;
+}
+.favorite-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: radial-gradient(ellipse at 80% 10%, #e6bda8, transparent 71%), linear-gradient(130deg, #563147, #b78b90);
+}
+.favorite-media img { inline-size: 100%; block-size: 100%; border-radius: 0; }
+.favorite-heart {
+  position: absolute;
+  inset-block-start: .7rem;
+  inset-inline-end: .7rem;
+  display: grid;
+  place-items: center;
+  inline-size: 2.55rem;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid #f1e2d8;
+  border-radius: 50%;
+  background: #fffaf5;
+  color: #7b2049;
+}
+.favorite-heart svg { fill: currentColor; }
+.favorite-heart:hover { background: #f7e2e9; }
+.kind-badge {
+  position: absolute;
+  inset-inline-start: .7rem;
+  inset-block-end: 0;
+  padding: .35rem .65rem;
+  border-radius: .8rem .8rem 0 0;
+  background: #faf0e5;
+  color: var(--accent);
+  font-size: .79rem;
+  font-weight: 700;
+}
+.favorite-details { display: flex; flex: 1; flex-direction: column; gap: .4rem; padding: .9rem 1rem 1rem; }
+.favorite-details h2 { font: 600 1.24rem/1.2 Georgia, 'Times New Roman', serif; overflow-wrap: anywhere; }
+.favorite-rating { font-size: .86rem; }
+.favorite-rating span { color: #9c5b22; }
+.favorite-price { color: var(--accent); font-size: .87rem; }
+.favorite-price strong { color: var(--ink); font-size: 1.06rem; }
+.favorite-actions { display: grid; gap: .45rem; margin-block-start: auto; padding-block-start: .35rem; }
+.favorite-actions a { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.favorite-actions .button { background: linear-gradient(105deg, #683a55, #50253e); color: #fff8ef; }
+.favorite-actions .button:hover { background: #743957; }
+.remove-confirm { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .6rem; padding: .8rem 1rem; border: 1px solid #e8cfc1; border-radius: .8rem; }
+.feedback:empty { display: none; }
+.feedback { margin-block: .5rem; color: var(--accent); }
+
+@media (max-width: 68rem) {
+  .favorites-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 38rem) {
+  .favorites-hero { background-image: linear-gradient(90deg, #faf2e9 10%, #faf2e9d9 85%), url('/home/olive-grove-reception.webp'); }
+  .hero-heart { display: none; }
+  .favorites-grid { grid-template-columns: 1fr; }
 }

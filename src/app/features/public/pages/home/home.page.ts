@@ -14,10 +14,11 @@ import { ReviewsRepository } from '@data/repositories/reviews.repository';
 import { HomeReviewsComponent } from '../../components/home-reviews.component';
 import { HomeDiscoveryComponent } from '../../components/home-discovery.component';
 import { FeaturedCompaniesComponent } from '../../components/featured-companies.component';
+import { FeaturedEquipmentComponent } from '../../components/featured-equipment.component';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, ReactiveFormsModule, DataStateComponent, AiSlot, HomeReviewsComponent, HomeDiscoveryComponent, FeaturedCompaniesComponent],
+  imports: [RouterLink, ReactiveFormsModule, DataStateComponent, AiSlot, HomeReviewsComponent, HomeDiscoveryComponent, FeaturedCompaniesComponent, FeaturedEquipmentComponent],
   templateUrl: './home.page.html',
   styleUrl: './home.page.scss',
 })

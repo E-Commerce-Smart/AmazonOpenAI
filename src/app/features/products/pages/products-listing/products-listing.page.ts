@@ -21,7 +21,7 @@ import { PRODUCT_CATEGORY_OPTIONS, productMatchesCategory } from './product-cate
   selector: 'app-products-listing',
   imports: [RouterLink, DataStateComponent, ProductCardComponent, AiSlot],
   templateUrl: './products-listing.page.html',
-  styleUrl: './products-listing.page.scss',
+  styleUrls: ['./products-listing.page.scss', './products-filters.scss', './products-pagination.scss'],
 })
 export class ProductsListingPage {
   private readonly router = inject(Router);
@@ -37,6 +37,7 @@ export class ProductsListingPage {
   });
   readonly message = signal('');
   readonly saving = signal(false);
+  readonly savedProducts = signal<Set<string>>(new Set());
   private readonly productsRepository = inject(ProductsRepository);
   readonly products = signal<Awaited<ReturnType<typeof this.loadproducts>>>([]);
   readonly productsState = signal({ loading: true, error: '' });
@@ -170,6 +171,7 @@ export class ProductsListingPage {
           this.favorites.create({ userId: user.id, itemType: 'product', itemId: product.id }),
         );
       }
+      this.savedProducts.update((productIds) => new Set(productIds).add(product.id));
       this.message.set('Saved to your wishlist.');
     } catch {
       this.message.set('Unable to save this product. Try again.');

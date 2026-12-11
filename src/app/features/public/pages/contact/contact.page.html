@@ -2,12 +2,14 @@
   <header class="contact-intro">
     <p class="kicker">VELORA SUPPORT</p>
     <h1>Let’s talk.</h1>
+    <span class="intro-flourish" aria-hidden="true">✧</span>
     <p>A question about an order, a listing, or your event? Send the Velora team a note.</p>
   </header>
 
   <section class="contact-layout" aria-label="Contact Velora and frequently asked questions">
     <article class="contact-form-card">
       <div class="card-heading">
+        <span class="heading-icon" aria-hidden="true">♧</span>
         <div>
           <p class="kicker">CONTACT US</p>
           <h2>How can we help?</h2>
@@ -18,7 +20,7 @@
       <form [formGroup]="form" (ngSubmit)="send()" novalidate>
         <div class="field-grid">
           <div class="form-field">
-            <label for="contact-name">Name</label>
+            <label for="contact-name"><span aria-hidden="true">♙</span> Name</label>
             <input
               id="contact-name"
               formControlName="name"
@@ -36,7 +38,7 @@
           </div>
 
           <div class="form-field">
-            <label for="contact-email">Email</label>
+            <label for="contact-email"><span aria-hidden="true">✉</span> Email</label>
             <input
               id="contact-email"
               formControlName="email"
@@ -56,7 +58,7 @@
         </div>
 
         <div class="form-field">
-          <label for="contact-subject">Subject</label>
+          <label for="contact-subject"><span aria-hidden="true">◇</span> Subject</label>
           <input
             id="contact-subject"
             formControlName="subject"
@@ -74,7 +76,7 @@
 
         <div class="form-field message-field">
           <div class="message-label-row">
-            <label for="contact-message">Your message</label>
+            <label for="contact-message"><span aria-hidden="true">▤</span> Your message</label>
             <span>{{ form.controls.message.value.length }} / 2,000</span>
           </div>
           <textarea
@@ -96,7 +98,8 @@
 
         <div class="form-bottom">
           <p><span aria-hidden="true">⌑</span> Your details are only used to respond to this message.</p>
-          <button type="submit" [disabled]="pending()">
+        <button type="submit" [disabled]="pending()">
+            <span class="send-icon" aria-hidden="true">➤</span>
             <span>{{ pending() ? 'Sending…' : 'Send your message' }}</span>
             <span class="button-arrow" aria-hidden="true">↗</span>
           </button>
@@ -116,21 +119,24 @@
 
     <aside class="help-panel">
       <div class="help-intro">
+        <span class="heading-icon" aria-hidden="true">▤</span>
+        <div>
         <p class="kicker">QUICK ANSWERS</p>
         <h2>A little clarity, right away.</h2>
         <p>Helpful details for the questions event planners ask most.</p>
+        </div>
       </div>
       <div class="faq-list">
         <details class="faq-item">
-          <summary><span>How do I check rental availability?</span><i aria-hidden="true">+</i></summary>
+          <summary><b aria-hidden="true">▦</b><span>How do I check rental availability?</span><i aria-hidden="true">⌄</i></summary>
           <p>Open a rental listing, choose your dates and quantity, and review the availability and price estimate.</p>
         </details>
         <details class="faq-item">
-          <summary><span>Can I compare equipment from different suppliers?</span><i aria-hidden="true">+</i></summary>
+          <summary><b aria-hidden="true">♙</b><span>Can I compare equipment from different suppliers?</span><i aria-hidden="true">⌄</i></summary>
           <p>Yes. Add up to four listings to compare their prices, ratings and specifications side by side.</p>
         </details>
         <details class="faq-item">
-          <summary><span>Can I save products without an account?</span><i aria-hidden="true">+</i></summary>
+          <summary><b aria-hidden="true">♧</b><span>Can I save products without an account?</span><i aria-hidden="true">⌄</i></summary>
           <p>Yes. Saved products are kept in this browser, so you can come back to your shortlist later.</p>
         </details>
         @if (faqs().length || contentState().loading || contentState().error) {
@@ -142,7 +148,7 @@
           >
             @for (item of faqs(); track item.id) {
               <details class="faq-item">
-                <summary><span>{{ item.title }}</span><i aria-hidden="true">+</i></summary>
+                <summary><b aria-hidden="true">✦</b><span>{{ item.title }}</span><i aria-hidden="true">⌄</i></summary>
                 <p>{{ item.body }}</p>
               </details>
             }

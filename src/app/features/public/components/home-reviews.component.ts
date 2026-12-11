@@ -1,180 +1,228 @@
-import { afterNextRender, Component, DestroyRef, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
-import { DataStateComponent } from '@shared/ui';
+import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, input, output, signal } from '@angular/core';
 import { Review } from '@data/models/review.model';
+import { DataStateComponent } from '@shared/ui';
+
+const rotationTime = 2400;
 
 @Component({
   selector: 'app-home-reviews',
   imports: [DataStateComponent],
+  styleUrl: './home-reviews.component.scss',
   template: `
     <section class="reviews-section" aria-labelledby="reviews-title">
-      <div class="section-head">
+      <header class="section-head">
         <div>
-          <p class="eyebrow">KIND WORDS FROM OUR COMMUNITY</p>
+          <p class="eyebrow">Kind words from our community</p>
           <h2 id="reviews-title">What our customers say</h2>
           <p class="intro">Real feedback from people planning memorable events.</p>
         </div>
-        <p class="interaction-hint"><span aria-hidden="true">↔</span><span class="desktop-hint">Move your cursor across the cards to explore</span><span class="mobile-hint">Swipe the cards to explore</span></p>
-      </div>
-      <app-data-state [loading]="loading()" [error]="error()" (retry)="retry.emit()">
-        <div #stage class="stage" role="region" aria-label="Customer review carousel" aria-roledescription="carousel" tabindex="0" (pointerenter)="beginPointer($event)" (pointermove)="onPointerMove($event)" (pointerdown)="onPointerDown($event)" (pointerup)="onPointerUp($event)" (pointercancel)="onPointerUp($event)" (pointerleave)="endPointer()" (focusin)="pause()" (focusout)="resume()" (keydown)="onKeyDown($event)">
-          @for (review of reviews(); track review.id; let i = $index) {
-            <article class="review" [class]="'review ' + position(i)" [style.--x]="xFor(i) + 'px'" [style.--y]="yFor(i) + 'px'" [style.--angle]="angleFor(i) + 'deg'" [style.--scale]="scaleFor(i)" [style.--fade]="opacityFor(i)" [style.--depth]="depthFor(i)" [attr.aria-hidden]="position(i) === 'hidden'" aria-roledescription="slide">
-              <div class="person">
-                <span class="avatar" aria-hidden="true">{{ review.user.displayName.slice(0, 1) }}</span>
-                <div><strong>{{ review.user.displayName }}</strong><small>Customer</small></div>
+        @if (reviews().length > 1) {
+          <p id="reviews-hint" class="interaction-hint">
+            <span class="hint-icon" aria-hidden="true">↔</span>
+            <span class="desktop-hint">Move your mouse left or right to explore</span>
+            <span class="mobile-hint">Swipe left or right to explore</span>
+            <span class="sr-only">You can also use the left and right arrow keys.</span>
+          </p>
+        }
+      </header>
+
+      <app-data-state [loading]="loading()" [error]="error()" [empty]="!reviews().length"
+        emptyTitle="No reviews yet" (retry)="retry.emit()">
+        <div class="stage" role="region" aria-label="Customer reviews" aria-roledescription="carousel"
+          [class.rotating]="isAutoplaying()" [style.--rotation-time]="rotationTime + 'ms'"
+          [attr.aria-describedby]="reviews().length > 1 ? 'reviews-hint' : null"
+          [attr.tabindex]="reviews().length > 1 ? 0 : null"
+          (pointerenter)="startMouse($event)" (pointermove)="moveMouse($event)" (pointerleave)="mouseOrigin = null"
+          (pointerdown)="startSwipe($event)" (pointerup)="finishSwipe($event)" (pointercancel)="swipeOrigin.set(null)"
+          (focusin)="enterStageFocus($event)" (focusout)="leaveStageFocus($event)"
+          (keydown)="onKeyDown($event)">
+          @for (slide of slides(); track slide.review.id) {
+            @let review = slide.review;
+            <article class="review" [attr.data-slot]="slide.slot" [attr.aria-hidden]="slide.slot === 0 ? null : true"
+              role="group" aria-roledescription="slide">
+              <header class="person">
+                <span class="avatar" aria-hidden="true">{{ review.user.displayName.trim().slice(0, 1) }}</span>
+                <div>
+                  <strong>{{ review.user.displayName }}</strong>
+                  <span>Customer</span>
+                </div>
                 <span class="quote" aria-hidden="true">“</span>
-              </div>
-              <blockquote>{{ review.body }}</blockquote>
-              <div class="foot">
-                <small class="rating" [attr.aria-label]="review.rating + ' out of 5 stars'">{{ '★'.repeat(review.rating) }}<span>{{ '★'.repeat(5 - review.rating) }}</span></small>
-                <span class="tag">Event experience</span>
-              </div>
+              </header>
+              <blockquote [attr.inert]="slide.slot === 0 ? null : ''" dir="auto">
+                @if (review.title) {
+                  <strong class="review-title">{{ review.title }}</strong>
+                }
+                {{ review.body }}
+              </blockquote>
+              <footer class="review-footer">
+                <span class="rating" role="img" [attr.aria-label]="review.rating + ' out of 5 stars'">
+                  @for (star of stars; track star) {
+                    <span [class.filled]="star <= review.rating" aria-hidden="true">★</span>
+                  }
+                </span>
+                <span class="score" aria-hidden="true">{{ review.rating }} / 5</span>
+              </footer>
             </article>
           }
         </div>
+        @if (reviews().length > 1) {
+          <div class="carousel-status">
+            <p class="progress" [attr.aria-live]="isAutoplaying() ? 'off' : 'polite'">
+              <span class="sr-only">Review </span>{{ activeIndex() + 1 }}<span aria-hidden="true"> / </span>
+              <span class="sr-only"> of </span>{{ reviews().length }}
+            </p>
+            @if (motionAllowed()) {
+              <button type="button" class="autoplay-toggle" aria-label="Pause automatic review rotation"
+                [attr.aria-pressed]="autoplayPaused()" (click)="autoplayPaused.set(!autoplayPaused())">
+                <span aria-hidden="true">{{ autoplayPaused() ? '▶' : 'Ⅱ' }}</span>
+              </button>
+            }
+          </div>
+        }
       </app-data-state>
     </section>
   `,
-  styles: [`
-    :host { display:block; color:#241B24; --ink:#241B24; --muted:#7A5E6B; --paper:#FAF5EE; --line:#D8C5CF; --brand:#60344E; }
-    :is(h2,p,blockquote) { margin:0; } .reviews-section { margin:clamp(2.25rem,5vw,4.5rem) 0; padding:0 clamp(1rem,4.1vw,4rem); box-sizing:border-box; }
-    .section-head { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:.8rem 1.2rem; margin-block-end:1.25rem; }
-    h2 { max-inline-size:22ch; font:500 clamp(1.9rem,3.5vw,3.15rem)/1.08 Georgia,'Times New Roman',serif; letter-spacing:-.045em; text-wrap:balance; }
-    .eyebrow { margin-block-end:.35rem; color:#60344E; font-size:.75rem; font-weight:730; letter-spacing:.15em; }
-    .intro { margin-block-start:.55rem; color:var(--muted); }
-    :host-context([dir='rtl']) h2 { letter-spacing:normal; }
-    .interaction-hint { display:flex; align-items:center; gap:.55rem; color:var(--muted); font-size:.88rem; }
-    .interaction-hint>span:first-child { display:grid; place-items:center; inline-size:2rem; block-size:2rem; border:1px solid var(--line); border-radius:50%; color:var(--brand); background:#fffdfa; font-size:1.15rem; }
-    .mobile-hint { display:none; }
-    .stage { position:relative; display:grid; place-items:center; min-block-size:28rem; perspective:1000px; overflow:hidden; cursor:grab; touch-action:pan-y; outline:none; }
-    .stage:active { cursor:grabbing; } .stage:focus-visible { border-radius:1rem; outline:3px solid #C9A7B7; outline-offset:3px; }
-    .review { position:absolute; inset-inline-start:calc(50% + var(--x,0px)); top:calc(50% + var(--y,0px)); inline-size:min(34%,26rem); min-block-size:20rem; display:flex; flex-direction:column; justify-content:space-between; padding:clamp(1.25rem,2.5vw,2rem); border:1px solid #C9A7B7; border-radius:1.6rem; background:#fffdfa; box-shadow:0 1.2rem 3.6rem #60344e1a; opacity:var(--fade,1); z-index:var(--depth,1); transform:translate(-50%,-50%) rotate(var(--angle,0deg)) scale(var(--scale,1)); transform-origin:center; transition:inset-inline-start .9s cubic-bezier(.2,.75,.25,1),top .9s cubic-bezier(.2,.75,.25,1),transform .9s cubic-bezier(.2,.75,.25,1),opacity .9s,box-shadow .4s; }
-    .review.active { box-shadow:0 1.6rem 4rem #60344e26; }
-    .review.hidden { opacity:0; pointer-events:none; }
-    .person { display:flex; align-items:center; gap:.8rem; } .person>div { display:grid; gap:.2rem; } .person small { color:var(--muted); }
-    .avatar { display:grid; place-items:center; inline-size:3.2rem; block-size:3.2rem; border-radius:50%; color:var(--brand); background:#F1E8DE; font-weight:800; }
-    .quote { display:grid; place-items:center; inline-size:2.5rem; block-size:2.5rem; margin-inline-start:auto; border-radius:50%; color:var(--brand); background:#F1E8DE; font:2rem Georgia,serif; }
-    blockquote { margin-block:1.25rem; color:#62525D; font-size:clamp(1rem,1.5vw,1.15rem); line-height:1.8; }
-    .foot { display:flex; align-items:center; justify-content:space-between; gap:.7rem; } .rating { color:#D99337; letter-spacing:.08em; } .rating span { color:#D8C5CF; }
-    .tag { padding:.4rem .75rem; border-radius:3rem; color:var(--brand); background:#F1E8DE; font-size:.78rem; font-weight:700; }
-    @media(max-width:49rem) { .review { inline-size:min(56%,24rem); min-block-size:19rem; padding:1.15rem; } }
-    @media(max-width:34rem) { .section-head { align-items:start; } .interaction-hint { font-size:.8rem; } .desktop-hint { display:none; } .mobile-hint { display:inline; } .stage { min-block-size:24rem; } .review { inline-size:min(78%,22rem); min-block-size:18rem; padding:1rem; } }
-    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } }
-  `],
 })
 export class HomeReviewsComponent {
   readonly reviews = input<Review[]>([]);
   readonly loading = input(false);
   readonly error = input('');
   readonly retry = output<void>();
-  readonly carouselPosition = signal(0);
-  readonly paused = signal(false);
-  private readonly stage = viewChild<ElementRef<HTMLElement>>('stage');
+  readonly stars = [1, 2, 3, 4, 5];
+  readonly rotationTime = rotationTime;
+  readonly autoplayPaused = signal(false);
+  readonly motionAllowed = signal(false);
+  readonly stageFocused = signal(false);
+  readonly swipeOrigin = signal<{ id: number; x: number; y: number } | null>(null);
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly radiusX = signal(390);
-  private timer?: number;
-  private pointerActive = false;
-  private dragging = false;
-  private pointerStartX = 0;
-  private positionStart = 0;
+  private readonly inView = signal(false);
+  private readonly manualInput = signal(false);
+  private manualTimer?: number;
+  private readonly selectedIndex = signal(0);
+  readonly isAutoplaying = computed(() => this.motionAllowed() && this.inView() &&
+    this.reviews().length > 1 && !this.loading() && !this.error() && !this.autoplayPaused() &&
+    !this.manualInput() && !this.stageFocused() && !this.swipeOrigin());
+  readonly activeIndex = computed(() => this.selectedIndex() % (this.reviews().length || 1));
+  readonly slides = computed(() => {
+    const reviews = this.reviews();
+    return reviews.map((review, index) => {
+      const forward = (index - this.activeIndex() + reviews.length) % reviews.length;
+      const distance = forward > reviews.length / 2 ? forward - reviews.length : forward;
+      if (distance < -2) return { review, slot: 'hidden-left' };
+      if (distance > 2) return { review, slot: 'hidden-right' };
+      return { review, slot: distance };
+    });
+  });
+
+  mouseOrigin: number | null = null;
+
   constructor() {
     afterNextRender(() => {
-      const element = this.stage()?.nativeElement;
-      if (element && typeof ResizeObserver !== 'undefined') {
-        const resizeObserver = new ResizeObserver(([entry]) => {
-          const width = entry.contentRect.width;
-          this.radiusX.set(Math.min(430, width * (width < 560 ? .12 : .36)));
-        });
-        resizeObserver.observe(element);
-        this.destroyRef.onDestroy(() => resizeObserver.disconnect());
-      }
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        this.paused.set(true);
+      const section = this.host.nativeElement;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const updateMotion = () => this.motionAllowed.set(!reducedMotion.matches);
+      updateMotion();
+      reducedMotion.addEventListener('change', updateMotion);
+      this.destroyRef.onDestroy(() => reducedMotion.removeEventListener('change', updateMotion));
+
+      if (typeof IntersectionObserver === 'undefined') {
+        this.inView.set(true);
         return;
       }
-      this.timer = window.setInterval(() => { if (!this.paused()) this.move(1); }, 4200);
-      this.destroyRef.onDestroy(() => { if (this.timer) window.clearInterval(this.timer); });
+
+      const observer = new IntersectionObserver(([entry]) => {
+        this.inView.set(entry.isIntersecting && entry.intersectionRatio >= .15);
+      }, { threshold: .15 });
+      observer.observe(section);
+      this.destroyRef.onDestroy(() => observer.disconnect());
+    });
+
+    effect((onCleanup) => {
+      if (!this.isAutoplaying()) return;
+      const rotate = () => {
+        if (this.isAutoplaying() && !document.hidden) this.advance(1);
+      };
+      const firstFrame = window.requestAnimationFrame(rotate);
+      const timer = window.setInterval(rotate, this.rotationTime);
+      onCleanup(() => {
+        window.cancelAnimationFrame(firstFrame);
+        window.clearInterval(timer);
+      });
+    });
+    this.destroyRef.onDestroy(() => {
+      if (this.manualTimer !== undefined) window.clearTimeout(this.manualTimer);
     });
   }
-  private offset(index: number): number {
-    const total = this.reviews().length;
-    if (total < 2) return 0;
-    let distance = index - this.carouselPosition();
-    if (distance > total / 2) distance -= total;
-    if (distance < -total / 2) distance += total;
-    return distance;
+
+  enterStageFocus(event: FocusEvent) {
+    const target = event.target;
+    this.stageFocused.set(target instanceof HTMLElement &&
+      (target !== event.currentTarget || target.matches(':focus-visible')));
   }
-  private activeSlot(): number {
-    return this.normalizePosition(Math.round(this.carouselPosition()));
+
+  leaveStageFocus(event: FocusEvent) {
+    const stage = event.currentTarget as HTMLElement;
+    this.stageFocused.set(event.relatedTarget instanceof Node && stage.contains(event.relatedTarget));
   }
-  position(index: number): 'active' | 'side' | 'hidden' {
-    const offset = this.offset(index);
-    if (index === this.activeSlot()) return 'active';
-    return Math.abs(offset) > 4 ? 'hidden' : 'side';
+
+  startMouse(event: PointerEvent) {
+    if (event.pointerType === 'mouse') this.mouseOrigin = event.clientX;
   }
-  xFor(index: number): number { return index === this.activeSlot() ? 0 : this.radiusX() * Math.sin(this.offset(index) * Math.PI / 8); }
-  yFor(index: number): number { return index === this.activeSlot() ? -20 : -20 + 95 * (1 - Math.cos(this.offset(index) * Math.PI / 8)); }
-  angleFor(index: number): number { return index === this.activeSlot() ? 0 : this.offset(index) * 2.8; }
-  scaleFor(index: number): number { return index === this.activeSlot() ? 1 : Math.max(.68, 1 - Math.abs(this.offset(index)) * .075); }
-  opacityFor(index: number): number { return index === this.activeSlot() ? 1 : Math.max(.18, 1 - Math.abs(this.offset(index)) * .17); }
-  depthFor(index: number): number {
-    let distance = index - this.activeSlot();
-    const total = this.reviews().length;
-    if (distance > total / 2) distance -= total;
-    if (distance < -total / 2) distance += total;
-    return 100 - Math.abs(distance) * 10;
-  }
-  pause() { this.paused.set(true); }
-  resume() { if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) this.paused.set(false); }
-  beginPointer(event: PointerEvent) {
-    if (event.pointerType !== 'mouse' || this.dragging) return;
-    this.pointerActive = true;
-    this.paused.set(true);
-    this.pointerStartX = event.clientX;
-    this.positionStart = this.carouselPosition();
-  }
-  onPointerMove(event: PointerEvent) {
-    if (!this.pointerActive && !this.dragging) return;
-    if (event.pointerType !== 'mouse' && !this.dragging) return;
-    const element = this.stage()?.nativeElement;
-    if (!element) return;
-    const sensitivity = this.dragging ? 1 / 115 : 6 / element.clientWidth;
-    const delta = (event.clientX - this.pointerStartX) * sensitivity;
-    this.carouselPosition.set(this.normalizePosition(this.positionStart + delta));
-  }
-  onPointerDown(event: PointerEvent) {
-    this.pause();
-    this.dragging = true;
-    this.pointerActive = true;
-    this.pointerStartX = event.clientX;
-    this.positionStart = this.carouselPosition();
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-  }
-  onPointerUp(event: PointerEvent) {
-    this.dragging = false;
-    this.pointerActive = event.pointerType === 'mouse';
-    this.pointerStartX = event.clientX;
-    this.positionStart = this.carouselPosition();
-    if (event.pointerType !== 'mouse') this.resume();
-  }
-  endPointer() {
-    this.pointerActive = false;
-    this.dragging = false;
-    this.carouselPosition.update((position) => this.normalizePosition(Math.round(position)));
-    this.resume();
-  }
-  onKeyDown(event: KeyboardEvent) {
-    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-      event.preventDefault();
-      this.move(event.key === 'ArrowRight' ? 1 : -1);
+
+  moveMouse(event: PointerEvent) {
+    if (event.pointerType !== 'mouse' || this.reviews().length < 2) return;
+    const stage = event.currentTarget as HTMLElement;
+    const focused = stage.ownerDocument.activeElement;
+    if (focused !== stage && stage.contains(focused)) {
+      this.mouseOrigin = event.clientX;
+      return;
     }
+    const origin = this.mouseOrigin ?? event.clientX;
+    this.mouseOrigin = origin;
+    const threshold = Math.max(70, Math.min(180, stage.clientWidth * .16));
+    const distance = event.clientX - origin;
+    if (Math.abs(distance) < threshold) return;
+
+    this.mouseOrigin = event.clientX;
+    this.holdRotation();
+    this.advance(distance < 0 ? 1 : -1);
   }
-  private normalizePosition(position: number): number {
-    const total = this.reviews().length || 1;
-    return ((position % total) + total) % total;
+
+  startSwipe(event: PointerEvent) {
+    if (event.pointerType === 'mouse' || !event.isPrimary || this.reviews().length < 2) return;
+    this.swipeOrigin.set({ id: event.pointerId, x: event.clientX, y: event.clientY });
   }
-  move(direction: -1 | 1) {
-    const total = this.reviews().length;
-    if (total > 1) this.carouselPosition.update((position) => this.normalizePosition(position + direction));
+
+  finishSwipe(event: PointerEvent) {
+    const start = this.swipeOrigin();
+    if (!start || start.id !== event.pointerId) return;
+    this.swipeOrigin.set(null);
+
+    const horizontal = event.clientX - start.x;
+    const vertical = event.clientY - start.y;
+    if (Math.abs(horizontal) < 42 || Math.abs(horizontal) <= Math.abs(vertical)) return;
+    this.holdRotation();
+    this.advance(horizontal < 0 ? 1 : -1);
+  }
+
+  onKeyDown(event: KeyboardEvent) {
+    if (event.target !== event.currentTarget) return;
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    event.preventDefault();
+    this.advance(event.key === 'ArrowRight' ? 1 : -1);
+  }
+
+  private advance(direction: -1 | 1) {
+    const count = this.reviews().length;
+    if (count < 2) return;
+    this.selectedIndex.set((this.activeIndex() + direction + count) % count);
+  }
+
+  private holdRotation() {
+    this.manualInput.set(true);
+    window.clearTimeout(this.manualTimer);
+    this.manualTimer = window.setTimeout(() => this.manualInput.set(false), this.rotationTime);
   }
 }
