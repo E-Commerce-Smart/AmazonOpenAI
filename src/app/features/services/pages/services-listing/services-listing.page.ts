@@ -118,14 +118,14 @@ const SERVICE_KINDS: Service['kind'][] = ['planning', 'decoration', 'photography
     .favorite-message { margin: .8rem 0 0; color: var(--c-accent); }
     .name-row { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; }
     .name-row a { color: inherit; text-decoration: none; }
-    .rating { color: var(--c-text); font-size: .85rem; font-weight: 700; white-space: nowrap; }
+    .rating { color: var(--c-text); font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
     .rating span { color: var(--c-star); }
-    .rating-new { color: var(--c-muted); font-size: .8rem; }
+    .rating-new { color: var(--c-muted); font-size: var(--fs-sm); }
     .more-filters { margin-block-end: 1.4rem; }
-    .more-filters summary { inline-size: fit-content; color: var(--c-heading); font-size: .85rem; font-weight: 800; cursor: pointer; }
-    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin-block-start: 1rem; padding: 1.2rem; border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); }
+    .more-filters summary { inline-size: fit-content; color: var(--c-heading); font-size: var(--fs-sm); font-weight: 800; cursor: pointer; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin-block-start: 1rem; padding: 1.2rem; border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); }
     .v-heart:disabled { cursor: wait; opacity: .72; }
-    .v-card-body .meta { color: var(--c-muted); font-size: .8rem; }
+    .v-card-body .meta { color: var(--c-muted); font-size: var(--fs-sm); }
   `,
 })
 export class ServicesListingPage {

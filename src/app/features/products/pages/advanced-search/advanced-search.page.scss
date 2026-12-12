@@ -1,5 +1,5 @@
 @use '../../marketplace-design';
-header form{max-inline-size:42rem}header .row button{background:#F1E8DE;color:#241B24;border-color:transparent}.search-options{padding:1rem;border:1px solid var(--line);border-radius:1rem;background:var(--surface);margin-block-end:1rem}.search-options label.row{padding:.35rem .6rem;border:1px solid var(--line);border-radius:4rem;display:flex}
+header form{max-inline-size:42rem}header .row button{background:var(--c-surface-2);color:var(--c-text);border-color:transparent}.search-options{padding:1rem;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);margin-block-end:1rem}.search-options label.row{padding:.35rem .6rem;border:1px solid var(--line);border-radius:4rem;display:flex}
 @supports (animation-timeline: view()) {
   :is(article, app-product-card, .company-card, .product-card, .info-card, .feature-card) {
     animation: card-enter linear both;

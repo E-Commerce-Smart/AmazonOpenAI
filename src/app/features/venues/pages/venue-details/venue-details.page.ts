@@ -152,8 +152,8 @@ interface CalendarDay {
     :host :is(h1,h2,h3) { color:var(--c-heading); font-family:var(--font-heading); font-weight:400; }
     .venue-details-page { inline-size:min(100%,80rem); margin-inline:auto; padding-block:1.25rem 3rem; }
     .title-row { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; margin-block-end:1.5rem; }
-    h1 { margin:0 0 .5rem; font-size:2.6rem; line-height:1.1; }
-    .meta-line { display:flex; flex-wrap:wrap; gap:1.1rem; margin:0; color:var(--c-muted); font-size:.95rem; }
+    h1 { margin:0 0 .5rem; font-size:var(--fs-3xl); line-height:1.1; }
+    .meta-line { display:flex; flex-wrap:wrap; gap:1.1rem; margin:0; color:var(--c-muted); font-size:var(--fs-md); }
     .meta-line .rating { color:var(--c-text); }
     .meta-line .star { color:var(--c-star); margin-inline-end:.3rem; }
     .gallery { display:grid; grid-template-columns:minmax(0,1.9fr) repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,14rem); gap:.75rem; margin-block-end:1.75rem; }
@@ -161,25 +161,25 @@ interface CalendarDay {
     .main-photo { grid-row:1 / span 2; border-start-start-radius:1.25rem; border-end-start-radius:1.25rem; }
     .gallery > :nth-child(3) { border-start-end-radius:1.25rem; }
     .gallery > :nth-child(5) { border-end-end-radius:1.25rem; }
-    .placeholder { display:grid; place-items:center; color:var(--c-muted); font-size:.85rem; }
+    .placeholder { display:grid; place-items:center; color:var(--c-muted); font-size:var(--fs-sm); }
     .placeholder.alt { background:#f0e3d2; }
     .detail-columns { display:grid; grid-template-columns:minmax(0,1fr) 27rem; gap:3rem; align-items:start; }
     .fact-tiles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.75rem; margin-block-end:2rem; }
-    .fact-tiles div { display:grid; gap:.3rem; padding:.9rem 1.1rem; border:1px solid var(--c-border); border-radius:.9rem; background:var(--c-surface); }
-    .fact-tiles span { color:var(--c-muted); font-size:.68rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase; }
-    .fact-tiles strong { font-size:1.15rem; }
+    .fact-tiles div { display:grid; gap:.3rem; padding:.9rem 1.1rem; border:1px solid var(--c-border); border-radius:var(--radius); background:var(--c-surface); }
+    .fact-tiles span { color:var(--c-muted); font-size:var(--fs-xs); font-weight:700; letter-spacing:.07em; text-transform:uppercase; }
+    .fact-tiles strong { font-size:var(--fs-lg); }
     .block { margin-block-end:1.75rem; }
-    .block h2 { margin:0 0 .6rem; font-size:1.7rem; }
+    .block h2 { margin:0 0 .6rem; font-size:var(--fs-xl); }
     .block p { margin:0; color:var(--c-text); line-height:1.6; }
     .bullets { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem 1rem; margin:0; padding:0; list-style:none; }
     .bullets li { display:flex; align-items:center; gap:.65rem; }
     .bullets li::before { content:''; flex:none; inline-size:.5rem; block-size:.5rem; border-radius:50%; background:var(--c-gold); }
-    .hosted-by { display:flex; align-items:center; gap:1rem; padding:1.25rem 1.4rem; border-radius:1rem; background:var(--c-surface-2); }
+    .hosted-by { display:flex; align-items:center; gap:1rem; padding:1.25rem 1.4rem; border-radius:var(--radius-lg); background:var(--c-surface-2); }
     .hosted-by > div { flex:1; display:grid; gap:.1rem; }
-    .hosted-by small { color:var(--c-muted); font-size:.68rem; font-weight:700; letter-spacing:.07em; }
-    .hosted-by strong { font-size:1.1rem; }
-    .host-logo { display:grid; place-items:center; inline-size:3.5rem; block-size:3.5rem; border-radius:.9rem; background:var(--c-accent); color:var(--c-gold); font:700 1.3rem var(--font-heading); }
-    .booking-card { position:sticky; inset-block-start:7.8rem; padding:1.6rem; border:1px solid var(--c-border); border-radius:1.4rem; background:var(--c-surface); box-shadow:var(--shadow); }
+    .hosted-by small { color:var(--c-muted); font-size:var(--fs-xs); font-weight:700; letter-spacing:.07em; }
+    .hosted-by strong { font-size:var(--fs-lg); }
+    .host-logo { display:grid; place-items:center; inline-size:3.5rem; block-size:3.5rem; border-radius:var(--radius); background:var(--c-accent); color:var(--c-gold); font:700 1.3rem var(--font-heading); }
+    .booking-card { position:sticky; inset-block-start:7.8rem; padding:1.6rem; border:1px solid var(--c-border); border-radius:var(--radius-xl); background:var(--c-surface); box-shadow:var(--shadow); }
     .booking-price { display:flex; align-items:baseline; gap:.4rem; margin-block-end:1.1rem; color:var(--c-muted); }
     .booking-price strong { color:var(--c-accent); font:400 1.9rem var(--font-heading); }
     .booking-facts { display:grid; gap:.1rem; margin:0 0 1.3rem; }
@@ -187,17 +187,17 @@ interface CalendarDay {
     .booking-facts dt { color:var(--c-muted); }
     .booking-facts dd { margin:0; font-weight:700; }
     .book-button { min-block-size:3.2rem; }
-    .note { margin:.8rem 0 0; color:var(--c-muted); font-size:.85rem; text-align:center; }
+    .note { margin:.8rem 0 0; color:var(--c-muted); font-size:var(--fs-sm); text-align:center; }
     .unavailable { color:var(--c-danger); font-weight:700; }
-    .calendar-section, .reviews { margin-block-start:2.5rem; padding:1.6rem; border:1px solid var(--c-border); border-radius:1.2rem; background:var(--c-surface); }
-    .calendar-section h2, .reviews h2 { margin:0; font-size:1.6rem; }
+    .calendar-section, .reviews { margin-block-start:2.5rem; padding:1.6rem; border:1px solid var(--c-border); border-radius:var(--radius-lg); background:var(--c-surface); }
+    .calendar-section h2, .reviews h2 { margin:0; font-size:var(--fs-xl); }
     .calendar-heading { display:flex; justify-content:space-between; align-items:center; gap:1rem; }
     .calendar-heading div { display:flex; align-items:center; gap:.75rem; }
-    .calendar-heading button { inline-size:2.25rem; block-size:2.25rem; border:1px solid var(--c-border); border-radius:50%; background:var(--c-surface); color:var(--c-accent); font-size:1.25rem; cursor:pointer; }
+    .calendar-heading button { inline-size:2.25rem; block-size:2.25rem; border:1px solid var(--c-border); border-radius:50%; background:var(--c-surface); color:var(--c-accent); font-size:var(--fs-lg); cursor:pointer; }
     .calendar-body { display:grid; grid-template-columns:minmax(0,1fr) 10rem; align-items:center; gap:2rem; }
     .calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.3rem; max-inline-size:54rem; margin-block-start:1rem; text-align:center; }
-    .weekday { color:var(--c-muted); font-size:.85rem; font-weight:700; }
-    .calendar-day { display:grid; place-items:center; min-block-size:2.5rem; border-radius:.6rem; background:#e7f3eb; font-weight:650; }
+    .weekday { color:var(--c-muted); font-size:var(--fs-sm); font-weight:700; }
+    .calendar-day { display:grid; place-items:center; min-block-size:2.5rem; border-radius:var(--radius); background:#e7f3eb; font-weight:650; }
     .calendar-day.other-month { opacity:.4; }
     .calendar-day.blocked { background:#f8e2e0; text-decoration:line-through; }
     .calendar-day.booked { background:#fff0ce; }
@@ -210,15 +210,15 @@ interface CalendarDay {
     .reviews > h2 { padding-block-end:.75rem; border-block-end:1px solid var(--c-border); }
     .review-layout { display:grid; grid-template-columns:minmax(12rem,.7fr) minmax(0,2fr); gap:2rem; }
     .review-summary { display:grid; align-content:center; justify-items:center; gap:.35rem; padding:1rem; border-inline-end:1px solid var(--c-border); text-align:center; }
-    .review-summary > strong { font-size:2.2rem; }
-    .review-summary > strong small, .content-card small { color:var(--c-muted); font-size:1rem; }
+    .review-summary > strong { font-size:var(--fs-2xl); }
+    .review-summary > strong small, .content-card small { color:var(--c-muted); font-size:var(--fs-md); }
     .review-summary > span { color:var(--c-muted); }
     .review-card { padding-block:1rem; border-block-end:1px solid var(--c-border); }
     .review-heading { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
     .review-heading small { margin-inline-start:auto; color:var(--c-muted); }
     .review-card h3, .review-card p { margin-block:.5rem; }
     @media (max-width:64rem) { .detail-columns { grid-template-columns:1fr; gap:2rem; } .booking-card { position:static; } .calendar-body { grid-template-columns:1fr; } .legend { display:flex; flex-wrap:wrap; gap:1rem; } }
-    @media (max-width:42rem) { h1 { font-size:2rem; } .title-row { flex-direction:column; } .gallery { grid-template-columns:1fr 1fr; grid-template-rows:14rem repeat(2,7rem); } .main-photo { grid-column:1 / -1; grid-row:1; border-radius:1rem 1rem 0 0; } .gallery > :nth-child(3), .gallery > :nth-child(5) { border-radius:0; } .fact-tiles { grid-template-columns:repeat(2,1fr); } .bullets { grid-template-columns:repeat(2,1fr); } .review-layout { grid-template-columns:1fr; } .review-summary { border-inline-end:0; border-block-end:1px solid var(--c-border); } .hosted-by { flex-wrap:wrap; } }
+    @media (max-width:42rem) { h1 { font-size:var(--fs-2xl); } .title-row { flex-direction:column; } .gallery { grid-template-columns:1fr 1fr; grid-template-rows:14rem repeat(2,7rem); } .main-photo { grid-column:1 / -1; grid-row:1; border-radius:1rem 1rem 0 0; } .gallery > :nth-child(3), .gallery > :nth-child(5) { border-radius:0; } .fact-tiles { grid-template-columns:repeat(2,1fr); } .bullets { grid-template-columns:repeat(2,1fr); } .review-layout { grid-template-columns:1fr; } .review-summary { border-inline-end:0; border-block-end:1px solid var(--c-border); } .hosted-by { flex-wrap:wrap; } }
   
   `,
 })

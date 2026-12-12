@@ -112,11 +112,11 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     </main>
   `,
   styles: `
-    :host { display:block; background:#faf5ee; color:#261b23; --surface:#fffaf4; --muted:#62525d; --border:#e3d8d0; --plum:#241b24; --mauve:#60344e; --gold:#f4be82; --radius:1rem; --shadow:0 5px 18px rgb(38 27 35 / .08); }
+    :host { display:block; background:var(--c-bg); color:var(--c-text); --surface:#fffaf4; --muted:#62525d; --border:#e3d8d0; --plum:#241b24; --mauve:#60344e; --gold:#f4be82; --radius:1rem; --shadow:0 5px 18px rgb(38 27 35 / .08); }
     :host { display: block; }
     .catering-details-page { width: min(100% - 2rem, 72rem); margin-inline: auto; padding-block: var(--space-5); }
-    .breadcrumbs { display:flex; flex-wrap:wrap; gap:.55rem; margin-block-end:var(--space-2); color:var(--muted); font-size:.9rem; }
-    .breadcrumbs a { color:#60344e; text-decoration:none; }
+    .breadcrumbs { display:flex; flex-wrap:wrap; gap:.55rem; margin-block-end:var(--space-2); color:var(--muted); font-size:var(--fs-md); }
+    .breadcrumbs a { color:var(--c-accent); text-decoration:none; }
     :host :is(h1,h2,h3) { color:var(--plum); font-family:var(--font-heading); }
     .title-row { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); }
     .rating-line { display:flex; align-items:center; gap:var(--space-2); }
@@ -136,22 +136,22 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     .booking-price strong { color:var(--mauve); font:700 1.7rem var(--font-heading); }
     .booking-fact { display:grid; gap:.15rem; padding-block:var(--space-2); border-block-end:1px solid var(--border); }
     .booking-fact span { color:var(--muted); }
-    .book-button { display:flex; justify-content:center; margin-block-start:var(--space-3); padding:var(--space-3); border:0; border-radius:.65rem; background:var(--mauve); color:#fffaf4; text-decoration:none; font-weight:700; }
+    .book-button { display:flex; justify-content:center; margin-block-start:var(--space-3); padding:var(--space-3); border:0; border-radius:var(--radius); background:var(--mauve); color:#fffaf4; text-decoration:none; font-weight:700; }
     .book-button:hover { background:var(--gold); color:var(--plum); }
     .unavailable { color:#8a3042; font-weight:700; }
     .content-section { margin-block:var(--space-4); }
     .content-card { padding:var(--space-4); }
     .content-section h2 { margin-block-start: 0; }
     .menu-grid, .package-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:var(--space-3); }
-    .menu-item,.package-card { height:100%; padding:var(--space-3); border:1px solid var(--border); border-radius:.85rem; background:var(--surface); box-shadow:0 4px 14px rgb(38 27 35 / .07); }
+    .menu-item,.package-card { height:100%; padding:var(--space-3); border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); box-shadow:0 4px 14px rgb(38 27 35 / .07); }
     .menu-item h3, .package-card h3 { margin-block-start: 0; }
     .tags { display:flex; flex-wrap:wrap; gap:var(--space-2); margin:0; padding:0; list-style:none; }
-    .tags li { padding:var(--space-1) var(--space-2); border-radius:var(--radius); background:#f1e8de; }
+    .tags li { padding:var(--space-1) var(--space-2); border-radius:var(--radius); background:var(--c-surface-2); }
     .availability p { margin-block:.5rem; }
     .reviews>h2 { padding-block-end:var(--space-2); border-block-end:1px solid var(--border); }
     .review-layout { display:grid; grid-template-columns:minmax(12rem,.7fr) minmax(0,2fr); gap:var(--space-4); }
     .review-summary { display:grid; align-content:center; justify-items:center; gap:.35rem; padding:var(--space-3); border-inline-end:1px solid var(--border); text-align:center; }
-    .review-summary>strong { color:var(--plum); font-size:2rem; }
+    .review-summary>strong { color:var(--plum); font-size:var(--fs-2xl); }
     .review-summary>strong small,.review-summary>span { color:var(--muted); }
     .review-list { min-width:0; }
     .review-card { padding-block:var(--space-3); border:0; border-block-end:1px solid var(--border); border-radius:0; background:transparent; box-shadow:none; }
@@ -164,15 +164,15 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     :host :is(h1,h2,h3) { font-weight:400; }
     :host app-page-header { --space-4:0; }
     :host .detail-hero { grid-template-columns:minmax(0,1fr) 24rem; gap:2rem; }
-    :host .gallery { grid-template-columns:repeat(2,minmax(0,1fr)); border-radius:1.25rem; overflow:hidden; }
+    :host .gallery { grid-template-columns:repeat(2,minmax(0,1fr)); border-radius:var(--radius-lg); overflow:hidden; }
     :host .gallery img:first-child { grid-column:1 / -1; }
-    :host .gallery img, :host .image-placeholder { border-radius:1rem; }
-    :host .book-box, :host .capacity-card { position:sticky; inset-block-start:7.8rem; padding:1.6rem !important; border:1px solid var(--c-border); border-radius:1.4rem; background:var(--c-surface); box-shadow:var(--shadow); overflow:visible; }
+    :host .gallery img, :host .image-placeholder { border-radius:var(--radius-lg); }
+    :host .book-box, :host .capacity-card { position:sticky; inset-block-start:7.8rem; padding:1.6rem !important; border:1px solid var(--c-border); border-radius:var(--radius-xl); background:var(--c-surface); box-shadow:var(--shadow); overflow:visible; }
     :host .book-box h2, :host .capacity-card h2 { margin:0 0 .75rem !important; padding:0 !important; background:transparent !important; color:var(--c-heading) !important; font:400 1.5rem var(--font-heading) !important; }
     :host .booking-price { color:var(--c-accent); font:400 1.9rem var(--font-heading); }
-    :host .book-button { border-radius:.9rem; background:var(--c-accent); color:var(--c-on-accent); }
+    :host .book-button { border-radius:var(--radius); background:var(--c-accent); color:var(--c-on-accent); }
     :host .book-button:hover { background:#4d2a3f; color:#fff; }
-    :host .content-card, :host .detail-card { border-radius:1.2rem; box-shadow:none; background:var(--c-surface); }
+    :host .content-card, :host .detail-card { border-radius:var(--radius-lg); box-shadow:none; background:var(--c-surface); }
     @media (max-width:56rem) { :host .detail-hero { grid-template-columns:1fr; } :host .book-box, :host .capacity-card { position:static; } }
   `,
 })

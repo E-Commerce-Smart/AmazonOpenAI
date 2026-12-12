@@ -26,10 +26,10 @@ import { RouterLink } from '@angular/router';
       min-block-size: 2.5rem;
       padding: 0.45rem 1.1rem;
       border: 1px solid currentColor;
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       color: inherit;
       text-decoration: none;
-      font-size: 0.85rem;
+      font-size: var(--fs-sm);
       font-weight: 700;
       transition: background-color var(--speed, 180ms) var(--ease, ease), color var(--speed, 180ms) var(--ease, ease);
     }
@@ -38,12 +38,12 @@ import { RouterLink } from '@angular/router';
     }
     /* The solid champagne pill (the main AI action next to outlined ones). */
     .ai-slot.filled {
-      border-color: var(--c-gold, #f4be82);
-      background: var(--c-gold, #f4be82);
-      color: var(--c-on-gold, #3a2230);
+      border-color: var(--c-gold, var(--c-gold));
+      background: var(--c-gold, var(--c-gold));
+      color: var(--c-on-gold, var(--c-on-gold));
     }
     .ai-slot.filled:hover {
-      background: #ffd5a9;
+      background: var(--c-gold-hover, #ffd5a9);
     }
   `,
 })

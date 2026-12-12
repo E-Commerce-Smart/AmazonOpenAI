@@ -1,33 +1,32 @@
 :host { display: block; padding-block: 1.5rem 4rem; }
-.companies-page { padding-inline: 1rem; }
 .hero-copy { display: grid; gap: .8rem; justify-items: start; }
 .hero-copy p { margin: 0; max-inline-size: 38rem; color: rgb(255 255 255 / .8); }
-.hero-pill { padding: .3rem .85rem; border-radius: 999px; background: var(--c-gold); color: var(--c-on-gold); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.v-search select { padding: .15rem 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: .95rem; font-weight: 400; }
-.sort-box { display: flex; align-items: center; gap: .6rem; margin-inline-start: auto; color: var(--c-muted); font-size: .85rem; font-weight: 600; }
-.sort-box select { padding: .45rem 2rem .45rem .9rem; border-radius: 999px; font-size: .85rem; }
+.hero-pill { padding: .3rem .85rem; border-radius: var(--radius-pill); background: var(--c-gold); color: var(--c-on-gold); font-size: var(--fs-xs); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.v-search select { padding: .15rem 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; font-size: var(--fs-md); font-weight: 400; }
+.sort-box { display: flex; align-items: center; gap: .6rem; margin-inline-start: auto; color: var(--c-muted); font-size: var(--fs-sm); font-weight: 600; }
+.sort-box select { padding: .45rem 2rem .45rem .9rem; border-radius: var(--radius-pill); font-size: var(--fs-sm); }
 .clear-chip { border-style: dashed; color: var(--c-accent); }
 .empty-action { display: grid; justify-items: center; padding-block: 1rem; }
 .company-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.7rem; }
-.company-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--c-border); border-radius: 1.3rem; background: var(--c-surface); transition: transform var(--speed) var(--ease), box-shadow var(--speed) var(--ease); }
+.company-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); transition: transform var(--speed) var(--ease), box-shadow var(--speed) var(--ease); }
 .company-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
 .company-cover { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--c-surface-2); }
 .company-cover img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; transition: transform .4s ease; }
 .company-card:hover .company-cover img { transform: scale(1.04); }
 .cover-placeholder { block-size: 100%; background: linear-gradient(135deg, #efe3d7, #e3d0dc); }
-.type-badge { position: absolute; inset: .85rem auto auto .85rem; padding: .3rem .8rem; border-radius: 999px; background: #241b24; color: var(--c-gold); font-size: .7rem; font-weight: 800; text-transform: capitalize; }
-.rating-badge { position: absolute; inset: .85rem .85rem auto auto; padding: .3rem .7rem; border-radius: 999px; background: rgb(255 252 248 / .94); color: var(--c-text); font-size: .8rem; font-weight: 800; }
+.type-badge { position: absolute; inset: .85rem auto auto .85rem; padding: .3rem .8rem; border-radius: var(--radius-pill); background: var(--c-plum); color: var(--c-gold); font-size: var(--fs-xs); font-weight: 800; text-transform: capitalize; }
+.rating-badge { position: absolute; inset: .85rem .85rem auto auto; padding: .3rem .7rem; border-radius: var(--radius-pill); background: rgb(255 252 248 / .94); color: var(--c-text); font-size: var(--fs-sm); font-weight: 800; }
 .rating-badge span { color: var(--c-star); }
 .rating-badge small { color: var(--c-muted); font-weight: 400; }
 .company-body { display: grid; flex: 1; align-content: start; gap: 1rem; padding: 1.4rem 1.5rem 1.5rem; }
-.company-body h2 { margin: 0; color: var(--c-heading); font-family: var(--font-heading); font-size: 1.45rem; font-weight: 400; line-height: 1.2; }
-.company-city { display: flex; align-items: center; gap: .35rem; margin: .35rem 0 0; color: var(--c-muted); font-size: .85rem; }
+.company-body h2 { margin: 0; color: var(--c-heading); font-family: var(--font-heading); font-size: var(--fs-xl); font-weight: 400; line-height: 1.2; }
+.company-city { display: flex; align-items: center; gap: .35rem; margin: .35rem 0 0; color: var(--c-muted); font-size: var(--fs-sm); }
 .company-city svg { inline-size: 1rem; block-size: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.company-description { display: -webkit-box; overflow: hidden; margin: 0; color: var(--c-muted); font-size: .9rem; line-height: 1.6; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.company-description { display: -webkit-box; overflow: hidden; margin: 0; color: var(--c-muted); font-size: var(--fs-md); line-height: 1.6; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 .company-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: 0; padding: 0; list-style: none; }
-.company-stats li { padding: .7rem .9rem; border-radius: .9rem; background: var(--c-surface-2); color: var(--c-muted); font-size: .8rem; }
+.company-stats li { padding: .7rem .9rem; border-radius: var(--radius); background: var(--c-surface-2); color: var(--c-muted); font-size: var(--fs-sm); }
 .company-stats strong { margin-inline-end: .25rem; color: var(--c-heading); font: 400 1.35rem var(--font-heading); }
-.profile-link { display: flex; align-items: center; justify-content: center; gap: .4rem; margin-block-start: .2rem; padding: .8rem 1rem; border: 1px solid var(--c-accent); border-radius: .9rem; color: var(--c-accent); font-weight: 800; text-decoration: none; transition: background var(--speed) var(--ease), color var(--speed) var(--ease); }
+.profile-link { display: flex; align-items: center; justify-content: center; gap: .4rem; margin-block-start: .2rem; padding: .8rem 1rem; border: 1px solid var(--c-accent); border-radius: var(--radius); color: var(--c-accent); font-weight: 800; text-decoration: none; transition: background var(--speed) var(--ease), color var(--speed) var(--ease); }
 .profile-link:hover, .company-card:hover .profile-link { background: var(--c-accent); color: #fff; }
 @media (max-width: 64rem) { .company-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 40rem) { .company-grid { grid-template-columns: 1fr; } .sort-box { margin-inline-start: 0; } }
