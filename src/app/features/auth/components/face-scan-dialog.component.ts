@@ -53,7 +53,7 @@ export const SUCCESS_PAUSE_MS = 900;
   `,
   styles: `
     .backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: var(--space-3); background: rgb(0 0 0 / 0.6); animation: fade-in var(--speed) var(--ease) backwards; }
-    .dialog { inline-size: min(100%, 22rem); padding: var(--space-4); text-align: center; background: linear-gradient(162deg, #6f3d5b 0%, #60344e 55%, #34202f 100%); color: var(--v-cream, #faf5ee); border: 1px solid rgb(244 190 130 / 0.3); border-radius: 24px; box-shadow: 0 40px 110px rgb(0 0 0 / 0.7), inset 0 1px 0 rgb(250 245 238 / 0.3); }
+    .dialog { --v-cream: #faf5ee; --v-muted: #c9a7b7; --v-gold: #f4be82; inline-size: min(100%, 22rem); padding: var(--space-4); text-align: center; background: linear-gradient(162deg, #6f3d5b 0%, #60344e 55%, #34202f 100%); color: var(--v-cream, #faf5ee); border: 1px solid rgb(244 190 130 / 0.3); border-radius: 24px; box-shadow: 0 40px 110px rgb(0 0 0 / 0.7), inset 0 1px 0 rgb(250 245 238 / 0.3); }
     h2 { margin: 0 0 var(--space-3); font-size: 1.25rem; }
     .frame { position: relative; inline-size: 15rem; max-inline-size: 100%; aspect-ratio: 1; margin: 0 auto var(--space-3); }
     /* Only the video is round and clipped, so the result badge can sit on the edge of the circle. */

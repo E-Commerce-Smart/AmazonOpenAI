@@ -41,6 +41,7 @@ export const routes: Routes = [
     children: [
       { path: 'companies', loadChildren: () => import('./features/admin-companies/admin-companies.routes').then((m) => m.ADMIN_COMPANIES_ROUTES) },
       { path: 'users', loadChildren: () => import('./features/admin-users/admin-users.routes').then((m) => m.ADMIN_USERS_ROUTES) },
+      { path: 'moderation', loadChildren: () => import('./features/admin-moderation/admin-moderation.routes').then((m) => m.ADMIN_MODERATION_ROUTES) },
       { path: '', loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_ROUTES) },
     ],
   },

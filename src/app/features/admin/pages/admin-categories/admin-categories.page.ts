@@ -13,7 +13,7 @@ import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHea
 @Component({
   selector: 'app-admin-categories-page',
   imports: [ReactiveFormsModule, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent],
-  styleUrls: ['../../raghad-palette.scss', './category-table.scss'],
+  styleUrls: ['../../raghad-palette.scss', '../../admin-polish.scss', './category-table.scss'],
   template: `
     <section class="admin-page">
       <header class="admin-hero">

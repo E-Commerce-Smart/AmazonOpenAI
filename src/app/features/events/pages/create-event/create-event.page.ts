@@ -7,7 +7,7 @@ import { AuthService } from '@core/auth/auth.service';
 import { futureDate, quantity } from '@core/validation/validators';
 import { EventsRepository } from '@data/repositories/events.repository';
 import { AiSlot } from '@shared/ai-slot/ai-slot';
-import { DataStateComponent, FormFieldComponent, PageHeaderComponent } from '@shared/ui';
+import { DataStateComponent, FormFieldComponent } from '@shared/ui';
 import { budgetPerGuest, createEventPayload, type EventType } from './create-event.logic';
 
 const SAVE_ERROR = 'We could not create the event. Please try again.';
@@ -15,30 +15,17 @@ const MAX_ATTENDEES = 100_000;
 
 @Component({
   selector: 'app-create-event-page',
-  imports: [ReactiveFormsModule, AiSlot, DataStateComponent, FormFieldComponent, PageHeaderComponent],
+  imports: [ReactiveFormsModule, AiSlot, DataStateComponent, FormFieldComponent],
   styleUrl: '../../raghad-palette.scss',
   template: `
     <section class="page">
-      <app-page-header title="Create event" subtitle="A lovely event starts with a few thoughtful details." />
+      <header class="intro">
+        <p class="eyebrow">PLAN AN EVENT</p>
+        <h1>What are you celebrating?</h1>
+      </header>
       <app-data-state [loading]="isLoading()" [error]="loadError()" [empty]="false" (retry)="retry()">
+        <div class="layout">
         <div class="event-card">
-          <div class="welcome-row">
-            <div class="welcome-mark" aria-hidden="true">✦</div>
-            <div>
-              <p class="eyebrow">YOUR NEXT CELEBRATION</p>
-              <h2>Let’s make it memorable</h2>
-              <p class="intro-copy">Add the essentials now. You can refine your plans any time.</p>
-            </div>
-          </div>
-
-          <div class="designer-banner">
-            <div class="banner-copy">
-              <span class="banner-kicker">NEED A LITTLE INSPIRATION?</span>
-              <span>Get ideas for a celebration that feels like you.</span>
-            </div>
-            <app-ai-slot feature="event-designer" label="Design my event with AI" />
-          </div>
-
           <form [formGroup]="form" (ngSubmit)="save()" novalidate>
             <section class="form-section" aria-labelledby="details-heading">
               <div class="section-heading">
@@ -68,7 +55,7 @@ const MAX_ATTENDEES = 100_000;
                   <app-form-field label="Estimated budget (JOD)" [control]="form.controls.budget" [required]="true"><input type="number" min="0" [formControl]="form.controls.budget" /></app-form-field>
                   @if (perGuestBudget() !== null) { <p class="hint">Around {{ perGuestBudget() }} JOD per guest</p> }
                 </div>
-                <div class="budget-ai"><span aria-hidden="true">✧</span><app-ai-slot feature="budget-planner" label="Plan my budget with AI" /></div>
+                <div class="budget-ai"><span class="budget-ai-text"><span aria-hidden="true">✧</span> Not sure what to budget? Let AI suggest a split.</span><app-ai-slot feature="budget-planner" label="Plan my budget with AI" /></div>
               </div>
             </section>
 
@@ -93,78 +80,75 @@ const MAX_ATTENDEES = 100_000;
             </footer>
           </form>
         </div>
+        <aside class="side">
+          <section class="plan-card">
+            <h2>Your plan</h2>
+            <ol>
+              <li class="on"><span>1</span>Event details</li>
+              <li><span>2</span>Guests &amp; budget</li>
+              <li><span>3</span>A few more details</li>
+              <li><span>4</span>Review &amp; create</li>
+            </ol>
+          </section>
+          <section class="ai-card">
+            <p class="ai-tag"><span aria-hidden="true">✧</span> AI ASSIST</p>
+            <p>Skip the form — describe the event in a sentence and AI fills in the plan, budget split and checklist.</p>
+            <app-ai-slot feature="event-designer" label="Plan with AI" variant="filled" />
+          </section>
+        </aside>
+        </div>
       </app-data-state>
     </section>
   `,
   styles: `
-    :host { display: block; min-height: 100%; color-scheme: light; background: #faf5ee; }
-    .page {
-      --c-bg: #faf5ee;
-      --c-surface: #fffcf8;
-      --c-surface-2: #f1e8de;
-      --c-text: #241b24;
-      --c-muted: #7a5e6b;
-      --c-heading: #60344e;
-      --c-border: #d8c5cf;
-      --c-accent: #60344e;
-      --c-accent-hover: #4b2740;
-      --c-accent-soft: #f3e6ec;
-      --c-accent-tint: #c9a7b7;
-      --c-on-accent: #ffffff;
-      --c-gold: #f4be82;
-      --c-on-gold: #3a2230;
-      --shadow: 0 1px 2px rgb(36 27 36 / .06), 0 6px 18px rgb(36 27 36 / .10);
-      max-width: 68rem;
-      margin: var(--space-4) auto var(--space-5);
-      padding: var(--space-4) var(--space-3);
-      border-radius: 1.5rem;
-      color: var(--c-text);
-      background: var(--c-bg);
-      color-scheme: light;
-    }
-    .event-card { overflow: hidden; padding: clamp(1.25rem, 4vw, 2.75rem); border: 1px solid var(--c-border); border-radius: 1.5rem; background: linear-gradient(145deg, #fffdfa, var(--c-bg)); box-shadow: var(--shadow); }
-    .welcome-row { display: flex; align-items: center; gap: 1.25rem; margin-block-end: 1.75rem; }
-    .welcome-mark { display: grid; flex: 0 0 4.5rem; width: 4.5rem; aspect-ratio: 1; place-items: center; border-radius: 1.25rem; color: var(--c-heading); background: #fbe9d4; font-size: 2rem; }
-    .eyebrow, .banner-kicker { margin: 0 0 .35rem; color: var(--c-muted); font-size: .72rem; font-weight: 800; letter-spacing: .12em; }
-    .welcome-row h2 { margin: 0; color: var(--c-heading); font-family: var(--font-heading); font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.35; }
-    .intro-copy { margin: .45rem 0 0; color: var(--c-muted); }
-    .designer-banner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block-end: 2rem; padding: 1rem 1.25rem; border: 1px solid #efd8c5; border-radius: var(--radius-lg); background: linear-gradient(100deg, #fff5e9, #f8e9e8); }
-    .banner-copy { display: grid; gap: .3rem; color: var(--c-text); }
-    .banner-kicker { color: var(--c-heading); }
-    form { display: grid; gap: 1.8rem; }
-    .form-section { padding-block-end: 1.65rem; border-block-end: 1px solid var(--c-border); }
-    .last-section { padding-block-end: 0; border: 0; }
+    :host { display: block; background: transparent; }
+    .page { inline-size: min(100%, 80rem); margin: var(--space-3) auto var(--space-6); }
+    .intro { margin-block-end: 1.5rem; }
+    .eyebrow { margin: 0 0 .35rem; color: #8a5a12; font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
+    .intro h1 { margin: 0 0 1.25rem; padding-block-end: 1.25rem; border-block-end: 4px solid #e2cfda; color: var(--c-heading); font-size: clamp(2rem, 4vw, 2.9rem); font-weight: 400; line-height: 1.1; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 21.25rem; gap: 2rem; align-items: start; }
+    .event-card { padding: 0; border: 0; background: transparent; }
+    form { display: grid; gap: 1.5rem; }
+    .form-section { padding: 1.5rem; border: 1px solid var(--c-border); border-radius: 1.2rem; background: var(--c-surface); }
+    .last-section { padding-block-end: 1.5rem; }
     .section-heading { display: flex; align-items: center; gap: .9rem; margin-block-end: 1.1rem; }
-    .section-number { display: grid; flex: 0 0 2.7rem; width: 2.7rem; aspect-ratio: 1; place-items: center; border: 1px solid #dfc5d0; border-radius: .9rem; color: var(--c-heading); background: #f8edf0; font-size: .82rem; font-weight: 800; }
-    .section-heading h3 { margin: 0; color: var(--c-heading); font-family: var(--font-heading); font-size: 1.2rem; line-height: 1.4; }
-    .section-heading p { margin: .2rem 0 0; color: var(--c-muted); font-size: .88rem; }
+    .section-number { display: grid; flex: 0 0 2.2rem; inline-size: 2.2rem; aspect-ratio: 1; place-items: center; border-radius: 50%; color: #fff; background: var(--c-accent); font-size: .78rem; font-weight: 800; }
+    .section-heading h3 { margin: 0; color: var(--c-heading); font-family: var(--font-heading); font-size: 1.4rem; font-weight: 400; }
+    .section-heading p { margin: .15rem 0 0; color: var(--c-muted); font-size: .88rem; }
     .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; align-items: start; }
     .field-wide { grid-column: 1 / -1; }
-    .budget-ai { display: flex; align-items: center; gap: .6rem; align-self: center; min-height: 3.2rem; padding: .6rem .85rem; border-radius: var(--radius); color: var(--c-heading); background: #f8edf0; }
-    .budget-ai > span { font-size: 1.35rem; }
+    .budget-ai { display: flex; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; padding: .75rem 1rem; border-radius: .9rem; color: var(--c-heading); background: var(--c-surface-2); }
+    .budget-ai-text { font-size: .9rem; font-weight: 600; }
     .hint { margin: .4rem 0 0 .15rem; color: var(--c-muted); font-size: .82rem; }
     textarea { resize: vertical; min-height: 7rem; }
-    .problem { margin: 0; padding: .8rem 1rem; border-radius: var(--radius); color: var(--c-danger); background: #fff0ed; }
-    .submit-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: .25rem -.75rem -.75rem; padding: 1.1rem 1.25rem; border: 1px solid #f0ded2; border-radius: 1.1rem; background: linear-gradient(105deg, #fdf0e7, #f8e8ed); }
+    .problem { margin: 0; padding: .8rem 1rem; border-radius: .8rem; color: var(--c-danger); background: #fff0ed; }
+    .submit-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
     .estimate { display: flex; align-items: center; gap: .8rem; }
-    .estimate-icon { display: grid; width: 2.8rem; aspect-ratio: 1; place-items: center; border-radius: .8rem; color: var(--c-heading); background: #fffaf4; font-size: 1.3rem; }
+    .estimate-icon { display: grid; inline-size: 2.6rem; aspect-ratio: 1; place-items: center; border-radius: .8rem; color: var(--c-heading); background: var(--c-surface-2); }
     .estimate-label { display: block; color: var(--c-muted); font-size: .8rem; }
-    .estimate strong { color: var(--c-heading); font-family: var(--font-heading); font-size: 1.35rem; }
+    .estimate strong { color: var(--c-heading); font-family: var(--font-heading); font-size: 1.35rem; font-weight: 400; }
     .estimate small { font-family: var(--font); font-size: .82rem; }
-    .submit-bar button { display: inline-flex; min-height: 3.25rem; align-items: center; justify-content: center; gap: 1rem; padding: .75rem 1.35rem; border: 0; border-radius: .85rem; color: var(--c-on-accent); background: linear-gradient(110deg, #60344e, #7d3658); box-shadow: 0 5px 14px rgb(96 52 78 / .2); font: 700 1rem var(--font); cursor: pointer; transition: transform var(--speed) var(--ease), box-shadow var(--speed) var(--ease); }
-    .submit-bar button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 18px rgb(96 52 78 / .25); }
+    .submit-bar button { display: inline-flex; min-height: 3.4rem; align-items: center; justify-content: center; gap: .8rem; padding: .75rem 1.6rem; border: 0; border-radius: .9rem; color: var(--c-on-accent); background: var(--c-accent); font: 800 1rem var(--font); cursor: pointer; }
+    .submit-bar button:hover:not(:disabled) { background: var(--c-accent-hover); }
     .submit-bar button:focus-visible { outline: 3px solid var(--c-gold); outline-offset: 3px; }
     .submit-bar button:disabled { cursor: wait; opacity: .7; }
+    .side { display: grid; gap: 1rem; position: sticky; inset-block-start: 8rem; }
+    .plan-card { padding: 1.4rem; border: 1px solid var(--c-border); border-radius: 1.2rem; background: var(--c-surface); }
+    .plan-card h2 { margin: 0 0 1rem; font-size: 1.5rem; font-weight: 400; }
+    .plan-card ol { display: grid; gap: .9rem; margin: 0; padding: 0; list-style: none; }
+    .plan-card li { display: flex; align-items: center; gap: .8rem; color: var(--c-muted); }
+    .plan-card li span { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; border: 1.5px solid var(--c-border); border-radius: 50%; font-size: .82rem; font-weight: 700; }
+    .plan-card li.on { color: var(--c-text); font-weight: 700; }
+    .plan-card li.on span { border-color: var(--c-accent); background: var(--c-accent); color: #fff; }
+    .ai-card { display: grid; gap: .8rem; justify-items: start; padding: 1.4rem; border-radius: 1.2rem; background: #241b24; color: #efe3ea; }
+    .ai-card p { margin: 0; line-height: 1.55; }
+    .ai-card .ai-tag { color: var(--c-gold); font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
+    @media (max-width: 60rem) { .layout { grid-template-columns: 1fr; } .side { position: static; } }
     @media (max-width: 42rem) {
-      .page { margin-block-start: var(--space-3); }
-      .event-card { padding: 1.1rem; border-radius: 1rem; }
-      .welcome-row { align-items: flex-start; gap: .85rem; }
-      .welcome-mark { flex-basis: 3.25rem; width: 3.25rem; border-radius: .9rem; font-size: 1.5rem; }
-      .designer-banner, .submit-bar { align-items: stretch; flex-direction: column; }
+      .submit-bar { align-items: stretch; flex-direction: column; }
       .field-grid { grid-template-columns: minmax(0, 1fr); }
       .field-wide { grid-column: auto; }
-      .submit-bar { margin-inline: -.25rem; padding: .9rem; }
-      .submit-bar button { width: 100%; }
+      .submit-bar button { inline-size: 100%; }
     }
   `,
 })

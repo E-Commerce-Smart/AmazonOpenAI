@@ -19,9 +19,9 @@ export function statusTone(status: string): StatusTone {
   template: `<span class="badge" [class]="tone()">@if (icon()) { <span class="icon" aria-hidden="true">{{ icon() }}</span> } @else { <span class="dot"></span> }{{ status() }}</span>`,
   styles: `
     .badge {
-      display: inline-flex; align-items: center; gap: .4rem; padding: .15rem .7rem; border-radius: 999px;
-      font-size: .8rem; font-weight: 600; text-transform: capitalize; border: 1px solid currentColor;
-      background: color-mix(in srgb, currentColor 10%, transparent);
+      display: inline-flex; align-items: center; gap: .4rem; padding: .22rem .75rem; border-radius: 999px;
+      font-size: .75rem; font-weight: 800; text-transform: capitalize; border: 0;
+      background: color-mix(in srgb, currentColor 14%, transparent);
       animation: pop var(--speed) var(--ease) backwards;
     }
     .icon { font-size: .75rem; font-weight: 700; line-height: 1; }

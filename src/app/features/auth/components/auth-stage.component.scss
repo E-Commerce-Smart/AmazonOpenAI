@@ -2,7 +2,7 @@
 // and its letter becomes the card with the form. Colours are the plum and peach of the site (home page, header).
 
 :host {
-  --serif: var(--font-heading, 'Libre Baskerville', Georgia, serif);
+  --serif: var(--font-heading, 'Libre Baskerville', var(--font-heading));
   --v-bg: #241b24;
   --v-cream: #faf5ee;
   --v-muted: #c9a7b7;

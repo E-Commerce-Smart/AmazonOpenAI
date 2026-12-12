@@ -96,12 +96,12 @@ describe('OrderConfirmationPage', () => {
     expect(text()).toContain('What happens next');
     expect(text()).toContain('Your payment was received.');
     expect(text()).toContain('My orders');
-    expect(text()).toContain('Thank you, your order is confirmed');
-    expect(text()).toContain('View my order');
+    expect(text()).toContain('Thank you — you’re all set.');
+    expect(text()).toContain('Track my order');
     expect(text()).toContain('Continue shopping');
   });
 
-  it('links "View my order" to the first order and shows the subtotal', async () => {
+  it('links "Track my order" to the first order and shows the subtotal', async () => {
     const { fixture, text } = await createPage();
     const link = (fixture.nativeElement as HTMLElement).querySelector('a.primary') as HTMLAnchorElement;
     expect(link.getAttribute('href')).toBe('/shop/orders/o1');

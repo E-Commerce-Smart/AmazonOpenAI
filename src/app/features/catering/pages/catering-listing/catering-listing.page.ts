@@ -7,7 +7,6 @@ import { FavoritesRepository } from '@data/repositories/favorites.repository';
 import { CateringRepository } from '@data/repositories/catering.repository';
 import type { CateringOffer } from '@data/models/catering-offer.model';
 import { DataStateComponent } from '@shared/ui/data-state.component';
-import { PageHeaderComponent } from '@shared/ui/page-header.component';
 import { sortCateringOffers, type CateringSort } from './catering-listing.logic';
 
 const PAGE_SIZE = 12;
@@ -15,135 +14,109 @@ const READ_TIMEOUT_MS = 10000;
 
 @Component({
   selector: 'app-catering-listing-page',
-  imports: [RouterLink, DataStateComponent, PageHeaderComponent],
+  imports: [RouterLink, DataStateComponent],
   template: `
-    <main class="catering-page">
-      <app-page-header title="Catering" subtitle="Explore menus and food services for your event." />
-      @if (favoriteMessage()) { <p class="favorite-message" role="status">{{ favoriteMessage() }}</p> }
-      <section class="filters" aria-label="Filter catering">
-        <label>Search catering
-          <input type="search" [value]="search()" (input)="updateSearch($event)" placeholder="Name, provider, or description" />
-        </label>
-        <label>Cuisine / catering type
-          <select [value]="kind()" (change)="updateKind($event)">
-            <option value="">All types</option>
-            @for (offerKind of kinds(); track offerKind) { <option [value]="offerKind">{{ offerKind }}</option> }
-          </select>
-        </label>
-        <label>Maximum price per person
-          <input type="number" min="0" [value]="maxPrice()" (change)="updateMaxPrice($event)" placeholder="Any price" />
-        </label>
-        <label>Minimum guests
-          <input type="number" min="1" [value]="minimumGuests()" (change)="updateMinimumGuests($event)" placeholder="Any guest count" />
-        </label>
-        <label>Dietary option
-          <select [value]="dietaryTag()" (change)="updateDietaryTag($event)">
-            <option value="">All dietary options</option>
-            @for (tag of dietaryTags(); track tag) { <option [value]="tag">{{ tag }}</option> }
-          </select>
-        </label>
-        <label>Sort by
-          <select [value]="sortBy()" (change)="updateSort($event)">
-            <option value="newest">Newest first</option>
-            <option value="price">Price</option><option value="rating">Rating</option>
-          </select>
-        </label>
-      </section>
+<main class="v-container listing-page">
+  <section class="v-hero" aria-labelledby="catering-title">
+    <nav class="v-tabs" aria-label="Marketplace sections">
+      <a routerLink="/venues">Venues</a>
+      <a routerLink="/services">Services</a>
+      <a routerLink="/catering" aria-current="page">Catering</a>
+    </nav>
+    <h1 id="catering-title">Menus for every guest list</h1>
+    <form class="v-search" role="search" aria-label="Search catering" (submit)="$event.preventDefault()">
+      <label>What
+        <input type="search" [value]="search()" (input)="updateSearch($event)" placeholder="Buffet, desserts, coffee..." />
+      </label>
+      <label>Guests
+        <input type="number" min="1" [value]="minimumGuests()" (change)="updateMinimumGuests($event)" placeholder="150" />
+      </label>
+      <label>Max price per person
+        <input type="number" min="0" [value]="maxPrice()" (change)="updateMaxPrice($event)" placeholder="Any price" />
+      </label>
+      <button type="submit">Search</button>
+    </form>
+  </section>
 
-      <app-data-state [loading]="loading()" [error]="error()" [empty]="filteredOffers().length === 0" emptyTitle="No catering found" emptyMessage="Try changing your filters." (retry)="loadOffers()">
-        <section class="offer-grid" aria-label="Catering offers">
-          @for (offer of pagedOffers(); track offer.id) {
-            <article class="offer-card">
-              <div class="card-image">
-                @if (offer.images?.[0]) { <img [src]="offer.images[0]" [alt]="offer.name" loading="lazy" /> }
-                @else { <div class="image-placeholder" aria-hidden="true">Catering</div> }
-                <button
-                  type="button"
-                  class="wishlist-heart"
-                  [class.is-saved]="isFavorite(offer.id)"
-                  [attr.aria-pressed]="isFavorite(offer.id)"
-                  [attr.aria-label]="isFavorite(offer.id) ? 'Remove from favorites' : 'Add to favorites'"
-                  [disabled]="isSavingFavorite(offer.id)"
-                  (click)="toggleFavorite(offer.id)"
-                ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z" /></svg></button>
-              </div>
-              <div class="offer-content">
-                <p class="eyebrow">{{ offer.kind }} · {{ offer.company?.name || 'Catering provider' }}</p>
-                <h2>{{ offer.name }}</h2>
-                <p>{{ offer.description }}</p>
-                <p class="price">{{ offer.pricePerPerson }} per person · minimum {{ offer.minimumOrderGuests }} guests</p>
-                <p>★ {{ offer.rating.average }} ({{ offer.rating.count }})</p>
-                <ul class="tag-list">
-                  @for (tag of offerDietaryTags(offer); track tag) { <li>{{ tag }}</li> }
-                </ul>
-                <div class="card-action"><a class="details-link" [routerLink]="['/catering', offer.id]">View offer</a></div>
-              </div>
-            </article>
-          }
-        </section>
-        @if (filteredOffers().length > pageSize) {
-          <nav class="pagination" aria-label="Catering pages">
-            <button type="button" [disabled]="page() === 1" (click)="changePage(page() - 1)">Previous</button>
-            <span>Page {{ page() }} of {{ pageCount() }}</span>
-            <button type="button" [disabled]="page() >= pageCount()" (click)="changePage(page() + 1)">Next</button>
-          </nav>
-        }
-      </app-data-state>
-    </main>
+  @if (favoriteMessage()) { <p class="favorite-message" role="status">{{ favoriteMessage() }}</p> }
+
+  <div class="v-toolbar" role="group" aria-label="Catering types">
+    <span class="v-count">{{ filteredOffers().length }} offers</span>
+    @for (offerKind of kinds().slice(0, 5); track offerKind) {
+      <button type="button" class="v-chip" [attr.aria-pressed]="kind() === offerKind" (click)="toggleKind(offerKind)">{{ offerKind }}</button>
+    }
+  </div>
+
+  <details class="more-filters">
+    <summary>More filters and sorting</summary>
+    <div class="filters">
+      <label class="v-field">Cuisine / catering type
+        <select [value]="kind()" (change)="updateKind($event)">
+          <option value="">All types</option>
+          @for (offerKind of kinds(); track offerKind) { <option [value]="offerKind">{{ offerKind }}</option> }
+        </select>
+      </label>
+      <label class="v-field">Dietary option
+        <select [value]="dietaryTag()" (change)="updateDietaryTag($event)">
+          <option value="">All dietary options</option>
+          @for (tag of dietaryTags(); track tag) { <option [value]="tag">{{ tag }}</option> }
+        </select>
+      </label>
+      <label class="v-field">Sort by
+        <select [value]="sortBy()" (change)="updateSort($event)">
+          <option value="newest">Newest first</option>
+          <option value="price">Price</option><option value="rating">Rating</option>
+        </select>
+      </label>
+    </div>
+  </details>
+
+  <app-data-state [loading]="loading()" [error]="error()" [empty]="filteredOffers().length === 0" emptyTitle="No catering found" emptyMessage="Try changing your filters." (retry)="loadOffers()">
+    <section class="v-grid" aria-label="Catering offers">
+      @for (offer of pagedOffers(); track offer.id) {
+        <article class="v-card">
+          <div class="v-card-media">
+            @if (offer.images?.[0]) { <img [src]="offer.images[0]" [alt]="offer.name" loading="lazy" /> }
+            @else { <div class="v-placeholder" aria-hidden="true">Catering photo</div> }
+            <span class="v-badge">{{ offer.kind }}</span>
+            <button type="button" class="v-heart" [class.is-saved]="isFavorite(offer.id)" [attr.aria-pressed]="isFavorite(offer.id)" [attr.aria-label]="isFavorite(offer.id) ? 'Remove from favorites' : 'Add to favorites'" [disabled]="isSavingFavorite(offer.id)" (click)="toggleFavorite(offer.id)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" /></svg></button>
+          </div>
+          <div class="v-card-body">
+            <div class="name-row">
+              <h2><a class="v-card-link" [routerLink]="['/catering', offer.id]">{{ offer.name }}</a></h2>
+              @if (offer.rating.count > 0) { <span class="rating"><span aria-hidden="true">★</span> {{ offer.rating.average }}</span> }
+              @else { <span class="rating-new">New</span> }
+            </div>
+            <p>{{ offer.company?.name || 'Catering provider' }} · min. {{ offer.minimumOrderGuests }} guests</p>
+            <p class="v-price">{{ offer.pricePerPerson }} <small>per person</small></p>
+          </div>
+        </article>
+      }
+    </section>
+    @if (filteredOffers().length > pageSize) {
+      <nav class="v-pager" aria-label="Catering pages">
+        <button type="button" [disabled]="page() === 1" (click)="changePage(page() - 1)">Previous</button>
+        <span>Page {{ page() }} of {{ pageCount() }}</span>
+        <button type="button" [disabled]="page() >= pageCount()" (click)="changePage(page() + 1)">Next</button>
+      </nav>
+    }
+  </app-data-state>
+</main>
   `,
   styles: `
-    :host :is(h1,h2,h3) { color:#241b24; font-family:Georgia,'Times New Roman',serif; }
-    :host :is(input,select,textarea) { border-color:#e3d8d0; border-radius:.65rem; background:#fffaf4; color:#261b23; }
-    :host .filters { border-color:#e3d8d0; border-radius:.85rem; background:#fffaf4; }
-    :host .offer-grid { align-items:stretch; }
-    :host .offer-card { display:flex; height:100%; flex-direction:column; border-color:#e3d8d0; border-radius:1rem; background:#fffaf4; box-shadow:0 5px 18px rgb(36 27 36 / .1); }
-    :host .offer-content { display:flex; flex:1; flex-direction:column; }
-    :host .card-action { margin-top:auto; padding-top:1rem; }
-    :host .details-link { display:flex; width:100%; min-height:2.8rem; align-items:center; justify-content:center; border:0; border-radius:.55rem; background-color:#60344E!important; color:#FFFAF4!important; }
-    :host .details-link:hover { background-color:#F4BE82!important; color:#241B24!important; }
-    :host .offer-card { border-radius:1rem!important; background:#fffaf4!important; box-shadow:0 5px 18px rgb(38 27 35 / .1); }
-    :host .offer-card h2 { color:#241b24!important; font-family:Georgia,'Times New Roman',serif; font-size:1.45rem; }
-    :host .offer-card a { display:flex; justify-content:center; margin-block-start:.5rem; padding:.65rem .9rem; border:1px solid #60344E; border-radius:.55rem; background-color:#60344E!important; color:#FFFAF4!important; font-family:Georgia,'Times New Roman',serif; font-weight:700; text-decoration:none; transition:background-color 180ms ease,color 180ms ease; }
-    :host .offer-card a:hover { border-color:#F4BE82!important; background-color:#F4BE82!important; color:#241B24!important; }
-    :host { --radius:1rem; --shadow:0 5px 18px rgb(38 27 35 / .08); }
-    :host :is(h1,h2,h3) { color:#241b24; font-family:Georgia,'Times New Roman',serif; }
-    .offer-card { border-radius:1rem; box-shadow:0 5px 18px rgb(38 27 35 / .08); transition:transform 180ms ease,box-shadow 180ms ease; }
-    .offer-card:hover { transform:translateY(-3px); box-shadow:0 10px 26px rgb(38 27 35 / .14); }
-    .offer-card h2 { color:#241b24; font-family:Georgia,'Times New Roman',serif; }
-    :host { display:block; background:var(--c-bg); color:var(--c-text); --c-bg:#faf5ee; --c-surface:#fffaf4; --c-text:#261b23; --c-muted:#62525d; --c-border:#e3d8d0; --c-accent:#60344e; --c-accent-soft:#f3e6ee; --c-on-accent:#fff7ec; }
     :host { display: block; }
-    .catering-page { width: min(100% - 2rem, 76rem); margin-inline: auto; padding-block: var(--space-5); }
-    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-3); margin-block: var(--space-4); padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
-    label { display: grid; gap: var(--space-1); font-weight: 600; }
-    input, select { min-width: 0; padding: var(--space-2); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; }
-    .offer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4); align-items:stretch; }
-    .offer-card { overflow: hidden; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
-    .offer-card { display:flex; flex-direction:column; height:100%; }
-    .card-image { position:relative; width:100%; height:12rem; background:var(--c-bg); }
-    .card-image img, .image-placeholder { display:block; width:100%; height:100%; object-fit:cover; background:var(--c-bg); }
-    .wishlist-heart { position:absolute; inset-block-start:.75rem; inset-inline-end:.75rem; display:grid; place-items:center; width:3rem; height:3rem; padding:0; border:1px solid rgb(96 52 78 / .12); border-radius:50%; background:#fffaf4; color:#60344e; box-shadow:0 3px 10px rgb(36 27 36 / .2); font-family:Arial,sans-serif; font-size:1.25rem; line-height:1; cursor:pointer; transition:transform 180ms ease,background-color 180ms ease,color 180ms ease,box-shadow 180ms ease; }
-    .wishlist-heart svg { width:1.25rem; height:1.25rem; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-    .wishlist-heart:hover { transform:scale(1.08); box-shadow:0 5px 14px rgb(36 27 36 / .24); }
-    .wishlist-heart:active { transform:scale(.92); }
-    .wishlist-heart.is-saved { border-color:#60344e; background:#60344e; color:#fff; }
-    .wishlist-heart.is-saved svg { fill:currentColor; }
-    .wishlist-heart:disabled { cursor:wait; opacity:.72; }
-    .wishlist-heart:focus-visible { outline:3px solid #60344e; outline-offset:3px; }
-    .favorite-message { min-height:1.4rem; color:var(--c-accent); }
-    .image-placeholder { display: grid; place-items: center; color: var(--c-muted); }
-    .offer-content { display: flex; flex:1; flex-direction:column; gap: var(--space-2); padding: var(--space-3); }
-    .offer-content h2, .offer-content p { margin: 0; }
-    .eyebrow { color: var(--c-muted); text-transform: capitalize; }
-    .price { font-weight: 700; }
-    .tag-list { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-    .tag-list li { padding: var(--space-1) var(--space-2); border-radius: var(--radius); background: var(--c-bg); }
-    a { color: var(--c-accent); font-weight: 700; }
-    .card-action { display:flex; margin-top:auto; padding-top:var(--space-2); }
-    .card-action .details-link { width:100%; min-height:2.75rem; align-items:center; }
-    .pagination { display: flex; justify-content: center; align-items: center; gap: var(--space-3); margin-block-start: var(--space-5); }
-    .pagination button { padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; cursor: pointer; }
-    .pagination button:disabled { opacity: .55; cursor: not-allowed; }
-    @media (prefers-reduced-motion: reduce) { .wishlist-heart { transition:none; } }
+    .listing-page { padding-block: .6rem 4rem; }
+    .favorite-message { margin: .8rem 0 0; color: var(--c-accent); }
+    .name-row { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; }
+    .name-row a { color: inherit; text-decoration: none; }
+    .rating { color: var(--c-text); font-size: .85rem; font-weight: 700; white-space: nowrap; }
+    .rating span { color: var(--c-star); }
+    .rating-new { color: var(--c-muted); font-size: .8rem; }
+    .more-filters { margin-block-end: 1.4rem; }
+    .more-filters summary { inline-size: fit-content; color: var(--c-heading); font-size: .85rem; font-weight: 800; cursor: pointer; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin-block-start: 1rem; padding: 1.2rem; border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); }
+    .v-heart:disabled { cursor: wait; opacity: .72; }
+    .v-card-body .meta { color: var(--c-muted); font-size: .8rem; }
   `,
 })
 export class CateringListingPage {
@@ -320,6 +293,11 @@ export class CateringListingPage {
   updateMaxPrice(event: Event): void { this.updateFilter('maxPrice', this.nonNegativeValue(event)); }
   updateMinimumGuests(event: Event): void { this.updateFilter('minimumGuests', this.nonNegativeValue(event)); }
   updateSort(event: Event): void { this.updateFilter('sort', (event.target as HTMLSelectElement).value); }
+
+  /** A quick filter chip: click once to filter, click again to clear. */
+  toggleKind(value: string): void {
+    this.updateFilter('kind', this.kind() === value ? '' : value);
+  }
 
   changePage(page: number): void {
     this.page.set(page);

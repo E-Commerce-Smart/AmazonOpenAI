@@ -1,0 +1,76 @@
+// Page #34 My Orders: the VELORA look (calm cards, one accent colour per status, big readable total).
+:host { display: block; }
+
+.page { inline-size: min(100%, 62rem); margin: var(--space-4) auto var(--space-6); padding-inline: var(--space-3); }
+
+// ---------------------------------------------------------------- Header
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; margin-block-end: 1.6rem; }
+
+.summary {
+  display: flex; align-items: baseline; gap: .5rem; margin: 0; padding: .6rem 1.1rem;
+  border: 1px solid var(--c-border); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-muted); font-size: .85rem;
+}
+.summary strong { color: var(--c-heading); font-family: var(--font-heading); font-size: 1.5rem; font-weight: 400; line-height: 1; }
+
+// ---------------------------------------------------------------- Filters
+.filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-block-end: 1.5rem; }
+.filters .v-chip { display: inline-flex; align-items: center; gap: .5rem; text-transform: capitalize; }
+.count {
+  min-inline-size: 1.4rem; padding: .05rem .45rem; border-radius: var(--radius-pill);
+  background: var(--c-surface-2); color: var(--c-muted); font-size: .72rem; font-weight: 800; text-align: center;
+}
+.v-chip.is-active .count { background: rgb(255 255 255 / .2); color: #fff; }
+
+// ---------------------------------------------------------------- Order cards
+.list { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+
+.order {
+  --tone: var(--c-border);
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 1.4rem;
+  padding: 1.15rem 1.4rem 1.15rem 1.6rem;
+  border: 1px solid var(--c-border); border-radius: 1.1rem; background: var(--c-surface); overflow: hidden;
+  transition: transform var(--speed) var(--ease), box-shadow var(--speed) var(--ease), border-color var(--speed) var(--ease);
+}
+// the thin coloured edge tells the status at a glance
+.order::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: .3rem; background: var(--tone); }
+.order.good { --tone: var(--c-success); }
+.order.wait { --tone: var(--c-gold); }
+.order.bad { --tone: var(--c-danger); }
+.order:hover { transform: translateY(-2px); border-color: var(--c-accent-tint); box-shadow: var(--shadow); }
+
+// ---------------------------------------------------------------- Pictures
+.thumbs { display: flex; align-items: center; }
+.thumbs img, .placeholder, .more {
+  inline-size: 3.4rem; block-size: 3.4rem; border: 2px solid var(--c-surface); border-radius: .85rem;
+  object-fit: cover; background: var(--c-surface-2);
+}
+.thumbs > * + * { margin-inline-start: -1rem; }
+.placeholder, .more { display: grid; place-items: center; color: var(--c-heading); font-family: var(--font-heading); font-size: 1.3rem; text-transform: uppercase; }
+.more { background: var(--c-accent-soft); font-family: var(--font); font-size: .85rem; font-weight: 800; }
+
+// ---------------------------------------------------------------- Text
+.info h2 { margin: 0; font-family: var(--font); font-size: 1.05rem; font-weight: 800; letter-spacing: .01em; }
+.number { color: var(--c-heading); text-decoration: none; }
+.number:hover { text-decoration: underline; text-underline-offset: .2em; }
+// the whole card is clickable, the "Pay now" button stays above this layer
+.number::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.number:focus-visible { outline: none; }
+.number:focus-visible::after { outline: 2px solid var(--c-accent); outline-offset: -2px; border-radius: 1.1rem; }
+.meta { margin: .2rem 0 0; color: var(--c-muted); font-size: .85rem; }
+
+.total { display: grid; gap: .1rem; margin: 0; text-align: end; }
+.label { color: var(--c-muted); font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.total strong { color: var(--c-heading); font-size: 1.25rem; font-weight: 800; white-space: nowrap; }
+.total small { color: var(--c-muted); font-size: .75rem; font-weight: 600; }
+
+.side { display: grid; justify-items: end; gap: .6rem; min-inline-size: 7.5rem; }
+.pay { position: relative; z-index: 2; min-block-size: 2.4rem; padding: .35rem 1.1rem; border-radius: .7rem; font-size: .85rem; }
+
+// ---------------------------------------------------------------- Small screens
+@media (max-width: 40rem) {
+  .order { grid-template-columns: auto minmax(0, 1fr); gap: .9rem 1rem; padding-inline-end: 1.1rem; }
+  .total { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; padding-block-start: .8rem; border-block-start: 1px dashed var(--c-border); text-align: start; }
+  .side { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
+}
+
+@media (prefers-reduced-motion: reduce) { .order { transition: none; } .order:hover { transform: none; } }

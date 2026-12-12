@@ -1,5 +1,6 @@
 // OWNER: Wadea (wadea) — FROZEN global styles. Everyone else styles inside their own components.
 @use './styles/tokens';
+@use './styles/velora';
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -8,7 +9,7 @@ a { color: var(--c-accent); }
 
 // Headings use the serif of the design system. The colour is NOT set here (a heading inside a dark hero must keep its
 // own colour); components that want the brand colour use color: var(--c-heading).
-h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; font-weight: 700; }
+h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; font-weight: 400; }
 :lang(ar) h1, :lang(ar) h2, :lang(ar) h3 { font-weight: 600; }
 
 // Plain buttons: outline style (design system "Outline Button"). Add class="primary" for the filled mauve button,

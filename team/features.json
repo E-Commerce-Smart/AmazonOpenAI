@@ -13,6 +13,7 @@
   { "key": "account",         "layout": "public", "base": "account",   "owner": "alaa",          "group": "Account",           "title": "My account" },
   { "key": "seller",          "layout": "seller", "base": "",          "owner": "sara-alrjoub",  "group": "Company dashboard", "title": "Company / seller dashboard" },
   { "key": "admin",           "layout": "admin",  "base": "",          "owner": "raghad",        "group": "Admin dashboard",   "title": "Admin dashboard" },
+  { "key": "admin-moderation", "layout": "admin", "base": "moderation", "owner": "wadea",        "group": "Admin dashboard",   "title": "Admin: reviews & comments" },
   { "key": "admin-users",     "layout": "admin",  "base": "users",     "owner": "alaa",          "group": "Admin dashboard",   "title": "Admin: users" },
   { "key": "admin-companies", "layout": "admin",  "base": "companies", "owner": "alaa",          "group": "Admin dashboard",   "title": "Admin: companies" },
   { "key": "provider",        "layout": "provider", "base": "",         "owner": "wadea",         "group": "Provider dashboard", "title": "Service provider dashboard (venues, catering, services)" },

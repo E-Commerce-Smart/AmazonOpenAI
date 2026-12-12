@@ -29,25 +29,29 @@ import { canDecrease, canIncrease, type CartEntry } from '../services/cart.logic
       </div>
       <div class="side">
         <strong>{{ entry().lineTotal | number: '1.2-3' }} {{ currency() }}</strong>
-        <button type="button" [disabled]="isBusy()" (click)="remove.emit()">Remove</button>
+        <button type="button" aria-label="Remove" [disabled]="isBusy()" (click)="remove.emit()">Remove</button>
       </div>
     </article>
   `,
   styles: `
-    .line { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-3); margin-block-end: var(--space-2); }
-    .line.has-problem { border-color: var(--c-danger); }
-    img { border-radius: var(--radius-lg); object-fit: cover; }
+    .line { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; padding-block: 1rem; border-block-end: 1px solid var(--c-border); }
+    .line:last-child { border-block-end: 0; padding-block-end: 0; }
+    .line:first-of-type { padding-block-start: 0; }
+    .line.has-problem { outline: 1px solid var(--c-danger); outline-offset: .5rem; border-radius: .75rem; }
+    img { inline-size: 6rem; block-size: 6rem; border-radius: 1rem; object-fit: cover; background: var(--c-surface-2); }
     .info { flex: 1; min-inline-size: 10rem; }
-    h3 { font-size: 1.05rem; margin: 0 0 var(--space-1); color: var(--c-heading); }
-    p { margin: 0 0 var(--space-1); }
-    /* the quantity is one pill: - 1 + */
-    .stepper { display: inline-flex; align-items: center; border: 1px solid var(--c-border); border-radius: 999px; background: var(--c-bg); }
-    .stepper button { inline-size: 2.25rem; block-size: 2.25rem; padding: 0; border: 0; border-radius: 50%; background: transparent; font-size: 1.1rem; line-height: 1; cursor: pointer; }
+    h3 { margin: 0 0 .25rem; color: var(--c-text); font: 700 1.05rem var(--font); }
+    p { margin: 0 0 .2rem; }
+    .stepper { display: inline-flex; align-items: center; border: 1px solid var(--c-border); border-radius: .75rem; background: var(--c-surface); overflow: hidden; }
+    .stepper button { inline-size: 2.4rem; block-size: 2.6rem; padding: 0; border: 0; border-radius: 0; background: var(--c-surface-2); font-size: 1.1rem; line-height: 1; cursor: pointer; }
     .stepper button:hover:not(:disabled) { background: var(--c-accent-soft); }
-    .stepper span { min-width: 2rem; text-align: center; font-weight: 700; }
-    .side { display: grid; gap: var(--space-2); justify-items: end; }
-    .side button { border: 0; background: transparent; color: var(--c-muted); text-decoration: underline; cursor: pointer; padding: 0; }
-    .small { color: var(--c-muted); font-size: 0.9rem; }
+    .stepper span { min-inline-size: 2.6rem; text-align: center; font-weight: 700; }
+    .side { display: flex; align-items: center; gap: 1.25rem; }
+    .side strong { min-inline-size: 5.5rem; text-align: end; font-size: 1.05rem; }
+    .side button { border: 0; background: transparent; color: var(--c-muted); padding: 0; font-size: 0; cursor: pointer; }
+    .side button::before { content: '×'; font-size: 1.4rem; line-height: 1; }
+    .side button:hover { color: var(--c-danger); }
+    .small { color: var(--c-muted); font-size: .9rem; }
     .problem { color: var(--c-danger); }
   `,
 })

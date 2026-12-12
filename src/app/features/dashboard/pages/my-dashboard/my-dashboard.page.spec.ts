@@ -45,7 +45,7 @@ async function render(fixture: ReturnType<typeof setup>): Promise<HTMLElement> {
 describe('MyDashboardPage', () => {
   it('greets the customer by first name', async () => {
     const page = await render(setup());
-    expect(page.querySelector('h1')?.textContent).toContain('Hello, Lina');
+    expect(page.querySelector('h1')?.textContent).toMatch(/^Good (morning|afternoon|evening), Lina$/);
   });
 
   it('shows the counts, the coming-up event and the recent order', async () => {

@@ -9,7 +9,6 @@ import type { Booking } from '@data/models/booking.model';
 import type { Review } from '@data/models/review.model';
 import type { Venue } from '@data/models/venue.model';
 import { DataStateComponent } from '@shared/ui/data-state.component';
-import { PageHeaderComponent } from '@shared/ui/page-header.component';
 import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
 
 interface CalendarDay {
@@ -22,53 +21,87 @@ interface CalendarDay {
 
 @Component({
   selector: 'app-venue-details-page',
-  imports: [DatePipe, RouterLink, DataStateComponent, PageHeaderComponent, RatingStarsComponent],
+  imports: [DatePipe, RouterLink, DataStateComponent, RatingStarsComponent],
   template: `
+
     <main class="venue-details-page">
       <app-data-state [loading]="loading()" [error]="error()" [empty]="!venue()" emptyTitle="Venue not found" (retry)="loadDetails()">
         @if (venue(); as currentVenue) {
-          <nav class="breadcrumbs" aria-label="Breadcrumb"><a routerLink="/">Home</a><span>›</span><a routerLink="/venues">Venues</a><span>›</span><span aria-current="page">{{ currentVenue.name }}</span></nav>
-          <div class="title-row">
-            <app-page-header [title]="currentVenue.name" [subtitle]="currentVenue.company?.name || 'Venue provider'" />
-            <div class="rating-line"><app-rating-stars [value]="currentVenue.rating.average" [showNumber]="true" /><span class="muted">({{ currentVenue.rating.count }} reviews)</span></div>
-          </div>
-          <p class="venue-address"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>{{ currentVenue.location.address }}, {{ currentVenue.location.city }}</p>
-          <section class="detail-hero">
-            <div class="hero-main">
-              <section class="gallery" aria-label="Venue photos">
-                @for (image of (currentVenue.images ?? []); track image) { <img [src]="image" [alt]="currentVenue.name" loading="lazy" /> }
-                @if ((currentVenue.images ?? []).length === 0) { <div class="image-placeholder">Venue photos</div> }
-              </section>
-              <p>{{ currentVenue.description }}</p>
+          <nav class="v-breadcrumb" aria-label="Breadcrumb"><a routerLink="/">Home</a><span>/</span><a routerLink="/venues">Venues</a><span>/</span><span aria-current="page">{{ currentVenue.name }}</span></nav>
+          <header class="title-row">
+            <div>
+              <h1>{{ currentVenue.name }}</h1>
+              <p class="meta-line">
+                <span class="rating"><span class="star" aria-hidden="true">★</span><strong>{{ currentVenue.rating.average }}</strong> ({{ currentVenue.rating.count }} reviews)</span>
+                <span>{{ currentVenue.location.city }}</span>
+                <span>{{ currentVenue.capacity.min }} – {{ currentVenue.capacity.max }} guests</span>
+              </p>
             </div>
-            <aside class="capacity-card">
-              <h2>Book this venue</h2>
-              <div class="booking-price"><strong>{{ currentVenue.pricing.price }} {{ currentVenue.pricing.currency }}</strong><span>/ {{ currentVenue.pricing.model }}</span></div>
-              <div class="booking-fact"><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m2-10a3 3 0 1 0 0-6m1 9a5 5 0 0 1 3 5v2"/></svg></span><span class="fact-text"><strong>Capacity</strong><span>{{ currentVenue.capacity.min }}–{{ currentVenue.capacity.max }} guests</span></span></div>
-              <div class="booking-fact"><span class="fact-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM9 4v3m6-3v3M4 9h3m10 0h3M9 17v3m6-3v3M4 15h3m10 0h3"/></svg></span><span class="fact-text"><strong>Area</strong><span>{{ currentVenue.areaSqm }} m²</span></span></div>
-              @if (currentVenue.status === 'published') {
-                <a class="book-button" [routerLink]="['/venues', currentVenue.id, 'book']">Book this venue</a>
-              } @else { <p class="unavailable" role="status">This venue is not available.</p> }
-            </aside>
-          </section>
-          <section class="details-grid">
-            <div class="content-card detail-card">
-              <h2><span class="detail-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12V8a2 2 0 0 1 2-2h3a3 3 0 0 1 3 3v3m0-3a3 3 0 0 1 3-3h3a2 2 0 0 1 2 2v4M3 12h18v6H3zm2 6v3m14-3v3"/></svg></span>Amenities</h2>
-              @if ((currentVenue.amenities ?? []).length) { <ul>@for (amenity of (currentVenue.amenities ?? []); track amenity) { <li>{{ amenity }}</li> }</ul> }
-              @else { <p>Ask the provider about available amenities.</p> }
-            </div>
-            <div class="content-card detail-card">
-              <h2><span class="detail-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18m-13 4h2m3 0h2m-7 4h2m3 0h2"/></svg></span>Event types</h2>
-              @if ((currentVenue.eventTypes ?? []).length) { <ul>@for (eventType of (currentVenue.eventTypes ?? []); track eventType) { <li>{{ eventType }}</li> }</ul> }
-              @else { <p>Ask the provider about supported event types.</p> }
-            </div>
-            <div class="content-card detail-card">
-              <h2><span class="detail-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 2h6v4H9zm-1 9h8m-8 4h8m-8 4h5"/></svg></span>Booking terms</h2>
-              <p>{{ currentVenue.bookingTerms }}</p>
-            </div>
+            <a class="v-btn v-btn-outline" routerLink="/venues"><span aria-hidden="true">←</span> All venues</a>
+          </header>
+
+          <section class="gallery" aria-label="Venue photos">
+            @if ((currentVenue.images ?? [])[0]; as mainImage) { <img class="main-photo" [src]="mainImage" [alt]="currentVenue.name" /> }
+            @else { <div class="main-photo placeholder">Venue photo</div> }
+            @for (slot of tileSlots; track slot) {
+              @if ((currentVenue.images ?? [])[slot]; as tileImage) { <img class="tile" [src]="tileImage" [alt]="currentVenue.name" loading="lazy" /> }
+              @else { <div class="tile placeholder" [class.alt]="slot % 3 === 0">Venue photo</div> }
+            }
           </section>
 
-          <section class="content-card calendar-section">
+          <div class="detail-columns">
+            <div class="detail-main">
+              <section class="fact-tiles" aria-label="Key facts">
+                <div><span>Capacity</span><strong>{{ currentVenue.capacity.max }} guests</strong></div>
+                <div><span>Area</span><strong>{{ currentVenue.areaSqm }} m²</strong></div>
+                <div><span>Pricing</span><strong>{{ currentVenue.pricing.model === 'per-hour' ? 'Per hour' : 'Per day' }}</strong></div>
+                <div><span>Event types</span><strong>{{ (currentVenue.eventTypes ?? []).length || 'Ask' }}</strong></div>
+              </section>
+
+              <section class="block">
+                <h2>About this venue</h2>
+                <p>{{ currentVenue.description }}</p>
+              </section>
+
+              <section class="block">
+                <h2>Amenities</h2>
+                @if ((currentVenue.amenities ?? []).length) { <ul class="bullets">@for (amenity of (currentVenue.amenities ?? []); track amenity) { <li>{{ amenity }}</li> }</ul> }
+                @else { <p>Ask the provider about available amenities.</p> }
+              </section>
+
+              <section class="block">
+                <h2>Event types</h2>
+                @if ((currentVenue.eventTypes ?? []).length) { <ul class="bullets">@for (eventType of (currentVenue.eventTypes ?? []); track eventType) { <li>{{ eventType }}</li> }</ul> }
+                @else { <p>Ask the provider about supported event types.</p> }
+              </section>
+
+              <section class="block">
+                <h2>Booking terms</h2>
+                <p>{{ currentVenue.bookingTerms }}</p>
+              </section>
+
+              <section class="hosted-by">
+                <span class="host-logo" aria-hidden="true">{{ (currentVenue.company?.name || 'V').charAt(0) }}</span>
+                <div><small>HOSTED BY</small><strong>{{ currentVenue.company?.name || 'Venue provider' }}</strong></div>
+                <a class="v-btn v-btn-outline" [routerLink]="['/companies', currentVenue.companyId]">View profile</a>
+              </section>
+            </div>
+
+            <aside class="booking-card">
+              <div class="booking-price"><strong>{{ currentVenue.pricing.price }} {{ currentVenue.pricing.currency }}</strong><span>/ {{ currentVenue.pricing.model === 'per-hour' ? 'hour' : 'day' }}</span></div>
+              <dl class="booking-facts">
+                <div><dt>Capacity</dt><dd>{{ currentVenue.capacity.min }}–{{ currentVenue.capacity.max }} guests</dd></div>
+                <div><dt>Area</dt><dd>{{ currentVenue.areaSqm }} m²</dd></div>
+                <div><dt>Location</dt><dd>{{ currentVenue.location.city }}</dd></div>
+              </dl>
+              @if (currentVenue.status === 'published') {
+                <a class="v-btn v-btn-block book-button" [routerLink]="['/venues', currentVenue.id, 'book']">Request booking</a>
+                <p class="note">You won't be charged until the host confirms.</p>
+              } @else { <p class="unavailable" role="status">This venue is not available.</p> }
+            </aside>
+          </div>
+
+          <section class="calendar-section">
             <div class="calendar-heading">
               <h2>Availability</h2>
               <div>
@@ -89,7 +122,7 @@ interface CalendarDay {
             </div>
           </section>
 
-          <section class="content-card reviews">
+          <section class="reviews">
             <h2>Customer reviews ({{ currentVenue.rating.count }})</h2>
             <div class="review-layout">
               <aside class="review-summary"><strong>{{ currentVenue.rating.average }}<small> / 5</small></strong><app-rating-stars [value]="currentVenue.rating.average" /><span>Based on {{ currentVenue.rating.count }} reviews</span></aside>
@@ -111,86 +144,82 @@ interface CalendarDay {
         }
       </app-data-state>
     </main>
+  
   `,
   styles: `
-    :host { display:block; background:#faf5ee; color:#261b23; --c-bg:#faf5ee; --c-surface:#fffaf4; --c-text:#261b23; --c-muted:#62525d; --c-border:#e3d8d0; --c-accent:#60344e; --c-accent-soft:#f1e8de; --c-on-accent:#fffaf4; --c-heading:#60344e; --radius:.75rem; --shadow:0 6px 18px rgb(36 27 36 / .09); }
-    :host :is(h1,h2,h3) { color:#60344e; font-family:Georgia,'Times New Roman',serif; }
-    .venue-details-page { width:min(100% - 2rem,80rem); margin-inline:auto; padding-block:var(--space-5); }
-    .breadcrumbs { display:flex; flex-wrap:wrap; gap:.55rem; margin-block-end:var(--space-2); color:var(--c-muted); font-size:.9rem; }
-    .breadcrumbs a { color:var(--c-accent); text-decoration:none; }
-    .title-row { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); }
-    .venue-address { display:flex; align-items:center; gap:.5rem; margin-block:.25rem var(--space-3); color:#60344e; font-weight:700; }
-    .venue-address svg { width:1.2rem; height:1.2rem; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
-    .detail-hero { display:grid; grid-template-columns:minmax(0,1fr) minmax(17rem,20rem); gap:var(--space-4); align-items:stretch; margin-block:var(--space-4); }
-    .hero-main { min-width:0; }
-    .gallery { display: grid; grid-template-columns:minmax(0,2fr) minmax(8rem,.9fr); grid-template-rows:repeat(2,minmax(7rem,1fr)); gap:var(--space-2); margin-block-end:var(--space-3); }
-    .gallery img:first-child { grid-column:1; grid-row:1 / span 2; min-height:17rem; height:100%; }
-    .gallery img:not(:first-child) { height:100%; min-height:7rem; }
-    .gallery img, .image-placeholder { width: 100%; object-fit: cover; border-radius: var(--radius); background: var(--c-bg); }
-    .gallery img { display:block; }
-    .gallery .image-placeholder { grid-column:1 / -1; min-height:17rem; display:grid; place-items:center; }
-    .hero-main>p { margin-block:.45rem; }
-    .image-placeholder { display: grid; place-items: center; color: var(--c-muted); }
-    .capacity-card, .content-card { padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); box-shadow:var(--shadow); }
-    .capacity-card { overflow:hidden; padding:0 var(--space-4) var(--space-4); align-self:start; }
-    .capacity-card h2 { margin:0 calc(-1 * var(--space-4)) var(--space-3); padding:var(--space-3) var(--space-4); background:#60344e; color:#fffaf4; font:700 1.3rem Georgia,'Times New Roman',serif; }
-    .booking-price { display:flex; align-items:baseline; gap:.5rem; padding-block:var(--space-2) var(--space-3); border-block-end:1px solid var(--c-border); }
-    .booking-price strong { color:#60344e; font:700 1.7rem Georgia,'Times New Roman',serif; }
-    .booking-fact { display:flex; align-items:center; gap:.75rem; padding-block:var(--space-2); border-block-end:1px solid var(--c-border); }
-    .fact-icon,.detail-icon { display:grid; flex:0 0 2.75rem; place-items:center; width:2.75rem; height:2.75rem; border:1px solid #e3d8d0; border-radius:50%; background:#f1e8de; color:#60344e; }
-    .fact-icon svg,.detail-icon svg { width:1.4rem; height:1.4rem; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
-    .fact-text { display:grid; gap:.1rem; }
-    .fact-text span { color:var(--c-muted); }
-    .rating-line { display:flex; align-items:center; gap:var(--space-2); }
-    .capacity-card p { margin-block: var(--space-2); }
-    .book-button { display:flex; justify-content:center; align-items:center; min-height:3.25rem; width:100%; margin-block-start:var(--space-3); padding:.8rem 1rem; border:0; border-radius:.65rem; background:#60344e; color:#fffaf4; text-decoration:none; font-weight:700; transition:background-color .2s,color .2s; }
-    .book-button:hover { background:#f4be82; color:#241b24; }
-    .unavailable { color: var(--c-danger); font-weight: 700; }
-    .muted, .content-card small { color: var(--c-muted); }
-    .details-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); align-items:stretch; gap: var(--space-3); margin-block: var(--space-4); }
-    .detail-card { display:flex; flex-direction:column; gap:.5rem; padding:var(--space-4); border:1px solid #e3d8d0; border-radius:.75rem; background:#fffaf4; box-shadow:var(--shadow); }
-    .detail-card h2 { display:flex; align-items:center; gap:var(--space-2); margin:0; color:#60344e; font:700 1.25rem Georgia,'Times New Roman',serif; }
-    .detail-card ul { margin-block:.2rem 0; padding-inline-start:1.5rem; line-height:1.7; }
-    .calendar-section { padding:var(--space-4); border-color:#e3d8d0; background:#fffaf4; }
-    :host .calendar-section { margin-block-end:var(--space-4); }
-    .calendar-grid { max-width:54rem; }
-    .calendar-day { border-radius:.6rem; font-weight:650; }
-    .reviews { padding:var(--space-4); border-color:#e3d8d0; background:#fffaf4; }
-    :host .reviews { margin-block-start:var(--space-4); }
-    .content-card h2 { margin-block-start: 0; }
-    .price { font-size: 1.2rem; font-weight: 700; }
-    .calendar-heading { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
-    .calendar-heading h2 { margin: 0; }
-    .calendar-heading div { display: flex; align-items: center; gap: var(--space-2); }
-    .calendar-heading button { width:2.25rem; height:2.25rem; border:1px solid var(--c-border); border-radius:50%; background:var(--c-surface); color:var(--c-accent); font-size:1.25rem; cursor:pointer; }
-    .calendar-heading button svg { width:1rem; height:1rem; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; vertical-align:middle; }
-    .calendar-body { display:grid; grid-template-columns:minmax(0,1fr) 10rem; align-items:center; gap:var(--space-4); }
-    .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); margin-block-start: var(--space-3); text-align: center; }
-    .weekday { color: var(--c-muted); font-size: .85rem; font-weight: 700; }
-    .calendar-day { display: grid; place-items: center; min-height: 2.5rem; border-radius: var(--radius); background: #e7f3eb; }
-    .calendar-day.other-month { opacity: .4; }
-    .calendar-day.blocked { background: #f8e2e0; text-decoration: line-through; }
-    .calendar-day.booked { background: #fff0ce; }
-    .legend { display:grid; gap:var(--space-2); color:var(--c-text); }
+
+    :host { display:block; }
+    :host :is(h1,h2,h3) { color:var(--c-heading); font-family:var(--font-heading); font-weight:400; }
+    .venue-details-page { inline-size:min(100%,80rem); margin-inline:auto; padding-block:1.25rem 3rem; }
+    .title-row { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; margin-block-end:1.5rem; }
+    h1 { margin:0 0 .5rem; font-size:2.6rem; line-height:1.1; }
+    .meta-line { display:flex; flex-wrap:wrap; gap:1.1rem; margin:0; color:var(--c-muted); font-size:.95rem; }
+    .meta-line .rating { color:var(--c-text); }
+    .meta-line .star { color:var(--c-star); margin-inline-end:.3rem; }
+    .gallery { display:grid; grid-template-columns:minmax(0,1.9fr) repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,14rem); gap:.75rem; margin-block-end:1.75rem; }
+    .gallery > * { inline-size:100%; block-size:100%; object-fit:cover; border-radius:0; background:#e8dae4; }
+    .main-photo { grid-row:1 / span 2; border-start-start-radius:1.25rem; border-end-start-radius:1.25rem; }
+    .gallery > :nth-child(3) { border-start-end-radius:1.25rem; }
+    .gallery > :nth-child(5) { border-end-end-radius:1.25rem; }
+    .placeholder { display:grid; place-items:center; color:var(--c-muted); font-size:.85rem; }
+    .placeholder.alt { background:#f0e3d2; }
+    .detail-columns { display:grid; grid-template-columns:minmax(0,1fr) 27rem; gap:3rem; align-items:start; }
+    .fact-tiles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.75rem; margin-block-end:2rem; }
+    .fact-tiles div { display:grid; gap:.3rem; padding:.9rem 1.1rem; border:1px solid var(--c-border); border-radius:.9rem; background:var(--c-surface); }
+    .fact-tiles span { color:var(--c-muted); font-size:.68rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase; }
+    .fact-tiles strong { font-size:1.15rem; }
+    .block { margin-block-end:1.75rem; }
+    .block h2 { margin:0 0 .6rem; font-size:1.7rem; }
+    .block p { margin:0; color:var(--c-text); line-height:1.6; }
+    .bullets { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem 1rem; margin:0; padding:0; list-style:none; }
+    .bullets li { display:flex; align-items:center; gap:.65rem; }
+    .bullets li::before { content:''; flex:none; inline-size:.5rem; block-size:.5rem; border-radius:50%; background:var(--c-gold); }
+    .hosted-by { display:flex; align-items:center; gap:1rem; padding:1.25rem 1.4rem; border-radius:1rem; background:var(--c-surface-2); }
+    .hosted-by > div { flex:1; display:grid; gap:.1rem; }
+    .hosted-by small { color:var(--c-muted); font-size:.68rem; font-weight:700; letter-spacing:.07em; }
+    .hosted-by strong { font-size:1.1rem; }
+    .host-logo { display:grid; place-items:center; inline-size:3.5rem; block-size:3.5rem; border-radius:.9rem; background:var(--c-accent); color:var(--c-gold); font:700 1.3rem var(--font-heading); }
+    .booking-card { position:sticky; inset-block-start:7.8rem; padding:1.6rem; border:1px solid var(--c-border); border-radius:1.4rem; background:var(--c-surface); box-shadow:var(--shadow); }
+    .booking-price { display:flex; align-items:baseline; gap:.4rem; margin-block-end:1.1rem; color:var(--c-muted); }
+    .booking-price strong { color:var(--c-accent); font:400 1.9rem var(--font-heading); }
+    .booking-facts { display:grid; gap:.1rem; margin:0 0 1.3rem; }
+    .booking-facts div { display:flex; justify-content:space-between; padding-block:.7rem; border-block-end:1px solid var(--c-border); }
+    .booking-facts dt { color:var(--c-muted); }
+    .booking-facts dd { margin:0; font-weight:700; }
+    .book-button { min-block-size:3.2rem; }
+    .note { margin:.8rem 0 0; color:var(--c-muted); font-size:.85rem; text-align:center; }
+    .unavailable { color:var(--c-danger); font-weight:700; }
+    .calendar-section, .reviews { margin-block-start:2.5rem; padding:1.6rem; border:1px solid var(--c-border); border-radius:1.2rem; background:var(--c-surface); }
+    .calendar-section h2, .reviews h2 { margin:0; font-size:1.6rem; }
+    .calendar-heading { display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+    .calendar-heading div { display:flex; align-items:center; gap:.75rem; }
+    .calendar-heading button { inline-size:2.25rem; block-size:2.25rem; border:1px solid var(--c-border); border-radius:50%; background:var(--c-surface); color:var(--c-accent); font-size:1.25rem; cursor:pointer; }
+    .calendar-body { display:grid; grid-template-columns:minmax(0,1fr) 10rem; align-items:center; gap:2rem; }
+    .calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.3rem; max-inline-size:54rem; margin-block-start:1rem; text-align:center; }
+    .weekday { color:var(--c-muted); font-size:.85rem; font-weight:700; }
+    .calendar-day { display:grid; place-items:center; min-block-size:2.5rem; border-radius:.6rem; background:#e7f3eb; font-weight:650; }
+    .calendar-day.other-month { opacity:.4; }
+    .calendar-day.blocked { background:#f8e2e0; text-decoration:line-through; }
+    .calendar-day.booked { background:#fff0ce; }
+    .legend { display:grid; gap:.6rem; }
     .legend span { display:inline-flex; align-items:center; gap:.4rem; }
-    .legend i { display:inline-block; width:1rem; height:1rem; border:1px solid currentColor; border-radius:50%; }
+    .legend i { display:inline-block; inline-size:1rem; block-size:1rem; border:1px solid currentColor; border-radius:50%; }
     .available-key { background:#c9edcf; color:#62b775; }
-    .blocked-key, .booked-key { width: .8rem; height: .8rem; border-radius: 50%; background: #f8e2e0; }
-    .booked-key { background: #fff0ce; color:#dfa83b; }
+    .booked-key { background:#fff0ce; color:#dfa83b; }
     .blocked-key { background:#f8e2e0; color:#e17676; }
-    .reviews>h2 { padding-block-end:var(--space-2); border-block-end:1px solid var(--c-border); }
-    .review-layout { display:grid; grid-template-columns:minmax(12rem,.7fr) minmax(0,2fr); gap:var(--space-4); }
-    .review-summary { display:grid; align-content:center; justify-items:center; gap:.35rem; padding:var(--space-3); border-inline-end:1px solid var(--c-border); text-align:center; }
-    .review-summary>strong { color:#261b23; font-size:2.2rem; }
-    .review-summary>strong small { font-size:1rem; }
-    .review-summary>span { color:var(--c-muted); }
-    .review-list { min-width:0; }
-    .review-card { padding-block:var(--space-3); border-block-end:1px solid var(--c-border); }
-    .review-heading { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); }
+    .reviews > h2 { padding-block-end:.75rem; border-block-end:1px solid var(--c-border); }
+    .review-layout { display:grid; grid-template-columns:minmax(12rem,.7fr) minmax(0,2fr); gap:2rem; }
+    .review-summary { display:grid; align-content:center; justify-items:center; gap:.35rem; padding:1rem; border-inline-end:1px solid var(--c-border); text-align:center; }
+    .review-summary > strong { font-size:2.2rem; }
+    .review-summary > strong small, .content-card small { color:var(--c-muted); font-size:1rem; }
+    .review-summary > span { color:var(--c-muted); }
+    .review-card { padding-block:1rem; border-block-end:1px solid var(--c-border); }
+    .review-heading { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
     .review-heading small { margin-inline-start:auto; color:var(--c-muted); }
-    .review-card h3, .review-card p { margin-block: var(--space-2); }
-    @media (max-width: 56rem) { .detail-hero { grid-template-columns:minmax(0,1fr) minmax(15rem,18rem); } .calendar-body { grid-template-columns:1fr; } .legend { display:flex; } }
-    @media (max-width: 42rem) { .detail-hero { grid-template-columns:1fr; } .details-grid { grid-template-columns:1fr; } .title-row { align-items:flex-start; flex-direction:column; } .review-layout { grid-template-columns:1fr; } .review-summary { border-inline-end:0; border-block-end:1px solid var(--c-border); } .gallery { grid-template-columns:minmax(0,2fr) minmax(5rem,.9fr); grid-template-rows:repeat(2,minmax(5rem,1fr)); } .gallery img:first-child { min-height:12rem; } .calendar-day { min-height:2rem; } }
+    .review-card h3, .review-card p { margin-block:.5rem; }
+    @media (max-width:64rem) { .detail-columns { grid-template-columns:1fr; gap:2rem; } .booking-card { position:static; } .calendar-body { grid-template-columns:1fr; } .legend { display:flex; flex-wrap:wrap; gap:1rem; } }
+    @media (max-width:42rem) { h1 { font-size:2rem; } .title-row { flex-direction:column; } .gallery { grid-template-columns:1fr 1fr; grid-template-rows:14rem repeat(2,7rem); } .main-photo { grid-column:1 / -1; grid-row:1; border-radius:1rem 1rem 0 0; } .gallery > :nth-child(3), .gallery > :nth-child(5) { border-radius:0; } .fact-tiles { grid-template-columns:repeat(2,1fr); } .bullets { grid-template-columns:repeat(2,1fr); } .review-layout { grid-template-columns:1fr; } .review-summary { border-inline-end:0; border-block-end:1px solid var(--c-border); } .hosted-by { flex-wrap:wrap; } }
+  
   `,
 })
 export class VenueDetailsPage {
@@ -207,6 +236,7 @@ export class VenueDetailsPage {
   readonly reviewError = signal('');
   readonly availabilityError = signal('');
   readonly calendarMonth = signal(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  readonly tileSlots = [1, 2, 3, 4];
   readonly weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   readonly calendarDays = computed(() => {
     const month = this.calendarMonth();

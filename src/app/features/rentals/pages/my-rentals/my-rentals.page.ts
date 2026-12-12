@@ -18,10 +18,10 @@ import { RentalsRepository } from '@data/repositories/rentals.repository';
 import {
   ConfirmDialogComponent,
   DataStateComponent,
-  PageHeaderComponent,
   PaginationComponent,
   StatusBadgeComponent,
   pageSlice,
+  statusTone,
 } from '@shared/ui';
 import {
   RENTAL_FILTERS,
@@ -48,21 +48,33 @@ interface EarlyReturnRequest {
 
 @Component({
   selector: 'app-my-rentals-page',
-  imports: [DecimalPipe, RouterLink, ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent],
+  imports: [DecimalPipe, RouterLink, ConfirmDialogComponent, DataStateComponent, PaginationComponent, StatusBadgeComponent],
+  styleUrl: './my-rentals.page.scss',
   template: `
     <section class="page">
-      <app-page-header title="My rentals" subtitle="Your rental requests, dates and status." />
+      <header class="head">
+        <div>
+          <p class="v-eyebrow">Equipment</p>
+          <h1 class="v-title">My rentals</h1>
+          <p class="v-subtitle">Your rental requests, dates and status.</p>
+        </div>
+        <p class="summary">
+          <strong>{{ rentals().length }}</strong>
+          <span>{{ rentals().length === 1 ? 'rental' : 'rentals' }} in total</span>
+        </p>
+      </header>
 
       <nav class="filters" aria-label="Filter rentals">
         @for (option of filters; track option) {
-          <button type="button" [class.selected]="filter() === option" [attr.aria-pressed]="filter() === option" (click)="chooseFilter(option)">
+          <button type="button" class="v-chip" [class.is-active]="filter() === option" [attr.aria-pressed]="filter() === option" (click)="chooseFilter(option)">
             {{ option }}
+            <span class="count">{{ countFor(option) }}</span>
           </button>
         }
       </nav>
 
-      @if (actionMessage()) { <p class="ok" role="status">{{ actionMessage() }}</p> }
-      @if (actionError()) { <p class="problem" role="alert">{{ actionError() }}</p> }
+      @if (actionMessage()) { <p class="notice ok" role="status">{{ actionMessage() }}</p> }
+      @if (actionError()) { <p class="notice problem" role="alert">{{ actionError() }}</p> }
 
       <app-data-state
         [loading]="isLoading()"
@@ -72,24 +84,50 @@ interface EarlyReturnRequest {
         emptyMessage="Rentals that match this filter will appear here."
         (retry)="load()"
       >
-        @for (rental of pageRentals(); track rental.id) {
-          <article class="rental">
-            <div>
-              <h2><a [routerLink]="['/rentals', rental.id]">{{ rental.product.name }}</a> × {{ rental.quantity }}</h2>
-              <p class="small">{{ rental.rentalNo }} · pick-up {{ rental.startDate }} · return {{ rental.endDate }}</p>
-              <p>Total {{ rental.totalDue | number: '1.2-3' }} {{ rental.currency }}</p>
-            </div>
-            <div class="side">
-              <app-status-badge [status]="rental.status" />
-              @if (canCancel(rental)) {
-                <button type="button" (click)="askCancel(rental)">Cancel request</button>
-              }
-              @if (canReturnEarly(rental, today)) {
-                <button type="button" (click)="askEarlyReturn(rental)">Return early</button>
-              }
-            </div>
-          </article>
-        }
+        <ul class="list">
+          @for (rental of pageRentals(); track rental.id) {
+            <li>
+              <article class="rental" [class]="toneOf(rental.status)">
+                <div class="picture" aria-hidden="true">
+                  @if (rental.product.imageUrl) {
+                    <img [src]="rental.product.imageUrl" alt="" loading="lazy" />
+                  } @else {
+                    <span class="placeholder">{{ (rental.product.name || '?').charAt(0) }}</span>
+                  }
+                </div>
+
+                <div class="info">
+                  <h2>
+                    <a class="name" [routerLink]="['/rentals', rental.id]">{{ rental.product.name }}</a>
+                    <span class="quantity">× {{ rental.quantity }}</span>
+                  </h2>
+                  <p class="number">{{ rental.rentalNo }}</p>
+                  <p class="dates">
+                    <span><small>Pick-up</small> {{ rental.startDate }}</span>
+                    <span class="arrow" aria-hidden="true">→</span>
+                    <span><small>Return</small> {{ rental.endDate }}</span>
+                    <span class="days">{{ rental.days }} {{ rental.days === 1 ? 'day' : 'days' }}</span>
+                  </p>
+                </div>
+
+                <p class="total">
+                  <span class="label">Total</span>
+                  <strong>{{ rental.totalDue | number: '1.2-3' }} <small>{{ rental.currency }}</small></strong>
+                </p>
+
+                <div class="side">
+                  <app-status-badge [status]="rental.status" />
+                  @if (canCancel(rental)) {
+                    <button type="button" class="action danger-outline" (click)="askCancel(rental)">Cancel request</button>
+                  }
+                  @if (canReturnEarly(rental, today)) {
+                    <button type="button" class="action" (click)="askEarlyReturn(rental)">Return early</button>
+                  }
+                </div>
+              </article>
+            </li>
+          }
+        </ul>
         <app-pagination [total]="visibleRentals().length" [pageSize]="pageSize" [(page)]="page" />
       </app-data-state>
 
@@ -113,19 +151,6 @@ interface EarlyReturnRequest {
       />
     </section>
   `,
-  styles: `
-    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    .filters { display: flex; gap: var(--space-2); margin-block-end: var(--space-3); }
-    .filters button { text-transform: capitalize; }
-    .filters .selected { background: var(--c-accent); color: var(--c-on-accent); }
-    .rental { display: flex; justify-content: space-between; gap: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-3); margin-block-end: var(--space-2); }
-    .rental h2 { font-size: 1.1rem; margin: 0 0 var(--space-1); }
-    .rental p { margin: 0 0 var(--space-1); }
-    .small { color: var(--c-muted); font-size: 0.9rem; }
-    .side { display: grid; gap: var(--space-2); justify-items: end; align-content: start; }
-    .ok { color: var(--c-success); }
-    .problem { color: var(--c-danger); }
-  `,
 })
 export class MyRentalsPage {
   private readonly auth = inject(AuthService);
@@ -139,6 +164,7 @@ export class MyRentalsPage {
   // The template calls these plain functions directly.
   readonly canCancel = canCancel;
   readonly canReturnEarly = canReturnEarly;
+  readonly toneOf = statusTone;
 
   readonly rentals = signal<Rental[]>([]);
   readonly filter = signal<RentalFilter>('all');
@@ -158,6 +184,11 @@ export class MyRentalsPage {
     const refund = `${request.refund.toFixed(3)} ${request.rental.currency}`;
     return `If you return it today, you get back ${refund} of the rent (policy: ${request.policy}).`;
   });
+
+  /** How many rentals each tab would show (the number next to its name). */
+  countFor(option: RentalFilter): number {
+    return filterRentals(this.rentals(), option, this.today).length;
+  }
 
   constructor() {
     void this.load();

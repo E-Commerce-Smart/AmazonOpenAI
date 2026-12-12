@@ -58,14 +58,6 @@ describe('LoginPage', () => {
   const buttonWithText = (text: string) =>
     Array.from(page.querySelectorAll('button')).find((button) => button.textContent?.includes(text)) as HTMLButtonElement;
 
-  /** The "Password / Face / Passkey" buttons (the exact label, so "Scan my face" is not mixed up with "Face"). */
-  const methodButton = (label: string) =>
-    Array.from(page.querySelectorAll<HTMLButtonElement>('.methods button')).find((button) => button.textContent?.trim() === label);
-
-  async function chooseMethod(label: string): Promise<void> {
-    await click(methodButton(label) as HTMLButtonElement);
-  }
-
   async function settle(): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, 0));
     TestBed.tick();
@@ -130,36 +122,19 @@ describe('LoginPage', () => {
     it('always offers the password, and hides face and passkey when the browser cannot do them', async () => {
       await openLogin();
 
-      expect(methodButton('Password')).toBeTruthy();
-      expect(methodButton('Face')).toBeUndefined();
-      expect(methodButton('Passkey')).toBeUndefined();
+      expect(passwordInput()).toBeTruthy();
+      expect(buttonWithText('Face login')).toBeUndefined();
+      expect(buttonWithText('Use passkey')).toBeUndefined();
     });
 
-    it('offers face and passkey when the browser can do them', async () => {
+    it('offers face and passkey next to the password when the browser can do them', async () => {
       faceSupported.set(true);
       passkeySupported.set(true);
       await openLogin();
 
-      expect(methodButton('Face')).toBeTruthy();
-      expect(methodButton('Passkey')).toBeTruthy();
-    });
-
-    it('starts with the password form, and switching shows only the chosen way', async () => {
-      faceSupported.set(true);
-      passkeySupported.set(true);
-      await openLogin();
       expect(passwordInput()).toBeTruthy();
-
-      await chooseMethod('Face');
-      expect(passwordInput()).toBeNull();
-      expect(buttonWithText('Scan my face')).toBeTruthy();
-
-      await chooseMethod('Passkey');
-      expect(buttonWithText('Scan my face')).toBeUndefined();
-      expect(buttonWithText('Use fingerprint / Face ID')).toBeTruthy();
-
-      await chooseMethod('Password');
-      expect(passwordInput()).toBeTruthy();
+      expect(buttonWithText('Face login')).toBeTruthy();
+      expect(buttonWithText('Use passkey')).toBeTruthy();
     });
 
     it('starts with the email of the account saved on this browser', async () => {
@@ -178,7 +153,6 @@ describe('LoginPage', () => {
 
     async function openPasskeyMethod(email = 'lina@example.com'): Promise<void> {
       await openLogin();
-      await chooseMethod('Passkey');
       setValue(emailInput(), email);
     }
 
@@ -186,7 +160,7 @@ describe('LoginPage', () => {
       authFake.loginWithPasskey.mockResolvedValue(profileWithRole('company'));
       await openPasskeyMethod();
 
-      await click(buttonWithText('Use fingerprint / Face ID'));
+      await click(buttonWithText('Use passkey'));
 
       expect(authFake.loginWithPasskey).toHaveBeenCalled();
       expect(navigateSpy).toHaveBeenCalledWith('/seller');
@@ -195,7 +169,7 @@ describe('LoginPage', () => {
     it('asks for the email first and does not open the sensor without it', async () => {
       await openPasskeyMethod('');
 
-      await click(buttonWithText('Use fingerprint / Face ID'));
+      await click(buttonWithText('Use passkey'));
 
       expect(page.querySelector('[role="alert"]')?.textContent).toContain('Type your email');
       expect(authFake.loginWithPasskey).not.toHaveBeenCalled();
@@ -204,7 +178,7 @@ describe('LoginPage', () => {
     it('explains that it works on the device where it was turned on when the email is another account', async () => {
       await openPasskeyMethod('someone@else.com');
 
-      await click(buttonWithText('Use fingerprint / Face ID'));
+      await click(buttonWithText('Use passkey'));
 
       expect(page.querySelector('[role="alert"]')?.textContent).toContain('log in with your password first');
       expect(authFake.loginWithPasskey).not.toHaveBeenCalled();
@@ -214,7 +188,7 @@ describe('LoginPage', () => {
       authFake.loginWithPasskey.mockRejectedValue(new AuthError('passkey-not-set-up'));
       await openPasskeyMethod();
 
-      await click(buttonWithText('Use fingerprint / Face ID'));
+      await click(buttonWithText('Use passkey'));
 
       expect(page.querySelector('[role="alert"]')?.textContent).toContain('not set up');
       expect(navigateSpy).not.toHaveBeenCalled();
@@ -224,7 +198,7 @@ describe('LoginPage', () => {
       authFake.loginWithPasskey.mockRejectedValue(new AuthError('cancelled'));
       await openPasskeyMethod();
 
-      await click(buttonWithText('Use fingerprint / Face ID'));
+      await click(buttonWithText('Use passkey'));
 
       expect(page.querySelector('[role="alert"]')).toBeNull();
     });
@@ -239,7 +213,6 @@ describe('LoginPage', () => {
 
     async function openFaceMethod(email = 'lina@example.com'): Promise<void> {
       await openLogin();
-      await chooseMethod('Face');
       setValue(emailInput(), email);
     }
 
@@ -247,7 +220,7 @@ describe('LoginPage', () => {
       authFake.unlockWithFace.mockReturnValue(new Promise(() => undefined));
       await openFaceMethod();
 
-      await click(buttonWithText('Scan my face'));
+      await click(buttonWithText('Face login'));
 
       expect(page.querySelector('app-face-scan-dialog [role="dialog"]')).toBeTruthy();
       expect(page.querySelector('app-face-scan-dialog video')).toBeTruthy();
@@ -258,7 +231,7 @@ describe('LoginPage', () => {
     it('asks for the email first and does not open the camera without it', async () => {
       await openFaceMethod('');
 
-      await click(buttonWithText('Scan my face'));
+      await click(buttonWithText('Face login'));
 
       expect(page.querySelector('[role="alert"]')?.textContent).toContain('Type your email');
       expect(page.querySelector('app-face-scan-dialog')).toBeNull();
@@ -267,7 +240,7 @@ describe('LoginPage', () => {
     it('does not open the camera for an email whose face is not saved on this browser', async () => {
       await openFaceMethod('someone@else.com');
 
-      await click(buttonWithText('Scan my face'));
+      await click(buttonWithText('Face login'));
 
       expect(page.querySelector('[role="alert"]')?.textContent).toContain('log in with your password first');
       expect(page.querySelector('app-face-scan-dialog')).toBeNull();
@@ -277,7 +250,7 @@ describe('LoginPage', () => {
       authFake.unlockWithFace.mockResolvedValue(profileWithRole('customer'));
       await openFaceMethod();
 
-      await click(buttonWithText('Scan my face'));
+      await click(buttonWithText('Face login'));
       expect(navigateSpy).not.toHaveBeenCalled(); // the green result is still showing
       await waitForScanPause();
 
@@ -289,7 +262,7 @@ describe('LoginPage', () => {
       authFake.unlockWithFace.mockRejectedValue(new AuthError('face-too-many-tries'));
       await openFaceMethod();
 
-      await click(buttonWithText('Scan my face'));
+      await click(buttonWithText('Face login'));
 
       expect(page.querySelector('app-face-scan-dialog [role="alert"]')?.textContent).toContain('password or passkey');
       expect(navigateSpy).not.toHaveBeenCalled();
@@ -298,7 +271,7 @@ describe('LoginPage', () => {
     it('lets the person close the scan window and use the password instead', async () => {
       authFake.unlockWithFace.mockRejectedValue(new AuthError('face-too-many-tries'));
       await openFaceMethod();
-      await click(buttonWithText('Scan my face'));
+      await click(buttonWithText('Face login'));
 
       await click(buttonWithText('Use password instead'));
 

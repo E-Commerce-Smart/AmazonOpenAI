@@ -96,6 +96,23 @@ export class ProductDetailsPage {
       return null;
     return item.salePrice * quantity;
   });
+  /** Which panel of the buy / rent card is open. Starts on rent when the item can be rented. */
+  readonly mode = signal<'buy' | 'rent' | null>(null);
+  readonly activeMode = computed<'buy' | 'rent'>(() => {
+    const product = this.product();
+    const chosen = this.mode();
+    if (chosen === 'buy' && product?.salePrice != null) return 'buy';
+    if (chosen === 'rent' && product?.rentPriceDaily != null) return 'rent';
+    return product?.rentPriceDaily != null ? 'rent' : 'buy';
+  });
+  readonly tab = signal<'specs' | 'terms' | 'reviews'>('specs');
+  readonly stars = [5, 4, 3, 2, 1];
+  /** Width (in percent) of one bar of the rating summary. */
+  starShare(stars: number): number {
+    const all = this.reviews();
+    if (!all.length) return 0;
+    return Math.round((all.filter((row) => row.rating === stars).length / all.length) * 100);
+  }
   readonly photos = computed(() => productPhotos(this.product()?.images ?? []));
   readonly currentPhoto = computed(() => this.photos()[this.photo()] ?? '');
   readonly displayedRating = computed(() => {

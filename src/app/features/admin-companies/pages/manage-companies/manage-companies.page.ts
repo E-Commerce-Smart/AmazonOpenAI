@@ -126,6 +126,7 @@ interface PendingDecision {
       />
     </section>
   `,
+  styleUrl: '../../../../shared/ui/admin-list-polish.scss',
   styles: `
     /* Cards, table and buttons follow the design system (only design-token colours) */
     .page { max-width: 64rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }

@@ -9,7 +9,7 @@ import { AuthService, type SelfServiceRole } from '@core/auth/auth.service';
 import { toAuthError } from '@core/auth/auth-error';
 import { phone } from '@core/validation/validators';
 import { FormFieldComponent } from '@shared/ui';
-import { AuthStageComponent } from '../../components/auth-stage.component';
+import { AuthSplitComponent } from '../../components/auth-split.component';
 import { BiometricOfferComponent } from '../../components/biometric-offer.component';
 import { OPTIONAL_WEB_URL, passwordsMatch } from '../../services/auth-validators';
 import { PASSWORD_RULE, passwordStrength, type PasswordStrength } from '../../services/password-strength';
@@ -33,9 +33,9 @@ const STRENGTH_LABELS: Record<PasswordStrength, string> = { weak: 'Weak', medium
 
 @Component({
   selector: 'app-register-page',
-  imports: [ReactiveFormsModule, RouterLink, FormFieldComponent, AuthStageComponent, BiometricOfferComponent],
+  imports: [ReactiveFormsModule, RouterLink, FormFieldComponent, AuthSplitComponent, BiometricOfferComponent],
   template: `
-    <app-auth-stage>
+    <app-auth-split mode="register">
     <section class="auth-panel">
       @if (registeredCompany()) {
         <header class="auth-header"><h1>Thanks!</h1></header>
@@ -162,7 +162,7 @@ const STRENGTH_LABELS: Record<PasswordStrength, string> = { weak: 'Weak', medium
         <p class="switch">Already have an account? <a routerLink="/auth/login">Log in</a></p>
       }
     </section>
-    </app-auth-stage>
+    </app-auth-split>
   `,
   styleUrl: '../../auth-shared.scss',
   styles: `
@@ -176,29 +176,29 @@ const STRENGTH_LABELS: Record<PasswordStrength, string> = { weak: 'Weak', medium
     fieldset { display: grid; gap: 10px; margin: 0 0 18px; padding: 0; border: 0; }
     legend { padding: 0; margin-block-end: 10px; font-weight: 700; font-size: 15px; }
     .type { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px; cursor: pointer; background: var(--v-field); border: 1.5px solid var(--v-line); border-radius: 14px; transition: border-color 0.25s, background 0.25s, transform 0.25s; }
-    .type:hover { border-color: rgb(244 190 130 / 0.4); transform: translateY(-1px); }
+    .type:hover { border-color: #b99aac; }
     .type input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; }
     .type:focus-within { outline: 2px solid var(--v-gold); outline-offset: 3px; }
-    .type.selected { border-color: rgb(244 190 130 / 0.85); background: rgb(244 190 130 / 0.12); }
+    .type.selected { border-color: var(--c-accent); background: #f3e8ef; }
     .type-text { display: grid; gap: 2px; flex: 1; }
     .type-text small { color: var(--v-muted); line-height: 1.4; }
     .type::after { content: ''; flex: none; inline-size: 20px; block-size: 20px; border: 2px solid var(--v-line); border-radius: 50%; transition: all 0.25s; }
-    .type.selected::after { border-color: var(--v-gold); background: var(--v-gold) radial-gradient(circle, #241b24 35%, transparent 40%); }
+    .type.selected::after { border-color: var(--v-gold); background: var(--c-accent) radial-gradient(circle, #fff 35%, transparent 40%); }
 
     .buttons { display: flex; gap: 10px; margin-block-start: 8px; }
     .buttons button { flex: 1; margin-block-start: 0; }
 
     .meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: -6px 0 6px; }
     .meter span { block-size: 4px; border-radius: 999px; background: var(--v-line); }
-    .meter[data-strength='weak'] span:nth-child(1) { background: #ff8a7a; }
+    .meter[data-strength='weak'] span:nth-child(1) { background: #d9604f; }
     .meter[data-strength='medium'] span:nth-child(-n + 2) { background: var(--v-gold); }
-    .meter[data-strength='strong'] span { background: #7fdca9; }
+    .meter[data-strength='strong'] span { background: #3a9a6a; }
     .strength { margin: 0 0 16px; font-size: 13px; color: var(--v-muted); }
-    .strength[data-strength='weak'] { color: #ffb0a4; }
-    .strength[data-strength='strong'] { color: #9be3bc; }
+    .strength[data-strength='weak'] { color: #b4402f; }
+    .strength[data-strength='strong'] { color: #1d6b43; }
 
     .message { text-align: center; color: var(--v-muted); }
-    .button-link { display: flex; align-items: center; justify-content: center; block-size: 52px; margin-block-start: 18px; font-weight: 800; text-decoration: none; color: #241b24; background: var(--v-grad); border-radius: 14px; box-shadow: 0 8px 22px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.55); }
+    .button-link { display: flex; align-items: center; justify-content: center; block-size: 52px; margin-block-start: 18px; font-weight: 800; text-decoration: none; color: var(--c-on-accent); background: var(--c-accent); border-radius: .9rem; }
     @media (prefers-reduced-motion: reduce) { .type, .steps li { transition: none; } }
   `,
 })

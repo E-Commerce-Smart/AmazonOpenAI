@@ -790,6 +790,20 @@
         "Header: the \"AI tools\" link",
         "Opens /ai/<slug> of every AI feature (owners are in RULES section 15)"
       ]
+    },
+    "moderate-feedback": {
+      "minimum": "A page at /admin/moderation that lists all reviews and comments with their status and lets an admin hide or restore each one.",
+      "test": [
+        "Log in as an admin and open /admin/moderation: reviews and comments show, flagged ones first.",
+        "Hide a product review: it disappears from that product's page; press Restore: it is back.",
+        "Filter by 'Hidden' and by 'Comments': only those rows stay. A search with no match shows the empty state.",
+        "Log in as a customer and open /admin/moderation: you are sent away (admin only)."
+      ],
+      "connects": [
+        "Admin menu: the \"Reviews & Comments\" link",
+        "Product, service, venue, catering and company pages show only visible feedback",
+        "Customers manage their own reviews in My Reviews (page 40)"
+      ]
     }
   },
   "modules": {

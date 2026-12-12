@@ -14,6 +14,7 @@ export const NAV_ICONS: Record<string, string[]> = {
   users: ['M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11z', 'M3 19a6 6 0 0 1 12 0', 'M16 5.2a3.2 3.2 0 0 1 0 5.6', 'M17 13.6A6 6 0 0 1 21 19'],
   companies: ['M5 20V5h9v15', 'M14 10h5v10', 'M8 8.5h3', 'M8 12h3', 'M8 15.5h3', 'M3 20h18'],
   categories: ['M4 4h6.5v6.5H4z', 'M13.5 4H20v6.5h-6.5z', 'M4 13.5h6.5V20H4z', 'M13.5 13.5H20V20h-6.5z'],
+  moderation: ['M12 3.5l7 3v5.5c0 4.2-3 7.4-7 8.5-4-1.1-7-4.3-7-8.5V6.5z', 'M9 12l2.2 2.2L15.5 10'],
   fallback: ['M12 6.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z'],
 };
 
@@ -34,4 +35,27 @@ export function iconForPath(path: string): string[] {
   const last = segments[segments.length - 1];
   const key = last === 'orders-rentals' ? 'orders' : last === 'services-venues' ? 'services' : last;
   return NAV_ICONS[key] ?? NAV_ICONS['fallback'];
+}
+
+/** The sidebar is narrow, so long page titles are shown short ("Manage Products (Admin)" becomes "Products"). The full title stays in the tooltip and the aria-label. */
+const SHORT_LABELS: Record<string, string> = {
+  'Admin Dashboard Home': 'Dashboard',
+  'Dashboard Home': 'Dashboard',
+  'Provider Home': 'Dashboard',
+  'Manage Services & Venues': 'Services & venues',
+  'Manage Orders & Rentals': 'Orders & rentals',
+  'Reports & Analytics': 'Reports',
+  'Reviews & Comments': 'Reviews',
+  'Inventory Management': 'Inventory',
+  'Availability Calendar': 'Calendar',
+  'Financial Reports': 'Reports',
+  'Company Profile Management': 'Profile',
+  'My Offers': 'Offers',
+};
+
+export function shortNavLabel(label: string): string {
+  const known = SHORT_LABELS[label];
+  if (known) return known;
+  // "Manage Users" -> "Users", "Manage Bookings (Admin)" -> "Bookings"
+  return label.replace(/^Manage /, '').replace(/ \(Admin\)$/, '');
 }

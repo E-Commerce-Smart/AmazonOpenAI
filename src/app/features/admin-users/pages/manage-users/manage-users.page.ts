@@ -144,6 +144,7 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
       />
     </section>
   `,
+  styleUrl: '../../../../shared/ui/admin-list-polish.scss',
   styles: `
     /* Cards, table and buttons follow the design system (only design-token colours) */
     .page { max-width: 64rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }

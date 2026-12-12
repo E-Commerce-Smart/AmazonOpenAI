@@ -134,5 +134,9 @@ export const ADMIN_NAV: NavItem[] = [
   {
     "label": "Reports & Analytics",
     "path": "/admin/reports"
+  },
+  {
+    "label": "Reviews & Comments",
+    "path": "/admin/moderation"
   }
 ];

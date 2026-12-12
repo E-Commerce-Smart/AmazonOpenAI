@@ -18,14 +18,12 @@ import { Component, input } from '@angular/core';
   styles: `
     .head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; margin-block-end: var(--space-4); animation: slide-in var(--speed) var(--ease) backwards; }
     @keyframes slide-in { from { opacity: 0; transform: translateY(-8px); } }
-    h1 { margin: 0; font-size: 1.75rem; color: var(--c-heading); }
+    h1 { margin: 0; font-size: 2.2rem; font-weight: 400; line-height: 1.15; color: var(--c-heading); }
     .sub { margin: var(--space-1) 0 0; color: var(--c-muted); }
     .actions { display: flex; gap: var(--space-2); align-items: center; }
     /* hero: same gradient as the AI pages (Deep Mauve to Dark Plum, a soft Champagne Gold glow in the corner) */
-    .hero { align-items: center; padding: var(--space-4); border-radius: var(--radius-lg); color: #faf5ee; background: radial-gradient(circle at 90% 0%, rgb(244 190 130 / 0.35), transparent 55%), linear-gradient(135deg, #3a2230, #60344e); box-shadow: var(--shadow); }
-    .hero h1 { color: #faf5ee; font-family: var(--font-heading); }
-    .hero .sub { color: rgb(250 245 238 / 0.8); }
-    .hero .actions ::ng-deep a { color: var(--c-gold); }
+    /* hero: the same plain serif title, with a thin line under it (no banner: the VELORA look is calm) */
+    .hero { align-items: flex-end; padding-block-end: var(--space-3); border-block-end: 1px solid var(--c-border); }
   `,
 })
 export class PageHeaderComponent {

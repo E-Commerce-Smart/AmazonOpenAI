@@ -41,29 +41,6 @@
       ]
     },
     {
-      "owner": "eyad",
-      "label": "Design layer (temporary: VELORA redesign)",
-      "priority": 50,
-      "temporary": true,
-      "paths": [
-        "src/styles/**",
-        "src/styles.scss",
-        "src/index.html",
-        "public/**",
-        "src/app/shared/ui/**",
-        "src/app/shared/ui-demo/**",
-        "src/app/shared/layouts/**",
-        "src/app/shared/not-found/**",
-        "src/app/shared/ai-slot/**",
-        "src/app/features/**/*.page.ts",
-        "src/app/features/**/*.component.ts",
-        "src/app/features/**/*.page.spec.ts",
-        "src/app/features/**/*.component.spec.ts",
-        "src/app/features/**/*.scss",
-        "src/app/features/**/*.html"
-      ]
-    },
-    {
       "owner": "alaa",
       "label": "Email / SMTP",
       "paths": [

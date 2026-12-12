@@ -29,17 +29,18 @@ import type { CheckoutGroup, OrderTotals } from '../services/checkout.logic';
     </dl>
   `,
   styles: `
-    .group { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-2) var(--space-3); margin-block-end: var(--space-2); }
-    h3 { margin: 0 0 var(--space-2); font-size: 1rem; }
-    .item { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0 0 var(--space-1); }
-    .note { color: var(--c-muted); font-size: 0.9rem; margin: 0 0 var(--space-1); }
-    .problem { color: var(--c-danger); margin: 0 0 var(--space-1); }
-    .totals { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-3); margin-block: var(--space-3); padding: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface-2); }
+    :host { display: block; }
+    .group { padding: 0 0 .75rem; margin-block-end: .75rem; border-block-end: 1px solid rgb(255 255 255 / .14); }
+    h3 { margin: 0 0 var(--space-2); color: #b9a3b3; font: 700 .72rem var(--font); letter-spacing: .08em; text-transform: uppercase; }
+    .item { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0 0 .45rem; font-size: .95rem; }
+    .item strong { font-weight: 400; white-space: nowrap; }
+    .note { color: #b9a3b3; font-size: .85rem; margin: 0 0 var(--space-1); }
+    .problem { color: #ffb4a8; margin: 0 0 var(--space-1); }
+    .totals { display: grid; grid-template-columns: 1fr auto; gap: .5rem var(--space-3); margin: 0; padding: 0; color: #b9a3b3; font-size: .92rem; }
     .totals dt, .totals dd { margin: 0; }
-    .totals dd { text-align: end; }
-    /* the Total is bold and has a line above it */
-    dd.grand { text-decoration: underline; text-decoration-color: var(--c-gold); text-decoration-thickness: 3px; text-underline-offset: 4px; }
-    .grand { padding-block-start: var(--space-2); border-block-start: 1px solid var(--c-border); font-weight: 700; font-size: 1.15rem; }
+    .totals dd { text-align: end; color: #efe3ea; }
+    .grand { align-self: end; margin-block-start: .75rem; padding-block-start: 1rem; border-block-start: 1px solid rgb(255 255 255 / .14); color: #fff; font-weight: 700; font-size: 1rem; }
+    dd.grand { color: var(--c-gold); font: 400 1.9rem var(--font-heading); text-decoration: none; }
   `,
 })
 export class OrderSummaryComponent {

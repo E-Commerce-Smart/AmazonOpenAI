@@ -2,7 +2,7 @@
 .booking-table-wrap { border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: 0 .5rem 1.5rem #241b2409; }
 .booking-table { inline-size: 100%; table-layout: fixed; }
 .col-booking { width: 23%; } .col-people { width: 23%; } .col-guests { width: 8%; } .col-total { width: 11%; } .col-status { width: 13%; } .col-actions { width: 22%; }
-.booking-table thead th { background: var(--c-accent); color: #fff; font-size: .66rem; text-transform: uppercase; }
+.booking-table thead th { background: var(--c-surface-2); color: var(--c-heading); font-size: .72rem; }
 .booking-table th, .booking-table td { padding: 1.25rem; overflow-wrap: anywhere; }
 .booking-table thead th:first-child { border-start-start-radius: .9rem; } .booking-table thead th:last-child { border-start-end-radius: .9rem; }
 .booking-table tr > :nth-child(n + 3) { text-align: center; }

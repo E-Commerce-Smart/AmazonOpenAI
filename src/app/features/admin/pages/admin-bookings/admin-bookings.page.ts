@@ -14,7 +14,7 @@ import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHea
 @Component({
   selector: 'app-admin-bookings-page',
   imports: [CurrencyPipe, ReactiveFormsModule, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent],
-  styleUrls: ['../../raghad-palette.scss', './booking-details.scss', './booking-table.scss'],
+  styleUrls: ['../../raghad-palette.scss', '../../admin-polish.scss', './booking-details.scss', './booking-table.scss'],
   template: `
     <section class="admin-page">
       <header class="admin-hero">

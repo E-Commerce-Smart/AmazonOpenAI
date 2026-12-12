@@ -25,7 +25,7 @@ interface PackageOption { id: string; name: string; type: 'product' | 'service' 
 
 @Component({
   selector: 'app-manage-services-page',
-  styleUrls: ['../../seller-theme.scss'],
+  styleUrls: ['../../seller-theme.scss', '../../seller-theme-polish.scss'],
   imports: [CurrencyPipe, NgTemplateOutlet, ReactiveFormsModule, AiSlot, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <section class="page"><app-page-header title="Services and packages" subtitle="Manage every offer customers can book from your company."><button class="primary" type="button" (click)="openCreate()">Add {{ singular(activeTab()) }}</button></app-page-header>

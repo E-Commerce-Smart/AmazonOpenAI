@@ -117,7 +117,7 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     .catering-details-page { width: min(100% - 2rem, 72rem); margin-inline: auto; padding-block: var(--space-5); }
     .breadcrumbs { display:flex; flex-wrap:wrap; gap:.55rem; margin-block-end:var(--space-2); color:var(--muted); font-size:.9rem; }
     .breadcrumbs a { color:#60344e; text-decoration:none; }
-    :host :is(h1,h2,h3) { color:var(--plum); font-family:Georgia,'Times New Roman',serif; }
+    :host :is(h1,h2,h3) { color:var(--plum); font-family:var(--font-heading); }
     .title-row { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); }
     .rating-line { display:flex; align-items:center; gap:var(--space-2); }
     .muted,.review-heading small { color:var(--muted); }
@@ -131,9 +131,9 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     .kind { color:var(--muted); text-transform:capitalize; }
     .booking-card,.content-card { border:1px solid var(--border); border-radius:var(--radius); background:linear-gradient(145deg,var(--surface),#f8eee6); box-shadow:var(--shadow); }
     .booking-card { align-self:start; overflow:hidden; padding:0 var(--space-4) var(--space-4); }
-    .booking-card h2 { margin:0 calc(-1 * var(--space-4)) var(--space-3); padding:var(--space-3) var(--space-4); background:var(--mauve); color:#fffaf4; font:700 1.3rem Georgia,'Times New Roman',serif; }
+    .booking-card h2 { margin:0 calc(-1 * var(--space-4)) var(--space-3); padding:var(--space-3) var(--space-4); background:var(--mauve); color:#fffaf4; font:700 1.3rem var(--font-heading); }
     .booking-price { display:flex; align-items:baseline; gap:.5rem; padding-block:var(--space-2) var(--space-3); border-block-end:1px solid var(--border); }
-    .booking-price strong { color:var(--mauve); font:700 1.7rem Georgia,'Times New Roman',serif; }
+    .booking-price strong { color:var(--mauve); font:700 1.7rem var(--font-heading); }
     .booking-fact { display:grid; gap:.15rem; padding-block:var(--space-2); border-block-end:1px solid var(--border); }
     .booking-fact span { color:var(--muted); }
     .book-button { display:flex; justify-content:center; margin-block-start:var(--space-3); padding:var(--space-3); border:0; border-radius:.65rem; background:var(--mauve); color:#fffaf4; text-decoration:none; font-weight:700; }
@@ -159,6 +159,21 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     .review-heading small { margin-inline-start:auto; }
     .review-card h3,.review-card p { margin-block:var(--space-2); }
     @media (max-width:42rem) { .detail-hero,.review-layout { grid-template-columns:1fr; } .title-row { align-items:flex-start; flex-direction:column; } .review-summary { border-inline-end:0; border-block-end:1px solid var(--border); } .gallery { grid-template-columns:minmax(0,2fr) minmax(5rem,.9fr); grid-template-rows:repeat(2,minmax(5rem,1fr)); } .gallery img:first-child { min-height:12rem; } }
+
+    /* VELORA look: flat white cards, calm serif title, gallery with one big photo, sticky booking card */
+    :host :is(h1,h2,h3) { font-weight:400; }
+    :host app-page-header { --space-4:0; }
+    :host .detail-hero { grid-template-columns:minmax(0,1fr) 24rem; gap:2rem; }
+    :host .gallery { grid-template-columns:repeat(2,minmax(0,1fr)); border-radius:1.25rem; overflow:hidden; }
+    :host .gallery img:first-child { grid-column:1 / -1; }
+    :host .gallery img, :host .image-placeholder { border-radius:1rem; }
+    :host .book-box, :host .capacity-card { position:sticky; inset-block-start:7.8rem; padding:1.6rem !important; border:1px solid var(--c-border); border-radius:1.4rem; background:var(--c-surface); box-shadow:var(--shadow); overflow:visible; }
+    :host .book-box h2, :host .capacity-card h2 { margin:0 0 .75rem !important; padding:0 !important; background:transparent !important; color:var(--c-heading) !important; font:400 1.5rem var(--font-heading) !important; }
+    :host .booking-price { color:var(--c-accent); font:400 1.9rem var(--font-heading); }
+    :host .book-button { border-radius:.9rem; background:var(--c-accent); color:var(--c-on-accent); }
+    :host .book-button:hover { background:#4d2a3f; color:#fff; }
+    :host .content-card, :host .detail-card { border-radius:1.2rem; box-shadow:none; background:var(--c-surface); }
+    @media (max-width:56rem) { :host .detail-hero { grid-template-columns:1fr; } :host .book-box, :host .capacity-card { position:static; } }
   `,
 })
 export class CateringDetailsPage {

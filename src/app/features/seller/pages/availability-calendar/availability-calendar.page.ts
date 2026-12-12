@@ -21,7 +21,7 @@ interface DayActivity { label: string; kind: string; status: string; }
 
 @Component({
   selector: 'app-availability-calendar-page',
-  styleUrls: ['../../seller-theme.scss'],
+  styleUrls: ['../../seller-theme.scss', '../../seller-theme-polish.scss'],
   imports: [DataStateComponent, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <section class="page">

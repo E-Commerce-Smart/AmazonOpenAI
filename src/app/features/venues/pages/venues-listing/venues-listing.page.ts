@@ -7,7 +7,6 @@ import { FavoritesRepository } from '@data/repositories/favorites.repository';
 import { VenuesRepository } from '@data/repositories/venues.repository';
 import type { Venue } from '@data/models/venue.model';
 import { DataStateComponent } from '@shared/ui/data-state.component';
-import { PageHeaderComponent } from '@shared/ui/page-header.component';
 import { sortVenues, type VenueSort } from './venues-listing.logic';
 
 const PAGE_SIZE = 12;
@@ -15,142 +14,128 @@ const READ_TIMEOUT_MS = 10000;
 
 @Component({
   selector: 'app-venues-listing-page',
-  imports: [RouterLink, DataStateComponent, PageHeaderComponent],
+  imports: [RouterLink, DataStateComponent],
   template: `
-    <main class="venues-page">
-      <app-page-header title="Event venues" subtitle="Find a space that fits your event and guests." />
-      @if (favoriteMessage()) { <p class="favorite-message" role="status">{{ favoriteMessage() }}</p> }
-      <section class="filters" aria-label="Filter venues">
-        <label>Search venues
-          <input type="search" [value]="search()" (input)="updateSearch($event)" placeholder="Name, provider, or description" />
-        </label>
-        <label>City
-          <select [value]="city()" (change)="updateCity($event)">
-            <option value="">All cities</option>
-            @for (venueCity of cities(); track venueCity) { <option [value]="venueCity">{{ venueCity }}</option> }
-          </select>
-        </label>
-        <label>Minimum capacity
-          <input type="number" min="1" [value]="capacity()" (change)="updateCapacity($event)" placeholder="Any capacity" />
-        </label>
-        <label>Maximum price
-          <input type="number" min="0" [value]="maxPrice()" (change)="updateMaxPrice($event)" placeholder="Any price" />
-        </label>
-        <label>Event type
-          <select [value]="eventType()" (change)="updateEventType($event)">
-            <option value="">All event types</option>
-            @for (venueEventType of eventTypes(); track venueEventType) { <option [value]="venueEventType">{{ venueEventType }}</option> }
-          </select>
-        </label>
-        <label>Amenity
-          <select [value]="amenity()" (change)="updateAmenity($event)">
-            <option value="">All amenities</option>
-            @for (venueAmenity of amenities(); track venueAmenity) { <option [value]="venueAmenity">{{ venueAmenity }}</option> }
-          </select>
-        </label>
-        <label>Event date
-          <input type="date" [value]="date()" (change)="updateDate($event)" [min]="today" />
-        </label>
-        <label>Sort by
-          <select [value]="sortBy()" (change)="updateSort($event)">
-            <option value="newest">Newest first</option>
-            <option value="price">Price</option><option value="rating">Rating</option>
-          </select>
-        </label>
-      </section>
+<main class="v-container venues-page">
+  <section class="v-hero" aria-labelledby="venues-title">
+    <nav class="v-tabs" aria-label="Marketplace sections">
+      <a routerLink="/venues" aria-current="page">Venues</a>
+      <a routerLink="/services">Services</a>
+      <a routerLink="/catering">Catering</a>
+    </nav>
+    <h1 id="venues-title">Find a space that fits your gathering</h1>
+    <form class="v-search" role="search" aria-label="Search venues" (submit)="$event.preventDefault()">
+      <label>Where
+        <input type="search" [value]="search()" (input)="updateSearch($event)" placeholder="Amman, Dead Sea..." />
+      </label>
+      <label>Date
+        <input type="date" [value]="date()" (change)="updateDate($event)" [min]="today" />
+      </label>
+      <label>Guests
+        <input type="number" min="1" [value]="capacity()" (change)="updateCapacity($event)" placeholder="150" />
+      </label>
+      <button type="submit">Search</button>
+    </form>
+  </section>
 
-      <app-data-state [loading]="loading()" [error]="error()" [empty]="filteredVenues().length === 0" emptyTitle="No venues found" emptyMessage="Try changing your filters." (retry)="loadVenues()">
-        <section class="venue-grid" aria-label="Available venues">
-          @for (venue of pagedVenues(); track venue.id) {
-            <article class="venue-card">
-              <div class="card-image">
-                @if (venue.images?.[0]) { <img [src]="venue.images[0]" [alt]="venue.name" loading="lazy" /> }
-                @else { <div class="image-placeholder" aria-hidden="true">Venue</div> }
-                <button
-                  type="button"
-                  class="wishlist-heart"
-                  [class.is-saved]="isFavorite(venue.id)"
-                  [attr.aria-pressed]="isFavorite(venue.id)"
-                  [attr.aria-label]="isFavorite(venue.id) ? 'Remove from favorites' : 'Add to favorites'"
-                  [disabled]="isSavingFavorite(venue.id)"
-                  (click)="toggleFavorite(venue.id)"
-                ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z" /></svg></button>
-              </div>
-              <div class="card-content">
-                <p class="eyebrow">{{ venue.location.city }} · Capacity {{ venue.capacity.min }}–{{ venue.capacity.max }}</p>
-                <h2>{{ venue.name }}</h2>
-                <p>{{ venue.company?.name || 'Venue provider' }}</p>
-                <p class="price">{{ venue.pricing.price }} {{ venue.pricing.currency }} / {{ venue.pricing.model }}</p>
-                <p>★ {{ venue.rating.average }} ({{ venue.rating.count }})</p>
-                <ul class="amenity-list">@for (item of (venue.amenities ?? []).slice(0, 4); track item) { <li>{{ item }}</li> }</ul>
-                <div class="card-action"><a class="details-link" [routerLink]="['/venues', venue.id]">View venue</a></div>
-              </div>
-            </article>
-          }
-        </section>
-        @if (filteredVenues().length > pageSize) {
-          <nav class="pagination" aria-label="Venue pages">
-            <button type="button" [disabled]="page() === 1" (click)="changePage(page() - 1)">Previous</button>
-            <span>Page {{ page() }} of {{ pageCount() }}</span>
-            <button type="button" [disabled]="page() >= pageCount()" (click)="changePage(page() + 1)">Next</button>
-          </nav>
-        }
-      </app-data-state>
-    </main>
+  @if (favoriteMessage()) { <p class="favorite-message" role="status">{{ favoriteMessage() }}</p> }
+
+  <div class="v-toolbar" role="group" aria-label="Venue filters">
+    <span class="v-count">{{ filteredVenues().length }} venues</span>
+    @for (venueEventType of eventTypes().slice(0, 4); track venueEventType) {
+      <button type="button" class="v-chip" [attr.aria-pressed]="eventType() === venueEventType" (click)="toggleChip('eventType', venueEventType)">{{ venueEventType }}</button>
+    }
+    @for (venueAmenity of amenities().slice(0, 2); track venueAmenity) {
+      <button type="button" class="v-chip" [attr.aria-pressed]="amenity() === venueAmenity" (click)="toggleChip('amenity', venueAmenity)">{{ venueAmenity }}</button>
+    }
+  </div>
+
+  <details class="more-filters">
+    <summary>More filters and sorting</summary>
+    <div class="filters">
+      <label class="v-field">City
+        <select [value]="city()" (change)="updateCity($event)">
+          <option value="">All cities</option>
+          @for (venueCity of cities(); track venueCity) { <option [value]="venueCity">{{ venueCity }}</option> }
+        </select>
+      </label>
+      <label class="v-field">Maximum price
+        <input type="number" min="0" [value]="maxPrice()" (change)="updateMaxPrice($event)" placeholder="Any price" />
+      </label>
+      <label class="v-field">Event type
+        <select [value]="eventType()" (change)="updateEventType($event)">
+          <option value="">All event types</option>
+          @for (venueEventType of eventTypes(); track venueEventType) { <option [value]="venueEventType">{{ venueEventType }}</option> }
+        </select>
+      </label>
+      <label class="v-field">Amenity
+        <select [value]="amenity()" (change)="updateAmenity($event)">
+          <option value="">All amenities</option>
+          @for (venueAmenity of amenities(); track venueAmenity) { <option [value]="venueAmenity">{{ venueAmenity }}</option> }
+        </select>
+      </label>
+      <label class="v-field">Sort by
+        <select [value]="sortBy()" (change)="updateSort($event)">
+          <option value="newest">Newest first</option>
+          <option value="price">Price</option><option value="rating">Rating</option>
+        </select>
+      </label>
+    </div>
+  </details>
+
+  <app-data-state [loading]="loading()" [error]="error()" [empty]="filteredVenues().length === 0" emptyTitle="No venues found" emptyMessage="Try changing your filters." (retry)="loadVenues()">
+    <section class="v-grid" aria-label="Available venues">
+      @for (venue of pagedVenues(); track venue.id) {
+        <article class="v-card">
+          <div class="v-card-media">
+            @if (venue.images?.[0]) { <img [src]="venue.images[0]" [alt]="venue.name" loading="lazy" /> }
+            @else { <div class="v-placeholder" aria-hidden="true">Venue photo</div> }
+            @if (venue.eventTypes?.[0]; as badge) { <span class="v-badge">{{ badge }}</span> }
+            <button
+              type="button"
+              class="v-heart"
+              [class.is-saved]="isFavorite(venue.id)"
+              [attr.aria-pressed]="isFavorite(venue.id)"
+              [attr.aria-label]="isFavorite(venue.id) ? 'Remove from favorites' : 'Add to favorites'"
+              [disabled]="isSavingFavorite(venue.id)"
+              (click)="toggleFavorite(venue.id)"
+            ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" /></svg></button>
+          </div>
+          <div class="v-card-body">
+            <div class="name-row">
+              <h2><a class="v-card-link" [routerLink]="['/venues', venue.id]">{{ venue.name }}</a></h2>
+              @if (venue.rating.count > 0) { <span class="rating"><span aria-hidden="true">★</span> {{ venue.rating.average }}</span> }
+              @else { <span class="rating-new">New</span> }
+            </div>
+            <p>{{ venue.location.city }} · {{ venue.capacity.min }} – {{ venue.capacity.max }} guests</p>
+            <p class="v-price">{{ venue.pricing.price }} {{ venue.pricing.currency }} <small>/ {{ venue.pricing.model }}</small></p>
+          </div>
+        </article>
+      }
+    </section>
+    @if (filteredVenues().length > pageSize) {
+      <nav class="v-pager" aria-label="Venue pages">
+        <button type="button" [disabled]="page() === 1" (click)="changePage(page() - 1)">Previous</button>
+        <span>Page {{ page() }} of {{ pageCount() }}</span>
+        <button type="button" [disabled]="page() >= pageCount()" (click)="changePage(page() + 1)">Next</button>
+      </nav>
+    }
+  </app-data-state>
+</main>
   `,
   styles: `
-    :host :is(h1,h2,h3) { color:#241b24; font-family:Georgia,'Times New Roman',serif; }
-    :host :is(input,select,textarea) { border-color:#e3d8d0; border-radius:.65rem; background:#fffaf4; color:#261b23; }
-    :host .filters { border-color:#e3d8d0; border-radius:.85rem; background:#fffaf4; }
-    :host .venue-grid { align-items:stretch; }
-    :host .venue-card { display:flex; height:100%; flex-direction:column; border-color:#e3d8d0; border-radius:1rem; background:#fffaf4; box-shadow:0 5px 18px rgb(36 27 36 / .1); }
-    :host .card-content { display:flex; flex:1; flex-direction:column; }
-    :host .card-action { margin-top:auto; padding-top:1rem; }
-    :host .details-link { display:flex; width:100%; min-height:2.8rem; align-items:center; justify-content:center; border:0; border-radius:.55rem; background-color:#60344E!important; color:#FFFAF4!important; text-decoration:none; }
-    :host .details-link:hover { background-color:#F4BE82!important; color:#241B24!important; }
-    :host .venue-card { border-radius:1rem!important; background:#fffaf4!important; box-shadow:0 5px 18px rgb(38 27 35 / .1); }
-    :host .venue-card h2 { color:#241b24!important; font-family:Georgia,'Times New Roman',serif; font-size:1.45rem; }
-    :host .details-link { display:flex; justify-content:center; margin-block-start:.5rem; padding:.65rem .9rem; border:1px solid #60344E; border-radius:.55rem; background-color:#60344E!important; color:#FFFAF4!important; font-family:Georgia,'Times New Roman',serif; font-weight:700; text-decoration:none; transition:background-color 180ms ease,color 180ms ease; }
-    :host .details-link:hover { border-color:#F4BE82!important; background-color:#F4BE82!important; color:#241B24!important; }
-    :host { --radius:1rem; --shadow:0 5px 18px rgb(38 27 35 / .08); }
-    :host :is(h1,h2,h3) { color:#241b24; font-family:Georgia,'Times New Roman',serif; }
-    .venue-card { border-radius:1rem; box-shadow:0 5px 18px rgb(38 27 35 / .08); transition:transform 180ms ease,box-shadow 180ms ease; }
-    .venue-card:hover { transform:translateY(-3px); box-shadow:0 10px 26px rgb(38 27 35 / .14); }
-    .venue-card h2 { color:#241b24; font-family:Georgia,'Times New Roman',serif; }
-    :host { display:block; background:var(--c-bg); color:var(--c-text); --c-bg:#faf5ee; --c-surface:#fffaf4; --c-text:#261b23; --c-muted:#62525d; --c-border:#e3d8d0; --c-accent:#60344e; --c-accent-soft:#f3e6ee; --c-on-accent:#fff7ec; }
     :host { display: block; }
-    .venues-page { width: min(100% - 2rem, 76rem); margin-inline: auto; padding-block: var(--space-5); }
-    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); margin-block: var(--space-4); padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
-    label { display: grid; gap: var(--space-1); font-weight: 600; }
-    input, select { min-width: 0; padding: var(--space-2); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; }
-    .venue-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: var(--space-4); align-items:stretch; }
-    .venue-card { overflow: hidden; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
-    .venue-card { display:flex; flex-direction:column; height:100%; }
-    .card-image { position:relative; width:100%; height:12rem; background:var(--c-bg); }
-    .card-image img, .image-placeholder { display:block; width:100%; height:100%; object-fit:cover; background:var(--c-bg); }
-    .wishlist-heart { position:absolute; inset-block-start:.75rem; inset-inline-end:.75rem; display:grid; place-items:center; width:3rem; height:3rem; padding:0; border:1px solid rgb(96 52 78 / .12); border-radius:50%; background:#fffaf4; color:#60344e; box-shadow:0 3px 10px rgb(36 27 36 / .2); font-family:Arial,sans-serif; font-size:1.25rem; line-height:1; cursor:pointer; transition:transform 180ms ease,background-color 180ms ease,color 180ms ease,box-shadow 180ms ease; }
-    .wishlist-heart svg { width:1.25rem; height:1.25rem; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-    .wishlist-heart:hover { transform:scale(1.08); box-shadow:0 5px 14px rgb(36 27 36 / .24); }
-    .wishlist-heart:active { transform:scale(.92); }
-    .wishlist-heart.is-saved { border-color:#60344e; background:#60344e; color:#fff; }
-    .wishlist-heart.is-saved svg { fill:currentColor; }
-    .wishlist-heart:disabled { cursor:wait; opacity:.72; }
-    .wishlist-heart:focus-visible { outline:3px solid #60344e; outline-offset:3px; }
-    .favorite-message { min-height:1.4rem; color:var(--c-accent); }
-    .image-placeholder { display: grid; place-items: center; color: var(--c-muted); }
-    .card-content { display: flex; flex:1; flex-direction:column; gap: var(--space-2); padding: var(--space-3); }
-    .card-content h2, .card-content p { margin: 0; }
-    .eyebrow { color: var(--c-muted); }
-    .price { font-weight: 700; }
-    .amenity-list { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-    .amenity-list li { padding: var(--space-1) var(--space-2); border-radius: var(--radius); background: var(--c-bg); }
-    a { color: var(--c-accent); font-weight: 700; }
-    .card-action { display:flex; margin-top:auto; padding-top:var(--space-2); }
-    .card-action .details-link { width:100%; min-height:2.75rem; align-items:center; }
-    .pagination { display: flex; justify-content: center; align-items: center; gap: var(--space-3); margin-block-start: var(--space-5); }
-    .pagination button { padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; cursor: pointer; }
-    .pagination button:disabled { opacity: .55; cursor: not-allowed; }
-    @media (prefers-reduced-motion: reduce) { .wishlist-heart { transition:none; } }
+    .venues-page { padding-block: .6rem 4rem; }
+    .favorite-message { margin: .8rem 0 0; color: var(--c-accent); }
+    .name-row { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; }
+    .name-row a { color: inherit; text-decoration: none; }
+    .rating { color: var(--c-text); font-size: .85rem; font-weight: 700; white-space: nowrap; }
+    .rating span { color: var(--c-star); }
+    .rating-new { color: var(--c-muted); font-size: .8rem; }
+    .more-filters { margin-block-end: 1.4rem; }
+    .more-filters summary { inline-size: fit-content; color: var(--c-heading); font-size: .85rem; font-weight: 800; cursor: pointer; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin-block-start: 1rem; padding: 1.2rem; border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); }
+    .v-heart:disabled { cursor: wait; opacity: .72; }
   `,
 })
 export class VenuesListingPage {
@@ -341,6 +326,12 @@ export class VenuesListingPage {
   updateAmenity(event: Event): void { this.updateFilter('amenity', (event.target as HTMLSelectElement).value); }
   updateDate(event: Event): void { this.updateFilter('date', (event.target as HTMLInputElement).value); }
   updateSort(event: Event): void { this.updateFilter('sort', (event.target as HTMLSelectElement).value); }
+
+  /** A quick filter chip: click once to filter, click again to clear. */
+  toggleChip(name: 'eventType' | 'amenity', value: string): void {
+    const current = name === 'eventType' ? this.eventType() : this.amenity();
+    this.updateFilter(name, current === value ? '' : value);
+  }
 
   changePage(page: number): void {
     this.page.set(page);

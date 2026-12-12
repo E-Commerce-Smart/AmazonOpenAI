@@ -43,23 +43,24 @@ describe('ProductsListingPage toolbar', () => {
     const page = renderProductsPage();
 
     expect(page.querySelector('.catalog-hero')).toBeNull();
-    expect(page.querySelector('.catalog-toolbar')).not.toBeNull();
+    expect(page.querySelector('.modes')).not.toBeNull();
+    expect(page.querySelector('.catalog-filters')).not.toBeNull();
   });
 
   it('separates the offer selector from the catalog shortcuts', () => {
     const page = renderProductsPage();
-    const toolbar = page.querySelector('.catalog-toolbar');
+    const toolbar = page.querySelector('header');
 
     expect(toolbar?.querySelector('[aria-label="Equipment offer type"]')).not.toBeNull();
-    expect(toolbar?.querySelector('[aria-label="Catalog shortcuts"]')).not.toBeNull();
+    expect(page.querySelector('.ai-banner')).not.toBeNull();
   });
 
   it('groups the AI equipment links inside a labelled support panel', () => {
     const page = renderProductsPage();
-    const panel = page.querySelector('.ai-tools-panel');
+    const panel = page.querySelector('.ai-banner');
 
     expect(panel?.getAttribute('aria-labelledby')).toBe('equipment-tools-title');
-    expect(panel?.textContent).toContain('AI equipment tools');
+    expect(panel?.textContent).toContain('Not sure what you need?');
     expect(panel?.querySelectorAll('.ai-tool-links app-ai-slot')).toHaveLength(3);
   });
 });

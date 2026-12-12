@@ -1,8 +1,8 @@
 .admin-page { container-type: inline-size; max-inline-size: none; padding: clamp(.5rem, 1vw, 1rem); }
-.product-table-scroll { border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: 0 .5rem 1.5rem #241b2409; }
+.product-table-scroll { border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface);  }
 .product-table { inline-size: 100%; table-layout: fixed; }
 .col-product { width: 26%; } .col-category { width: 16%; } .col-price { width: 11%; } .col-status { width: 13%; } .col-actions { width: 34%; }
-.product-table thead th { background: var(--c-accent); color: #fff; font-size: .66rem; text-transform: uppercase; }
+.product-table thead th { background: var(--c-surface-2); color: var(--c-heading); font-size: .72rem; }
 .product-table th, .product-table td { padding: 1.25rem; overflow-wrap: anywhere; }
 .product-table thead th:first-child { border-start-start-radius: .9rem; } .product-table thead th:last-child { border-start-end-radius: .9rem; }
 .product-table tr > :nth-child(n + 3) { text-align: center; }

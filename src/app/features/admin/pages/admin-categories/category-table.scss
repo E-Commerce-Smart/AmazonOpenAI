@@ -9,7 +9,7 @@
 .category-table { inline-size: 100%; table-layout: fixed; }
 .col-category { width: 30%; } .col-type { width: 12%; } .col-order { width: 10%; } .col-status { width: 13%; } .col-actions { width: 35%; }
 .category-table th, .category-table td { padding: 1.25rem; overflow-wrap: anywhere; vertical-align: middle; }
-.category-table thead th { background: var(--c-accent); color: #fff; font-size: .66rem; text-transform: uppercase; }
+.category-table thead th { background: var(--c-surface-2); color: var(--c-heading); font-size: .72rem; }
 .category-table thead th:first-child { border-start-start-radius: .9rem; } .category-table thead th:last-child { border-start-end-radius: .9rem; }
 .category-table tr > :nth-child(n+3) { text-align: center; }
 .category-table tbody th, .category-table td { background: transparent; font-size: .8rem; }

@@ -9,7 +9,6 @@ import { ServicesRepository } from '@data/repositories/services.repository';
 import type { Category } from '@data/models/category.model';
 import type { Service } from '@data/models/service.model';
 import { DataStateComponent } from '@shared/ui/data-state.component';
-import { PageHeaderComponent } from '@shared/ui/page-header.component';
 import { filterServices } from './services-listing.logic';
 
 const PAGE_SIZE = 12;
@@ -18,158 +17,115 @@ const SERVICE_KINDS: Service['kind'][] = ['planning', 'decoration', 'photography
 
 @Component({
   selector: 'app-services-listing-page',
-  imports: [RouterLink, DataStateComponent, PageHeaderComponent],
+  imports: [RouterLink, DataStateComponent],
   template: `
-    <main class="services-page">
-      <app-page-header title="Event services" subtitle="Find trusted services for your event." />
+<main class="v-container listing-page">
+  <section class="v-hero" aria-labelledby="services-title">
+    <nav class="v-tabs" aria-label="Marketplace sections">
+      <a routerLink="/venues">Venues</a>
+      <a routerLink="/services" aria-current="page">Services</a>
+      <a routerLink="/catering">Catering</a>
+    </nav>
+    <h1 id="services-title">Book trusted event professionals</h1>
+    <form class="v-search" role="search" aria-label="Search services" (submit)="$event.preventDefault()">
+      <label>What
+        <input type="search" [value]="search()" (input)="updateSearch($event)" placeholder="Photography, lighting, DJ..." />
+      </label>
+      <label>Where
+        <select [value]="city()" (change)="updateCity($event)">
+          <option value="">Anywhere</option>
+          @for (serviceCity of cities(); track serviceCity) { <option [value]="serviceCity">{{ serviceCity }}</option> }
+        </select>
+      </label>
+      <label>Max price
+        <input type="number" min="0" [value]="maxPrice()" (change)="updateMaxPrice($event)" placeholder="Any price" />
+      </label>
+      <button type="submit">Search</button>
+    </form>
+  </section>
 
-      <section class="filters" aria-label="Filter services">
-        <label>Search services
-          <input type="search" [value]="search()" (input)="updateSearch($event)" placeholder="Name, provider, or description" />
-        </label>
-        <label>Service type
-          <select [value]="kind()" (change)="updateKind($event)">
-            <option value="">All types</option>
-            @for (serviceKind of serviceKinds; track serviceKind) {
-              <option [value]="serviceKind">{{ serviceKind }}</option>
-            }
-          </select>
-        </label>
-        <label>Category
-          <select [value]="categoryId()" (change)="updateCategory($event)">
-            <option value="">All categories</option>
-            @for (category of categoryOptions(); track category.id) {
-              <option [value]="category.id">{{ category.name }}</option>
-            }
-          </select>
-        </label>
-        <label>City
-          <select [value]="city()" (change)="updateCity($event)">
-            <option value="">All cities</option>
-            @for (serviceCity of cities(); track serviceCity) {
-              <option [value]="serviceCity">{{ serviceCity }}</option>
-            }
-          </select>
-        </label>
-        <label>Maximum price
-          <input type="number" min="0" [value]="maxPrice()" (change)="updateMaxPrice($event)" placeholder="Any price" />
-        </label>
-        <label>Minimum rating
-          <select [value]="minimumRating()" (change)="updateMinimumRating($event)">
-            <option value="0">Any rating</option>
-            <option value="3">3 stars and up</option>
-            <option value="4">4 stars and up</option>
-            <option value="4.5">4.5 stars and up</option>
-          </select>
-        </label>
-        <label>Sort by
-          <select [value]="sortBy()" (change)="updateSort($event)">
-            <option value="newest">Newest first</option>
-            <option value="price">Price</option>
-            <option value="rating">Rating</option>
-          </select>
-        </label>
-      </section>
+  @if (favoriteMessage()) { <p class="favorite-message" role="status">{{ favoriteMessage() }}</p> }
 
-      <app-data-state [loading]="loading()" [error]="error()" [empty]="filteredServices().length === 0" emptyTitle="No services found" emptyMessage="Try changing your filters." (retry)="loadServices()">
-        <section class="service-grid" aria-label="Available services">
-          @for (service of pagedServices(); track service.id) {
-            <article class="service-card">
-              <div class="card-image">
-                @if (service.images?.[0]; as imageUrl) {
-                  <img [src]="imageUrl" [alt]="service.name" loading="lazy" />
-                } @else {
-                  <div class="image-placeholder" aria-hidden="true">Service</div>
-                }
-                <button
-                  type="button"
-                  class="wishlist-heart"
-                  [class.is-saved]="isFavorite(service.id)"
-                  [attr.aria-pressed]="isFavorite(service.id)"
-                  [attr.aria-label]="isFavorite(service.id) ? 'Remove from favorites' : 'Add to favorites'"
-                  [disabled]="isSavingFavorite(service.id)"
-                  (click)="toggleFavorite(service.id)"
-                ><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78Z" /></svg></button>
-              </div>
-              <div class="card-content">
-                <p class="eyebrow">{{ service.kind }} · {{ service.coveredLocations?.[0] || 'Location varies' }}</p>
-                <h2>{{ service.name }}</h2>
-                @if (service.company?.name) { <p>{{ service.company.name }}</p> }
-                <p class="category-name">{{ categoryName(service) }}</p>
-                <p class="description">{{ service.description }}</p>
-                <div class="card-meta">
-                  <span>From {{ service.pricing.basePrice }} {{ service.pricing.currency }}</span>
-                  <span aria-label="Rating">★ {{ service.rating?.average ?? 0 }} ({{ service.rating?.count ?? 0 }})</span>
-                </div>
-                <p class="availability">{{ availabilityLabel(service) }}</p>
-                <div class="card-action"><a class="details-link" [routerLink]="['/services', service.id]">View service</a></div>
-              </div>
-            </article>
-          }
-        </section>
-        @if (filteredServices().length > pageSize) {
-          <nav class="pagination" aria-label="Service pages">
-            <button type="button" [disabled]="page() === 1" (click)="changePage(page() - 1)">Previous</button>
-            <span>Page {{ page() }} of {{ pageCount() }}</span>
-            <button type="button" [disabled]="page() >= pageCount()" (click)="changePage(page() + 1)">Next</button>
-          </nav>
-        }
-      </app-data-state>
-    </main>
+  <div class="v-toolbar" role="group" aria-label="Service types">
+    <span class="v-count">{{ filteredServices().length }} services</span>
+    @for (serviceKind of serviceKinds; track serviceKind) {
+      <button type="button" class="v-chip" [attr.aria-pressed]="kind() === serviceKind" (click)="toggleKind(serviceKind)">{{ serviceKind }}</button>
+    }
+  </div>
+
+  <details class="more-filters">
+    <summary>More filters and sorting</summary>
+    <div class="filters">
+      <label class="v-field">Category
+        <select [value]="categoryId()" (change)="updateCategory($event)">
+          <option value="">All categories</option>
+          @for (category of categoryOptions(); track category.id) { <option [value]="category.id">{{ category.name }}</option> }
+        </select>
+      </label>
+      <label class="v-field">Minimum rating
+        <select [value]="minimumRating()" (change)="updateMinimumRating($event)">
+          <option value="0">Any rating</option>
+          <option value="3">3 stars and up</option>
+          <option value="4">4 stars and up</option>
+          <option value="4.5">4.5 stars and up</option>
+        </select>
+      </label>
+      <label class="v-field">Sort by
+        <select [value]="sortBy()" (change)="updateSort($event)">
+          <option value="newest">Newest first</option>
+          <option value="price">Price</option>
+          <option value="rating">Rating</option>
+        </select>
+      </label>
+    </div>
+  </details>
+
+  <app-data-state [loading]="loading()" [error]="error()" [empty]="filteredServices().length === 0" emptyTitle="No services found" emptyMessage="Try changing your filters." (retry)="loadServices()">
+    <section class="v-grid" aria-label="Available services">
+      @for (service of pagedServices(); track service.id) {
+        <article class="v-card">
+          <div class="v-card-media">
+            @if (service.images?.[0]; as imageUrl) { <img [src]="imageUrl" [alt]="service.name" loading="lazy" /> }
+            @else { <div class="v-placeholder" aria-hidden="true">Service photo</div> }
+            <span class="v-badge">{{ service.kind }}</span>
+            <button type="button" class="v-heart" [class.is-saved]="isFavorite(service.id)" [attr.aria-pressed]="isFavorite(service.id)" [attr.aria-label]="isFavorite(service.id) ? 'Remove from favorites' : 'Add to favorites'" [disabled]="isSavingFavorite(service.id)" (click)="toggleFavorite(service.id)"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" /></svg></button>
+          </div>
+          <div class="v-card-body">
+            <div class="name-row">
+              <h2><a class="v-card-link" [routerLink]="['/services', service.id]">{{ service.name }}</a></h2>
+              @if ((service.rating?.count ?? 0) > 0) { <span class="rating"><span aria-hidden="true">★</span> {{ service.rating?.average }}</span> }
+              @else { <span class="rating-new">New</span> }
+            </div>
+            <p>{{ service.company?.name || 'Service provider' }} · {{ service.coveredLocations?.[0] || 'Location varies' }}</p>
+            <p class="v-price"><small>From</small> {{ service.pricing.basePrice }} {{ service.pricing.currency }}</p>
+          </div>
+        </article>
+      }
+    </section>
+    @if (filteredServices().length > pageSize) {
+      <nav class="v-pager" aria-label="Service pages">
+        <button type="button" [disabled]="page() === 1" (click)="changePage(page() - 1)">Previous</button>
+        <span>Page {{ page() }} of {{ pageCount() }}</span>
+        <button type="button" [disabled]="page() >= pageCount()" (click)="changePage(page() + 1)">Next</button>
+      </nav>
+    }
+  </app-data-state>
+</main>
   `,
   styles: `
-    :host :is(h1,h2,h3) { color:#241b24; font-family:Georgia,'Times New Roman',serif; }
-    :host :is(input,select,textarea) { border-color:#e3d8d0; border-radius:.65rem; background:#fffaf4; color:#261b23; }
-    :host .filters { border-color:#e3d8d0; border-radius:.85rem; background:#fffaf4; }
-    :host .service-grid { align-items:stretch; }
-    :host .service-card { display:flex; height:100%; flex-direction:column; border-color:#e3d8d0; border-radius:1rem; background:#fffaf4; box-shadow:0 5px 18px rgb(36 27 36 / .1); }
-    :host .card-content { display:flex; flex:1; flex-direction:column; }
-    :host .card-action { margin-top:auto; padding-top:1rem; }
-    :host .details-link { display:flex; width:100%; min-height:2.8rem; align-items:center; justify-content:center; border:0; border-radius:.55rem; background-color:#60344E!important; color:#FFFAF4!important; }
-    :host .details-link:hover { background-color:#F4BE82!important; color:#241B24!important; }
-    :host .service-card { border-radius:1rem!important; background:#fffaf4!important; box-shadow:0 5px 18px rgb(38 27 35 / .1); }
-    :host .service-card h2 { color:#241b24!important; font-family:Georgia,'Times New Roman',serif; font-size:1.45rem; }
-    :host .details-link { background:#60344e!important; color:#fffaf4!important; border-radius:.55rem; text-decoration:none; }
-    :host .details-link:hover { background:#f4be82!important; color:#241b24!important; }
-    :host { display:block; background:var(--c-bg); color:var(--c-text); --c-bg:#faf5ee; --c-surface:#fffaf4; --c-text:#261b23; --c-muted:#62525d; --c-border:#e3d8d0; --c-accent:#60344e; --c-accent-soft:#f3e6ee; --c-on-accent:#fff7ec; }
     :host { display: block; }
-    .services-page { width: min(100% - 2rem, 76rem); margin-inline: auto; padding-block: var(--space-5); }
-    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); margin-block: var(--space-4); padding: var(--space-4); background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); }
-    label { display: grid; gap: var(--space-1); font-weight: 600; }
-    select, input { min-width: 0; padding: var(--space-2); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; }
-    .service-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-4); }
-    .service-grid { align-items: stretch; }
-    .service-card { overflow: hidden; border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: 0 5px 18px rgb(38 27 35 / .08); transition: transform 180ms ease, box-shadow 180ms ease; }
-    .service-card { display:flex; flex-direction:column; height:100%; }
-    .service-card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgb(38 27 35 / .14); }
-    .card-image { position:relative; width:100%; height:12rem; background:#d8c0ad; }
-    .card-image img, .image-placeholder { display:block; width:100%; height:100%; object-fit:cover; background:#d8c0ad; }
-    .wishlist-heart { position:absolute; inset-block-start:.75rem; inset-inline-end:.75rem; display:grid; place-items:center; width:3rem; height:3rem; padding:0; border:1px solid rgb(96 52 78 / .12); border-radius:50%; background:#fffaf4; color:#60344e; box-shadow:0 3px 10px rgb(36 27 36 / .2); font-family:Arial,sans-serif; font-size:1.25rem; line-height:1; cursor:pointer; transition:transform 180ms ease,background-color 180ms ease,color 180ms ease,box-shadow 180ms ease; }
-    .wishlist-heart svg { width:1.25rem; height:1.25rem; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-    .wishlist-heart:hover { transform:scale(1.08); box-shadow:0 5px 14px rgb(36 27 36 / .24); }
-    .wishlist-heart:active { transform:scale(.92); }
-    .wishlist-heart.is-saved { border-color:#60344e; background:#60344e; color:#fff; }
-    .wishlist-heart.is-saved svg { fill:currentColor; }
-    .wishlist-heart:disabled { cursor:wait; opacity:.72; }
-    .wishlist-heart:focus-visible { outline:3px solid #60344e; outline-offset:3px; }
-    .image-placeholder { display: grid; place-items: center; color: var(--c-muted); }
-    .card-content { display: flex; flex:1; flex-direction:column; gap: var(--space-2); padding: var(--space-3); background: linear-gradient(180deg, #fffaf4, #f7eee7); }
-    .card-content h2, .card-content p { margin: 0; }
-    .card-content h2 { color: #241b24; font-family: Georgia, 'Times New Roman', serif; font-size: 1.35rem; line-height: 1.25; }
-    .eyebrow { color: var(--c-muted); text-transform: capitalize; }
-    .category-name { color:var(--c-accent); font-weight:700; }
-    .description { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:3; }
-    .availability { color:var(--c-muted); font-size:.9rem; }
-    .card-meta { display: flex; justify-content: space-between; gap: var(--space-2); font-weight: 600; }
-    .details-link { display:inline-flex; justify-content:center; padding:.65rem .9rem; border:1px solid #60344e; border-radius:.55rem; background:#60344e; color:#fffaf4; font-family: Georgia, 'Times New Roman', serif; font-weight:700; text-decoration:none; transition:background 180ms ease, color 180ms ease; }
-    .card-action { display:flex; margin-top:auto; padding-top:var(--space-2); }
-    .card-action .details-link { width:100%; min-height:2.75rem; align-items:center; }
-    .details-link:hover { background:#f4be82; border-color:#f4be82; color:#241b24; }
-    .pagination { display: flex; justify-content: center; align-items: center; gap: var(--space-3); margin-block-start: var(--space-5); }
-    .pagination button { padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); font: inherit; cursor: pointer; }
-    .pagination button:disabled { opacity: .55; cursor: not-allowed; }
-    @media (prefers-reduced-motion: reduce) { .wishlist-heart { transition:none; } }
-    .favorite-message { min-height:1.4rem; color:var(--c-accent); }
+    .listing-page { padding-block: .6rem 4rem; }
+    .favorite-message { margin: .8rem 0 0; color: var(--c-accent); }
+    .name-row { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; }
+    .name-row a { color: inherit; text-decoration: none; }
+    .rating { color: var(--c-text); font-size: .85rem; font-weight: 700; white-space: nowrap; }
+    .rating span { color: var(--c-star); }
+    .rating-new { color: var(--c-muted); font-size: .8rem; }
+    .more-filters { margin-block-end: 1.4rem; }
+    .more-filters summary { inline-size: fit-content; color: var(--c-heading); font-size: .85rem; font-weight: 800; cursor: pointer; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin-block-start: 1rem; padding: 1.2rem; border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); }
+    .v-heart:disabled { cursor: wait; opacity: .72; }
+    .v-card-body .meta { color: var(--c-muted); font-size: .8rem; }
   `,
 })
 export class ServicesListingPage {
@@ -385,6 +341,11 @@ export class ServicesListingPage {
     const isWithinDateRange = today >= availability.from && today <= availability.to;
     const isBlockedToday = (availability.blockedDates ?? []).includes(today);
     return isWithinDateRange && !isBlockedToday ? 'Available today' : 'Check available dates';
+  }
+
+  /** A quick filter chip: click once to filter, click again to clear. */
+  toggleKind(value: string): void {
+    this.updateFilter('kind', this.kind() === value ? '' : value);
   }
 
   changePage(page: number): void {

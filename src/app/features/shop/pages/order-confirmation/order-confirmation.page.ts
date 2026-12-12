@@ -10,8 +10,7 @@ import type { Order } from '@data/models/order.model';
 import type { Payment } from '@data/models/payment.model';
 import { OrdersRepository } from '@data/repositories/orders.repository';
 import { PaymentsRepository } from '@data/repositories/payments.repository';
-import { DataStateComponent, StatusBadgeComponent, StepperComponent } from '@shared/ui';
-import { SHOP_STEPS } from '../../shop-steps';
+import { DataStateComponent, StatusBadgeComponent } from '@shared/ui';
 import {
   STRIPE_MAX_POLLS,
   STRIPE_POLL_INTERVAL_MS,
@@ -27,11 +26,9 @@ const LOAD_ERROR = 'We could not load your order. Please try again.';
 
 @Component({
   selector: 'app-order-confirmation-page',
-  imports: [DecimalPipe, RouterLink, DataStateComponent, StatusBadgeComponent, StepperComponent],
+  imports: [DecimalPipe, RouterLink, DataStateComponent, StatusBadgeComponent],
   template: `
     <section class="page">
-      <app-stepper [steps]="progressSteps" [current]="5" />
-
       <app-data-state
         [loading]="isLoading()"
         [error]="loadError()"
@@ -47,11 +44,11 @@ const LOAD_ERROR = 'We could not load your order. Please try again.';
           } @else {
             <svg class="check" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7" /></svg>
           }
-          <h1>{{ isWaitingForPayment() ? 'Thank you for your order!' : 'Thank you, your order is confirmed' }}</h1>
-          <p class="sub">We sent the details to the seller.</p>
           <p class="numbers">
-            @for (order of orders(); track order.id) { <span class="pill">{{ order.orderNo }}</span> }
+            @for (order of orders(); track order.id) { <span class="pill">ORDER {{ order.orderNo }}</span> }
           </p>
+          <h1>{{ isWaitingForPayment() ? 'Thank you for your order!' : 'Thank you — you’re all set.' }}</h1>
+          <p class="sub">We sent the details to the seller. You can follow every step from My orders.</p>
         </header>
 
         @if (isWaitingForPayment()) {
@@ -94,58 +91,63 @@ const LOAD_ERROR = 'We could not load your order. Please try again.';
         </ol>
 
         <nav class="buttons">
-          <a class="primary" [routerLink]="['/shop/orders', firstOrderId()]">View my order</a>
+          <a class="primary" [routerLink]="['/shop/orders', firstOrderId()]">Track my order</a>
           <a routerLink="/products">Continue shopping</a>
-          <a class="quiet" routerLink="/shop/orders">My orders</a>
         </nav>
+
+        <aside class="venue-banner">
+          <div><strong>Still need a venue or catering?</strong><span>Add them to the same event and keep everything in one plan.</span></div>
+          <a routerLink="/events/new">Open my event</a>
+        </aside>
       </app-data-state>
     </section>
   `,
   styles: `
-    .page { max-width: 44rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    :host { display: block; }
+    .page { inline-size: min(100%, 46rem); margin: var(--space-5) auto var(--space-6); padding-inline: var(--space-3); }
     h2 { color: var(--c-heading); }
-    /* success header: same plum banner as the other shop pages */
-    .hero { display: grid; justify-items: center; gap: var(--space-2); margin-block-end: var(--space-4); padding: var(--space-5, 2rem) var(--space-4); border-radius: var(--radius-lg); text-align: center; color: #faf5ee; background: radial-gradient(circle at 90% 0%, rgb(244 190 130 / 0.35), transparent 55%), linear-gradient(135deg, #3a2230, #60344e); box-shadow: var(--shadow); }
-    .hero h1 { margin: 0; font-family: var(--font-heading); font-size: 1.6rem; color: #faf5ee; }
-    .hero .sub { margin: 0; color: rgb(250 245 238 / 0.8); }
-    .check { display: grid; place-items: center; box-sizing: content-box; padding: var(--space-3); border-radius: 50%; border: 3px solid var(--c-gold); background: #60344e; color: var(--c-gold); animation: pop 0.4s var(--ease, ease-out); }
-    @keyframes pop { from { transform: scale(0.6); opacity: 0; } }
+    .hero { display: grid; justify-items: center; gap: .6rem; margin-block-end: 1.75rem; text-align: center; }
+    .hero h1 { margin: 0; color: var(--c-heading); font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; }
+    .hero .sub { margin: 0; color: var(--c-muted); max-inline-size: 36rem; }
+    .check { display: grid; place-items: center; box-sizing: content-box; padding: 1.3rem; border-radius: 50%; background: #e3f1e8; color: #2a7a4b; animation: pop .4s var(--ease, ease-out); }
+    @keyframes pop { from { transform: scale(.6); opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .check { animation: none; } }
-    .numbers { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin: 0; }
-    .pill { padding: 0.25rem 0.9rem; border-radius: 999px; background: var(--c-gold); color: #241b24; font-weight: 700; }
-    /* waiting for Stripe's webhook: a calm spinner, then the page switches to the check */
-    .spinner { inline-size: 3.4rem; block-size: 3.4rem; border: 4px solid rgb(244 190 130 / 0.3); border-block-start-color: var(--c-gold); border-radius: 50%; animation: spin 0.9s linear infinite; }
+    .numbers { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: .5rem 0 0; }
+    .pill { color: #8a5a12; font: 800 .75rem var(--font); letter-spacing: .1em; text-transform: uppercase; }
+    .spinner { inline-size: 3.4rem; block-size: 3.4rem; border: 4px solid rgb(96 52 78 / .2); border-block-start-color: var(--c-accent); border-radius: 50%; animation: spin .9s linear infinite; }
     .small-spinner { display: inline-block; inline-size: 1.1rem; block-size: 1.1rem; border-width: 3px; vertical-align: middle; border-color: var(--c-border); border-block-start-color: var(--c-accent); }
     @keyframes spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
-    .pending-card { margin: 0 0 var(--space-3); padding: var(--space-3); border: 1px dashed var(--c-accent); border-radius: var(--radius-lg); background: var(--c-surface-2); font-weight: 600; text-align: center; }
+    .pending-card { margin: 0 0 var(--space-3); padding: var(--space-3); border: 1px dashed var(--c-accent); border-radius: 1rem; background: var(--c-surface-2); font-weight: 600; text-align: center; }
     .note { margin: 0 0 var(--space-3); font-weight: 600; text-align: center; }
-    .order { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-3) var(--space-4); margin-block-end: var(--space-3); }
-    .order h2 { font-size: 1.1rem; margin: 0 0 var(--space-2); }
-    .order p { margin: var(--space-2) 0 0; }
+    .order { padding: 1.25rem 1.5rem; margin-block-end: 1rem; border: 1px solid var(--c-border); border-radius: 1.1rem; background: var(--c-surface); }
+    .order h2 { font: 700 1.05rem var(--font); color: var(--c-text); margin: 0 0 var(--space-2); }
+    .order p { margin: var(--space-2) 0 0; color: var(--c-muted); }
     .items { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
     .items li { display: flex; align-items: center; gap: var(--space-2); }
     .items li span { flex: 1; }
-    .items img { border-radius: var(--radius); object-fit: cover; }
-    .totals { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-3); margin: var(--space-3) 0 0; padding-block-start: var(--space-2); border-block-start: 1px solid var(--c-border); }
+    .items img { border-radius: .7rem; object-fit: cover; }
+    .totals { display: grid; grid-template-columns: 1fr auto; gap: .35rem var(--space-3); margin: var(--space-3) 0 0; padding-block-start: var(--space-2); border-block-start: 1px solid var(--c-border); }
     .totals dt, .totals dd { margin: 0; }
     .totals dd { text-align: end; }
-    /* the Total is bold and underlined in gold */
-    .grand { font-weight: 700; font-size: 1.1rem; }
-    dd.grand { text-decoration: underline; text-decoration-color: var(--c-gold); text-decoration-thickness: 3px; text-underline-offset: 4px; }
-    /* "What happens next": a soft strip of three short steps */
-    .next { list-style: none; counter-reset: next; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--space-2); }
-    .next li { counter-increment: next; display: grid; gap: var(--space-1); align-content: start; padding: var(--space-3); border-radius: var(--radius-lg); background: var(--c-surface-2); font-size: 0.9rem; color: var(--c-muted); }
-    .next li::before { content: counter(next); display: grid; place-items: center; inline-size: 1.8rem; block-size: 1.8rem; border-radius: 50%; background: var(--c-gold); color: var(--c-on-gold); font-weight: 700; }
-    .next strong { color: var(--c-heading); font-size: 1rem; }
-    .buttons { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-block-start: var(--space-4); }
-    .buttons a { flex: 1; min-inline-size: 10rem; box-sizing: border-box; min-block-size: 2.75rem; display: grid; place-items: center; padding: 0.5rem 1rem; border: 1px solid var(--c-accent); border-radius: var(--radius); text-decoration: none; font-weight: 600; text-align: center; }
+    .grand { font-weight: 700; font-size: 1.05rem; }
+    dd.grand { color: var(--c-heading); font: 400 1.4rem var(--font-heading); }
+    h2:has(+ .next) { margin: 1.5rem 0 .75rem; font-size: 1.5rem; }
+    .next { list-style: none; counter-reset: next; margin: 0; padding: 1.25rem 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem; border: 1px solid var(--c-border); border-radius: 1.2rem; background: var(--c-surface); }
+    .next li { counter-increment: next; display: grid; gap: .3rem; align-content: start; padding-block-start: .75rem; border-block-start: 4px solid #dcc4d2; font-size: .85rem; color: var(--c-muted); }
+    .next li:first-child { border-block-start-color: #2a7a4b; }
+    .next strong { color: var(--c-text); font-size: .95rem; }
+    .buttons { display: flex; justify-content: center; gap: .75rem; flex-wrap: wrap; margin-block: 1.5rem; }
+    .buttons a { min-block-size: 3rem; display: grid; place-items: center; padding: .5rem 1.6rem; border: 1px solid var(--c-accent); border-radius: .9rem; color: var(--c-accent); font-weight: 800; text-decoration: none; }
     .buttons a.primary { background: var(--c-accent); color: var(--c-on-accent); }
-    .buttons a.quiet { flex-basis: 100%; border: 0; min-block-size: 2rem; color: var(--c-muted); text-decoration: underline; }
+    .venue-banner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 1.4rem 1.6rem; border-radius: 1.2rem; background: #241b24; color: #d9c9d3; }
+    .venue-banner div { display: grid; gap: .2rem; }
+    .venue-banner strong { color: var(--c-gold); font-size: 1.05rem; }
+    .venue-banner span { font-size: .9rem; }
+    .venue-banner a { padding: .8rem 1.4rem; border-radius: .8rem; background: var(--c-gold); color: #241b24; font-weight: 800; text-decoration: none; }
   `,
 })
 export class OrderConfirmationPage implements OnDestroy {
-  protected readonly progressSteps = SHOP_STEPS;
   private readonly route = inject(ActivatedRoute);
   private readonly auth = inject(AuthService);
   private readonly ordersRepository = inject(OrdersRepository);

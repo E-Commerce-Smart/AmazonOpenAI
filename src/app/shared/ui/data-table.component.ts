@@ -32,7 +32,7 @@ export interface TableColumn {
     </div>
   `,
   styles: `
-    .wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: var(--radius-lg); box-shadow: var(--shadow); background: var(--c-surface); }
+    .wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: 1.1rem; background: var(--c-surface); }
     table { inline-size: 100%; border-collapse: collapse; background: var(--c-surface); }
     caption { text-align: start; padding: var(--space-2) 0; color: var(--c-muted); }
     th, td { text-align: start; padding: var(--space-2) var(--space-3); border-block-end: 1px solid var(--c-border); }

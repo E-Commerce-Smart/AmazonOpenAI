@@ -299,6 +299,19 @@
         "No prompts, no model calls, no AiGateway: this page only links to the AI pages (RULES section 15).",
         "A new AI feature needs one new line in ai-tools.data.ts. A test checks that every route /ai/<slug> of the list exists in the list once."
       ]
+    },
+    "moderate-feedback": {
+      "goal": "Admins keep the public feedback clean: they see every review and comment in one list and hide or restore any of them.",
+      "build": [
+        "Load reviews (ReviewsRepository) and comments (CommentsRepository) and show them in one table: kind (review / comment / reply), author, what it is about (link to the product, service, venue, catering offer or company), text, rating, date, status.",
+        "Filters: kind, status (visible, flagged, hidden) and a text search. Flagged items come first.",
+        "Hide = status 'hidden', Restore = status 'visible'. Ask for confirmation before hiding. Only the status changes; nothing is deleted.",
+        "The mapping, filters and sorting live in moderation.logic.ts (plain functions with unit tests)."
+      ],
+      "rules": [
+        "Never delete a review or a comment here: hiding must always be reversible.",
+        "Pages that show feedback already skip rows whose status is not 'visible'."
+      ]
     }
   },
   "modules": {

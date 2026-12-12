@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
 import { NotificationService } from '@core/notifications';
 import { DashboardLayout, SIDEBAR_COLLAPSED_KEY } from './dashboard-layout';
-import { iconForPath } from './nav-icons';
+import { iconForPath, shortNavLabel } from './nav-icons';
 import { ADMIN_NAV, PROVIDER_NAV, SELLER_NAV } from './nav.generated';
 
 const unread = signal(0);
@@ -45,17 +45,26 @@ describe('DashboardLayout sidebar', () => {
         workspace: root(fixture).querySelector('.workspace-name')?.textContent?.trim(),
       };
     };
-    expect(labels('seller').menu).toEqual(SELLER_NAV.map((item) => item.label));
-    expect(labels('provider').menu).toEqual(PROVIDER_NAV.map((item) => item.label));
-    expect(labels('admin').menu).toEqual(ADMIN_NAV.map((item) => item.label));
+    expect(labels('seller').menu).toEqual(SELLER_NAV.map((item) => shortNavLabel(item.label)));
+    expect(labels('provider').menu).toEqual(PROVIDER_NAV.map((item) => shortNavLabel(item.label)));
+    expect(labels('admin').menu).toEqual(ADMIN_NAV.map((item) => shortNavLabel(item.label)));
     expect(labels('admin').workspace).toBe('Administration workspace');
     expect(labels('provider').workspace).toBe('Service provider workspace');
   });
 
-  it('shows the large VELORA logo when expanded', () => {
+  it('shows the VELORA wordmark when expanded', () => {
     const fixture = createLayout();
     expect(shell(fixture).classList.contains('is-rail')).toBe(false);
-    expect(root(fixture).querySelector('app-velora-logo.logo-full.stacked')).not.toBeNull();
+    expect(root(fixture).querySelector('app-velora-logo.logo-full.wordmark')).not.toBeNull();
+  });
+
+  it('puts every link under a title, and shows the person card and the back to VELORA card', () => {
+    const fixture = createLayout();
+    const titles = [...root(fixture).querySelectorAll('.group-label')].map((node) => node.textContent?.trim());
+    expect(titles).toEqual(['Overview', 'Catalog', 'Operations', 'Business']);
+    expect(root(fixture).querySelector('.workspace-user')?.textContent?.trim()).toBe('Rami Haddad');
+    expect(root(fixture).querySelector('.avatar')?.textContent?.trim()).toBe('R');
+    expect(root(fixture).querySelector('a.back-card')?.getAttribute('href')).toBe('/');
   });
 
   it('collapses into an icon rail, remembers it, and expands again', () => {
@@ -118,7 +127,7 @@ describe('DashboardLayout sidebar', () => {
   it('logs out through the existing AuthService', () => {
     const logout = vi.fn();
     const fixture = createLayout('seller', logout);
-    const logoutButton = [...root(fixture).querySelectorAll('.sidebar-utility button.nav-link')][0] as HTMLElement;
+    const logoutButton = [...root(fixture).querySelectorAll('.workspace button.logout')][0] as HTMLElement;
     logoutButton.click();
     expect(logout).toHaveBeenCalledTimes(1);
   });
@@ -126,7 +135,7 @@ describe('DashboardLayout sidebar', () => {
   it('goes to the home page after logging out', async () => {
     const fixture = createLayout('seller', vi.fn().mockResolvedValue(undefined));
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
-    const logoutButton = [...root(fixture).querySelectorAll('.sidebar-utility button.nav-link')][0] as HTMLElement;
+    const logoutButton = [...root(fixture).querySelectorAll('.workspace button.logout')][0] as HTMLElement;
     logoutButton.click();
     await fixture.whenStable();
     expect(navigate).toHaveBeenCalledWith('/');
@@ -162,12 +171,12 @@ describe('dashboard notifications', () => {
     stopPolling.mockClear();
   });
 
-  const bellLink = (fixture: ReturnType<typeof createLayout>) => root(fixture).querySelector('.sidebar-utility a[href="/modules/notifications"]') as HTMLElement;
+  const bellLink = (fixture: ReturnType<typeof createLayout>) => root(fixture).querySelector('a.bell[href="/modules/notifications"]') as HTMLElement;
 
   it('has a Notifications link that goes to the notification page', () => {
     const fixture = createLayout();
     expect(bellLink(fixture)).not.toBeNull();
-    expect(bellLink(fixture).textContent).toContain('Notifications');
+    expect(bellLink(fixture).getAttribute('aria-label')).toBe('Notifications');
     expect(bellLink(fixture).querySelector('.nav-badge')).toBeNull();
   });
 
@@ -183,5 +192,26 @@ describe('dashboard notifications', () => {
     expect(startPolling).toHaveBeenCalledTimes(1);
     fixture.destroy();
     expect(stopPolling).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('shortNavLabel', () => {
+  it('shortens long page titles for the narrow sidebar', () => {
+    expect(shortNavLabel('Manage Products (Admin)')).toBe('Products');
+    expect(shortNavLabel('Manage Services & Venues')).toBe('Services & venues');
+    expect(shortNavLabel('Admin Dashboard Home')).toBe('Dashboard');
+    expect(shortNavLabel('Company Profile Management')).toBe('Profile');
+    expect(shortNavLabel('Manage Users')).toBe('Users');
+  });
+
+  it('leaves a short title as it is', () => {
+    expect(shortNavLabel('Calendar')).toBe('Calendar');
+    expect(shortNavLabel('Profile')).toBe('Profile');
+  });
+
+  it('keeps every sidebar label short enough for one line', () => {
+    for (const item of [...SELLER_NAV, ...PROVIDER_NAV, ...ADMIN_NAV]) {
+      expect(shortNavLabel(item.label).length, item.label).toBeLessThanOrEqual(18);
+    }
   });
 });

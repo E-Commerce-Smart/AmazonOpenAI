@@ -14,7 +14,7 @@ import { ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, Pagina
 @Component({
   selector: 'app-admin-products-page',
   imports: [CurrencyPipe, ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent],
-  styleUrls: ['../../raghad-palette.scss', './product-table.scss'],
+  styleUrls: ['../../raghad-palette.scss', '../../admin-polish.scss', './product-table.scss'],
   template: `
     <section class="admin-page">
       <header class="admin-hero">
