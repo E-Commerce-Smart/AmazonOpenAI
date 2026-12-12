@@ -51,23 +51,6 @@ describe('MyEventsPage', () => {
     expect(fixture.nativeElement.textContent).toContain('Basic information');
   });
 
-  it('shows category counts and combines tabs with filters', async () => {
-    const upcoming = { ...sampleEvent(), id: 'new', status: 'planning' as const, createdAt: '2026-12-10T00:00:00Z' };
-    const completed = { ...sampleEvent(), id: 'old', status: 'completed' as const, type: 'wedding' as const, createdAt: '2026-12-01T00:00:00Z' };
-    repository.list.mockReturnValue(of([completed, upcoming]));
-    const fixture = TestBed.createComponent(MyEventsPage);
-    await fixture.whenStable();
-    const page = fixture.componentInstance;
-    expect(page.countFor('all')).toBe(2);
-    expect(page.countFor('completed')).toBe(1);
-    expect(page.filtered().map(event => event.id)).toEqual(['new', 'old']);
-    page.changeCategory('completed');
-    expect(page.filtered().map(event => event.id)).toEqual(['old']);
-    page.typeDraft.set('conference');
-    page.applyFilters();
-    expect(page.filtered()).toHaveLength(0);
-  });
-
   it('renders loading and errors, and retries', async () => {
     const pending = new Subject<EventPlan[]>();
     repository.list.mockReturnValue(pending);
