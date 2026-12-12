@@ -12,7 +12,8 @@ describe('shrink photos before saving to MockAPI', () => {
   it('shares the size budget between the photos of one row', () => {
     expect(photoTarget(1)).toBe(70_000);
     expect(photoTarget(2)).toBe(35_000);
-    expect(photoTarget(20)).toBe(12_000);
+    expect(photoTarget(20)).toBe(3_500);
+    expect(photoTarget(40)).toBe(3_000);
   });
 
   it('does not touch a row whose photos are already small', async () => {

@@ -8,8 +8,8 @@
 
 /** All the photos of one row together must stay under this many characters (MockAPI's limit is about 100 KB). */
 const PHOTOS_BUDGET = 70_000;
-/** One photo never needs to be smaller than this, even when a row has many photos. */
-const SMALLEST_PHOTO_TARGET = 12_000;
+/** One photo never needs to be smaller than this (a small thumbnail), even when a row has many photos, like a cart. */
+const SMALLEST_PHOTO_TARGET = 3_000;
 /** Each try draws the picture with this longest side (pixels) and this quality, until it is small enough. */
 const SHRINK_STEPS: { longestSide: number; quality: number }[] = [
   { longestSide: 1000, quality: 0.82 },
@@ -17,6 +17,10 @@ const SHRINK_STEPS: { longestSide: number; quality: number }[] = [
   { longestSide: 640, quality: 0.7 },
   { longestSide: 480, quality: 0.65 },
   { longestSide: 360, quality: 0.6 },
+  // Thumbnails: a cart or an order keeps a small copy of each item's photo.
+  { longestSide: 240, quality: 0.6 },
+  { longestSide: 160, quality: 0.6 },
+  { longestSide: 96, quality: 0.6 },
 ];
 const PHOTO_PREFIX = 'data:image/';
 /** A photo that is not read within this time is saved as it is, so a save never hangs. */
