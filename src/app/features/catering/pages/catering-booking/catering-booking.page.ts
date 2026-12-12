@@ -7,7 +7,9 @@ import { NotificationService } from '@core/notifications';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { BookingsRepository } from '@data/repositories/bookings.repository';
 import { CateringRepository } from '@data/repositories/catering.repository';
+import { EventsRepository } from '@data/repositories/events.repository';
 import type { CateringOffer } from '@data/models/catering-offer.model';
+import type { EventPlan } from '@data/models/event-plan.model';
 import { DataStateComponent } from '@shared/ui/data-state.component';
 import { FormFieldComponent } from '@shared/ui/form-field.component';
 import { PageHeaderComponent } from '@shared/ui/page-header.component';
@@ -27,6 +29,8 @@ function futureDate(): ValidatorFn {
 function wholeGuestCount(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => Number.isInteger(Number(control.value)) ? null : { integer: true };
 }
+
+const EVENT_TYPES = ['Wedding', 'Conference', 'Exhibition', 'Birthday', 'Graduation', 'Corporate event', 'Other'];
 
 @Component({
   selector: 'app-catering-booking-page',
@@ -51,12 +55,19 @@ function wholeGuestCount(): ValidatorFn {
                 <h2><span aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="21" rx="2"/><path d="M10 3v8m12-8v8M4 13h24M10 18h3m5 0h3m-11 5h3m5 0h3"/></svg></span>Event Details</h2>
                 <div class="form-row">
                   <app-form-field label="Event type" [control]="form.controls.eventType" [required]="true">
-                    <input type="text" formControlName="eventType" maxlength="80" placeholder="e.g. wedding, birthday, conference" required />
+                    <select formControlName="eventType" required>
+                      <option value="">Choose an event type</option>
+                      @for (eventType of eventTypes; track eventType) { <option [value]="eventType">{{ eventType }}</option> }
+                    </select>
                   </app-form-field>
                   <app-form-field label="Event date" [control]="form.controls.date" [required]="true">
                     <input type="date" formControlName="date" [min]="today" required />
                   </app-form-field>
                 </div>
+                <app-form-field label="Link to an event" [control]="form.controls.eventId" hint="Optional. Select one of your events to link this catering booking.">
+                  <select formControlName="eventId" (change)="selectEventFromChange($event)"><option value="">No event</option>@for (event of events(); track event.id) { <option [value]="event.id">{{ event.name }}</option> }</select>
+                </app-form-field>
+                @if (events().length === 0) { <p class="event-empty-hint">No events are available for your account. You can still book without linking an event.</p> }
                 <div class="form-row guest-row">
                   <app-form-field label="Guest count" [control]="form.controls.guests" [required]="true">
                     <input type="number" formControlName="guests" [min]="currentOffer.minimumOrderGuests" [max]="currentOffer.maxGuests" step="1" required />
@@ -133,6 +144,7 @@ function wholeGuestCount(): ValidatorFn {
     .form-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-3); }
     .guest-row { align-items:center; }
     .guest-note { margin:0; padding:var(--space-3); border-radius:.9rem; background:#faeee8; color:#4f3c47; }
+    .event-empty-hint { margin:0; color:var(--muted); font-size:.875rem; }
     :host :is(input,select,textarea) { width:100%; box-sizing:border-box; padding:var(--space-3); border:1px solid #d8c0ad; border-radius:.75rem; background:var(--surface); color:#261b23; font:inherit; }
     :host :is(input,textarea)::placeholder { color:#62525d; opacity:1; }
     :host textarea { min-height:6rem; resize:vertical; }
@@ -156,6 +168,7 @@ export class CateringBookingPage {
   private readonly router = inject(Router);
   private readonly cateringRepository = inject(CateringRepository);
   private readonly bookingsRepository = inject(BookingsRepository);
+  private readonly eventsRepository = inject(EventsRepository);
   private readonly auth = inject(AuthService);
   private readonly notifications = inject(NotificationService);
   private readonly companies = inject(CompaniesRepository);
@@ -167,7 +180,10 @@ export class CateringBookingPage {
   readonly saving = signal(false);
   readonly submitError = signal('');
   readonly today = this.formatDate(new Date());
+  readonly eventTypes = EVENT_TYPES;
+  readonly events = signal<EventPlan[]>([]);
   readonly form = this.formBuilder.nonNullable.group({
+    eventId: [''],
     eventType: ['', [Validators.required, Validators.maxLength(80)]],
     date: ['', [Validators.required, futureDate()]],
     guests: [1, [Validators.required, Validators.min(1), Validators.max(100000), wholeGuestCount()]],
@@ -178,7 +194,36 @@ export class CateringBookingPage {
     notes: ['', Validators.maxLength(500)],
   });
 
-  constructor() { void this.loadOffer(); }
+  constructor() {
+    void this.loadEvents();
+    void this.loadOffer();
+  }
+
+  selectEvent(eventId: string): void {
+    const userId = this.auth.profile()?.id;
+    const isOwnedEvent = this.events().some((event) => event.id === eventId && event.userId === userId);
+    this.form.controls.eventId.setValue(isOwnedEvent ? eventId : '');
+  }
+
+  selectEventFromChange(change: Event): void {
+    this.selectEvent((change.target as HTMLSelectElement).value);
+  }
+
+  async loadEvents(): Promise<void> {
+    try {
+      await firstValueFrom(from(this.auth.whenReady()).pipe(timeout({ first: 10000 })));
+      const userId = this.auth.profile()?.id;
+      if (!userId) { this.events.set([]); return; }
+      const events = await firstValueFrom(this.eventsRepository.list({ userId }).pipe(timeout({ first: 10000 })));
+      this.events.set(events.filter((event) => event.userId === userId));
+      const requestedEventId = this.route.snapshot.queryParamMap.get('eventId');
+      if (requestedEventId && this.events().some((event) => event.id === requestedEventId)) {
+        this.form.controls.eventId.setValue(requestedEventId);
+      }
+    } catch {
+      this.events.set([]);
+    }
+  }
 
   async loadOffer(): Promise<void> {
     this.loading.set(true);
@@ -259,6 +304,7 @@ export class CateringBookingPage {
         companyId: offer.companyId,
         companyName: offer.company?.name,
         userId: profile.uid,
+        ...(this.events().some((event) => event.id === formValue.eventId && event.userId === profile.id) ? { eventId: formValue.eventId } : {}),
         packageId: formValue.packageId || undefined,
         eventType: formValue.eventType,
         date: formValue.date,

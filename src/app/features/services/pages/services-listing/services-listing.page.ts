@@ -13,7 +13,6 @@ import { filterServices } from './services-listing.logic';
 
 const PAGE_SIZE = 12;
 const READ_TIMEOUT_MS = 10000;
-const SERVICE_KINDS: Service['kind'][] = ['planning', 'decoration', 'photography', 'technical', 'transport', 'other'];
 
 @Component({
   selector: 'app-services-listing-page',
@@ -21,11 +20,6 @@ const SERVICE_KINDS: Service['kind'][] = ['planning', 'decoration', 'photography
   template: `
 <main class="v-container listing-page">
   <section class="v-hero" aria-labelledby="services-title">
-    <nav class="v-tabs" aria-label="Marketplace sections">
-      <a routerLink="/venues">Venues</a>
-      <a routerLink="/services" aria-current="page">Services</a>
-      <a routerLink="/catering">Catering</a>
-    </nav>
     <h1 id="services-title">Book trusted event professionals</h1>
     <form class="v-search" role="search" aria-label="Search services" (submit)="$event.preventDefault()">
       <label>What
@@ -45,13 +39,6 @@ const SERVICE_KINDS: Service['kind'][] = ['planning', 'decoration', 'photography
   </section>
 
   @if (favoriteMessage()) { <p class="favorite-message" role="status">{{ favoriteMessage() }}</p> }
-
-  <div class="v-toolbar" role="group" aria-label="Service types">
-    <span class="v-count">{{ filteredServices().length }} services</span>
-    @for (serviceKind of serviceKinds; track serviceKind) {
-      <button type="button" class="v-chip" [attr.aria-pressed]="kind() === serviceKind" (click)="toggleKind(serviceKind)">{{ serviceKind }}</button>
-    }
-  </div>
 
   <details class="more-filters">
     <summary>More filters and sorting</summary>
@@ -138,7 +125,6 @@ export class ServicesListingPage {
   private readonly document = inject(DOCUMENT);
   private readonly guestStorageKey = 'marketplace-guest-service-wishlist';
 
-  readonly serviceKinds = SERVICE_KINDS;
   readonly pageSize = PAGE_SIZE;
   readonly services = signal<Service[]>([]);
   readonly categories = signal<Category[]>([]);
@@ -341,11 +327,6 @@ export class ServicesListingPage {
     const isWithinDateRange = today >= availability.from && today <= availability.to;
     const isBlockedToday = (availability.blockedDates ?? []).includes(today);
     return isWithinDateRange && !isBlockedToday ? 'Available today' : 'Check available dates';
-  }
-
-  /** A quick filter chip: click once to filter, click again to clear. */
-  toggleKind(value: string): void {
-    this.updateFilter('kind', this.kind() === value ? '' : value);
   }
 
   changePage(page: number): void {

@@ -18,11 +18,6 @@ const READ_TIMEOUT_MS = 10000;
   template: `
 <main class="v-container venues-page">
   <section class="v-hero" aria-labelledby="venues-title">
-    <nav class="v-tabs" aria-label="Marketplace sections">
-      <a routerLink="/venues" aria-current="page">Venues</a>
-      <a routerLink="/services">Services</a>
-      <a routerLink="/catering">Catering</a>
-    </nav>
     <h1 id="venues-title">Find a space that fits your gathering</h1>
     <form class="v-search" role="search" aria-label="Search venues" (submit)="$event.preventDefault()">
       <label>Where
@@ -39,16 +34,6 @@ const READ_TIMEOUT_MS = 10000;
   </section>
 
   @if (favoriteMessage()) { <p class="favorite-message" role="status">{{ favoriteMessage() }}</p> }
-
-  <div class="v-toolbar" role="group" aria-label="Venue filters">
-    <span class="v-count">{{ filteredVenues().length }} venues</span>
-    @for (venueEventType of eventTypes().slice(0, 4); track venueEventType) {
-      <button type="button" class="v-chip" [attr.aria-pressed]="eventType() === venueEventType" (click)="toggleChip('eventType', venueEventType)">{{ venueEventType }}</button>
-    }
-    @for (venueAmenity of amenities().slice(0, 2); track venueAmenity) {
-      <button type="button" class="v-chip" [attr.aria-pressed]="amenity() === venueAmenity" (click)="toggleChip('amenity', venueAmenity)">{{ venueAmenity }}</button>
-    }
-  </div>
 
   <details class="more-filters">
     <summary>More filters and sorting</summary>
@@ -326,12 +311,6 @@ export class VenuesListingPage {
   updateAmenity(event: Event): void { this.updateFilter('amenity', (event.target as HTMLSelectElement).value); }
   updateDate(event: Event): void { this.updateFilter('date', (event.target as HTMLInputElement).value); }
   updateSort(event: Event): void { this.updateFilter('sort', (event.target as HTMLSelectElement).value); }
-
-  /** A quick filter chip: click once to filter, click again to clear. */
-  toggleChip(name: 'eventType' | 'amenity', value: string): void {
-    const current = name === 'eventType' ? this.eventType() : this.amenity();
-    this.updateFilter(name, current === value ? '' : value);
-  }
 
   changePage(page: number): void {
     this.page.set(page);

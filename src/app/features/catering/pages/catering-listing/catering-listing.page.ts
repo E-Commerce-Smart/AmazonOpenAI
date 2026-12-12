@@ -18,11 +18,6 @@ const READ_TIMEOUT_MS = 10000;
   template: `
 <main class="v-container listing-page">
   <section class="v-hero" aria-labelledby="catering-title">
-    <nav class="v-tabs" aria-label="Marketplace sections">
-      <a routerLink="/venues">Venues</a>
-      <a routerLink="/services">Services</a>
-      <a routerLink="/catering" aria-current="page">Catering</a>
-    </nav>
     <h1 id="catering-title">Menus for every guest list</h1>
     <form class="v-search" role="search" aria-label="Search catering" (submit)="$event.preventDefault()">
       <label>What
@@ -39,13 +34,6 @@ const READ_TIMEOUT_MS = 10000;
   </section>
 
   @if (favoriteMessage()) { <p class="favorite-message" role="status">{{ favoriteMessage() }}</p> }
-
-  <div class="v-toolbar" role="group" aria-label="Catering types">
-    <span class="v-count">{{ filteredOffers().length }} offers</span>
-    @for (offerKind of kinds().slice(0, 5); track offerKind) {
-      <button type="button" class="v-chip" [attr.aria-pressed]="kind() === offerKind" (click)="toggleKind(offerKind)">{{ offerKind }}</button>
-    }
-  </div>
 
   <details class="more-filters">
     <summary>More filters and sorting</summary>
@@ -293,11 +281,6 @@ export class CateringListingPage {
   updateMaxPrice(event: Event): void { this.updateFilter('maxPrice', this.nonNegativeValue(event)); }
   updateMinimumGuests(event: Event): void { this.updateFilter('minimumGuests', this.nonNegativeValue(event)); }
   updateSort(event: Event): void { this.updateFilter('sort', (event.target as HTMLSelectElement).value); }
-
-  /** A quick filter chip: click once to filter, click again to clear. */
-  toggleKind(value: string): void {
-    this.updateFilter('kind', this.kind() === value ? '' : value);
-  }
 
   changePage(page: number): void {
     this.page.set(page);
