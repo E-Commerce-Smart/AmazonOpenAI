@@ -7,6 +7,16 @@
   border-radius: 1rem;
   background: var(--c-surface);
 }
+
+@media (min-width: 60.01rem) {
+  .catalog-filters {
+    position: sticky;
+    inset-block-start: var(--nav-offset, 7.4rem);
+    max-block-size: calc(100vh - var(--nav-offset, 7.4rem) - 1rem);
+    overflow-y: auto;
+  }
+}
+
 .filters-heading {
   display: flex;
   align-items: baseline;
