@@ -12,6 +12,7 @@
 //   - list() downloads the whole collection and filters, searches, sorts and pages it in the browser (selectRows).
 //     MockAPI's own filters are not exact ("1" also finds "10") and it answers 404 when nothing matches,
 //     so doing it here keeps every page working exactly the same.
+//   - Photos saved as text ("data:image/...") are made smaller before saving (shrink-photos.ts), so they fit MockAPI.
 //   - A row may miss a REQUIRED list field (old data). This base puts `[]` back for those (list-fields.generated.ts),
 //     so `row.images.length` is safe. Optional lists (`images?: string[]`) can be missing: write `row.images ?? []`.
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
@@ -22,6 +23,7 @@ import { environment } from '@env/environment';
 import { dataChanges } from './data-changes';
 import { FirebaseCollection } from './firebase-collection';
 import { LIST_FIELDS } from './list-fields.generated';
+import { shrinkPhotosInRow } from './shrink-photos';
 
 export type ListParams = Record<string, string | number | boolean>;
 
@@ -194,7 +196,8 @@ export abstract class MockApiRepository<T extends { id: string; createdAt: strin
     }
 
     const now = new Date().toISOString();
-    const row = withoutUndefined({ ...data, createdAt: now, updatedAt: now });
+    // Big photos are made smaller first: MockAPI refuses a request over about 100 KB.
+    const row = await shrinkPhotosInRow(withoutUndefined({ ...data, createdAt: now, updatedAt: now }));
     // MockAPI gives the new row its id
     const created = await firstValueFrom(this.http.post<T>(this.url(), row));
     dataChanges.next(this.collection);
@@ -211,7 +214,7 @@ export abstract class MockApiRepository<T extends { id: string; createdAt: strin
     }
 
     const current = await this.loadOne(id);
-    const updated = withoutUndefined({ ...current, ...changes, id, updatedAt: new Date().toISOString() } as T);
+    const updated = await shrinkPhotosInRow(withoutUndefined({ ...current, ...changes, id, updatedAt: new Date().toISOString() } as T));
     const saved = await firstValueFrom(this.http.put<T>(this.url(id), updated));
     dataChanges.next(this.collection);
     return this.withLists({ ...updated, ...saved });
