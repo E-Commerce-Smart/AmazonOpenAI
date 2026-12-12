@@ -479,13 +479,6 @@ main:focus {
   }
 }
 
-@media (max-width: 49rem) {
-  // The hero of the home page is tall, but on a phone its text starts near the top, so leave room.
-  .layout.on-home {
-    --nav-offset: 5.2rem;
-  }
-}
-
 @keyframes reveal {
   from {
     opacity: 0;
