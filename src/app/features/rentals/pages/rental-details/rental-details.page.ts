@@ -166,10 +166,12 @@ const CART_ERROR = 'We could not add the rental to your cart. Please try again.'
     .window { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--c-accent-tint); font-size: 0.92rem; }
     .dates { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
     @media (max-width: 30rem) { .dates { grid-template-columns: 1fr; } }
-    .chosen-dates { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); }
+    .chosen-dates { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); }
     .chosen-dates .label { display: block; font-size: 0.8rem; color: var(--c-muted); }
+    .chosen-dates strong { white-space: nowrap; }
+    @media (max-width: 30rem) { .booking, .chosen-dates { padding: var(--space-2) var(--space-3); } }
     .arrow { color: var(--c-muted); }
-    .link-button { margin-inline-start: auto; background: none; border: none; padding: 0; color: var(--c-accent); font-weight: 600; text-decoration: underline; cursor: pointer; }
+    .link-button { grid-column: 1 / -1; justify-self: start; background: none; border: none; padding: 0; color: var(--c-accent); font-weight: 600; text-decoration: underline; cursor: pointer; }
     .problem { color: var(--c-danger); margin: 0; }
     .ok { color: var(--c-success); margin: 0; }
     .primary { inline-size: 100%; padding: var(--space-3); border: none; border-radius: var(--radius-pill); background: var(--c-accent); color: var(--c-on-accent); font-weight: 700; font-size: 1rem; cursor: pointer; }
