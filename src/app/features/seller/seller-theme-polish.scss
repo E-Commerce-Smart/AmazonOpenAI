@@ -9,7 +9,9 @@
 
 // ---------------------------------------------------------------- Filter bars (status / type / range / item)
 :host .filters,
-:host .controls {
+:host .controls,
+:host .toolbar {
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: 1rem 1.4rem;
   padding: 1.1rem 1.35rem !important;
@@ -18,7 +20,8 @@
   background: var(--seller-surface) !important;
 }
 :host .filters > label,
-:host .controls > label {
+:host .controls > label,
+:host .toolbar > label {
   display: grid;
   gap: 0.4rem;
   color: var(--seller-muted);
@@ -28,9 +31,16 @@
   text-transform: uppercase;
 }
 :host .filters select,
-:host .controls select { min-inline-size: 11rem; padding: 0.65rem 0.9rem; color: var(--seller-plum); font-size: 0.92rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+:host .controls select,
+:host .toolbar select,
+:host .toolbar input { min-block-size: 2.6rem; }
+:host .toolbar input[type='search'] { min-inline-size: 16rem; padding: 0.65rem 0.9rem; font-size: 0.92rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
+:host .filters select,
+:host .controls select,
+:host .toolbar select { min-inline-size: 11rem; padding: 0.65rem 0.9rem; color: var(--seller-plum); font-size: 0.92rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
 // the "N bookings" count becomes a small pill
-:host .filters > span:last-child {
+:host .filters > span:last-child,
+:host .toolbar > span:last-child {
   margin-inline-start: auto;
   padding: 0.4rem 1rem;
   border-radius: 999px;
@@ -49,6 +59,9 @@
 :host .tabs button.active span { background: rgb(255 255 255 / 0.22) !important; color: #fff; }
 
 // ---------------------------------------------------------------- Buttons
+// links that look like buttons ("Open unit tracking") keep the same padding and shape as real buttons
+:host a.button { display: inline-flex; align-items: center; justify-content: center; padding: 0.65rem 1.25rem; border-radius: 0.8rem; font-weight: 700; white-space: nowrap; }
+:host a.button.primary { border: 1px solid transparent; box-shadow: 0 0.35rem 0.9rem rgb(96 52 78 / 0.22); }
 :host button, :host a.button { transition: background-color var(--speed) var(--ease), border-color var(--speed) var(--ease), box-shadow var(--speed) var(--ease), transform var(--speed) var(--ease); }
 :host button:hover:not(:disabled) { background: var(--c-accent-soft); }
 :host button.primary { box-shadow: 0 0.35rem 0.9rem rgb(96 52 78 / 0.22); }
