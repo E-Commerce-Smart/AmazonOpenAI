@@ -1,81 +1,59 @@
 <main class="about-page">
-  <header class="about-hero">
-    <div class="hero-orbit orbit-one" aria-hidden="true"></div>
-    <div class="hero-orbit orbit-two" aria-hidden="true"></div>
-    <p class="kicker"><span aria-hidden="true">✦</span> ABOUT VELORA</p>
-    <h1>Good events begin with a little <em>connection.</em></h1>
-    <p class="hero-lede">We bring event equipment, venues and trusted local professionals into one thoughtful marketplace—so planning feels clearer from the very first idea.</p>
-    <div class="hero-actions">
-      <a class="button" routerLink="/products">Explore the marketplace <span aria-hidden="true">↗</span></a>
-      <a class="text-action" routerLink="/contact">Talk to our team</a>
+  <header class="about-hero" aria-labelledby="about-title">
+    <svg class="hero-ribbon" viewBox="0 0 1200 560" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="hero-ribbon-fill" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#C9A7B7" stop-opacity=".05" />
+          <stop offset=".58" stop-color="#C9A7B7" stop-opacity=".2" />
+          <stop offset="1" stop-color="#F4BE82" stop-opacity=".1" />
+        </linearGradient>
+        <linearGradient id="hero-ribbon-shadow" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#C9A7B7" stop-opacity="0" />
+          <stop offset=".55" stop-color="#C9A7B7" stop-opacity=".14" />
+          <stop offset="1" stop-color="#F4BE82" stop-opacity=".08" />
+        </linearGradient>
+      </defs>
+      <path d="M-30 430C250 520 575 492 765 367c157-103 212-166 465-205v183c-215 25-296 72-450 160C535 630 225 572-30 516Z" fill="url(#hero-ribbon-fill)" />
+      <path d="M310 560c256-36 430-80 583-195 101-76 185-167 337-284v141c-133 105-205 174-303 243-174 122-337 161-617 193Z" fill="url(#hero-ribbon-shadow)" />
+      <path d="M-25 434c279 93 589 72 785-62 153-105 213-170 479-212" fill="none" stroke="#B9783C" stroke-opacity=".72" stroke-width="1.5" />
+      <path d="M279 557c263-36 454-94 615-223 100-80 181-171 351-302" fill="none" stroke="#D8C5CF" stroke-opacity=".8" stroke-width="1.4" />
+    </svg>
+
+    <div class="about-hero-copy">
+      <p class="about-eyebrow"><span>{{ i18n.language() === 'ar' ? 'عن فيلورا' : 'ABOUT VELORA' }}</span><i aria-hidden="true"></i></p>
+      <h1 id="about-title">
+        @if (i18n.language() === 'ar') {
+          <span>سوق<br />للمناسبات <em>التي لا تُنسى</em></span>
+        } @else {
+          <span>The Marketplace<br />for <em>Memorable Events</em></span>
+        }
+      </h1>
+      <p class="about-hero-lede">
+        {{ i18n.language() === 'ar'
+          ? 'تجمع فيلورا الأشخاص ومزودي خدمات المناسبات الموثوقين في مكان واحد، لتسهّل عليك التخطيط والتنظيم وتحويل كل احتفال إلى ذكرى جميلة.'
+          : 'VELORA brings together people and trusted event providers in one place, making it easier to plan, organize and bring every celebration to life.' }}
+      </p>
+      <nav class="about-hero-actions" aria-label="About VELORA actions">
+        <a class="about-button" href="#purpose">
+          <span>{{ i18n.language() === 'ar' ? 'قصتنا' : 'Our Story' }}</span><span class="about-arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="about-outline" routerLink="/products">{{ i18n.language() === 'ar' ? 'استكشف السوق' : 'Explore the Marketplace' }}</a>
+      </nav>
     </div>
-    <div class="hero-image" role="img" aria-label="A warmly lit outdoor celebration beneath olive trees"></div>
   </header>
 
-  <section class="story" aria-labelledby="story-title">
-    <div class="story-label"><span>OUR PURPOSE</span><i aria-hidden="true"></i></div>
-    <div class="story-copy">
-      <h2 id="story-title">Less searching.<br /><em>More celebrating.</em></h2>
-      <p>Planning an event often means juggling different suppliers, timelines and details. Velora makes it easier to discover what is available, compare your options and bring the right people together.</p>
-      <p>From a small gathering to a milestone celebration, the marketplace helps you move from scattered ideas to a plan that feels like yours.</p>
-    </div>
-  </section>
+  <app-about-sections />
 
-  <section class="audiences" aria-labelledby="audience-title">
-    <div class="section-heading">
-      <p class="kicker">MADE FOR THE PEOPLE WHO MAKE IT HAPPEN</p>
-      <h2 id="audience-title">A place for every side of the celebration.</h2>
-    </div>
-    <div class="audience-grid">
-      <article class="audience-card">
-        <span class="card-mark" aria-hidden="true">01</span>
-        <span class="card-icon" aria-hidden="true">✧</span>
-        <h3>Event organizers</h3>
-        <p>Find and compare equipment, venues, catering and event services in one place.</p>
-        <a routerLink="/products">Start exploring <span aria-hidden="true">↗</span></a>
-      </article>
-      <article class="audience-card">
-        <span class="card-mark" aria-hidden="true">02</span>
-        <span class="card-icon" aria-hidden="true">⌂</span>
-        <h3>Local suppliers</h3>
-        <p>Showcase your products and help more people discover what your business offers.</p>
-        <a routerLink="/companies">Meet our suppliers <span aria-hidden="true">↗</span></a>
-      </article>
-      <article class="audience-card">
-        <span class="card-mark" aria-hidden="true">03</span>
-        <span class="card-icon" aria-hidden="true">✦</span>
-        <h3>Planning, with a little help</h3>
-        <p>Use smart tools to explore equipment ideas and find products that fit your plans.</p>
-        <a routerLink="/ai/equipment-recommendation">Explore planning tools <span aria-hidden="true">↗</span></a>
-      </article>
-    </div>
+  <section class="about-cta" aria-labelledby="about-cta-title">
+    <svg class="cta-ribbon" viewBox="0 0 1440 270" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-30 143C230 12 431 35 672 121c215 77 428 106 798-50v197H-30z" fill="#C9A7B7" fill-opacity=".12" />
+      <path d="M-30 167C240 35 425 57 667 140c223 77 433 108 803-42" fill="none" stroke="#B9783C" stroke-opacity=".58" stroke-width="1.5" />
+      <path d="M-30 184C235 62 431 77 669 158c230 78 439 109 801-28" fill="none" stroke="#D8C5CF" stroke-opacity=".9" stroke-width="1.2" />
+    </svg>
+    <p class="center-eyebrow"><i aria-hidden="true"></i><span>{{ i18n.language() === 'ar' ? 'لنصنعها معًا' : "LET’S CREATE TOGETHER" }}</span><i aria-hidden="true"></i></p>
+    <h2 id="about-cta-title">{{ i18n.language() === 'ar' ? 'خطّط لمناسبتك القادمة مع فيلورا' : 'Plan Your Next Event with VELORA' }}</h2>
+    <a class="about-button" routerLink="/products">
+      <span>{{ i18n.language() === 'ar' ? 'ابدأ الاستكشاف' : 'Start Exploring' }}</span><span class="about-arrow" aria-hidden="true">→</span>
+    </a>
   </section>
-
-  <section class="promise" aria-label="Velora promise">
-    <span class="promise-star" aria-hidden="true">✦</span>
-    <p>Thoughtful planning starts with finding the right people, places and details.</p>
-    <a routerLink="/events/create">Bring your event to life <span aria-hidden="true">↗</span></a>
-  </section>
-
-  @if (localized().length || contentState().loading || contentState().error) {
-    <section class="editorial" aria-label="More about Velora">
-      <p class="kicker">THE DETAILS THAT MATTER</p>
-      <app-data-state
-        [loading]="contentState().loading"
-        [error]="contentState().error"
-        [empty]="localized().length === 0"
-        (retry)="refreshcontent()"
-      >
-        <div class="editorial-grid">
-          @for (item of localized(); track item.id) {
-            <article class="editorial-card">
-              <span aria-hidden="true">✧</span>
-              <h2>{{ item.title }}</h2>
-              <p>{{ item.body }}</p>
-            </article>
-          }
-        </div>
-      </app-data-state>
-    </section>
-  }
 </main>

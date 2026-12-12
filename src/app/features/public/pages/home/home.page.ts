@@ -1,14 +1,12 @@
 import { Component, inject, signal, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { DataStateComponent } from '@shared/ui';
 import { AiSlot } from '@shared/ai-slot/ai-slot';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ProductsRepository } from '@data/repositories/products.repository';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { CategoriesRepository } from '@data/repositories/categories.repository';
 import { SiteContentRepository } from '@data/repositories/site-content.repository';
-import { PackagesRepository } from '@data/repositories/packages.repository';
 import { ReviewsRepository } from '@data/repositories/reviews.repository';
 import { HomeReviewsComponent } from '../../components/home-reviews.component';
 import { HomeDiscoveryComponent } from '../../components/home-discovery.component';
@@ -17,7 +15,7 @@ import { FeaturedEquipmentComponent } from '../../components/featured-equipment.
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, DataStateComponent, AiSlot, HomeReviewsComponent, HomeDiscoveryComponent, FeaturedCompaniesComponent, FeaturedEquipmentComponent],
+  imports: [RouterLink, AiSlot, HomeReviewsComponent, HomeDiscoveryComponent, FeaturedCompaniesComponent, FeaturedEquipmentComponent],
   templateUrl: './home.page.html',
   styleUrl: './home.page.scss',
 })
@@ -101,25 +99,6 @@ export class HomePage {
       this.contentState.set({ loading: false, error: 'Unable to load content. Please try again.' });
     }
   }
-  private readonly packagesRepository = inject(PackagesRepository);
-  readonly packages = signal<Awaited<ReturnType<typeof this.loadpackages>>>([]);
-  readonly packagesState = signal({ loading: true, error: '' });
-  private async loadpackages() {
-    const rows = await firstValueFrom(this.packagesRepository.list());
-    return rows.filter((row) => row.status === 'published');
-  }
-  async refreshpackages() {
-    this.packagesState.set({ loading: true, error: '' });
-    try {
-      this.packages.set(await this.loadpackages());
-      this.packagesState.set({ loading: false, error: '' });
-    } catch {
-      this.packagesState.set({
-        loading: false,
-        error: 'Unable to load packages. Please try again.',
-      });
-    }
-  }
   private readonly reviewsRepository = inject(ReviewsRepository);
   readonly reviews = signal<Awaited<ReturnType<typeof this.loadreviews>>>([]);
   readonly reviewsState = signal({ loading: true, error: '' });
@@ -147,7 +126,6 @@ export class HomePage {
     void this.refreshcompanies();
     void this.refreshcategories();
     void this.refreshcontent();
-    void this.refreshpackages();
     void this.refreshreviews();
   }
 }
