@@ -39,7 +39,15 @@ describe('AdminOrdersRentalsPage', () => {
     const root = fixture.nativeElement as HTMLElement;
     expect(Array.from(root.querySelectorAll('thead th')).map(cell => cell.textContent?.trim())).toEqual(['Transaction', 'Customer / Company', 'Date', 'Total', 'Status', 'Actions']);
     expect(root.querySelector('tbody a')?.getAttribute('href')).toBe('/shop/orders/order1');
+    const dialog = root.querySelector('dialog') as HTMLDialogElement;
+    const showModal = vi.fn(() => dialog.setAttribute('open', ''));
+    Object.defineProperty(dialog, 'showModal', { value: showModal });
     (root.querySelector('[aria-label="View transaction ORD-1"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(showModal).toHaveBeenCalledOnce();
+    expect(dialog.textContent).toContain('ORD-1');
+    expect(dialog.open).toBe(true);
+    expect(root.querySelector('.filters select:last-of-type')).not.toBeNull();
     expect(fixture.componentInstance.selected()?.id).toBe('order1');
     (root.querySelector('[aria-label="Cancel order ORD-1"]') as HTMLButtonElement).click();
     expect(fixture.componentInstance.cancellingOrder()?.id).toBe('order1');

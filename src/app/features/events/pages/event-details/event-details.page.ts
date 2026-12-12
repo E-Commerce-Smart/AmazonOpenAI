@@ -35,7 +35,7 @@ import { AiSlot } from '@shared/ai-slot/ai-slot';
           <a class="button button-outline" [routerLink]="['/events', item.id, 'requirements']">Manage requirements</a>
         </div>
         <section class="info-panel">
-          <h3>Event information</h3>
+          <h3>Event information</h3>@if (item.venuePhotoUrl) { <img class="venue-photo" [src]="item.venuePhotoUrl" alt="Event venue" /> }
           <div class="summary-row"><span>{{ item.startDate | date }}</span><span>{{ item.location.name }}</span><span>{{ item.location.city }}</span><span>{{ item.attendees }} guests</span></div>
           <p class="description">{{ item.description }}</p>
           <p class="planned-budget">Planned budget: <strong>{{ item.budget.total }} {{ item.budget.currency }}</strong></p>
@@ -84,6 +84,7 @@ import { AiSlot } from '@shared/ai-slot/ai-slot';
     </section>
   `,
   styles: `
+    .venue-photo { width:100%; max-height:22rem; object-fit:cover; border-radius:.8rem; margin-bottom:1rem; }
     .event-details-page { width: min(100% - 2rem, 68rem); margin: 2rem auto 4rem; }
     .back-link { color: var(--c-heading); font-weight: 700; text-underline-offset: .2em; }
     .event-hero { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block-end: 1rem; padding: clamp(1.1rem, 3vw, 1.8rem); border: 1px solid var(--c-border); border-radius: 1rem; background: linear-gradient(110deg, #fffaf4, var(--c-accent-soft)); }

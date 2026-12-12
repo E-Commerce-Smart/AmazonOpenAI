@@ -1,3 +1,4 @@
+import { EventPhotoUploadComponent } from '../../components/event-photo-upload.component';
 // Page #27   |   Owner: Raghad   |   URL: /events
 // List with edit / delete / track.
 // Data used: events
@@ -16,7 +17,7 @@ import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHea
 
 @Component({
   selector: 'app-my-events-page',
-  imports: [DatePipe, RouterLink, ReactiveFormsModule, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent],
+  imports: [EventPhotoUploadComponent, DatePipe, RouterLink, ReactiveFormsModule, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent],
   styleUrl: '../../raghad-palette.scss',
   template: `
     <section class="my-events-page">
@@ -32,25 +33,13 @@ import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHea
       </div>
       <app-data-state [loading]="isLoading()" [error]="error()" [empty]="filtered().length === 0" emptyTitle="No events found" (retry)="load()">
         <a class="empty-create" empty-action routerLink="/events/new">Create your first event</a>
-        <div class="event-list">
-          @for (event of visible(); track event.id) {
-            <article class="event-card">
-              <div class="card-topline">
-                <div><p class="event-type">{{ event.type }}</p><h2>{{ event.name }}</h2></div>
-                <app-status-badge [status]="event.status" />
-              </div>
-              <div class="event-meta">
-                <span>{{ event.startDate | date }}</span><span>{{ event.location.city }}</span>
-                <span>{{ event.attendees }} guests</span><strong>{{ event.budget.total }} {{ event.budget.currency }}</strong>
-              </div>
-              <div class="card-actions">
-                <a class="button button-primary" [routerLink]="['/events', event.id]">Details</a>
-                <button class="button" type="button" (click)="edit(event)" [disabled]="isSaving()">Edit</button>
-                <button class="button button-danger" type="button" (click)="pendingDelete.set(event)" [disabled]="isSaving()">Delete</button>
-              </div>
-            </article>
-          }
-        </div>
+        <div class="events-table-wrap"><table class="events-table">
+          <thead><tr><th>Event</th><th>Date</th><th>Location</th><th>Guests</th><th>Budget</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>@for (event of visible(); track event.id) {
+            <tr><th scope="row"><div class="event-identity">@if (event.venuePhotoUrl) { <img [src]="event.venuePhotoUrl" alt="" loading="lazy" /> } @else { <span class="event-placeholder" aria-hidden="true">✦</span> }<div><strong>{{ event.name }}</strong><small>{{ event.type }}</small></div></div></th>
+            <td data-label="Date">{{ event.startDate | date }}</td><td data-label="Location">{{ event.location.city }}</td><td data-label="Guests">{{ event.attendees }}</td><td data-label="Budget">{{ event.budget.total }} {{ event.budget.currency }}</td><td data-label="Status"><app-status-badge [status]="event.status" /></td>
+            <td data-label="Actions"><div class="card-actions"><a class="button button-primary" [routerLink]="['/events', event.id]">Details</a><button class="button" type="button" (click)="edit(event)" [disabled]="isSaving()">Edit</button><button class="button button-danger" type="button" (click)="pendingDelete.set(event)" [disabled]="isSaving()">Delete</button></div></td></tr>
+          }</tbody></table></div>
         <app-pagination [total]="filtered().length" [pageSize]="10" [(page)]="page" />
       </app-data-state>
       @if (editing(); as event) {
@@ -77,9 +66,9 @@ import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHea
                 <app-form-field label="Currency" [control]="form.controls.currency"><select [formControl]="form.controls.currency">@for (currency of currencies; track currency) { <option [value]="currency">{{ currency }}</option> }</select></app-form-field>
                 <app-form-field class="field-wide" label="Description" [control]="form.controls.description"><textarea rows="3" [formControl]="form.controls.description"></textarea></app-form-field>
               </div></section>
-              <section class="form-group"><h3>Media</h3><app-form-field label="Photo URL" [control]="form.controls.venuePhotoUrl"><input type="url" [formControl]="form.controls.venuePhotoUrl" placeholder="https://" /></app-form-field></section>
+              <section class="form-group"><h3>Media</h3><app-event-photo-upload [value]="form.controls.venuePhotoUrl.value" [disabled]="isSaving()" (valueChange)="form.controls.venuePhotoUrl.setValue($event)" (processing)="photoProcessing.set($event)" /></section>
               @if (actionError()) { <p class="form-error" role="alert">{{ actionError() }}</p> }
-              <footer class="dialog-actions"><button class="button" type="button" (click)="closeEdit()" [disabled]="isSaving()">Close</button><button class="button button-primary" type="submit" [disabled]="isSaving()">{{ isSaving() ? 'Saving…' : 'Save' }}</button></footer>
+              <footer class="dialog-actions"><button class="button" type="button" (click)="closeEdit()" [disabled]="isSaving()">Close</button><button class="button button-primary" type="submit" [disabled]="isSaving() || photoProcessing()">{{ isSaving() ? 'Saving…' : 'Save' }}</button></footer>
             </form>
           </section>
         </div>
@@ -90,6 +79,21 @@ import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHea
     </section>
   `,
   styles: `
+    .events-table-wrap { border:1px solid var(--c-border); border-radius:1rem; overflow:hidden; }
+    .events-table { table-layout:fixed; font-size:.875rem; }
+    .events-table th, .events-table td { padding:1rem .75rem; vertical-align:middle; overflow-wrap:anywhere; }
+    .events-table thead th { background:var(--c-surface-2); font-size:.78rem; font-weight:650; }
+    .events-table th:first-child { width:25%; } .events-table th:last-child { width:25%; }
+    .events-table tbody th { background:var(--c-surface); font-weight:500; }
+    .events-table tbody tr:nth-child(even) > * { background:#f5efe7; }
+    .event-identity { display:flex; align-items:center; gap:.75rem; }
+    .event-identity img, .event-placeholder { width:3rem; height:3rem; flex-shrink:0; object-fit:cover; border-radius:.6rem; background:var(--c-gold-soft); }
+    .event-placeholder { display:grid; place-items:center; color:var(--c-heading); }
+    .event-identity small { display:block; margin-top:.35rem; color:var(--c-muted); text-transform:capitalize; }
+    .events-table .button { font-size:.8rem; padding:.45rem .65rem; min-height:2.35rem; }
+    :host a.button-primary, :host a.button-primary:hover, :host a.button-primary:focus-visible { color:#fff; }
+    .button:focus-visible { outline:3px solid var(--c-gold); outline-offset:3px; }
+    @media(max-width:60rem) { .events-table thead { display:none; } .events-table, .events-table tbody, .events-table tr, .events-table td, .events-table th { display:block; width:auto !important; } .events-table tr { padding:.75rem; border-bottom:1px solid var(--c-border); } .events-table td { display:flex; justify-content:space-between; gap:1rem; padding:.5rem; border:0; } .events-table td::before { content:attr(data-label); font-weight:650; } .events-table tbody th { border:0; padding:.5rem; } }
     .my-events-page { width: min(100% - 2rem, 72rem); margin: 2rem auto 4rem; }
     .create-link, .empty-create { color: var(--c-heading); font-weight: 700; text-underline-offset: .2em; }
     .list-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 1.5rem 0; }
@@ -133,6 +137,7 @@ export class MyEventsPage {
   readonly error = signal('');
   readonly actionError = signal('');
   readonly isSaving = signal(false);
+  readonly photoProcessing = signal(false);
   readonly status = signal('');
   readonly page = signal(1);
   readonly editing = signal<EventPlan | null>(null);
@@ -154,7 +159,7 @@ export class MyEventsPage {
     venueName: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(120)] }),
     address: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(200)] }),
     description: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(1000)] }),
-    venuePhotoUrl: new FormControl('', { nonNullable: true, validators: [Validators.pattern(/^$|^https:\/\/\S+$/)] }),
+    venuePhotoUrl: new FormControl('', { nonNullable: true, validators: [Validators.pattern(/^$|^https:\/\/\S+$|^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/)] }),
     status: new FormControl<EventPlan['status']>('planning', { nonNullable: true, validators: [Validators.required] }),
     currency: new FormControl<EventPlan['budget']['currency']>('JOD', { nonNullable: true, validators: [Validators.required] }),
   }, { validators: control => control.get('endDate')?.value >= control.get('startDate')?.value ? null : { dateRange: true } });
@@ -188,7 +193,7 @@ export class MyEventsPage {
   async save(cancellationConfirmed = false): Promise<void> {
     this.form.markAllAsTouched();
     const event = this.editing();
-    if (!event || this.form.invalid || this.isSaving()) return;
+    if (!event || this.form.invalid || this.isSaving() || this.photoProcessing()) return;
     if (event.status !== 'cancelled' && this.form.controls.status.value === 'cancelled' && !cancellationConfirmed) {
       this.askCancelEvent.set(true); return;
     }
