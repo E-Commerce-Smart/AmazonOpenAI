@@ -108,7 +108,9 @@ describe('PublicLayout VELORA navbar and footer', () => {
     const links = [...fixture.nativeElement.querySelectorAll('a[aria-label="VELORA home"]')] as HTMLAnchorElement[];
     expect(links).toHaveLength(2);
     expect(links.every((link) => link.getAttribute('href') === '/')).toBe(true);
-    expect(fixture.nativeElement.querySelector('.footer-logo app-velora-logo.wordmark')).not.toBeNull();
+    // The full logo: the V mark with the VELORA word, in the navbar and the footer.
+    expect(fixture.nativeElement.querySelector('.brand app-velora-logo.horizontal .monogram')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.footer-logo app-velora-logo.stacked .monogram')).not.toBeNull();
   });
 
   it('has the icon buttons: search (box and icon), wishlist, cart (and the bell only when logged in)', () => {

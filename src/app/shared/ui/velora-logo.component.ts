@@ -70,6 +70,8 @@ const WORDMARK_HEIGHT = 192;
     /* Navbar: monogram about 44px, wordmark about 26px high (cap height near 20px). */
     :host(.size-navbar) { --mono-h: 2.75rem; --word-h: 1.65rem; }
     :host(.size-mobile) { --mono-h: 2.25rem; --word-h: 1.3rem; }
+    /* Phone navbar: V + word must fit next to the menu, search, wishlist and cart icons. */
+    :host(.horizontal.size-mobile) { --mono-h: 1.7rem; --word-h: 0.95rem; gap: 0.45rem; }
     /* The wordmark alone (the VELORA look): navbar, footer, sidebar and the login picture. */
     :host(.wordmark.size-navbar) { --word-h: 1.4rem; }
     :host(.wordmark.size-mobile) { --word-h: 1.2rem; }

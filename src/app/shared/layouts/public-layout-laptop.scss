@@ -1,0 +1,36 @@
+// OWNER: Wadea (wadea) — the floating navbar on laptop screens (between the tablet menu and a wide desktop).
+// Kept apart from public-layout.scss so each style file stays under the 8 kB budget.
+
+// The navbar pill has a maximum width, and the full logo, the links and the account buttons fill it:
+// the search box shows only its icon (Ctrl/⌘ + K still opens the search).
+@media (min-width: 75.0625rem) {
+  .search-box {
+    inline-size: 2.65rem;
+    padding-inline: 0;
+    justify-content: center;
+  }
+  .search-placeholder,
+  .search-box kbd {
+    display: none;
+  }
+}
+
+// Not enough room for the full logo next to the links: show only the V mark.
+@media (min-width: 75.0625rem) and (max-width: 96rem) {
+  .brand-logo-wide {
+    display: none;
+  }
+  .brand-logo-mark {
+    display: inline-flex;
+  }
+}
+
+// Small laptops: tighter links so they do not run into the icons.
+@media (min-width: 75.0625rem) and (max-width: 87.5rem) {
+  .brand-divider {
+    display: none;
+  }
+  .main-nav a {
+    padding-inline: 0.55rem;
+  }
+}
