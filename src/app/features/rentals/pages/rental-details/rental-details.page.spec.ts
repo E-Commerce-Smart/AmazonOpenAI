@@ -61,6 +61,22 @@ describe('RentalDetailsPage', () => {
     expect(text()).toContain('Total');
   });
 
+  it('starts with the dates the customer already chose on the product page (startDate, endDate)', async () => {
+    const { page } = await createPage({ query: { startDate: start, endDate: end, quantity: '6' } });
+    expect(page.form.getRawValue()).toEqual({ startDate: start, endDate: end, quantity: 6 });
+  });
+
+  it('shows the dates the company allows and keeps the date pickers inside them', async () => {
+    const from = addDays(today, 5);
+    const to = addDays(today, 60);
+    const { fixture, text } = await createPage({ productResult: of({ ...product, availability: { from, to, blockedDates: [addDays(today, 20)] } }) });
+    expect(text()).toContain(`Available to rent from ${from} to ${to}`);
+    expect(text()).toContain(`Not available on: ${addDays(today, 20)}`);
+    const [startInput, endInput] = (fixture.nativeElement as HTMLElement).querySelectorAll('input[type="date"]');
+    expect([startInput.getAttribute('min'), startInput.getAttribute('max')]).toEqual([from, to]);
+    expect(endInput.getAttribute('max')).toBe(addDays(to, 1)); // the return day is not billed
+  });
+
   it('fills the return date from the days of the link once a start date is chosen', async () => {
     const { page } = await createPage({ query: { days: '3', quantity: '2' } });
     expect(page.form.controls.endDate.value).toBe('');

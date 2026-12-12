@@ -44,13 +44,19 @@ const CART_ERROR = 'We could not add the rental to your cart. Please try again.'
               }
               <p>{{ item.description }}</p>
               <p><strong>{{ item.rentPriceDaily }} {{ item.currency }}</strong> per day</p>
+              @if (lastDay()) {
+                <p class="window">
+                  Available to rent from <strong>{{ firstDay() }}</strong> to <strong>{{ lastDay() }}</strong>.
+                  @if (blockedDays().length > 0) { Not available on: {{ blockedDays().join(', ') }}. }
+                </p>
+              }
 
               <form [formGroup]="form" (ngSubmit)="continueToCheckout()" novalidate>
                 <app-form-field label="Start date" [control]="form.controls.startDate" [required]="true">
-                  <input type="date" [formControl]="form.controls.startDate" [min]="today" />
+                  <input type="date" [formControl]="form.controls.startDate" [min]="firstDay()" [max]="lastDay()" />
                 </app-form-field>
                 <app-form-field label="Return date" [control]="form.controls.endDate" [required]="true" hint="The return day is not billed.">
-                  <input type="date" [formControl]="form.controls.endDate" [min]="today" />
+                  <input type="date" [formControl]="form.controls.endDate" [min]="firstDay()" [max]="lastReturnDay()" />
                 </app-form-field>
                 <app-form-field label="Quantity" [control]="form.controls.quantity" [required]="true">
                   <input type="number" [formControl]="form.controls.quantity" min="1" />
@@ -111,6 +117,7 @@ const CART_ERROR = 'We could not add the rental to your cart. Please try again.'
     form { display: grid; gap: var(--space-3); max-width: 24rem; }
     .problem { color: var(--c-danger); margin: 0; }
     .ok { color: var(--c-success); margin: 0; }
+    .window { padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--c-surface); border: 1px solid var(--c-border); }
     aside { display: grid; gap: var(--space-3); align-content: start; }
     .terms h2 { font-size: 1.1rem; }
     .terms ul { padding-inline-start: var(--space-4); margin: 0; }
@@ -159,6 +166,18 @@ export class RentalDetailsPage {
     });
   });
   readonly canContinue = computed(() => this.check().canRent && !this.isSaving());
+
+  // The dates the company allows. The date pickers cannot go outside them.
+  /** The first day that can be picked: today, or later when the company starts renting later. */
+  readonly firstDay = computed(() => {
+    const from = this.product()?.availability?.from ?? '';
+    return from > this.today ? from : this.today;
+  });
+  /** The last day the item can be rented (billed). */
+  readonly lastDay = computed(() => this.product()?.availability?.to ?? '');
+  /** The return day is not billed, so it may be the day after the last rentable day. */
+  readonly lastReturnDay = computed(() => (this.lastDay() ? addDays(this.lastDay(), 1) : ''));
+  readonly blockedDays = computed(() => (this.product()?.availability?.blockedDates ?? []).filter((day) => day >= this.today));
 
   constructor() {
     this.form.valueChanges.subscribe(() => this.formValue.set(this.form.getRawValue()));
