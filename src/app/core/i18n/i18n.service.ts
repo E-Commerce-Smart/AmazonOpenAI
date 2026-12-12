@@ -7,10 +7,13 @@ export type Currency = 'JOD' | 'USD' | 'EUR' | 'SAR' | 'AED';
 // Sample units per JOD for the local preview. These are not live market rates.
 const rates: Record<Currency, number> = { JOD: 1, USD: 1.41, EUR: 1.3, SAR: 5.29, AED: 5.18 };
 const translations: Record<string, Record<Language, string>> = {
-  'hero.title': { en: 'Everything your event needs', ar: 'كل ما تحتاجه لمناسبتك' },
+  'hero.title.lineOne': { en: 'Every event.', ar: 'لكل مناسبة.' },
+  'hero.title.lineTwoLead': { en: 'One', ar: 'سوق' },
+  'hero.title.emphasis': { en: 'connected', ar: 'مترابط' },
+  'hero.title.lineThree': { en: 'marketplace.', ar: 'واحد.' },
   'hero.description': {
-    en: 'Shop or rent equipment and discover trusted event suppliers.',
-    ar: 'اشترِ أو استأجر المعدات وتعرّف على مزوّدي خدمات المناسبات.',
+    en: 'Discover, compare, buy, rent and book event essentials in one place.',
+    ar: 'اكتشف وقارن واشترِ واستأجر واحجز مستلزمات مناسبتك من مكان واحد.',
   },
   'search.label': {
     en: 'Find equipment, services or venues',
