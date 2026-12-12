@@ -34,6 +34,32 @@ async function setup(status: Booking['status'], userId = 'customer-1') {
   return { page, row, update, notify };
 }
 
+describe('ManageBookingsPage search', () => {
+  it('combines live search with status and type and clears only the search', async () => {
+    await setup('accepted');
+    const fixture = TestBed.createComponent(ManageBookingsPage);
+    const page = fixture.componentInstance;
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const search = fixture.nativeElement.querySelector('input[type=search]') as HTMLInputElement;
+    search.value = 'photo';
+    search.dispatchEvent(new Event('input'));
+    expect(page.filteredBookings()).toHaveLength(1);
+    page.kindFilter.set('venue');
+    expect(page.filteredBookings()).toHaveLength(0);
+    page.kindFilter.set('service');
+    page.statusFilter.set('accepted');
+    search.value = 'missing';
+    search.dispatchEvent(new Event('input'));
+    expect(page.filteredBookings()).toHaveLength(0);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.clear-search').click();
+    expect(page.filteredBookings()).toHaveLength(1);
+    expect(page.kindFilter()).toBe('service');
+    expect(page.statusFilter()).toBe('accepted');
+  });
+});
+
 describe('ManageBookingsPage notifications', () => {
   it.each(transitions)('notifies the customer after saving %s → %s', async (previous, next) => {
     const { page, row, notify } = await setup(previous);

@@ -1,7 +1,7 @@
 // Page #43   |   Owner: Sara Alrjoub   |   URL: /seller/rentals
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { NotificationService } from '@core/notifications';
@@ -14,23 +14,34 @@ import { RENTAL_STATUS_TRANSITIONS, canTransition, type RentalStatus, todayKey }
 const LOAD_ERROR = 'We could not load rental requests. Please try again.';
 const NOTIFIABLE_STATUSES: RentalStatus[] = ['approved', 'rejected', 'delivered', 'returned'];
 
+import { SellerSuccessDialogComponent } from '../../seller-success-dialog.component';
+
 @Component({
   selector: 'app-manage-rentals-page',
-  styleUrls: ['../../seller-theme.scss', '../../seller-theme-polish.scss'],
-  imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, AiSlot, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
+  styleUrls: ['../../seller-theme.scss', '../../seller-theme-polish.scss', '../../seller-live-filters.scss', '../../seller-compact-forms.scss'],
+  imports: [SellerSuccessDialogComponent, CurrencyPipe, DatePipe, ReactiveFormsModule, AiSlot, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <section class="page">
       <app-page-header title="Manage rentals" subtitle="Approve requests, follow delivery, and record every return." />
-      <div class="toolbar" aria-label="Rental filters">
+      <div class="toolbar live-filter-bar" role="group" aria-label="Rental filters">
+        <label class="live-search">Search
+          <input #searchBox type="search" placeholder="Rental number, equipment, or customer" [value]="search()" (input)="search.set(searchBox.value)" />
+        </label>
         <label>Status
           <select [value]="statusFilter()" (change)="setStatusFilter($event)">
             <option value="all">All statuses</option>
             @for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }
           </select>
         </label>
-        <span class="count">{{ filteredRentals().length }} requests</span>
+        <button class="clear-search" type="button" aria-label="Clear rental search" [disabled]="!search()"
+          (click)="search.set(''); searchBox.focus()">Clear</button>
+        <span class="filter-count">{{ filteredRentals().length }} requests</span>
       </div>
-      <app-data-state [loading]="isLoading()" [error]="loadError()" [empty]="filteredRentals().length === 0" emptyTitle="No rental requests" emptyMessage="Requests for your equipment will appear here." (retry)="load()">
+      <app-seller-success-dialog [message]="actionMessage()" (dismissed)="actionMessage.set(null)" />
+      @if (actionError() && !returningRental()) { <p class="error" role="alert">{{ actionError() }}</p> }
+      <app-data-state [loading]="isLoading()" [error]="loadError()" [empty]="filteredRentals().length === 0"
+        [emptyTitle]="rentals().length ? 'No matching rentals' : 'No rental requests'"
+        [emptyMessage]="rentals().length ? 'Try another search or status.' : 'Requests for your equipment will appear here.'" (retry)="load()">
         <div class="table-wrap">
           <table>
             <thead><tr><th>Rental</th><th>Equipment</th><th>Period</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
@@ -42,7 +53,7 @@ const NOTIFIABLE_STATUSES: RentalStatus[] = ['approved', 'rejected', 'delivered'
                   <td>{{ rental.startDate | date:'mediumDate' }} – {{ rental.endDate | date:'mediumDate' }}</td>
                   <td>{{ rental.totalDue | currency:rental.currency:'symbol':'1.3-3' }}</td>
                   <td><app-status-badge [status]="rental.status" /></td>
-                  <td class="actions">
+                  <td class="action-cell"><div class="row-actions">
                     @if (canMove(rental, 'approved')) { <button type="button" class="primary" (click)="changeStatus(rental, 'approved')">Accept</button> }
                     @if (canMove(rental, 'rejected')) { <button type="button" class="danger-text" (click)="askReject(rental)">Reject</button> }
                     @if (canMove(rental, 'delivered')) { <button type="button" (click)="changeStatus(rental, 'delivered')">Delivered</button> }
@@ -51,7 +62,7 @@ const NOTIFIABLE_STATUSES: RentalStatus[] = ['approved', 'rejected', 'delivered'
                     @if (canMove(rental, 'returned')) { <button type="button" (click)="openReturn(rental)">Record return</button> }
                     @if (canMove(rental, 'completed')) { <button type="button" (click)="changeStatus(rental, 'completed')">Complete</button> }
                     <button type="button" (click)="selectedRental.set(rental)">Details</button>
-                  </td>
+                  </div></td>
                 </tr>
               }
             </tbody>
@@ -77,7 +88,7 @@ const NOTIFIABLE_STATUSES: RentalStatus[] = ['approved', 'rejected', 'delivered'
       }
       @if (returningRental(); as rental) {
         <div class="modal-backdrop">
-          <form class="modal" (ngSubmit)="confirmReturn()">
+          <form class="modal" [formGroup]="returnForm" (ngSubmit)="confirmReturn()" novalidate>
             <div class="drawer-head"><div><p class="eyebrow">Return inspection</p><h2>{{ rental.product.name }}</h2></div><button type="button" aria-label="Close" (click)="closeReturn()">×</button></div>
             <app-form-field label="Condition note" [control]="conditionNote" [required]="true" hint="Describe damage, missing parts, or confirm that the item is in good condition.">
               <textarea rows="4" [formControl]="conditionNote"></textarea>
@@ -117,17 +128,25 @@ export class ManageRentalsPage {
   readonly rentals = signal<Rental[]>([]);
   readonly isLoading = signal(true);
   readonly loadError = signal<string | null>(null);
+  readonly actionMessage = signal<string | null>(null);
   readonly actionError = signal<string | null>(null);
   readonly isSaving = signal(false);
   readonly statusFilter = signal<'all' | RentalStatus>('all');
+  readonly search = signal('');
   readonly selectedRental = signal<Rental | null>(null);
   readonly returningRental = signal<Rental | null>(null);
   readonly rentalToReject = signal<Rental | null>(null);
   readonly statuses: RentalStatus[] = ['requested', 'approved', 'delivered', 'active', 'late', 'returned', 'completed', 'rejected', 'cancelled'];
   readonly conditionNote = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(3), Validators.maxLength(500)] });
+  readonly returnForm = new FormGroup({ conditionNote: this.conditionNote });
   readonly filteredRentals = computed(() => {
     const filter = this.statusFilter();
-    return filter === 'all' ? this.rentals() : this.rentals().filter((rental) => rental.status === filter);
+    const query = this.search().trim().toLowerCase();
+    return this.rentals().filter((rental) => {
+      if (filter !== 'all' && rental.status !== filter) return false;
+      return !query || [rental.rentalNo, rental.product?.name, rental.delivery?.address?.recipientName]
+        .some((field) => field?.toLowerCase().includes(query));
+    });
   });
 
   constructor() { void this.load(); }
@@ -177,6 +196,7 @@ export class ManageRentalsPage {
       const updated = await firstValueFrom(this.rentalsRepository.update(rental.id, changes));
       this.rentals.update((all) => all.map((item) => item.id === rental.id ? updated : item));
       if (this.selectedRental()?.id === rental.id) this.selectedRental.set(updated);
+      this.actionMessage.set(`Rental ${rental.rentalNo} is now ${updated.status}.`);
       if (NOTIFIABLE_STATUSES.includes(nextStatus) && updated.status === nextStatus && rental.userId && rental.userId !== userId) {
         await this.notifications.notify(rental.userId, 'rental', 'Rental update',
           `Your rental ${rental.rentalNo} is now ${nextStatus}.`, `/rentals/${encodeURIComponent(rental.id)}`);

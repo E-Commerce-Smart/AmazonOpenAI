@@ -1,6 +1,6 @@
 // Page #44   |   Owner: Sara Alrjoub   |   URL: /seller/inventory
-import { Component, computed, inject, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
@@ -17,24 +17,29 @@ import { inventorySummary, minimumSafeQuantity, todayKey, type InventorySummary 
 
 interface InventoryRow { product: Product; summary: InventorySummary; }
 
+import { SellerSuccessDialogComponent } from '../../seller-success-dialog.component';
+
 @Component({
   selector: 'app-inventory-management-page',
-  styleUrls: ['../../seller-theme.scss', '../../seller-theme-polish.scss'],
-  imports: [ReactiveFormsModule, RouterLink, AiSlot, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
+  styleUrls: ['../../seller-theme.scss', '../../seller-theme-polish.scss', '../../seller-compact-forms.scss', '../../seller-unit-dialog.scss'],
+  imports: [SellerSuccessDialogComponent, ReactiveFormsModule, RouterLink, AiSlot, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <section class="page">
       <app-page-header title="Inventory management" subtitle="Know exactly what is sold, rented, and available.">
         <a class="primary button" routerLink="/modules/inventory-tracking">Open unit tracking</a>
       </app-page-header>
-      @if (message()) { <p class="notice" role="status">{{ message() }}</p> } @if (actionError()) { <p class="error" role="alert">{{ actionError() }}</p> }
+      <app-seller-success-dialog [message]="message()" (dismissed)="message.set(null)" /> @if (actionError() && !editingRow()) { <p class="error" role="alert">{{ actionError() }}</p> }
       <app-data-state [loading]="isLoading()" [error]="loadError()" [empty]="rows().length === 0" emptyTitle="No inventory yet" emptyMessage="Create a product first, then manage its stock here." (retry)="load()">
         <div class="summary"><article><span>Total units</span><strong>{{ totalUnits() }}</strong></article><article><span>Available now</span><strong>{{ availableUnits() }}</strong></article><article><span>Currently rented</span><strong>{{ rentedUnits() }}</strong></article><article [class.warning]="lowStockCount() > 0"><span>Low-stock products</span><strong>{{ lowStockCount() }}</strong></article></div>
         <div class="table-wrap"><table><thead><tr><th>Product</th><th>Total</th><th>Sold</th><th>Rented</th><th>Available</th><th>Health</th><th>Actions</th></tr></thead><tbody>
-          @for (row of rows(); track row.product.id) { <tr [class.low]="row.summary.available <= 3"><td><strong>{{ row.product.name }}</strong><small>{{ row.product.offerType }} · {{ row.product.status }}</small></td><td>{{ row.summary.total }}</td><td>{{ row.summary.sold }}</td><td>{{ row.summary.rented }}</td><td><strong>{{ row.summary.available }}</strong></td><td><span class="stock" [class.good]="row.summary.available > 3">{{ row.summary.available === 0 ? 'Out of stock' : row.summary.available <= 3 ? 'Low stock' : 'Healthy' }}</span></td><td class="actions"><button type="button" (click)="startEdit(row)">Edit total</button><button type="button" (click)="openUnits(row.product)">View units</button><a [routerLink]="['/modules/inventory-tracking']" [queryParams]="{ product: row.product.id }">Track units</a></td></tr> }
+          @for (row of rows(); track row.product.id) { <tr [class.low]="row.summary.available <= 3"><td><strong>{{ row.product.name }}</strong><small>{{ row.product.offerType }} · {{ row.product.status }}</small></td><td>{{ row.summary.total }}</td><td>{{ row.summary.sold }}</td><td>{{ row.summary.rented }}</td><td><strong>{{ row.summary.available }}</strong></td><td><span class="stock" [class.good]="row.summary.available > 3">{{ row.summary.available === 0 ? 'Out of stock' : row.summary.available <= 3 ? 'Low stock' : 'Healthy' }}</span></td><td class="action-cell"><div class="row-actions"><button type="button" (click)="startEdit(row)">Edit total</button><button type="button" (click)="openUnits(row.product)">View units</button><a [routerLink]="['/modules/inventory-tracking']" [queryParams]="{ product: row.product.id }">Track units</a></div></td></tr> }
         </tbody></table></div>
       </app-data-state>
-      @if (editingRow(); as row) { <div class="backdrop"><form class="modal" (ngSubmit)="saveTotal()"><div class="head"><div><p>Safe stock adjustment</p><h2>{{ row.product.name }}</h2></div><button type="button" (click)="editingRow.set(null)">×</button></div><p class="muted">The total cannot be lower than {{ minimumFor(row) }} because {{ row.summary.sold }} are sold and {{ row.summary.rented }} are currently rented.</p><app-form-field label="Total quantity" [control]="totalQuantity" [required]="true"><input type="text" inputmode="numeric" pattern="[0-9٠-٩۰-۹]*" [value]="totalQuantity.value ?? ''" (input)="setTotalQuantity($event)" /></app-form-field>@if (totalQuantity.invalid && totalQuantity.touched) { <p class="error">Enter a whole number of at least {{ minimumFor(row) }}. Arabic and English digits are accepted.</p> }<div class="modal-actions"><button type="button" (click)="editingRow.set(null)">Cancel</button><button class="primary" type="submit" [disabled]="isSaving() || totalQuantity.invalid">{{ isSaving() ? 'Saving…' : 'Save quantity' }}</button></div></form></div> }
-      @if (selectedProduct(); as product) { <aside class="drawer"><div class="head"><div><p>Physical units</p><h2>{{ product.name }}</h2></div><button type="button" (click)="selectedProduct.set(null)">×</button></div>@if (selectedUnits().length === 0) { <div class="empty"><p>No tracked units yet.</p><a [routerLink]="['/modules/inventory-tracking']" [queryParams]="{ product: product.id }">Create tracked units</a></div> } @for (unit of selectedUnits(); track unit.id) { <article class="unit"><div><code>{{ unit.code }}</code><p>{{ unit.location }}</p></div><div><app-status-badge [status]="unit.status" /><span>{{ unit.condition }}</span></div><app-ai-slot feature="condition-checker" label="Check condition" /></article> }</aside> }
+      @if (editingRow(); as row) { <div class="backdrop"><form class="modal" [formGroup]="quantityForm" (ngSubmit)="saveTotal()" novalidate><div class="head"><div><p>Safe stock adjustment</p><h2>{{ row.product.name }}</h2></div><button type="button" aria-label="Close" [disabled]="isSaving()" (click)="editingRow.set(null)">×</button></div><p class="muted">The total cannot be lower than {{ minimumFor(row) }} because {{ row.summary.sold }} are sold and {{ row.summary.rented }} are currently rented.</p><app-form-field label="Total quantity" [control]="totalQuantity" [required]="true"><input type="text" inputmode="numeric" [value]="totalQuantity.value ?? ''" (input)="setTotalQuantity($event)" /></app-form-field>@if (totalQuantity.invalid && totalQuantity.touched) { <p class="error">Enter a whole number of at least {{ minimumFor(row) }}. Arabic and English digits are accepted.</p> } @if (actionError()) { <p class="error" role="alert">{{ actionError() }}</p> }<div class="modal-actions"><button type="button" [disabled]="isSaving()" (click)="editingRow.set(null)">Cancel</button><button class="primary" type="submit" [disabled]="isSaving() || totalQuantity.invalid">{{ isSaving() ? 'Saving…' : 'Save quantity' }}</button></div></form></div> }
+      <dialog #unitDialog class="unit-dialog" aria-label="Physical units"
+        (click)="$event.target === unitDialog && unitDialog.close()" (close)="selectedProduct.set(null)">
+        @if (selectedProduct(); as product) { <div class="unit-dialog-content"><div class="head"><div><p>Physical units</p><h2>{{ product.name }}</h2></div><button type="button" class="unit-close" autofocus aria-label="Close" (click)="unitDialog.close()">×</button></div>@if (selectedUnits().length === 0) { <div class="empty"><p>No tracked units yet.</p><a [routerLink]="['/modules/inventory-tracking']" [queryParams]="{ product: product.id }">Create tracked units</a></div> } @for (unit of selectedUnits(); track unit.id) { <article class="unit"><div><code>{{ unit.code }}</code><p>{{ unit.location }}</p></div><div><app-status-badge [status]="unit.status" /><span>{{ unit.condition }}</span></div><app-ai-slot feature="condition-checker" label="Check condition" /></article> }</div> }
+      </dialog>
     </section>
   `,
   styles: `
@@ -50,12 +55,22 @@ export class InventoryManagementPage {
   private readonly auth = inject(AuthService); private readonly productsRepository = inject(ProductsRepository); private readonly rentalsRepository = inject(RentalsRepository); private readonly inventoryRepository = inject(InventoryItemsRepository);
   readonly products = signal<Product[]>([]); readonly rentals = signal<Rental[]>([]); readonly inventoryItems = signal<InventoryItem[]>([]); readonly isLoading = signal(true); readonly loadError = signal<string | null>(null); readonly actionError = signal<string | null>(null); readonly message = signal<string | null>(null); readonly isSaving = signal(false);
   readonly editingRow = signal<InventoryRow | null>(null); readonly selectedProduct = signal<Product | null>(null); readonly totalQuantity = new FormControl<number | null>(0, { validators: [Validators.required, quantity(0)] });
+  readonly quantityForm = new FormGroup({ totalQuantity: this.totalQuantity });
   readonly rows = computed<InventoryRow[]>(() => this.products().map((product) => ({ product, summary: inventorySummary(product, this.rentals().filter((rental) => rental.productId === product.id), todayKey()) })));
   readonly selectedUnits = computed(() => { const productId = this.selectedProduct()?.id; return productId ? this.inventoryItems().filter((item) => item.productId === productId) : []; });
   readonly totalUnits = computed(() => this.rows().reduce((sum, row) => sum + row.summary.total, 0)); readonly availableUnits = computed(() => this.rows().reduce((sum, row) => sum + row.summary.available, 0)); readonly rentedUnits = computed(() => this.rows().reduce((sum, row) => sum + row.summary.rented, 0)); readonly lowStockCount = computed(() => this.rows().filter((row) => row.summary.available <= 3).length);
-  constructor() { void this.load(); }
+  private readonly unitDialog = viewChild<ElementRef<HTMLDialogElement>>('unitDialog');
+
+  constructor() {
+    effect(() => {
+      const item = this.selectedProduct();
+      const dialog = this.unitDialog()?.nativeElement;
+      if (item && dialog && !dialog.open) dialog.showModal();
+    });
+    void this.load();
+  }
   async load(): Promise<void> { this.isLoading.set(true); this.loadError.set(null); try { await this.auth.whenReady(); const companyId = this.auth.profile()?.companyId; if (!companyId) throw new Error('Missing company'); const newestFirst = { companyId, sortBy: 'createdAt', order: 'desc' }; const [products, rentals, items] = await Promise.all([firstValueFrom(this.productsRepository.list(newestFirst)), firstValueFrom(this.rentalsRepository.list(newestFirst)), firstValueFrom(this.inventoryRepository.list(newestFirst))]); this.products.set(products); this.rentals.set(rentals); this.inventoryItems.set(items); } catch { this.loadError.set('We could not load inventory. Please try again.'); } finally { this.isLoading.set(false); } }
-  startEdit(row: InventoryRow): void { const minimum = minimumSafeQuantity(row.summary); this.totalQuantity.setValidators([Validators.required, quantity(minimum)]); this.totalQuantity.setValue(row.summary.total); this.totalQuantity.updateValueAndValidity(); this.editingRow.set(row); }
+  startEdit(row: InventoryRow): void { this.actionError.set(null); const minimum = minimumSafeQuantity(row.summary); this.totalQuantity.setValidators([Validators.required, quantity(minimum)]); this.totalQuantity.reset(row.summary.total); this.totalQuantity.updateValueAndValidity(); this.editingRow.set(row); }
   minimumFor(row: InventoryRow): number { return minimumSafeQuantity(row.summary); }
   setTotalQuantity(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -70,20 +85,23 @@ export class InventoryManagementPage {
   openUnits(product: Product): void { this.selectedProduct.set(product); }
   async saveTotal(): Promise<void> {
     const row = this.editingRow();
-    if (!row) return;
+    if (!row || this.isSaving()) return;
     if (this.totalQuantity.invalid) { this.totalQuantity.markAsTouched(); return; }
     const requestedTotal = Number(this.totalQuantity.value);
     this.isSaving.set(true);
     this.actionError.set(null);
     this.message.set(null);
     try {
-      const saved = await firstValueFrom(this.productsRepository.update(row.product.id, {
-        quantity: { total: requestedTotal, sold: Number(row.product.quantity.sold ?? 0) },
+      const current = await firstValueFrom(this.productsRepository.get(row.product.id));
+      const currentSummary = inventorySummary(current, this.rentals().filter((rental) => rental.productId === current.id), todayKey());
+      const minimum = minimumSafeQuantity(currentSummary);
+      if (requestedTotal < minimum) {
+        this.actionError.set(`Stock has changed. Enter a total of at least ${minimum} units.`);
+        return;
+      }
+      const updatedProduct = await firstValueFrom(this.productsRepository.update(current.id, {
+        quantity: { ...current.quantity, total: requestedTotal },
       }));
-      const updatedProduct: Product = {
-        ...saved,
-        quantity: { ...saved.quantity, total: requestedTotal, sold: Number(saved.quantity.sold ?? 0) },
-      };
       this.products.update((all) => all.map((product) => product.id === updatedProduct.id ? updatedProduct : product));
       this.editingRow.set(null);
       this.message.set(`${updatedProduct.name} now has ${updatedProduct.quantity.total} total units.`);

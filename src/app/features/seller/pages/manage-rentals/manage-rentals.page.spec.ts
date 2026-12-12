@@ -33,6 +33,30 @@ async function setup(status: Rental['status'], userId = 'customer-1') {
   return { page, row, update, notify };
 }
 
+describe('ManageRentalsPage search', () => {
+  it('filters on typing and clears only the search, preserving the selected status', async () => {
+    await setup('requested');
+    const fixture = TestBed.createComponent(ManageRentalsPage);
+    const page = fixture.componentInstance;
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const search = fixture.nativeElement.querySelector('input[type=search]') as HTMLInputElement;
+    search.value = '  CHAIR  ';
+    search.dispatchEvent(new Event('input'));
+    expect(page.filteredRentals()).toHaveLength(1);
+    page.statusFilter.set('approved');
+    expect(page.filteredRentals()).toHaveLength(0);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.clear-search').click();
+    fixture.detectChanges();
+    expect(search.value).toBe('');
+    expect(page.statusFilter()).toBe('approved');
+    expect(page.filteredRentals()).toHaveLength(0);
+    page.statusFilter.set('all');
+    expect(page.filteredRentals()).toHaveLength(1);
+  });
+});
+
 describe('ManageRentalsPage notifications', () => {
   it.each(transitions)('notifies the customer after saving %s → %s', async (previous, next) => {
     const { page, row, notify } = await setup(previous);

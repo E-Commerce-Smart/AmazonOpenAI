@@ -13,6 +13,38 @@ function product(name = 'Wireless microphone'): Product {
 }
 
 describe('ManageProductsPage', () => {
+  it('searches while typing and clears the query without resetting the category', async () => {
+    const audio = product();
+    const lighting = { ...product('Stage lighting'), id: 'product-2', categoryId: 'lighting' };
+    TestBed.configureTestingModule({
+      imports: [ManageProductsPage],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { whenReady: async () => {}, profile: () => ({ companyId: 'company-1' }) } },
+        { provide: ProductsRepository, useValue: { list: () => of([audio, lighting]) } },
+        { provide: CategoriesRepository, useValue: { list: () => of([{ id: 'audio', name: 'Audio' }, { id: 'lighting', name: 'Lighting' }]) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(ManageProductsPage);
+    await fixture.whenStable();
+    const page = fixture.componentInstance;
+    const search = fixture.nativeElement.querySelector('input[type=search]') as HTMLInputElement;
+    const category = fixture.nativeElement.querySelector('.live-filter-bar select') as HTMLSelectElement;
+    category.value = 'audio';
+    category.dispatchEvent(new Event('change'));
+    page.page.set(2);
+    search.value = 'no match';
+    search.dispatchEvent(new Event('input'));
+    expect(page.filteredProducts()).toEqual([]);
+    expect(page.page()).toBe(1);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.clear-search').click();
+    fixture.detectChanges();
+    expect(search.value).toBe('');
+    expect(category.value).toBe('audio');
+    expect(page.filteredProducts()).toEqual([audio]);
+  });
+
   it('validates required rows, creates, edits, and reads the saved product back', async () => {
     let persisted = product();
     const products = { list: vi.fn(() => of([])), create: vi.fn(() => of(persisted)), update: vi.fn(() => of(persisted)), get: vi.fn(() => of(persisted)), delete: vi.fn() };
@@ -33,11 +65,18 @@ describe('ManageProductsPage', () => {
     expect(products.create).toHaveBeenCalledOnce();
     expect(products.get).toHaveBeenCalledWith('product-1');
 
-    persisted = product('Updated wireless microphone');
-    page.openEdit(page.products()[0]);
+    const existing = { ...page.products()[0], availability: { from: '2020-01-01', to: '2021-01-01' } };
+    persisted = { ...existing, name: 'Updated wireless microphone' };
+    page.openEdit(existing);
+    page.form.controls.availableFrom.setValue('2019-01-01');
+    expect(page.form.controls.availableFrom.hasError('pastDate')).toBe(true);
+    page.form.controls.availableFrom.setValue(existing.availability.from);
     page.form.controls.name.setValue(persisted.name);
     await page.save();
-    expect(products.update).toHaveBeenCalledWith('product-1', expect.objectContaining({ name: persisted.name }));
+    expect(products.update).toHaveBeenCalledWith('product-1', expect.objectContaining({
+      name: persisted.name,
+      availability: expect.objectContaining(existing.availability),
+    }));
     expect(page.products()[0].name).toBe(persisted.name);
   });
 });

@@ -46,10 +46,57 @@ async function setup(initialServices: Service[] = []) {
   }).compileComponents();
   const fixture = TestBed.createComponent(ManageServicesPage);
   await fixture.whenStable();
-  return { page: fixture.componentInstance, services, venues, cateringOffers, packages, setServiceReadback: (value: Service) => { serviceReadback = value; } };
+  return { fixture, page: fixture.componentInstance, services, venues, cateringOffers, packages, setServiceReadback: (value: Service) => { serviceReadback = value; } };
 }
 
 describe('ManageServicesPage', () => {
+  it('shows the package total on selection, quantity and price changes, and row removal', async () => {
+    const { fixture, page } = await setup([service()]);
+    page.changeTab('packages');
+    page.openCreate();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.package-total strong')?.textContent).toContain('0.000');
+    page.addPackageItem();
+    fixture.detectChanges();
+    const item = root.querySelector('select[aria-label="Included item"]') as HTMLSelectElement;
+    item.value = 'service:service-1';
+    item.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(root.querySelector('.package-total strong')?.textContent).toContain('450.000');
+    const quantity = root.querySelector('input[aria-label="Quantity"]') as HTMLInputElement;
+    const price = root.querySelector('input[aria-label="Unit price"]') as HTMLInputElement;
+    quantity.value = '2';
+    quantity.dispatchEvent(new Event('input'));
+    price.value = '25';
+    price.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(root.querySelector('.package-total strong')?.textContent).toContain('50.000');
+    root.querySelector<HTMLButtonElement>('.package-row .form-remove')?.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.package-total strong')?.textContent).toContain('0.000');
+  });
+
+  it('loads existing blocked dates, adds a selected date, and removes an existing date', async () => {
+    const original = { ...service(), availability: { ...availability, blockedDates: ['2027-01-20'] } };
+    const { fixture, page, services } = await setup([original]);
+    page.openEdit(original);
+    fixture.detectChanges();
+    const field = fixture.nativeElement.querySelector('app-seller-blocked-dates') as HTMLElement;
+    expect(field.textContent).toContain('2027-01-20');
+    const picker = field.querySelector('input[type=date]') as HTMLInputElement;
+    picker.value = '2027-01-21';
+    picker.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    field.querySelector('button')?.click();
+    fixture.detectChanges();
+    field.querySelector<HTMLButtonElement>('[aria-label="Remove blocked date 2027-01-20"]')?.click();
+    await page.saveService();
+    expect(services.update).toHaveBeenCalledWith('service-1', expect.objectContaining({
+      availability: { ...availability, blockedDates: ['2027-01-21'] },
+    }));
+  });
+
   it('shows a clear validation error instead of silently ignoring save', async () => {
     const { page, services } = await setup();
     page.openCreate();
@@ -85,6 +132,7 @@ describe('ManageServicesPage', () => {
       expect(repository.get).toHaveBeenCalledOnce();
     }
     expect(page.packages()[0].id).toBe('package-1');
+    expect(packages.create).toHaveBeenCalledWith(expect.objectContaining({ totalPrice: 450 }));
   });
 
   it('updates a service, reads it back, and displays the saved values', async () => {

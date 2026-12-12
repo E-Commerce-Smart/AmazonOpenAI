@@ -20,6 +20,31 @@ const product = {
 } as Product;
 
 describe('InventoryManagementPage', () => {
+  it('closes View units when the backdrop is clicked', async () => {
+    TestBed.configureTestingModule({
+      imports: [InventoryManagementPage],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { whenReady: async () => {}, profile: () => ({ companyId: 'company-1' }) } },
+        { provide: ProductsRepository, useValue: { list: () => of([product]) } },
+        { provide: RentalsRepository, useValue: { list: () => of([]) } },
+        { provide: InventoryItemsRepository, useValue: { list: () => of([]) } },
+      ],
+    });
+    const fixture = TestBed.createComponent(InventoryManagementPage);
+    await fixture.whenStable();
+    const dialog = fixture.nativeElement.querySelector('.unit-dialog') as HTMLDialogElement;
+    dialog.showModal = () => { dialog.open = true; };
+    dialog.close = () => { dialog.open = false; dialog.dispatchEvent(new Event('close')); };
+    fixture.componentInstance.openUnits(product);
+    fixture.detectChanges();
+    expect(dialog.open).toBe(true);
+    expect(dialog.textContent).toContain(product.name);
+    dialog.click();
+    expect(fixture.componentInstance.selectedProduct()).toBeNull();
+    expect(dialog.open).toBe(false);
+  });
+
   it('accepts Arabic digits and activates a valid quantity', async () => {
     const products = { list: vi.fn(() => of([product])), update: vi.fn(), get: vi.fn() };
     await TestBed.configureTestingModule({
@@ -46,12 +71,12 @@ describe('InventoryManagementPage', () => {
     expect(page.totalQuantity.valid).toBe(true);
   });
 
-  it('writes the new total, reads it back, and shows the persisted quantity', async () => {
+  it('submits the form and shows the saved quantity in the table and cards', async () => {
     const persisted = { ...product, quantity: { total: 12, sold: 0 } };
     const products = {
       list: vi.fn(() => of([product])),
       update: vi.fn(() => of(persisted)),
-      get: vi.fn(() => of(persisted)),
+      get: vi.fn(() => of(product)),
     };
     await TestBed.configureTestingModule({
       imports: [InventoryManagementPage],
@@ -68,11 +93,25 @@ describe('InventoryManagementPage', () => {
     await fixture.whenStable();
     const page = fixture.componentInstance;
     page.startEdit(page.rows()[0]);
-    page.totalQuantity.setValue(12);
-    await page.saveTotal();
+    fixture.detectChanges();
+    const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+    dialog.showModal = () => { dialog.open = true; };
+    dialog.close = () => { dialog.open = false; dialog.dispatchEvent(new Event('close')); };
+    const input = fixture.nativeElement.querySelector('.modal input') as HTMLInputElement;
+    input.value = '١٢';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    const form = fixture.nativeElement.querySelector('.modal') as HTMLFormElement;
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+    fixture.detectChanges();
 
     expect(products.update).toHaveBeenCalledWith('product-1', { quantity: { total: 12, sold: 0 } });
     expect(page.rows()[0].summary.total).toBe(12);
+    expect(fixture.nativeElement.querySelector('tbody td:nth-child(2)').textContent.trim()).toBe('12');
+    expect(page.totalUnits()).toBe(12);
     expect(page.message()).toContain('12 total units');
+    expect(dialog.open).toBe(true);
+    dialog.click();
+    expect(page.message()).toBeNull();
   });
 });

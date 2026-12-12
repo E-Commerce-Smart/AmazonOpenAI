@@ -1,0 +1,46 @@
+:host .backdrop,
+:host .modal-backdrop {
+  display: grid;
+  align-items: safe center;
+  justify-items: center;
+  padding: .8rem;
+  overflow: auto;
+}
+
+:host .modal {
+  box-sizing: border-box;
+  width: min(100%, 42rem);
+  max-block-size: calc(100dvh - 1.6rem);
+  padding: clamp(.85rem, 2vw, 1.3rem);
+  margin: 0;
+  overflow: auto;
+  border-block-start: .25rem solid var(--seller-mauve) !important;
+}
+
+:host .modal:not(.listing-form) { max-inline-size: 32rem; }
+:host .modal .head { margin-block-end: .65rem; padding: .55rem .7rem; }
+:host .modal .head h2 { font-size: 1.35rem; }
+:host .modal .two, :host .modal .three { gap: 0 .65rem; }
+:host .modal app-form-field { margin-block-end: .6rem; }
+:host .modal input, :host .modal select, :host .modal textarea { padding: .4rem .55rem; font-size: .9rem; }
+:host .modal textarea { resize: vertical; }
+:host .modal .repeat { padding: .65rem; margin-block-end: .6rem; }
+:host .modal .modal-actions { gap: .45rem; padding-block-start: .65rem; }
+:host .modal .modal-actions button { padding: .4rem .75rem; font-size: .88rem; }
+
+:host .repeat-row, :host .package-row { align-items: start; }
+:host .form-add, :host .form-remove {
+  align-self: start;
+  min-height: 1.9rem;
+  padding: .28rem .6rem;
+  font-size: .78rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+:host .form-add { background: var(--c-accent-soft); color: var(--seller-mauve); }
+:host .form-remove { color: var(--c-danger); }
+:host .image-row .form-remove { align-self: end; margin-block-end: .65rem; }
+
+@media (max-width: 38rem) {
+  :host .modal .two, :host .modal .three { grid-template-columns: 1fr; }
+}

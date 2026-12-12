@@ -118,13 +118,18 @@
   outline-offset: 1px;
 }
 
-:host .table-wrap { overflow: auto; }
-:host .table-wrap table { width: 100%; border-collapse: separate !important; border-spacing: 0; }
+:host .table-wrap { max-inline-size: 100%; overflow-x: auto; }
+:host .table-wrap table {
+  width: 100%;
+  border-collapse: separate !important;
+  border-spacing: 0;
+  font-size: .88rem;
+}
 :host .table-wrap thead th {
   position: sticky;
   z-index: 1;
   inset-block-start: 0;
-  padding: 0.85rem 1.1rem !important;
+  padding: .65rem .66rem !important;
   border-color: var(--seller-border) !important;
   border-block-end: 1px solid var(--seller-border) !important;
   background: var(--seller-surface) !important;
@@ -134,14 +139,49 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-:host .table-wrap tbody td { padding: 0.9rem 1.1rem !important; border-color: #eadde3 !important; vertical-align: middle; }
+:host .table-wrap tbody td { padding: .58rem .66rem !important; border-color: #eadde3 !important; vertical-align: middle; overflow-wrap: anywhere; }
 :host .table-wrap tbody tr:hover { background: rgb(241 232 222 / 0.5) !important; }
 :host .table-wrap tbody tr:last-child td { border-block-end: 0 !important; }
 :host .table-wrap td strong { color: var(--seller-plum); }
 :host .table-wrap td small { color: var(--seller-muted); }
-:host .table-wrap .actions { gap: 0.45rem !important; }
-:host .table-wrap .actions button,
-:host .table-wrap .actions a { min-height: 2rem; padding: 0.35rem 0.7rem; font-size: 0.78rem; white-space: nowrap; }
+:host .table-wrap .product-cell { min-width: 0; gap: .45rem; }
+:host .table-wrap .product-cell > div { min-width: 0; }
+:host .table-wrap .product-cell img,
+:host .table-wrap .image-placeholder { flex: 0 0 2.15rem; width: 2.15rem; height: 2.15rem; }
+:host .table-wrap button.link {
+  min-height: 1.8rem;
+  max-inline-size: 100%;
+  padding: .15rem .35rem;
+  font-size: inherit;
+  overflow-wrap: anywhere;
+}
+:host .table-wrap .action-cell { width: 1%; }
+:host .table-wrap .row-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: .3rem;
+}
+:host .table-wrap .row-actions button,
+:host .table-wrap .row-actions a {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  min-inline-size: 3.65rem;
+  min-height: 1.85rem;
+  margin: 0;
+  padding: .25rem .5rem;
+  font-size: .75rem;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+:host .table-wrap .row-actions a {
+  border: 1px solid var(--seller-border);
+  border-radius: 999px;
+  text-decoration: none;
+}
 
 :host .tabs { display: flex; gap: 0.35rem; padding: 0.3rem; background: var(--seller-ivory-shade); border-radius: 0.9rem; }
 :host .tabs button { border: 0; background: transparent; }
@@ -179,7 +219,7 @@
 
 @media (max-width: 48rem) {
   :host .page { padding: 0.8rem; }
-  :host .table-wrap table { min-width: 50rem; }
+  :host app-page-header { padding: 0.9rem; }
   :host .toolbar,
   :host .filters,
   :host .controls,
