@@ -7,18 +7,40 @@ import { RouterLink } from '@angular/router';
 import { NotificationService } from '@core/notifications';
 import { NOTIFICATION_FILTERS, filterNotifications, safeLink, type NotificationFilter } from '@core/notifications/notifications.logic';
 import type { AppNotification } from '@data/models/app-notification.model';
-import { ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent, pageSlice } from '@shared/ui';
+import { ConfirmDialogComponent, DataStateComponent, PaginationComponent, pageSlice } from '@shared/ui';
 
 const PAGE_SIZE = 10;
 const LOAD_ERROR = 'We could not load your notifications. Please try again.';
 const ACTION_ERROR = 'That did not work. Please try again.';
 
+// One small line-icon per kind of notification (SVG path data, drawn in a 24 x 24 box).
+const ICON_PATHS: Record<AppNotification['type'], string> = {
+  order: 'M21 8l-9-5-9 5v8l9 5 9-5V8z M3 8l9 5 9-5 M12 13v8',
+  rental: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 7v5l3 2',
+  booking: 'M7 3v4 M17 3v4 M4 9h16 M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z',
+  payment: 'M3 6h18v12H3z M3 10h18 M7 15h3',
+  quote: 'M6 3h9l4 4v14H6z M14 3v5h5 M9 13h6 M9 17h6',
+  reminder: 'M6 9a6 6 0 1 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8z M10 21h4',
+  system: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 8h.01 M11 12h1v5h1',
+};
+
 @Component({
   selector: 'app-notifications-page',
-  imports: [DatePipe, RouterLink, ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent],
+  imports: [DatePipe, RouterLink, ConfirmDialogComponent, DataStateComponent, PaginationComponent],
+  styleUrl: './notifications.page.scss',
   template: `
     <section class="page">
-      <app-page-header title="Notifications" subtitle="Updates about your orders, rentals, bookings and quotes." />
+      <header class="head">
+        <div>
+          <p class="v-eyebrow">Inbox</p>
+          <h1 class="v-title">Notifications</h1>
+          <p class="v-subtitle">Updates about your orders, rentals, bookings and quotes.</p>
+        </div>
+        <p class="summary" [class.has-unread]="notifications.unread() > 0">
+          <strong>{{ notifications.unread() }}</strong>
+          <span>unread</span>
+        </p>
+      </header>
 
       <app-data-state
         [loading]="isLoading()"
@@ -29,31 +51,43 @@ const ACTION_ERROR = 'That did not work. Please try again.';
         (retry)="load()"
       >
         <div class="toolbar">
-          <div role="group" aria-label="Filter notifications">
+          <div class="filters" role="group" aria-label="Filter notifications">
             @for (option of filters; track option.value) {
-              <button type="button" [class.active]="filter() === option.value" [attr.aria-pressed]="filter() === option.value" (click)="setFilter(option.value)">{{ option.label }}</button>
+              <button type="button" class="v-chip" [class.is-active]="filter() === option.value" [attr.aria-pressed]="filter() === option.value" (click)="setFilter(option.value)">{{ option.label }}</button>
             }
           </div>
-          <button type="button" (click)="markAllRead()" [disabled]="notifications.unread() === 0">Mark all as read</button>
+          <button type="button" class="mark-all" (click)="markAllRead()" [disabled]="notifications.unread() === 0">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12l5 5L17 7 M12 15l2 2L22 7" /></svg>
+            Mark all as read
+          </button>
         </div>
 
         @if (actionError()) { <p class="problem" role="alert">{{ actionError() }}</p> }
 
         @if (visibleItems().length === 0) {
-          <p>You have no unread notifications.</p>
+          <p class="nothing">You have no unread notifications.</p>
         }
-        <ul>
+        <ul class="list">
           @for (item of pageItems(); track item.id) {
-            <li [class.unread]="!item.read">
+            <li class="item" [class.unread]="!item.read">
+              <span class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path [attr.d]="iconOf(item.type)" /></svg>
+              </span>
+
               <div class="text">
-                <p class="title"><app-status-badge [status]="item.type" /> {{ item.title }}</p>
-                <p>{{ item.body }}</p>
-                <p class="small">{{ item.createdAt | date: 'medium' }}</p>
+                <p class="kind">{{ item.type }}@if (!item.read) { <span class="dot" title="Unread"></span> }</p>
+                <h2 class="title">{{ item.title }}</h2>
+                <p class="body">{{ item.body }}</p>
+                <p class="time">{{ item.createdAt | date: 'MMM d, y · h:mm a' }}</p>
               </div>
+
               <div class="actions">
-                @if (linkOf(item); as link) { <a [routerLink]="link" (click)="markRead(item)">Open</a> }
-                @if (!item.read) { <button type="button" (click)="markRead(item)">Mark as read</button> }
-                <button type="button" (click)="deleteTarget.set(item)">Delete</button>
+                @if (linkOf(item); as link) { <a class="v-btn open" [routerLink]="link" (click)="markRead(item)">Open</a> }
+                @if (!item.read) { <button type="button" class="quiet" (click)="markRead(item)">Mark as read</button> }
+                <button type="button" class="quiet remove" aria-label="Delete notification" title="Delete" (click)="deleteTarget.set(item)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 11v5 M14 11v5" /></svg>
+                  <span class="v-sr-only">Delete</span>
+                </button>
               </div>
             </li>
           }
@@ -73,19 +107,6 @@ const ACTION_ERROR = 'That did not work. Please try again.';
       />
     </section>
   `,
-  styles: `
-    .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    .toolbar { display: flex; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; margin-block-end: var(--space-3); }
-    .toolbar .active { font-weight: 700; }
-    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
-    li { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-2) var(--space-3); }
-    li.unread { border-inline-start: 4px solid var(--c-accent); }
-    p { margin: 0 0 var(--space-1); }
-    .title { font-weight: 600; }
-    .small { color: var(--c-muted); font-size: 0.85rem; }
-    .actions { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
-    .problem { color: var(--c-danger); }
-  `,
 })
 export class NotificationsPage {
   protected readonly notifications = inject(NotificationService);
@@ -104,6 +125,7 @@ export class NotificationsPage {
   readonly pageItems = computed(() => pageSlice(this.visibleItems(), this.page(), PAGE_SIZE));
 
   // The template calls this plain function directly.
+  readonly iconOf = (type: AppNotification['type']): string => ICON_PATHS[type] ?? ICON_PATHS.system;
   readonly linkOf = (item: AppNotification): string | null => safeLink(item.link);
 
   constructor() {
