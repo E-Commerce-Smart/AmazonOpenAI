@@ -21,11 +21,14 @@ import { AiSlot } from '@shared/ai-slot/ai-slot';
   styleUrl: '../../raghad-palette.scss',
   styles: `
     .requirements-page { width:min(100% - 2rem, 76rem); margin:2rem auto 4rem; }
-    progress { width:100%; height:.8rem; margin:.25rem 0 2rem; }
     .requirement-form { padding:1.5rem; border:1px solid var(--c-border); border-radius:1rem; background:var(--c-surface); }
     .requirement-form h2 { margin:0 0 1rem; font-family:var(--font-heading); }
-    .requirement-form form { display:grid; grid-template-columns:minmax(10rem,2fr) minmax(5rem,.7fr) minmax(8rem,1.2fr) auto auto; gap:1rem; align-items:start; }
-    .requirement-form button { margin-top:1.8rem; min-height:2.8rem; }
+    .requirement-form form { display:grid; grid-template-columns:minmax(0,4fr) minmax(0,2fr) minmax(0,3fr) minmax(0,3fr); gap:1rem; align-items:end; }
+    .requirement-form app-form-field { min-width:0; margin:0; }
+    .requirement-form app-form-field input, .requirement-form app-form-field select { display:block; width:100%; min-width:0; height:2.8rem; box-sizing:border-box; }
+    .form-actions { display:flex; align-items:end; gap:.5rem; min-width:0; }
+    .form-actions button { min-height:2.8rem; white-space:nowrap; }
+    .form-actions button[type=submit] { flex:1; }
     .requirement-form button[type=submit] { background:var(--c-accent); color:#fff; }
     .requirements-page button { padding:.5rem .85rem; border:1px solid var(--c-heading); border-radius:.65rem; cursor:pointer; font:inherit; }
     .requirements-page button:hover:not(:disabled) { box-shadow:0 0 0 2px var(--c-accent-tint); }
@@ -37,23 +40,22 @@ import { AiSlot } from '@shared/ai-slot/ai-slot';
     .requirements-table-wrap small { display:block; margin-top:.35rem; font-size:.75rem; color:var(--c-muted); font-weight:400; }
     .requirement-actions { display:flex; gap:.5rem; flex-wrap:wrap; } .requirement-actions button { white-space:nowrap; font-size:.8rem; }
     .requirement-actions .remove { border-color:var(--c-danger); color:var(--c-danger); }
-    @media(max-width:58rem) { .requirement-form form { grid-template-columns:1fr 1fr; } .requirement-form button { margin-top:0; } .requirements-table-wrap table, .requirements-table-wrap tbody, .requirements-table-wrap tr, .requirements-table-wrap td, .requirements-table-wrap th { display:block; } .requirements-table-wrap thead { display:none; } .requirements-table-wrap tr { padding:.75rem; border-bottom:1px solid var(--c-border); } .requirements-table-wrap td { display:flex; justify-content:space-between; gap:1rem; padding:.5rem; border:0; } .requirements-table-wrap td::before { content:attr(data-label); font-weight:600; } }
-    @media(max-width:32rem) { .requirement-form form { grid-template-columns:1fr; } }
+    @media(max-width:58rem) { .requirement-form form { grid-template-columns:repeat(2,minmax(0,1fr)); } .form-actions { grid-column:1/-1; } .requirements-table-wrap table, .requirements-table-wrap tbody, .requirements-table-wrap tr, .requirements-table-wrap td, .requirements-table-wrap th { display:block; } .requirements-table-wrap thead { display:none; } .requirements-table-wrap tr { padding:.75rem; border-bottom:1px solid var(--c-border); } .requirements-table-wrap td { display:flex; justify-content:space-between; gap:1rem; padding:.5rem; border:0; } .requirements-table-wrap td::before { content:attr(data-label); font-weight:600; } }
+    @media(max-width:36rem) { .requirement-form { padding:1rem; } .requirement-form form { grid-template-columns:minmax(0,1fr); } .form-actions { grid-column:auto; flex-wrap:wrap; } }
   `,
   template: `
     <section class="requirements-page">
       <app-page-header title="Event requirements"><a [routerLink]="['/events', eventId]">Event details</a></app-page-header>
       <p>{{ completed() }} of {{ items().length }} complete</p>
       @for (total of costByCurrency(); track total.currency) { <p>Estimated cost {{ total.amount }} {{ total.currency }}</p> }
-      <progress [value]="completed()" [max]="items().length || 1" aria-label="Requirements completed"></progress>
       <section class="requirement-form"><h2>{{ editingId() ? 'Edit requirement' : 'Add requirement' }}</h2><form [formGroup]="form" (ngSubmit)="add()" novalidate>
-        <app-form-field label="Requirement" [control]="form.controls.label"><input [formControl]="form.controls.label" placeholder="e.g., Tables, Chairs…" /></app-form-field>
-        <app-form-field label="Quantity" [control]="form.controls.quantity"><input type="number" [formControl]="form.controls.quantity" /></app-form-field>
-        <app-form-field label="Category" [control]="form.controls.category">
+        <app-form-field class="requirement-field" label="Requirement" [control]="form.controls.label"><input [formControl]="form.controls.label" placeholder="e.g., Tables, Chairs…" /></app-form-field>
+        <app-form-field class="quantity-field" label="Quantity" [control]="form.controls.quantity"><input type="number" [formControl]="form.controls.quantity" /></app-form-field>
+        <app-form-field class="category-field" label="Category" [control]="form.controls.category">
           <select [formControl]="form.controls.category">@for (category of categories; track category) { <option [value]="category">{{ category }}</option> }</select>
         </app-form-field>
-        <button type="submit" [disabled]="isSaving()">{{ editingId() ? 'Save requirement' : 'Add requirement' }}</button>
-        <button type="button" (click)="editingId.set(''); form.reset()">Reset</button>
+        <div class="form-actions"><button type="submit" [disabled]="isSaving()">{{ editingId() ? 'Save requirement' : 'Add requirement' }}</button>
+        <button type="button" (click)="editingId.set(''); form.reset()">Reset</button></div>
       </form></section>
       @if (saveError()) { <p role="alert">{{ saveError() }}</p> }
       <h2 class="list-title">Requirements list</h2><app-data-state [loading]="isLoading()" [error]="error()" [empty]="items().length === 0" emptyTitle="No requirements yet" (retry)="load()">
