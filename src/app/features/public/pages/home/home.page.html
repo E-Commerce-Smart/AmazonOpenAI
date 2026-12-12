@@ -55,30 +55,6 @@
 
   <app-featured-companies [companies]="companies()" [loading]="companiesState().loading" [error]="companiesState().error" (retry)="refreshcompanies()" />
 
-  @if (packages().length || packagesState().loading || packagesState().error) {
-    <section class="section" aria-labelledby="offers-title">
-      <div class="section-head"><div class="heading-copy"><p class="eyebrow">CURATED FOR YOUR OCCASION</p><h2 id="offers-title">Offers and event packages</h2></div></div>
-      <app-data-state
-        [loading]="packagesState().loading"
-        [error]="packagesState().error"
-        (retry)="refreshpackages()"
-      >
-        <div class="cards">
-          @for (pack of packages(); track pack.id) {
-            <article class="info-card">
-              <h3>{{ pack.name }}</h3>
-              <p>{{ pack.description }}</p>
-              <strong>{{ i18n.formatMoney(pack.totalPrice, pack.currency) }}</strong>
-              <a [routerLink]="['/companies', pack.companyId]"
-                >View provider <span aria-hidden="true">↗</span></a
-              >
-            </article>
-          }
-        </div>
-      </app-data-state>
-    </section>
-  }
-
   @if (reviews().length || reviewsState().loading || reviewsState().error) {
     <app-home-reviews [reviews]="reviews()" [loading]="reviewsState().loading" [error]="reviewsState().error" (retry)="refreshreviews()" />
   }
