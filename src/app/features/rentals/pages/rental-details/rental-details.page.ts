@@ -1,5 +1,6 @@
 // Page #11   |   Owner: Wadea   |   URL: /rentals/details/:productId
 // The customer picks dates and quantity, sees the price and the terms, and puts the rental in the cart.
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -22,7 +23,7 @@ const CART_ERROR = 'We could not add the rental to your cart. Please try again.'
 
 @Component({
   selector: 'app-rental-details-page',
-  imports: [ReactiveFormsModule, AiSlot, DataStateComponent, FormFieldComponent, PageHeaderComponent, RentalCostBoxComponent],
+  imports: [DatePipe, ReactiveFormsModule, AiSlot, DataStateComponent, FormFieldComponent, PageHeaderComponent, RentalCostBoxComponent],
   template: `
     <section class="page">
       <app-page-header title="Rental details" />
@@ -37,27 +38,70 @@ const CART_ERROR = 'We could not add the rental to your cart. Please try again.'
       >
         @if (product(); as item) {
           <div class="layout">
-            <div>
-              <h2>{{ item.name }}</h2>
+            <article class="product card">
               @if (item.images && item.images[0]) {
                 <img class="photo" [src]="item.images[0]" [alt]="item.name" />
               }
-              <p>{{ item.description }}</p>
-              <p><strong>{{ item.rentPriceDaily }} {{ item.currency }}</strong> per day</p>
+              <div class="product-text">
+                <h2>{{ item.name }}</h2>
+                <p class="price"><strong>{{ item.rentPriceDaily }} {{ item.currency }}</strong> / day</p>
+                @if (item.description) {
+                  <p class="description">{{ item.description }}</p>
+                }
+              </div>
+
+              @if (item.rentalTerms; as terms) {
+                <section class="terms" aria-label="Terms">
+                  <h3>Rental terms</h3>
+                  <dl>
+                    <dt>Rental length</dt>
+                    <dd>{{ terms.minDays }} to {{ terms.maxDays }} days</dd>
+                    <dt>Cancellation</dt>
+                    <dd>{{ terms.cancellationPolicy }}</dd>
+                    <dt>Late return</dt>
+                    <dd>{{ terms.lateFeePerDay }} {{ item.currency }} per unit for each late day</dd>
+                    <dt>Early return</dt>
+                    <dd>{{ earlyReturnText(terms.earlyReturnPolicy) }}</dd>
+                  </dl>
+                </section>
+              }
+            </article>
+
+            <aside class="booking card">
+              <h2>Your rental</h2>
               @if (lastDay()) {
                 <p class="window">
-                  Available to rent from <strong>{{ firstDay() }}</strong> to <strong>{{ lastDay() }}</strong>.
+                  Available from <strong>{{ firstDay() | date: 'mediumDate' }}</strong> to <strong>{{ lastDay() | date: 'mediumDate' }}</strong>.
                   @if (blockedDays().length > 0) { Not available on: {{ blockedDays().join(', ') }}. }
                 </p>
               }
 
               <form [formGroup]="form" (ngSubmit)="continueToCheckout()" novalidate>
-                <app-form-field label="Start date" [control]="form.controls.startDate" [required]="true">
-                  <input type="date" [formControl]="form.controls.startDate" [min]="firstDay()" [max]="lastDay()" />
-                </app-form-field>
-                <app-form-field label="Return date" [control]="form.controls.endDate" [required]="true" hint="The return day is not billed.">
-                  <input type="date" [formControl]="form.controls.endDate" [min]="firstDay()" [max]="lastReturnDay()" />
-                </app-form-field>
+                @if (showDateInputs()) {
+                  <div class="dates">
+                    <app-form-field label="Pick-up date" [control]="form.controls.startDate" [required]="true">
+                      <input type="date" [formControl]="form.controls.startDate" [min]="firstDay()" [max]="lastDay()" />
+                    </app-form-field>
+                    <app-form-field label="Return date" [control]="form.controls.endDate" [required]="true" hint="The return day is not billed.">
+                      <input type="date" [formControl]="form.controls.endDate" [min]="firstDay()" [max]="lastReturnDay()" />
+                    </app-form-field>
+                  </div>
+                } @else {
+                  <!-- The customer already chose the dates on the product page: show them, do not ask again. -->
+                  <div class="chosen-dates">
+                    <div>
+                      <span class="label">Pick-up</span>
+                      <strong>{{ form.controls.startDate.value | date: 'mediumDate' }}</strong>
+                    </div>
+                    <span class="arrow" aria-hidden="true">→</span>
+                    <div>
+                      <span class="label">Return</span>
+                      <strong>{{ form.controls.endDate.value | date: 'mediumDate' }}</strong>
+                    </div>
+                    <button type="button" class="link-button" (click)="isChangingDates.set(true)">Change dates</button>
+                  </div>
+                }
+
                 <app-form-field label="Quantity" [control]="form.controls.quantity" [required]="true">
                   <input type="number" [formControl]="form.controls.quantity" min="1" />
                 </app-form-field>
@@ -72,37 +116,24 @@ const CART_ERROR = 'We could not add the rental to your cart. Please try again.'
                 @if (check().canRent) {
                   <p class="ok">{{ check().availableUnits }} available on these dates.</p>
                 }
+
+                <app-rental-cost-box
+                  [quote]="check().quote"
+                  [quantity]="quantityValue()"
+                  [unitPriceDaily]="item.rentPriceDaily ?? 0"
+                  [currency]="item.currency"
+                />
+
                 @if (cartError()) {
                   <p class="problem" role="alert">{{ cartError() }}</p>
                 }
-
-                <button type="submit" [disabled]="!canContinue()">
+                <button type="submit" class="primary" [disabled]="!canContinue()">
                   {{ isSaving() ? 'Adding…' : 'Continue to checkout' }}
                 </button>
               </form>
-            </div>
 
-            <aside>
-              <app-rental-cost-box
-                [quote]="check().quote"
-                [quantity]="quantityValue()"
-                [unitPriceDaily]="item.rentPriceDaily ?? 0"
-                [currency]="item.currency"
-              />
               <!-- AI SLOT: Next to the cost box. The AI owner builds /ai/rental-advisor. -->
               <app-ai-slot feature="rental-advisor" label="Buy or rent?" />
-
-              @if (item.rentalTerms; as terms) {
-                <section class="terms" aria-label="Terms">
-                  <h2>Terms</h2>
-                  <ul>
-                    <li>Rental length: {{ terms.minDays }} to {{ terms.maxDays }} days.</li>
-                    <li>Cancellation: {{ terms.cancellationPolicy }}</li>
-                    <li>Late return: {{ terms.lateFeePerDay }} {{ item.currency }} per unit for each late day.</li>
-                    <li>Early return: {{ earlyReturnText(terms.earlyReturnPolicy) }}</li>
-                  </ul>
-                </section>
-              }
             </aside>
           </div>
         }
@@ -110,17 +141,40 @@ const CART_ERROR = 'We could not add the rental to your cart. Please try again.'
     </section>
   `,
   styles: `
-    .page { max-width: 60rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    .layout { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-4); }
-    @media (max-width: 48rem) { .layout { grid-template-columns: 1fr; } }
-    .photo { max-width: 100%; border-radius: var(--radius); }
-    form { display: grid; gap: var(--space-3); max-width: 24rem; }
+    .page { max-width: 72rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+    @media (max-width: 56rem) { .layout { grid-template-columns: 1fr; } }
+    .card { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
+
+    .product { overflow: hidden; }
+    .photo { display: block; inline-size: 100%; aspect-ratio: 4 / 3; max-block-size: 28rem; object-fit: cover; }
+    .product-text { padding: var(--space-4) var(--space-4) 0; }
+    .product h2 { margin: 0; font-family: var(--font-heading); font-size: 1.8rem; color: var(--c-heading); }
+    .price { margin: var(--space-1) 0 0; color: var(--c-muted); }
+    .price strong { color: var(--c-accent); font-size: 1.3rem; }
+    .description { margin: var(--space-3) 0 0; line-height: 1.6; }
+    .terms { margin: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius); background: var(--c-surface-2); }
+    .terms h3 { margin: 0 0 var(--space-2); font-size: 1rem; }
+    .terms dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-4); margin: 0; }
+    .terms dt { font-weight: 600; }
+    .terms dd { margin: 0; color: var(--c-muted); }
+
+    .booking { position: sticky; inset-block-start: 7rem; padding: var(--space-4); display: grid; gap: var(--space-3); }
+    @media (max-width: 56rem) { .booking { position: static; } }
+    .booking h2 { margin: 0; font-family: var(--font-heading); font-size: 1.4rem; color: var(--c-heading); }
+    form { display: grid; gap: var(--space-3); }
+    .window { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--c-accent-tint); font-size: 0.92rem; }
+    .dates { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+    @media (max-width: 30rem) { .dates { grid-template-columns: 1fr; } }
+    .chosen-dates { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); }
+    .chosen-dates .label { display: block; font-size: 0.8rem; color: var(--c-muted); }
+    .arrow { color: var(--c-muted); }
+    .link-button { margin-inline-start: auto; background: none; border: none; padding: 0; color: var(--c-accent); font-weight: 600; text-decoration: underline; cursor: pointer; }
     .problem { color: var(--c-danger); margin: 0; }
     .ok { color: var(--c-success); margin: 0; }
-    .window { padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--c-surface); border: 1px solid var(--c-border); }
-    aside { display: grid; gap: var(--space-3); align-content: start; }
-    .terms h2 { font-size: 1.1rem; }
-    .terms ul { padding-inline-start: var(--space-4); margin: 0; }
+    .primary { inline-size: 100%; padding: var(--space-3); border: none; border-radius: var(--radius-pill); background: var(--c-accent); color: var(--c-on-accent); font-weight: 700; font-size: 1rem; cursor: pointer; }
+    .primary:hover:not(:disabled) { background: var(--c-accent-hover); }
+    .primary:disabled { opacity: 0.5; cursor: not-allowed; }
   `,
 })
 export class RentalDetailsPage {
@@ -152,6 +206,12 @@ export class RentalDetailsPage {
   private readonly formValue = signal(this.form.getRawValue());
   readonly quantityValue = computed(() => Number(this.formValue().quantity) || 1);
 
+  /** True when the link already brought both dates (the product page): they are shown, not asked again. */
+  private readonly hasDatesFromLink: boolean;
+  /** The customer pressed "Change dates". */
+  readonly isChangingDates = signal(false);
+  readonly showDateInputs = computed(() => !this.hasDatesFromLink || this.isChangingDates());
+
   /** All the rental rules live in the rental engine; the page only shows what it says. */
   readonly check = computed(() => {
     const item = this.product();
@@ -181,9 +241,11 @@ export class RentalDetailsPage {
 
   constructor() {
     this.form.valueChanges.subscribe(() => this.formValue.set(this.form.getRawValue()));
-    // A link may bring the dates and the quantity (for example from the AI Availability Assistant).
+    // A link may bring the dates and the quantity (the product page, or the AI Availability Assistant).
     const query = this.route.snapshot.queryParamMap;
-    this.form.patchValue(choiceFromQuery(query));
+    const choice = choiceFromQuery(query);
+    this.form.patchValue(choice);
+    this.hasDatesFromLink = Boolean(choice.startDate && choice.endDate);
     this.fillReturnDateFromDays(daysFromQuery(query));
     void this.load();
   }
@@ -220,9 +282,9 @@ export class RentalDetailsPage {
   }
 
   earlyReturnText(policy: 'no-refund' | 'prorated' | 'full-refund'): string {
-    if (policy === 'no-refund') return 'no money is paid back.';
-    if (policy === 'prorated') return 'the unused days are paid back.';
-    return 'the whole rent cost is paid back.';
+    if (policy === 'no-refund') return 'No money is paid back.';
+    if (policy === 'prorated') return 'The unused days are paid back.';
+    return 'The whole rent cost is paid back.';
   }
 
   async continueToCheckout(): Promise<void> {
