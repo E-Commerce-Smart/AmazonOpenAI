@@ -27,7 +27,7 @@ export function csvCell(value: string | number): string {
 @Component({
   selector: 'app-admin-reports-page',
   imports: [DataStateComponent, PageHeaderComponent],
-  styleUrls: ['../../raghad-palette.scss', './reports-layout.scss'],
+  styleUrls: ['../../raghad-palette.scss', '../../admin-polish.scss', './reports-layout.scss'],
   template: `
     <section class="admin-page">
       <header class="admin-hero">

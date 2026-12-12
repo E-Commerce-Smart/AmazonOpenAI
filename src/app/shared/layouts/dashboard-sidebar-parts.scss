@@ -64,12 +64,21 @@
 
 // Small uppercase titles that split the menu into groups.
 .group-label {
-  margin: 0.7rem 0.7rem 0.25rem;
-  color: #9d8799;
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.9rem 0.7rem 0.3rem;
+  color: #a58fa1;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
+}
+.group-label::after {
+  content: '';
+  flex: 1;
+  block-size: 1px;
+  background: var(--sb-line);
 }
 .group-label:first-child {
   margin-block-start: 0.1rem;
@@ -195,6 +204,9 @@
     margin: 0.5rem 0.9rem;
     background: var(--sb-line);
     font-size: 0;
+  }
+  .is-rail .group-label::after {
+    display: none;
   }
   .is-rail .group-label:first-child {
     display: none;

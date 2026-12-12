@@ -6,7 +6,7 @@ import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, Ro
 import { AuthService } from '@core/auth/auth.service';
 import { NotificationService } from '@core/notifications';
 import { VeloraLogoComponent } from '../ui/velora-logo.component';
-import { iconForPath, SIDEBAR_ACTION_ICONS } from './nav-icons';
+import { iconForPath, shortNavLabel, SIDEBAR_ACTION_ICONS } from './nav-icons';
 import { ADMIN_NAV, NavItem, PROVIDER_NAV, SELLER_NAV } from './nav.generated';
 
 /** A titled block of menu links, like "Catalog" or "Operations". */
@@ -117,6 +117,7 @@ export class DashboardLayout implements OnInit, OnDestroy {
   protected readonly icons = SIDEBAR_ACTION_ICONS;
   protected readonly unreadCount = this.notificationService.unread;
   protected readonly iconFor = iconForPath;
+  protected readonly shortLabel = shortNavLabel;
 
   protected readonly isCollapsed = signal(readCollapsedPreference());
   protected readonly isDrawerOpen = signal(false);

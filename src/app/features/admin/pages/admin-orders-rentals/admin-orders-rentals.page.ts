@@ -18,7 +18,7 @@ interface TransactionRow { id: string; number: string; userId: string; companyId
 @Component({
   selector: 'app-admin-orders-rentals-page',
   imports: [RouterLink, ReactiveFormsModule, ConfirmDialogComponent, FormFieldComponent, DataStateComponent, PageHeaderComponent, StatusBadgeComponent],
-  styleUrls: ['../../raghad-palette.scss', './transaction-table.scss'],
+  styleUrls: ['../../raghad-palette.scss', '../../admin-polish.scss', './transaction-table.scss'],
   template: `
     <section class="admin-page">
       <header class="admin-hero">
