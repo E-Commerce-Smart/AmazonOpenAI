@@ -46,7 +46,7 @@ const PROFILE_LINK: SpaceLink = { label: 'My profile', path: '/account/profile' 
     VeloraLogoComponent,
   ],
   templateUrl: './public-layout.html',
-  styleUrls: ['./public-layout.scss', './public-layout-footer.scss'],
+  styleUrls: ['./public-layout.scss', './public-layout-laptop.scss', './public-layout-footer.scss'],
   host: {
     '(document:keydown.escape)': 'closeMenuFromKeyboard()',
     '(document:keydown)': 'openSearchFromShortcut($event)',

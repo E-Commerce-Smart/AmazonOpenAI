@@ -5,8 +5,9 @@
   <header class="site-header" [class.is-scrolled]="isScrolled()">
     <div class="header-pill">
       <a class="brand" routerLink="/" aria-label="VELORA home">
-        <app-velora-logo class="brand-logo-wide" variant="wordmark" tone="dark" size="navbar" [decorative]="true" />
-        <app-velora-logo class="brand-logo-small" variant="wordmark" tone="dark" size="mobile" [decorative]="true" />
+        <app-velora-logo class="brand-logo-wide" variant="horizontal" tone="dark" size="navbar" [decorative]="true" />
+        <app-velora-logo class="brand-logo-mark" variant="monogram" tone="dark" size="navbar" [decorative]="true" />
+        <app-velora-logo class="brand-logo-small" variant="horizontal" tone="dark" size="mobile" [decorative]="true" />
       </a>
       <span class="brand-divider" aria-hidden="true"></span>
 
@@ -126,7 +127,7 @@
     <div class="footer-inner">
       <div class="footer-brand">
         <a class="footer-logo" routerLink="/" aria-label="VELORA home">
-          <app-velora-logo variant="wordmark" tone="dark" size="footer" [decorative]="true" />
+          <app-velora-logo variant="stacked" tone="dark" size="footer" [decorative]="true" />
         </a>
         <p class="footer-tagline">Exceptional events. Effortless planning.</p>
         <p class="footer-about">

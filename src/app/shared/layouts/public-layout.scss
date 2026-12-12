@@ -102,7 +102,8 @@ main:focus {
   flex: 0 0 auto;
   border-radius: 999px;
 }
-.brand-logo-small {
+.brand-logo-small,
+.brand-logo-mark {
   display: none;
 }
 .brand-divider {
@@ -424,6 +425,7 @@ main:focus {
     padding-inline: 0.9rem 0.6rem;
   }
   .brand-logo-wide,
+  .brand-logo-mark,
   .brand-divider,
   .search-box {
     display: none;
@@ -502,18 +504,5 @@ main:focus {
   }
   .header-links.is-open {
     animation: none;
-  }
-}
-
-// Medium screens: the links and the account buttons need all the room, so the search box shows only its icon.
-@media (max-width: 87.5rem) {
-  .search-box {
-    inline-size: 2.65rem;
-    padding-inline: 0;
-    justify-content: center;
-  }
-  .search-placeholder,
-  .search-box kbd {
-    display: none;
   }
 }
