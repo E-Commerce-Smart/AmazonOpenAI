@@ -7,14 +7,16 @@ import { AuthService } from '@core/auth/auth.service';
 import { NotificationService } from '@core/notifications';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { BookingsRepository } from '@data/repositories/bookings.repository';
+import { EventsRepository } from '@data/repositories/events.repository';
 import { ServicesRepository } from '@data/repositories/services.repository';
+import type { EventPlan } from '@data/models/event-plan.model';
 import { DataStateComponent } from '@shared/ui/data-state.component';
 import { FormFieldComponent } from '@shared/ui/form-field.component';
 import { PageHeaderComponent } from '@shared/ui/page-header.component';
 import type { Service } from '@data/models/service.model';
 import { estimateServicePrice, isServiceAvailable, serviceQuantityUnit } from './service-booking.logic';
 
-const EVENT_TYPES = ['Wedding', 'Birthday', 'Corporate event', 'Graduation', 'Other'];
+const EVENT_TYPES = ['Wedding', 'Conference', 'Exhibition', 'Birthday', 'Graduation', 'Corporate event', 'Other'];
 
 function validBookingDate(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
@@ -76,17 +78,23 @@ function wholeNumber(): ValidatorFn {
                     <input type="date" formControlName="date" [min]="today" required />
                   </app-form-field>
                 </div>
+                <app-form-field label="Link to an event" [control]="form.controls.eventId" hint="Optional. Select one of your events to link this service booking.">
+                  <select formControlName="eventId" (change)="selectEventFromChange($event)"><option value="">No event</option>@for (event of events(); track event.id) { <option [value]="event.id">{{ event.name }}</option> }</select>
+                </app-form-field>
+                @if (events().length === 0) { <p class="event-empty-hint">No events are available for your account. You can still book without linking an event.</p> }
                 <app-form-field label="Event start time" [control]="form.controls.startTime" [required]="true">
                   <input type="time" formControlName="startTime" required />
                 </app-form-field>
-                <app-form-field label="Number of guests" [control]="form.controls.guests" [required]="true">
-                  <input type="number" formControlName="guests" min="1" max="10000" step="1" placeholder="Enter guest count" required />
-                </app-form-field>
-                @if (quantityUnit(currentService); as unit) {
-                  <app-form-field [label]="'Duration (' + unit + ')'" [control]="form.controls.quantity" [required]="true">
-                    <input type="number" formControlName="quantity" min="1" max="10000" step="1" required />
+                <div class="form-row guest-duration-row" [class.single-column]="!quantityUnit(currentService)">
+                  <app-form-field label="Number of guests" [control]="form.controls.guests" [required]="true">
+                    <input type="number" formControlName="guests" min="1" max="10000" step="1" placeholder="Enter guest count" required />
                   </app-form-field>
-                }
+                  @if (quantityUnit(currentService); as unit) {
+                    <app-form-field [label]="'Duration (' + unit + ')'" [control]="form.controls.quantity" [required]="true">
+                      <input type="number" formControlName="quantity" min="1" max="10000" step="1" required />
+                    </app-form-field>
+                  }
+                </div>
               </section>
 
               <section class="form-section">
@@ -148,6 +156,7 @@ function wholeNumber(): ValidatorFn {
     .form-section h2 { display:flex; align-items:center; gap:var(--space-2); padding-block-end:var(--space-2); border-block-end:1px solid #d7aebc; }
     .form-section h2 span { display:grid; place-items:center; color:var(--mauve); }
     .form-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-3); }
+    .guest-duration-row.single-column { grid-template-columns:1fr; }
     :host :is(input,select,textarea) { width:100%; box-sizing:border-box; padding:var(--space-3); border:1px solid #d8c0ad; border-radius:.75rem; background:var(--surface); color:#261b23; font:inherit; }
     :host :is(input,textarea)::placeholder { color:#62525d; opacity:1; }
     :host textarea { min-height:6rem; resize:vertical; }
@@ -163,6 +172,7 @@ function wholeNumber(): ValidatorFn {
     .submit-button:disabled { opacity:.65; cursor:wait; }
     .error-message { color:#8a3042; }
     .success-message { color:#376548; }
+    .event-empty-hint { margin:0; color:var(--muted); font-size:.875rem; }
     @media (max-width:48rem) { .price-summary { grid-template-columns:1fr; } .price-summary h2 { padding:0; border:0; } }
     @media (max-width:36rem) { .booking-shell { padding:var(--space-3); } .booking-heading { align-items:flex-start; } .heading-icon { flex-basis:3rem; width:3rem; height:3rem; } .service-summary,.form-row { grid-template-columns:1fr; } .starting-price { padding:var(--space-2) 0 0; border:0; border-block-start:1px solid var(--border); } }
   `,
@@ -172,6 +182,7 @@ export class ServiceBookingPage {
   private readonly router = inject(Router);
   private readonly services = inject(ServicesRepository);
   private readonly bookings = inject(BookingsRepository);
+  private readonly eventsRepository = inject(EventsRepository);
   private readonly auth = inject(AuthService);
   private readonly notifications = inject(NotificationService);
   private readonly companies = inject(CompaniesRepository);
@@ -185,9 +196,11 @@ export class ServiceBookingPage {
   readonly saving = signal(false);
   readonly submitError = signal('');
   readonly successMessage = signal('');
+  readonly events = signal<EventPlan[]>([]);
   private requestNumber = 0;
 
   readonly form = this.formBuilder.nonNullable.group({
+    eventId: [''],
     eventType: ['', Validators.required],
     date: ['', [Validators.required, validBookingDate()]],
     startTime: ['', Validators.required],
@@ -200,10 +213,37 @@ export class ServiceBookingPage {
   });
 
   constructor() {
+    void this.loadEvents();
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       void this.loadService(params.get('id'));
     });
     this.form.controls.guests.valueChanges.subscribe(() => this.form.controls.guests.updateValueAndValidity({ emitEvent: false }));
+  }
+
+  selectEvent(eventId: string): void {
+    const userId = this.auth.profile()?.id;
+    const isOwnedEvent = this.events().some((event) => event.id === eventId && event.userId === userId);
+    this.form.controls.eventId.setValue(isOwnedEvent ? eventId : '');
+  }
+
+  selectEventFromChange(change: Event): void {
+    this.selectEvent((change.target as HTMLSelectElement).value);
+  }
+
+  async loadEvents(): Promise<void> {
+    try {
+      await firstValueFrom(from(this.auth.whenReady()).pipe(timeout({ first: 10000 })));
+      const userId = this.auth.profile()?.id;
+      if (!userId) { this.events.set([]); return; }
+      const events = await firstValueFrom(this.eventsRepository.list({ userId }).pipe(timeout({ first: 10000 })));
+      this.events.set(events.filter((event) => event.userId === userId));
+      const requestedEventId = this.route.snapshot.queryParamMap.get('eventId');
+      if (requestedEventId && this.events().some((event) => event.id === requestedEventId)) {
+        this.form.controls.eventId.setValue(requestedEventId);
+      }
+    } catch {
+      this.events.set([]);
+    }
   }
 
   async loadService(serviceId = this.route.snapshot.paramMap.get('id')): Promise<void> {
@@ -311,6 +351,7 @@ export class ServiceBookingPage {
         companyId: service.companyId,
         companyName: service.company?.name,
         userId: profile.uid,
+        ...(this.events().some((event) => event.id === formValue.eventId && event.userId === profile.id) ? { eventId: formValue.eventId } : {}),
         packageId: formValue.packageId || undefined,
         eventType: formValue.eventType,
         date: formValue.date,

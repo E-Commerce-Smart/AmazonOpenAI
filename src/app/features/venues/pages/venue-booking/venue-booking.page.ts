@@ -37,6 +37,16 @@ function wholeGuestCount(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => Number.isInteger(Number(control.value)) ? null : { integer: true };
 }
 
+const EVENT_TYPE_OPTIONS: Array<{ value: EventPlan['type']; label: string }> = [
+  { value: 'wedding', label: 'Wedding' },
+  { value: 'conference', label: 'Conference' },
+  { value: 'exhibition', label: 'Exhibition' },
+  { value: 'birthday', label: 'Birthday' },
+  { value: 'graduation', label: 'Graduation' },
+  { value: 'corporate', label: 'Corporate event' },
+  { value: 'other', label: 'Other' },
+];
+
 @Component({
   selector: 'app-venue-booking-page',
   imports: [ReactiveFormsModule, DataStateComponent, FormFieldComponent, PageHeaderComponent],
@@ -62,7 +72,7 @@ function wholeGuestCount(): ValidatorFn {
                   <app-form-field label="Event type" [control]="form.controls.eventType" [required]="true">
                     <select formControlName="eventType" required>
                       <option value="">Choose an event type</option>
-                      @for (eventType of (currentVenue.eventTypes ?? []); track eventType) { <option [value]="eventType">{{ eventType }}</option> }
+                      @for (eventType of getEventTypeOptions(currentVenue); track eventType.value) { <option [value]="eventType.value">{{ eventType.label }}</option> }
                     </select>
                   </app-form-field>
                   <app-form-field label="Event date" [control]="form.controls.date" [required]="true">
@@ -222,7 +232,8 @@ export class VenueBookingPage {
       const venue = await firstValueFrom(this.venueRepository.get(venueId).pipe(timeout({ first: 10000 })));
       this.venue.set(venue);
       this.form.controls.guests.setValidators([Validators.required, Validators.min(venue.capacity.min), Validators.max(venue.capacity.max), wholeGuestCount()]);
-      if ((venue.eventTypes ?? []).length) this.form.controls.eventType.setValue(venue.eventTypes[0]);
+      const availableEventTypes = this.getEventTypeOptions(venue);
+      if (availableEventTypes.length === 1) this.form.controls.eventType.setValue(availableEventTypes[0].value);
       this.form.controls.guests.updateValueAndValidity();
     } catch { this.error.set('Could not load this venue. Please try again.'); }
     finally { this.loading.set(false); }
@@ -249,7 +260,7 @@ export class VenueBookingPage {
       this.submitError.set('This venue is not available for booking.');
       return;
     }
-    if (!(venue.eventTypes ?? []).includes(formValue.eventType)) {
+    if (!this.getEventTypeOptions(venue).some((eventType) => eventType.value === formValue.eventType)) {
       this.submitError.set('Choose an event type supported by this venue.');
       return;
     }
@@ -308,6 +319,12 @@ export class VenueBookingPage {
     if (!time) return null;
     const [hours, minutes] = time.split(':').map(Number);
     return hours * 60 + minutes;
+  }
+
+  getEventTypeOptions(venue: Venue): Array<{ value: EventPlan['type']; label: string }> {
+    const supportedEventTypes = new Set((venue.eventTypes ?? []).map((eventType) => eventType.trim().toLowerCase().replace(/\s+event$/, '')));
+    const venueTypes = EVENT_TYPE_OPTIONS.filter((eventType) => supportedEventTypes.has(eventType.value) || supportedEventTypes.has(eventType.label.toLowerCase()));
+    return venueTypes.length ? venueTypes : EVENT_TYPE_OPTIONS;
   }
 
   private formatDate(date: Date): string {
