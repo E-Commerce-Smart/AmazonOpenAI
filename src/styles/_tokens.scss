@@ -11,10 +11,10 @@
   --c-surface-2: #f1e8de;       // Ivory Shade: quiet panels, table headers
   // Text
   --c-text: #241b24;            // Dark Plum (Main Text)
-  --c-muted: #7a5e6b;           // Muted Text
+  --c-muted: #6b5260;           // Muted Text (4.5:1 on the ivory background)
   --c-heading: #60344e;         // headings use the brand mauve
   // Lines
-  --c-border: #d8c5cf;
+  --c-border: #e6d8de;
   // Brand
   --c-accent: #60344e;          // Deep Mauve: primary buttons, links, active items
   --c-accent-hover: #4b2740;
@@ -23,21 +23,38 @@
   --c-on-accent: #ffffff;       // text on a solid accent or danger button
   --c-gold: #f4be82;            // Champagne Gold: highlights, call-to-action on dark
   --c-gold-soft: #fbe9d4;
+  --c-gold-hover: #ffd5a9;
   --c-on-gold: #3a2230;
+  --c-plum: #241b24;            // Dark Plum as a surface: navbar, footer, sidebar, dark panels
+  --c-eyebrow: #8a5212;         // small uppercase labels above a title
+  --c-media-bg: #efe3d7;        // behind a picture while it loads
   // Status
   --c-success: #2f7d55;
   --c-warning: #9a5b13;
   --c-danger: #b3261e;
   --c-star: #e0a03a;
-  // Shape and depth
-  --shadow: 0 1px 2px rgb(36 27 36 / .06), 0 6px 18px rgb(36 27 36 / .10);
-  --radius: .7rem;
-  --radius-lg: 1rem;
+  --c-success-soft: #e1f2e9;
+  --c-warning-soft: #fbebd3;
+  --c-danger-soft: #fbe3e1;
+  // Shape and depth: pick a size from the scale, never write a radius or a shadow by hand.
+  --shadow-sm: 0 1px 2px rgb(36 27 36 / .08), 0 2px 8px rgb(36 27 36 / .06);
+  --shadow: 0 2px 4px rgb(36 27 36 / .06), 0 10px 24px rgb(36 27 36 / .10);   // medium: the default card shadow
+  --shadow-lg: 0 4px 8px rgb(36 27 36 / .06), 0 22px 44px rgb(36 27 36 / .16);
+  --radius-sm: .5rem;
+  --radius: .75rem;             // inputs, buttons
+  --radius-lg: 1.25rem;         // cards, panels
+  --radius-xl: 2rem;            // hero banners, floating bars
   --radius-pill: 999px;
   --space-1: .25rem; --space-2: .5rem; --space-3: 1rem; --space-4: 1.5rem; --space-5: 2.5rem; --space-6: 4rem;
+  // Page widths
+  --container: 80rem;
+  --container-narrow: 62rem;
+  // Type scale (use these instead of writing rem or px sizes)
+  --fs-xs: .75rem; --fs-sm: .8125rem; --fs-md: .9375rem; --fs-lg: 1.125rem;
+  --fs-xl: 1.5rem; --fs-2xl: 2rem; --fs-3xl: 2.75rem; --fs-4xl: 3.5rem;
   // Type: serif headings, clean UI text; Arabic has its own matching pair (see index.html for the font links)
-  --font-heading: 'Tinos', 'Times New Roman', Times, 'Noto Serif Arabic', Georgia, serif;
-  --font: 'Inter', 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Fraunces', 'Noto Serif Arabic', Georgia, 'Times New Roman', serif;
+  --font: 'Manrope', 'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   // Motion: one speed and one curve everywhere, so the whole app feels the same.
   --speed: 180ms;
   --ease: cubic-bezier(.2, .8, .2, 1);
@@ -58,10 +75,19 @@
   --c-on-accent: #2b1c25;
   --c-gold: #f4be82;
   --c-gold-soft: #3a2a38;
+  --c-gold-hover: #ffd5a9;
   --c-on-gold: #2b1c25;
+  --c-plum: #14101a;
+  --c-eyebrow: #f4be82;
+  --c-media-bg: #30232f;
   --c-success: #5cc58f;
   --c-warning: #f0b04a;
   --c-danger: #ff8a7e;
+  --c-success-soft: #1f3a2d;
+  --c-warning-soft: #3d2f18;
+  --c-danger-soft: #402320;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / .4);
+  --shadow-lg: 0 4px 8px rgb(0 0 0 / .4), 0 22px 44px rgb(0 0 0 / .55);
   --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 6px 18px rgb(0 0 0 / .45);
 }
 

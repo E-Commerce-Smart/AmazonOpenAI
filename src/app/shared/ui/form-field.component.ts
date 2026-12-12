@@ -42,7 +42,7 @@ export function errorMessage(errors: ValidationErrors | null): string {
   styles: `
     :host { display: block; margin-block-end: var(--space-3); }
     .field { display: grid; gap: var(--space-1); }
-    .label { font-weight: 600; color: var(--c-text); font-size: .9rem; }
+    .label { font-weight: 700; color: var(--c-heading); font-size: var(--fs-sm); }
     .hint { color: var(--c-muted); }
     .error { color: var(--c-danger); animation: error-in var(--speed) var(--ease) backwards; }
     @keyframes error-in { from { opacity: 0; transform: translateY(-4px); } }

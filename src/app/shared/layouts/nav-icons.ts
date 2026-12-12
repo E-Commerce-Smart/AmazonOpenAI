@@ -13,6 +13,8 @@ export const NAV_ICONS: Record<string, string[]> = {
   inventory: ['M3.5 12h7v7h-7z', 'M13.5 12h7v7h-7z', 'M8.5 4.5h7v7h-7z'],
   users: ['M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11z', 'M3 19a6 6 0 0 1 12 0', 'M16 5.2a3.2 3.2 0 0 1 0 5.6', 'M17 13.6A6 6 0 0 1 21 19'],
   companies: ['M5 20V5h9v15', 'M14 10h5v10', 'M8 8.5h3', 'M8 12h3', 'M8 15.5h3', 'M3 20h18'],
+  // a speech bubble: the reviews and comments that the admin moderates
+  moderation: ['M4 5h16v11H9l-5 4z', 'M8 9h8', 'M8 12.5h5'],
   categories: ['M4 4h6.5v6.5H4z', 'M13.5 4H20v6.5h-6.5z', 'M4 13.5h6.5V20H4z', 'M13.5 13.5H20V20h-6.5z'],
   fallback: ['M12 6.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z'],
 };

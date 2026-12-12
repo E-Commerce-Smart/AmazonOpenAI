@@ -11,5 +11,6 @@ export * from './page-header.component';
 export * from './pagination.component';
 export * from './rating-stars.component';
 export * from './status-badge.component';
+export * from './stat-card.component';
 export * from './stepper.component';
 export * from './velora-logo.component';

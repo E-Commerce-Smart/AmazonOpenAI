@@ -10,6 +10,7 @@ import {
   PageHeaderComponent,
   PaginationComponent,
   RatingStarsComponent,
+  StatCardComponent,
   StatusBadgeComponent,
   StepperComponent,
   pageSlice,
@@ -32,6 +33,7 @@ const PAGE_SIZE = 4;
     PageHeaderComponent,
     PaginationComponent,
     RatingStarsComponent,
+    StatCardComponent,
     StatusBadgeComponent,
     StepperComponent,
   ],
@@ -65,6 +67,16 @@ const PAGE_SIZE = 4;
         <h2>Progress steps</h2>
         <app-stepper [steps]="['Cart', 'Details', 'Payment', 'Confirm']" [current]="3" />
         <app-stepper [steps]="['Cart', 'Details', 'Payment', 'Confirm']" [current]="5" />
+      </section>
+
+      <section class="card">
+        <h2>Number cards</h2>
+        <div class="row">
+          <app-stat-card label="Revenue" value="JOD 18,420" change="+12.4%" tone="good" />
+          <app-stat-card label="Active rentals" value="27" change="5 due soon" tone="wait" />
+          <app-stat-card label="Cancelled" value="3" change="-2" tone="bad" />
+          <app-stat-card label="Rating" value="4.9" change="126 reviews" />
+        </div>
       </section>
 
       <section class="card">

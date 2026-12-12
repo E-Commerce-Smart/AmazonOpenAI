@@ -9,7 +9,7 @@ a { color: var(--c-accent); }
 
 // Headings use the serif of the design system. The colour is NOT set here (a heading inside a dark hero must keep its
 // own colour); components that want the brand colour use color: var(--c-heading).
-h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; font-weight: 400; }
+h1, h2, h3 { font-family: var(--font-heading); line-height: 1.15; font-weight: 400; letter-spacing: -.015em; }
 :lang(ar) h1, :lang(ar) h2, :lang(ar) h3 { font-weight: 600; }
 
 // Plain buttons: outline style (design system "Outline Button"). Add class="primary" for the filled mauve button,
@@ -31,8 +31,9 @@ button:disabled { opacity: .5; cursor: not-allowed; }
 button.primary, a.button-primary { color: var(--c-on-accent); background: var(--c-accent); border-color: var(--c-accent); }
 button.primary:hover:not(:disabled) { background: var(--c-accent-hover); border-color: var(--c-accent-hover); }
 button.accent { color: var(--c-on-gold); background: var(--c-gold); border-color: var(--c-gold); }
-button.accent:hover:not(:disabled) { background: #ffd5a9; border-color: #ffd5a9; }
+button.accent:hover:not(:disabled) { background: var(--c-gold-hover); border-color: var(--c-gold-hover); }
 button.danger { color: var(--c-on-accent); background: var(--c-danger); border-color: var(--c-danger); }
+button.sm { padding: .35rem .85rem; font-size: var(--fs-sm); border-radius: var(--radius); }
 :focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 
 input, select, textarea {

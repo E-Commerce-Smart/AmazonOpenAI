@@ -9,6 +9,7 @@ import { Component, input } from '@angular/core';
   template: `
     <header class="head" [class.hero]="hero()">
       <div>
+        @if (eyebrow()) { <p class="eyebrow">{{ eyebrow() }}</p> }
         <h1>{{ title() }}</h1>
         @if (subtitle()) { <p class="sub">{{ subtitle() }}</p> }
       </div>
@@ -18,8 +19,10 @@ import { Component, input } from '@angular/core';
   styles: `
     .head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; margin-block-end: var(--space-4); animation: slide-in var(--speed) var(--ease) backwards; }
     @keyframes slide-in { from { opacity: 0; transform: translateY(-8px); } }
-    h1 { margin: 0; font-size: 2.2rem; font-weight: 400; line-height: 1.15; color: var(--c-heading); }
-    .sub { margin: var(--space-1) 0 0; color: var(--c-muted); }
+    .eyebrow { margin: 0 0 var(--space-2); color: var(--c-eyebrow); font-size: var(--fs-xs); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    /* same size and weight as .v-title in styles/_velora.scss, so every page title looks the same */
+    h1 { margin: 0; font-size: clamp(var(--fs-2xl), 3.4vw, var(--fs-3xl)); font-weight: 400; line-height: 1.1; letter-spacing: -.015em; color: var(--c-heading); }
+    .sub { margin: var(--space-2) 0 0; color: var(--c-muted); font-size: var(--fs-lg); }
     .actions { display: flex; gap: var(--space-2); align-items: center; }
     /* hero: same gradient as the AI pages (Deep Mauve to Dark Plum, a soft Champagne Gold glow in the corner) */
     /* hero: the same plain serif title, with a thin line under it (no banner: the VELORA look is calm) */
@@ -29,5 +32,7 @@ import { Component, input } from '@angular/core';
 export class PageHeaderComponent {
   readonly title = input.required<string>();
   readonly subtitle = input('');
+  /** A small uppercase line above the title, for example the section name. */
+  readonly eyebrow = input('');
   readonly hero = input(false, { transform: (value: boolean | string) => value === '' || value === true || value === 'true' });
 }
