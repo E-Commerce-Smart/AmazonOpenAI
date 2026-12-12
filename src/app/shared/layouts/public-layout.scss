@@ -35,6 +35,10 @@ main {
   padding-inline: 1rem;
   padding-block-start: var(--nav-offset);
 }
+// The home page hero is full width, edge to edge; the home page spaces its own sections.
+.layout.on-home main {
+  padding-inline: 0;
+}
 main:focus {
   outline: none;
 }
