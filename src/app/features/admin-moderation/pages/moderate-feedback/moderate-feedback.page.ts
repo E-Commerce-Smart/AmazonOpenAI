@@ -106,6 +106,7 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
       />
     </section>
   `,
+  styleUrl: '../../../../shared/ui/admin-list-polish.scss',
   styles: `
     .page { max-width: 72rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
     .counts { color: var(--c-muted); margin-block: 0 var(--space-3); }

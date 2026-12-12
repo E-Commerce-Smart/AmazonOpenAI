@@ -18,7 +18,7 @@ import { DataStateComponent, PageHeaderComponent } from '@shared/ui';
 @Component({
   selector: 'app-admin-dashboard-home-page',
   imports: [RouterLink, DataStateComponent, PageHeaderComponent],
-  styleUrls: ['../../raghad-palette.scss', './dashboard-overview.scss'],
+  styleUrls: ['../../raghad-palette.scss', '../../admin-polish.scss', './dashboard-overview.scss'],
   template: `
     <section class="admin-page">
       <header class="admin-hero">

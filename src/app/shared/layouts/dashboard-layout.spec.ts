@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
 import { NotificationService } from '@core/notifications';
 import { DashboardLayout, SIDEBAR_COLLAPSED_KEY } from './dashboard-layout';
-import { iconForPath } from './nav-icons';
+import { iconForPath, shortNavLabel } from './nav-icons';
 import { ADMIN_NAV, PROVIDER_NAV, SELLER_NAV } from './nav.generated';
 
 const unread = signal(0);
@@ -45,9 +45,9 @@ describe('DashboardLayout sidebar', () => {
         workspace: root(fixture).querySelector('.workspace-name')?.textContent?.trim(),
       };
     };
-    expect(labels('seller').menu).toEqual(SELLER_NAV.map((item) => item.label));
-    expect(labels('provider').menu).toEqual(PROVIDER_NAV.map((item) => item.label));
-    expect(labels('admin').menu).toEqual(ADMIN_NAV.map((item) => item.label));
+    expect(labels('seller').menu).toEqual(SELLER_NAV.map((item) => shortNavLabel(item.label)));
+    expect(labels('provider').menu).toEqual(PROVIDER_NAV.map((item) => shortNavLabel(item.label)));
+    expect(labels('admin').menu).toEqual(ADMIN_NAV.map((item) => shortNavLabel(item.label)));
     expect(labels('admin').workspace).toBe('Administration workspace');
     expect(labels('provider').workspace).toBe('Service provider workspace');
   });
@@ -192,5 +192,26 @@ describe('dashboard notifications', () => {
     expect(startPolling).toHaveBeenCalledTimes(1);
     fixture.destroy();
     expect(stopPolling).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('shortNavLabel', () => {
+  it('shortens long page titles for the narrow sidebar', () => {
+    expect(shortNavLabel('Manage Products (Admin)')).toBe('Products');
+    expect(shortNavLabel('Manage Services & Venues')).toBe('Services & venues');
+    expect(shortNavLabel('Admin Dashboard Home')).toBe('Dashboard');
+    expect(shortNavLabel('Company Profile Management')).toBe('Profile');
+    expect(shortNavLabel('Manage Users')).toBe('Users');
+  });
+
+  it('leaves a short title as it is', () => {
+    expect(shortNavLabel('Calendar')).toBe('Calendar');
+    expect(shortNavLabel('Profile')).toBe('Profile');
+  });
+
+  it('keeps every sidebar label short enough for one line', () => {
+    for (const item of [...SELLER_NAV, ...PROVIDER_NAV, ...ADMIN_NAV]) {
+      expect(shortNavLabel(item.label).length, item.label).toBeLessThanOrEqual(18);
+    }
   });
 });

@@ -1,0 +1,74 @@
+// VELORA polish for the admin pages (design layer). Loaded after raghad-palette.scss and the page table files, only looks.
+// Everything is under :host so it never leaks to other pages.
+
+// ---------------------------------------------------------------- Page frame and header
+:host .admin-page { max-inline-size: 84rem; margin-inline: auto; padding: 1.75rem clamp(1rem, 2vw, 2rem) 3rem; }
+:host .admin-hero {
+  padding: 0 0 1.5rem; margin-block-end: 1.6rem;
+  border: 0; border-block-end: 1px solid var(--c-border); border-radius: 0; background: none; box-shadow: none;
+}
+:host .admin-hero .eyebrow {
+  display: inline-flex; align-items: center; gap: .4rem; margin: 0 0 .9rem; padding: .3rem .85rem;
+  border-radius: 999px; background: var(--c-gold-soft); color: #9a5b13; font-size: .64rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+}
+:host .admin-hero .eyebrow span { margin: 0; color: var(--c-gold); }
+:host .export { padding: .7rem 1.3rem; border-radius: .85rem; transition: background-color var(--speed) var(--ease), border-color var(--speed) var(--ease); }
+:host .export:hover { border-color: var(--c-accent); background: var(--c-accent-soft); }
+
+// ---------------------------------------------------------------- Filter bars and the category form
+:host .filters, :host .category-form, :host .date-range {
+  gap: 1rem 1.2rem; padding: 1.2rem 1.4rem; margin-block-end: 1.4rem;
+  border: 1px solid var(--c-border); border-radius: 1.1rem; background: var(--c-surface); box-shadow: none;
+}
+:host .filters label, :host .category-form label { gap: .45rem; color: var(--c-muted); font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+:host .filters label:has(input[type='checkbox']), :host .category-form label:has(input[type='checkbox']) { letter-spacing: 0; text-transform: none; font-size: .85rem; }
+:host .filters input, :host .filters select, :host .category-form input, :host .category-form select, :host .category-form textarea, :host .date-range input {
+  padding: .65rem .9rem; border: 1px solid var(--c-border); border-radius: .8rem; background: var(--c-bg); color: var(--c-text);
+  font-size: .92rem; font-weight: 600; letter-spacing: 0; text-transform: none;
+}
+:host .filters input:focus, :host .filters select:focus, :host .category-form input:focus, :host .category-form select:focus, :host .date-range input:focus {
+  border-color: var(--c-accent); outline: 3px solid rgb(96 52 78 / .14); outline-offset: 1px;
+}
+
+// ---------------------------------------------------------------- Tables
+:host .table-scroll, :host [class$='-table-scroll'] { overflow: hidden; border: 1px solid var(--c-border); border-radius: 1.1rem; background: var(--c-surface); box-shadow: none; }
+:host table thead th {
+  padding: .95rem 1.2rem; background: var(--c-surface-2); color: var(--c-muted);
+  font-size: .66rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+}
+:host table tbody tr { transition: background-color var(--speed) var(--ease); }
+:host table tbody tr:nth-child(even) { background: transparent; }
+:host table tbody tr:hover { background: color-mix(in srgb, var(--c-accent-soft) 60%, var(--c-surface)); }
+:host table td, :host table tbody th { border-color: #eadde3; }
+:host table tbody tr:last-child > * { border-block-end: 0; }
+:host table td strong { color: var(--c-text); font-weight: 800; }
+
+// ---------------------------------------------------------------- Buttons
+:host button { font-weight: 700; transition: background-color var(--speed) var(--ease), border-color var(--speed) var(--ease), box-shadow var(--speed) var(--ease), transform var(--speed) var(--ease); }
+:host button.primary { background: var(--c-accent); box-shadow: 0 .3rem .8rem rgb(96 52 78 / .22); }
+:host button.primary:hover:not(:disabled) { background: var(--c-accent-hover); }
+:host button.danger-outline { border-color: color-mix(in srgb, var(--c-danger) 30%, var(--c-border)); background: color-mix(in srgb, var(--c-danger) 7%, var(--c-surface)); }
+:host button.danger-outline:hover:not(:disabled) { border-color: var(--c-danger); background: color-mix(in srgb, var(--c-danger) 14%, var(--c-surface)); }
+:host .row-actions button:not(.primary):not(.danger-outline) { border-color: var(--c-border); background: var(--c-surface); color: var(--c-heading); }
+
+// ---------------------------------------------------------------- Dashboard cards and panels
+:host .stat-card, :host .panel { border-radius: 1.2rem; }
+:host .stat-card { transition: transform var(--speed) var(--ease), border-color var(--speed) var(--ease); }
+:host .stat-card:hover { transform: translateY(-2px); border-color: var(--c-accent-tint); }
+:host .stat-card h2 { color: var(--c-muted); font-size: .66rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+:host .stat-card .stat-note { font-size: .78rem; }
+:host .stat-card.revenue-card { background: linear-gradient(150deg, #3a2a3a, #241b24); border-color: #241b24; }
+:host .stat-card.revenue-card:hover { transform: translateY(-2px); border-color: var(--c-gold); }
+:host .stat-card.revenue-card h2 { color: #c9b3c0; }
+:host .stat-card.revenue-card .stat-value { color: var(--c-gold); }
+:host .section-kicker { color: #9a5b13; font-size: .62rem; font-weight: 800; letter-spacing: .14em; }
+:host .attention-count { background: var(--c-gold-soft); color: #9a5b13; font-weight: 800; }
+:host .pending-list a { margin-inline: -.6rem; padding-inline: .6rem; border-radius: .7rem; transition: background-color var(--speed) var(--ease); }
+:host .pending-list a:hover { background: var(--c-accent-soft); text-decoration: none; }
+:host .month-bar { background: linear-gradient(180deg, #83465f, var(--c-accent)); transition: opacity var(--speed) var(--ease); }
+:host .month-column:hover .month-bar { opacity: .8; }
+:host .quick-links a { transition: background-color var(--speed) var(--ease), border-color var(--speed) var(--ease), transform var(--speed) var(--ease); }
+:host .quick-links a:hover { transform: translateY(-1px); }
+:host .product-dialog, :host dialog { border-radius: 1.4rem; }
+
+@media (prefers-reduced-motion: reduce) { :host .stat-card, :host table tbody tr, :host button, :host .quick-links a { transition: none; } }
