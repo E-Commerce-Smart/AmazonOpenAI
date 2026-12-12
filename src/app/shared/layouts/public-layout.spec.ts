@@ -143,10 +143,34 @@ describe('PublicLayout VELORA navbar and footer', () => {
     Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
   });
 
-  it('shows the real year in the copyright line and no social icon without an address', () => {
+  it('shows the real year in the copyright line', () => {
     const fixture = createLayout(null);
     expect(fixture.nativeElement.querySelector('.copyright')?.textContent).toContain(`© ${new Date().getFullYear()} VELORA`);
-    expect(fixture.nativeElement.querySelector('.social-list')).toBeNull();
+  });
+
+  it('shows the five "Follow us" icons in order, and none links to an account without an address', () => {
+    const footer = createLayout(null).nativeElement.querySelector('.footer-follow') as HTMLElement;
+    const names = [...footer.querySelectorAll('.social-link')].map((icon) => icon.getAttribute('aria-label'));
+    expect(names).toEqual(['Facebook (coming soon)', 'Instagram (coming soon)', 'X (coming soon)', 'YouTube (coming soon)', 'LinkedIn (coming soon)']);
+    expect(footer.querySelector('a.social-link')).toBeNull();
+    expect(footer.querySelector('.follow-note')?.textContent?.trim()).toBe('Stay connected with us.');
+  });
+
+  it('has five footer columns and the Privacy and Terms words in the bottom bar', () => {
+    const element = createLayout(null).nativeElement as HTMLElement;
+    expect(element.querySelectorAll('.footer-inner > *')).toHaveLength(5);
+    const legal = [...element.querySelectorAll('.footer-bottom-links > *')].map((item) => item.textContent?.trim());
+    expect(legal).toEqual(['Privacy Policy', 'Terms of Service']);
+  });
+
+  it('scrolls smoothly back to the top from the footer button', () => {
+    const element = createLayout(null).nativeElement as HTMLElement;
+    const calls: ScrollToOptions[] = [];
+    const originalScrollTo = window.scrollTo;
+    window.scrollTo = ((options: ScrollToOptions) => calls.push(options)) as typeof window.scrollTo;
+    (element.querySelector('.to-top') as HTMLButtonElement).click();
+    window.scrollTo = originalScrollTo;
+    expect(calls).toEqual([{ top: 0, behavior: 'smooth' }]);
   });
 });
 

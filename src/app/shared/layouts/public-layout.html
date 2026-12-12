@@ -132,21 +132,6 @@
         <p class="footer-about">
           Discover exceptional venues, premium equipment, and professional event services. Plan every occasion effortlessly with VELORA.
         </p>
-        @if (socialLinks.length > 0) {
-          <ul class="social-list" aria-label="VELORA on social media">
-            @for (social of socialLinks; track social.name) {
-              <li>
-                <a class="social-link" [href]="social.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="social.name" [attr.title]="social.name">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    @for (shape of social.icon; track shape) {
-                      <path [attr.d]="shape" />
-                    }
-                  </svg>
-                </a>
-              </li>
-            }
-          </ul>
-        }
       </div>
 
       <nav class="footer-group" aria-labelledby="footer-marketplace">
@@ -173,15 +158,51 @@
         <a routerLink="/bookings">My bookings</a>
         <a routerLink="/products/wishlist">Wishlist</a>
       </nav>
+
+      <section class="footer-group footer-follow" aria-labelledby="footer-follow">
+        <h2 id="footer-follow">Follow us</h2>
+        <ul class="social-list">
+          @for (social of socialLinks; track social.name) {
+            <li>
+              <!-- An account without an address yet is drawn the same way, but is not a link (see social-links.ts). -->
+              @if (social.url) {
+                <a class="social-link" [href]="social.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="social.name" [attr.title]="social.name">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    @for (shape of social.icon; track shape) {
+                      <path [attr.d]="shape" />
+                    }
+                  </svg>
+                </a>
+              } @else {
+                <span class="social-link" role="img" [attr.aria-label]="social.name + ' (coming soon)'" [attr.title]="social.name + ' (coming soon)'">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    @for (shape of social.icon; track shape) {
+                      <path [attr.d]="shape" />
+                    }
+                  </svg>
+                </span>
+              }
+            </li>
+          }
+        </ul>
+        <p class="follow-note">Stay connected with us.</p>
+      </section>
     </div>
 
     <div class="footer-bottom">
       <p class="copyright">© {{ year }} VELORA. All rights reserved.</p>
-      <nav class="footer-bottom-links" aria-label="More">
-        <a routerLink="/contact">Help</a>
-        <a routerLink="/modules/language-currency">Language and currency</a>
-        <app-header-preferences />
+      <nav class="footer-bottom-links" aria-label="Legal">
+        @for (link of legalLinks; track link.label) {
+          @if (link.path) {
+            <a [routerLink]="link.path">{{ link.label }}</a>
+          } @else {
+            <span>{{ link.label }}</span>
+          }
+        }
       </nav>
+      <button class="to-top" type="button" aria-label="Back to top" title="Back to top" (click)="scrollToTop()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5" /><path d="M6 11l6-6 6 6" /></svg>
+      </button>
     </div>
   </footer>
 </div>
