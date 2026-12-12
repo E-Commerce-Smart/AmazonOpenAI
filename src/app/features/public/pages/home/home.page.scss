@@ -147,7 +147,7 @@ h2 {
   position: absolute;
   z-index: 0;
   inset: 0;
-  background: var(--hero) url('/home/olive-grove-reception.webp') center 54% / cover no-repeat;
+  background: var(--hero);
   overflow: hidden;
 }
 .hero-video {
@@ -339,9 +339,6 @@ h3 {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-video {
-    display: none;
-  }
   * {
     animation: none !important;
     transition: none !important;
