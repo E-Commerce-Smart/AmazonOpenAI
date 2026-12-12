@@ -5,9 +5,11 @@ import { firstValueFrom, from, timeout } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { NotificationService } from '@core/notifications';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
+import { EventsRepository } from '@data/repositories/events.repository';
 import { BookingsRepository } from '@data/repositories/bookings.repository';
 import { VenuesRepository } from '@data/repositories/venues.repository';
 import type { Venue } from '@data/models/venue.model';
+import type { EventPlan } from '@data/models/event-plan.model';
 import { DataStateComponent } from '@shared/ui/data-state.component';
 import { FormFieldComponent } from '@shared/ui/form-field.component';
 import { PageHeaderComponent } from '@shared/ui/page-header.component';
@@ -67,6 +69,10 @@ function wholeGuestCount(): ValidatorFn {
                     <input type="date" formControlName="date" [min]="today" required />
                   </app-form-field>
                 </div>
+                <app-form-field label="Link to an event" [control]="form.controls.eventId" hint="Optional. Select one of your events to link this venue booking.">
+                  <select formControlName="eventId" (change)="selectEventFromChange($event)"><option value="">No event</option>@for (event of events(); track event.id) { <option [value]="event.id">{{ event.name }}</option> }</select>
+                </app-form-field>
+                @if (events().length === 0) { <p class="event-empty-hint">No events are available for your account. You can still book without linking an event.</p> }
                 <div class="form-row guest-row">
                   <app-form-field label="Guest count" [control]="form.controls.guests" [required]="true">
                     <input type="number" formControlName="guests" [min]="currentVenue.capacity.min" [max]="currentVenue.capacity.max" step="1" placeholder="Enter guest count" required />
@@ -125,6 +131,7 @@ function wholeGuestCount(): ValidatorFn {
     .form-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-3); }
     .guest-row { align-items:center; }
     .guest-note { margin:0; padding:var(--space-3); border-radius:.9rem; background:#faeee8; color:#4f3c47; }
+    .event-empty-hint { margin:0; color:var(--muted); font-size:.875rem; }
     :host :is(input,select,textarea) { width:100%; box-sizing:border-box; padding:var(--space-3); border:1px solid #d8c0ad; border-radius:.75rem; background:var(--surface); color:#261b23; font:inherit; }
     :host :is(input,textarea)::placeholder { color:#62525d; opacity:1; }
     :host textarea { min-height:6rem; resize:vertical; }
@@ -147,6 +154,7 @@ export class VenueBookingPage {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly venueRepository = inject(VenuesRepository);
+  private readonly eventsRepository = inject(EventsRepository);
   private readonly bookingsRepository = inject(BookingsRepository);
   private readonly auth = inject(AuthService);
   private readonly notifications = inject(NotificationService);
@@ -158,8 +166,10 @@ export class VenueBookingPage {
   readonly error = signal<string | null>('');
   readonly saving = signal(false);
   readonly submitError = signal('');
+  readonly events = signal<EventPlan[]>([]);
   readonly today = this.formatDate(new Date());
   readonly form = this.formBuilder.nonNullable.group({
+    eventId: [''],
     eventType: ['', Validators.required],
     date: ['', [Validators.required, notPastDate()]],
     guests: [1, [Validators.required, Validators.min(1), Validators.max(10000), wholeGuestCount()]],
@@ -170,7 +180,33 @@ export class VenueBookingPage {
 
   constructor() {
     this.form.controls.startTime.valueChanges.subscribe(() => this.form.controls.endTime.updateValueAndValidity({ emitEvent: false }));
+    void this.loadEvents();
     void this.loadVenue();
+  }
+
+  selectEvent(eventId: string): void {
+    const isOwnedEvent = this.events().some((event) => event.id === eventId && event.userId === this.auth.profile()?.id);
+    this.form.controls.eventId.setValue(isOwnedEvent ? eventId : '');
+  }
+
+  selectEventFromChange(change: Event): void {
+    this.selectEvent((change.target as HTMLSelectElement).value);
+  }
+
+  async loadEvents(): Promise<void> {
+    try {
+      await firstValueFrom(from(this.auth.whenReady()).pipe(timeout({ first: 10000 })));
+      const userId = this.auth.profile()?.id;
+      if (!userId) { this.events.set([]); return; }
+      const events = await firstValueFrom(this.eventsRepository.list({ userId }).pipe(timeout({ first: 10000 })));
+      this.events.set(events.filter((event) => event.userId === userId));
+      const requestedEventId = this.route.snapshot.queryParamMap.get('eventId');
+      if (requestedEventId && this.events().some((event) => event.id === requestedEventId)) {
+        this.form.controls.eventId.setValue(requestedEventId);
+      }
+    } catch {
+      this.events.set([]);
+    }
   }
 
   async loadVenue(): Promise<void> {
@@ -246,6 +282,7 @@ export class VenueBookingPage {
         companyId: venue.companyId,
         companyName: venue.company?.name,
         userId: profile.uid,
+        ...(this.events().some((event) => event.id === formValue.eventId && event.userId === profile.id) ? { eventId: formValue.eventId } : {}),
         eventType: formValue.eventType,
         date: formValue.date,
         startTime: formValue.startTime,
