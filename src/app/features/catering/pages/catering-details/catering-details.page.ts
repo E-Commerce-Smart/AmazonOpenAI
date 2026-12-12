@@ -19,7 +19,7 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     <main class="catering-details-page">
       <app-data-state [loading]="loading()" [error]="error()" [empty]="!offer()" emptyTitle="Catering offer not found" (retry)="loadDetails()">
         @if (offer(); as currentOffer) {
-          <nav class="breadcrumbs" aria-label="Breadcrumb"><a routerLink="/">Home</a><span>›</span><a routerLink="/catering">Catering</a><span>›</span><span aria-current="page">{{ currentOffer.name }}</span></nav>
+          <nav class="v-breadcrumb" aria-label="Breadcrumb"><a routerLink="/">Home</a><span>›</span><a routerLink="/catering">Catering</a><span>›</span><span aria-current="page">{{ currentOffer.name }}</span></nav>
           <div class="title-row">
             <app-page-header [title]="currentOffer.name" [subtitle]="currentOffer.company?.name || 'Catering provider'" />
             <div class="rating-line"><app-rating-stars [value]="currentOffer.rating.average" [showNumber]="true" /><span class="muted">({{ currentOffer.rating.count }} reviews)</span></div>
@@ -112,41 +112,39 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     </main>
   `,
   styles: `
-    :host { display:block; background:var(--c-bg); color:var(--c-text); --surface:#fffaf4; --muted:#62525d; --border:#e3d8d0; --plum:#241b24; --mauve:#60344e; --gold:#f4be82; --radius:1rem; --shadow:0 5px 18px rgb(38 27 35 / .08); }
+    :host { display:block; background:var(--c-bg); color:var(--c-text); --surface:var(--c-surface); --muted:var(--c-muted); --border:var(--c-border); --plum:var(--c-plum); --mauve:var(--c-accent); }
     :host { display: block; }
-    .catering-details-page { width: min(100% - 2rem, 72rem); margin-inline: auto; padding-block: var(--space-5); }
-    .breadcrumbs { display:flex; flex-wrap:wrap; gap:.55rem; margin-block-end:var(--space-2); color:var(--muted); font-size:var(--fs-md); }
-    .breadcrumbs a { color:var(--c-accent); text-decoration:none; }
+    .catering-details-page { width: min(100%, var(--container)); margin-inline: auto; padding-block: var(--space-5); }
     :host :is(h1,h2,h3) { color:var(--plum); font-family:var(--font-heading); }
     .title-row { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); }
     .rating-line { display:flex; align-items:center; gap:var(--space-2); }
     .muted,.review-heading small { color:var(--muted); }
     .detail-hero { display:grid; grid-template-columns:minmax(0,1fr) minmax(17rem,20rem); gap:var(--space-4); align-items:stretch; margin-block:var(--space-4); }
-    .hero-main { min-width:0; padding:var(--space-3); border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); box-shadow:var(--shadow); }
+    .hero-main { min-width:0; padding:var(--space-3); border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--surface); box-shadow:var(--shadow); }
     .gallery { display:grid; grid-template-columns:minmax(0,2fr) minmax(8rem,.9fr); grid-template-rows:repeat(2,minmax(7rem,1fr)); gap:var(--space-2); margin-block-end:var(--space-3); }
-    .gallery img { display:block; width:100%; height:100%; min-height:7rem; object-fit:cover; border-radius:var(--radius); background:#d8c0ad; }
+    .gallery img { display:block; width:100%; height:100%; min-height:7rem; object-fit:cover; border-radius:var(--radius-lg); background:#d8c0ad; }
     .gallery img:first-child { grid-column:1; grid-row:1 / span 2; min-height:17rem; }
-    .image-placeholder { display:grid; grid-column:1 / -1; place-items:center; min-height:17rem; border-radius:var(--radius); background:#d8c0ad; color:var(--muted); }
+    .image-placeholder { display:grid; grid-column:1 / -1; place-items:center; min-height:17rem; border-radius:var(--radius-lg); background:#d8c0ad; color:var(--muted); }
     .hero-main>p { margin-block:.45rem; }
     .kind { color:var(--muted); text-transform:capitalize; }
-    .booking-card,.content-card { border:1px solid var(--border); border-radius:var(--radius); background:linear-gradient(145deg,var(--surface),#f8eee6); box-shadow:var(--shadow); }
+    .booking-card,.content-card { border:1px solid var(--border); border-radius:var(--radius-lg); background:linear-gradient(145deg,var(--surface),#f8eee6); box-shadow:var(--shadow); }
     .booking-card { align-self:start; overflow:hidden; padding:0 var(--space-4) var(--space-4); }
     .booking-card h2 { margin:0 calc(-1 * var(--space-4)) var(--space-3); padding:var(--space-3) var(--space-4); background:var(--mauve); color:#fffaf4; font:700 1.3rem var(--font-heading); }
     .booking-price { display:flex; align-items:baseline; gap:.5rem; padding-block:var(--space-2) var(--space-3); border-block-end:1px solid var(--border); }
     .booking-price strong { color:var(--mauve); font:700 1.7rem var(--font-heading); }
     .booking-fact { display:grid; gap:.15rem; padding-block:var(--space-2); border-block-end:1px solid var(--border); }
     .booking-fact span { color:var(--muted); }
-    .book-button { display:flex; justify-content:center; margin-block-start:var(--space-3); padding:var(--space-3); border:0; border-radius:var(--radius); background:var(--mauve); color:#fffaf4; text-decoration:none; font-weight:700; }
+    .book-button { display:flex; justify-content:center; margin-block-start:var(--space-3); padding:var(--space-3); border:0; border-radius:var(--radius-lg); background:var(--mauve); color:#fffaf4; text-decoration:none; font-weight:700; }
     .book-button:hover { background:var(--gold); color:var(--plum); }
     .unavailable { color:#8a3042; font-weight:700; }
     .content-section { margin-block:var(--space-4); }
     .content-card { padding:var(--space-4); }
     .content-section h2 { margin-block-start: 0; }
     .menu-grid, .package-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:var(--space-3); }
-    .menu-item,.package-card { height:100%; padding:var(--space-3); border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); box-shadow:0 4px 14px rgb(38 27 35 / .07); }
+    .menu-item,.package-card { height:100%; padding:var(--space-3); border:1px solid var(--border); border-radius:var(--radius-lg); background:var(--surface); box-shadow:0 4px 14px rgb(38 27 35 / .07); }
     .menu-item h3, .package-card h3 { margin-block-start: 0; }
     .tags { display:flex; flex-wrap:wrap; gap:var(--space-2); margin:0; padding:0; list-style:none; }
-    .tags li { padding:var(--space-1) var(--space-2); border-radius:var(--radius); background:var(--c-surface-2); }
+    .tags li { padding:var(--space-1) var(--space-2); border-radius:var(--radius-lg); background:var(--c-surface-2); }
     .availability p { margin-block:.5rem; }
     .reviews>h2 { padding-block-end:var(--space-2); border-block-end:1px solid var(--border); }
     .review-layout { display:grid; grid-template-columns:minmax(12rem,.7fr) minmax(0,2fr); gap:var(--space-4); }
@@ -170,7 +168,7 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     :host .book-box, :host .capacity-card { position:sticky; inset-block-start:7.8rem; padding:1.6rem !important; border:1px solid var(--c-border); border-radius:var(--radius-xl); background:var(--c-surface); box-shadow:var(--shadow); overflow:visible; }
     :host .book-box h2, :host .capacity-card h2 { margin:0 0 .75rem !important; padding:0 !important; background:transparent !important; color:var(--c-heading) !important; font:400 1.5rem var(--font-heading) !important; }
     :host .booking-price { color:var(--c-accent); font:400 1.9rem var(--font-heading); }
-    :host .book-button { border-radius:var(--radius); background:var(--c-accent); color:var(--c-on-accent); }
+    :host .book-button { border-radius:var(--radius-lg); background:var(--c-accent); color:var(--c-on-accent); }
     :host .book-button:hover { background:#4d2a3f; color:#fff; }
     :host .content-card, :host .detail-card { border-radius:var(--radius-lg); box-shadow:none; background:var(--c-surface); }
     @media (max-width:56rem) { :host .detail-hero { grid-template-columns:1fr; } :host .book-box, :host .capacity-card { position:static; } }

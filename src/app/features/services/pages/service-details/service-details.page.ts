@@ -17,7 +17,7 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     <main class="details-page">
       <app-data-state [loading]="loading()" [error]="error()" [empty]="!service()" emptyTitle="Service not found" (retry)="loadDetails()">
         @if (service(); as currentService) {
-          <nav class="breadcrumbs" aria-label="Breadcrumb"><a routerLink="/">Home</a><span>›</span><a routerLink="/services">Services</a><span>›</span><span aria-current="page">{{ currentService.name }}</span></nav>
+          <nav class="v-breadcrumb" aria-label="Breadcrumb"><a routerLink="/">Home</a><span>›</span><a routerLink="/services">Services</a><span>›</span><span aria-current="page">{{ currentService.name }}</span></nav>
 
           <header class="title-row">
             <div class="title-block">
@@ -145,10 +145,7 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
   styles: `
     :host { display:block; background:var(--c-bg); color:var(--c-text); }
     :host :is(h1,h2,h3) { font-family:var(--font-heading); font-weight:400; color:var(--c-heading); margin:0; }
-    .details-page { width:min(100% - 2rem,72rem); margin-inline:auto; padding-block:2rem 4rem; }
-    .breadcrumbs { display:flex; flex-wrap:wrap; gap:.5rem; margin-block-end:1.25rem; color:var(--c-muted); font-size:var(--fs-md); }
-    .breadcrumbs a { color:var(--c-muted); text-decoration:none; }
-    .breadcrumbs a:hover { color:var(--c-accent); }
+    .details-page { width:min(100%,var(--container)); margin-inline:auto; padding-block:2rem 4rem; }
     .title-row { display:flex; align-items:flex-end; justify-content:space-between; gap:1.5rem; margin-block-end:1.5rem; }
     .title-block { display:grid; gap:.6rem; justify-items:start; }
     .kind-pill { padding:.25rem .8rem; border-radius:var(--radius-pill); background:var(--c-gold); color:var(--c-text); font-size:var(--fs-xs); font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
@@ -162,17 +159,17 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     .main-column { display:grid; gap:1.5rem; min-inline-size:0; }
     .gallery { display:grid; grid-template-columns:2fr 1fr; grid-template-rows:repeat(2,13rem); gap:.75rem; }
     .gallery img { inline-size:100%; block-size:100%; object-fit:cover; border-radius:var(--radius-lg); background:var(--c-surface-2); }
-    .gallery img:first-child { grid-row:1 / span 2; border-radius:var(--radius-xl); }
+    .gallery img:first-child { grid-row:1 / span 2; border-radius:var(--radius-lg); }
     .gallery.single { grid-template-columns:1fr; grid-template-rows:26rem; }
     .gallery.single img:first-child { grid-row:auto; }
-    .image-placeholder { display:grid; place-items:center; block-size:20rem; border-radius:var(--radius-xl); background:var(--c-surface-2); color:var(--c-muted); }
+    .image-placeholder { display:grid; place-items:center; block-size:20rem; border-radius:var(--radius-lg); background:var(--c-surface-2); color:var(--c-muted); }
     .fact-row { display:grid; grid-template-columns:1fr 1fr 1.8fr .7fr; gap:.75rem; margin:0; padding:0; list-style:none; }
     .fact-row li { display:grid; gap:.35rem; align-content:start; padding:1rem 1.1rem; border-radius:var(--radius-lg); background:var(--c-surface-2); }
     .fact-row span, .book-facts span, .date-tiles span { color:var(--c-muted); font-size:var(--fs-xs); letter-spacing:.08em; text-transform:uppercase; }
     .fact-row strong { font-size:var(--fs-md); line-height:1.3; text-transform:capitalize; }
     .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem; align-items:stretch; }
     .pair>.block { align-content:start; }
-    .block { display:grid; gap:1.1rem; padding:1.5rem 1.6rem; border:1px solid var(--c-border); border-radius:var(--radius-xl); background:var(--c-surface); }
+    .block { display:grid; gap:1.1rem; padding:1.5rem 1.6rem; border:1px solid var(--c-border); border-radius:var(--radius-lg); background:var(--c-surface); }
     .block h2 { padding-block-end:1rem; border-block-end:1px solid var(--c-border); font-size:var(--fs-xl); }
     .block p { margin:0; line-height:1.7; }
     .muted { color:var(--c-muted); }
@@ -194,7 +191,7 @@ import { RatingStarsComponent } from '@shared/ui/rating-stars.component';
     .date-tiles div { display:grid; gap:.3rem; padding:1rem 1.2rem; border-radius:var(--radius-lg); background:var(--c-surface-2); }
     .date-tiles strong { font:400 1.1rem var(--font-heading); color:var(--c-heading); }
     .empty-note { padding:1.25rem; border:1px dashed var(--c-border); border-radius:var(--radius-lg); color:var(--c-muted); text-align:center; }
-    .book-box { position:sticky; inset-block-start:7.8rem; display:grid; gap:1rem; padding:1.75rem; border:1px solid var(--c-border); border-radius:var(--radius-xl); background:var(--c-surface); }
+    .book-box { position:sticky; inset-block-start:7.8rem; display:grid; gap:1rem; padding:1.75rem; border:1px solid var(--c-border); border-radius:var(--radius-lg); background:var(--c-surface); }
     .from-label { margin:0; color:var(--c-muted); font-size:var(--fs-xs); letter-spacing:.08em; text-transform:uppercase; }
     .booking-price { margin:0; color:var(--c-heading); font:400 2.6rem/1 var(--font-heading); }
     .booking-price small { color:var(--c-muted); font:400 .9rem var(--font); }
