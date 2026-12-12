@@ -87,15 +87,15 @@ import { notifyAwardedCompanies } from './rfq-notifications.logic';
     </main>
   `,
   styles: `
-    :host :is(h1,h2,h3) { color:#241b24; font-family:var(--font-heading); }
-    :host :is(input,select,textarea) { border-color:#e3d8d0; border-radius:.65rem; background:#fffaf4; color:#261b23; }
-    :host :is(.rfq-form,.request-card,.quote-card) { border-color:#e3d8d0; border-radius:1rem; background:#fffaf4; box-shadow:0 5px 18px rgb(36 27 36 / .08); }
-    :host .rfq-page button:not(.request-title) { background:#60344e; color:#fffaf4; }
-    :host :is(h1,h2,h3) { font-family:var(--font-heading); color:#241b24; }
-    :host :is(.rfq-form,.request-card,.quote-card) { background:#fffaf4; border-radius:1rem; box-shadow:0 5px 18px rgb(38 27 35 / .1); }
+    :host :is(h1,h2,h3) { color:var(--c-text); font-family:var(--font-heading); }
+    :host :is(input,select,textarea) { border-color:var(--c-border); border-radius:var(--radius); background:var(--c-surface); color:var(--c-text); }
+    :host :is(.rfq-form,.request-card,.quote-card) { border-color:var(--c-border); border-radius:var(--radius-lg); background:var(--c-surface); box-shadow:0 5px 18px rgb(36 27 36 / .08); }
+    :host .rfq-page button:not(.request-title) { background:var(--c-accent); color:#fffaf4; }
+    :host :is(h1,h2,h3) { font-family:var(--font-heading); color:var(--c-text); }
+    :host :is(.rfq-form,.request-card,.quote-card) { background:var(--c-surface); border-radius:var(--radius-lg); box-shadow:0 5px 18px rgb(38 27 35 / .1); }
     :host { --radius:1rem; --shadow:0 5px 18px rgb(38 27 35 / .08); }
-    :host :is(h1,h2,h3) { color:#241b24; font-family:var(--font-heading); }
-    .rfq-form,.request-card,.quote-card { border-radius:1rem; box-shadow:0 5px 18px rgb(38 27 35 / .08); }
+    :host :is(h1,h2,h3) { color:var(--c-text); font-family:var(--font-heading); }
+    .rfq-form,.request-card,.quote-card { border-radius:var(--radius-lg); box-shadow:0 5px 18px rgb(38 27 35 / .08); }
     :host { display:block; background:var(--c-bg); color:var(--c-text); --c-bg:#faf5ee; --c-surface:#fffaf4; --c-text:#261b23; --c-muted:#62525d; --c-border:#e3d8d0; --c-accent:#60344e; --c-accent-soft:#f3e6ee; --c-on-accent:#fff7ec; }
     :host { display:block; } .rfq-page { width:min(100% - 2rem, 70rem); margin-inline:auto; padding-block:var(--space-5); }
     .role-panel,.form-row,.request-title,.quote-card>div { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-3); }

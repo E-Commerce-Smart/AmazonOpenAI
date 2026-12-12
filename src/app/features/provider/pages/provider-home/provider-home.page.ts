@@ -119,13 +119,13 @@ const QUICK_LINKS: QuickLink[] = [
   `,
   styles: `
     .page { max-width: 64rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    h2 { margin: 0; font-size: 1rem; color: var(--c-heading); }
+    h2 { margin: 0; font-size: var(--fs-md); color: var(--c-heading); }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: var(--space-3); margin-block-end: var(--space-4); }
     .stat, .panel { padding: var(--space-3) var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
     .stat.attention { border-color: var(--c-gold); background: var(--c-gold-soft); }
-    .number { margin: var(--space-1) 0 0; font-family: var(--font-heading); font-size: 1.9rem; font-weight: 700; color: var(--c-heading); }
-    .number span { font-size: 1rem; font-weight: 400; color: var(--c-muted); }
-    .hint, small, .empty { color: var(--c-muted); font-size: .85rem; }
+    .number { margin: var(--space-1) 0 0; font-family: var(--font-heading); font-size: var(--fs-2xl); font-weight: 700; color: var(--c-heading); }
+    .number span { font-size: var(--fs-md); font-weight: 400; color: var(--c-muted); }
+    .hint, small, .empty { color: var(--c-muted); font-size: var(--fs-sm); }
     .hint { margin: 0; }
     .lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: var(--space-3); }
     .panel { display: grid; gap: var(--space-2); align-content: start; }

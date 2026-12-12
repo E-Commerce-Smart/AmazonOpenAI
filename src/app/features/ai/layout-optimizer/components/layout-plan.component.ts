@@ -50,9 +50,9 @@ const UNIT_NAMES: Record<LayoutType, string> = { theatre: 'Chair', classroom: 'D
     .wheelchair { fill: #2b6cb0; }
     .exit { fill: #2f855a; }
     .label { fill: #fff; font-size: 0.9px; }
-    .legend { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; padding: 0; color: var(--c-muted); font-size: 0.9rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; padding: 0; color: var(--c-muted); font-size: var(--fs-md); }
     .legend li { padding: .2rem .7rem; border: 1px solid var(--c-border); border-radius: var(--radius-pill); background: var(--c-surface); }
-    .swatch { display: inline-block; inline-size: 0.9rem; block-size: 0.9rem; border-radius: 2px; vertical-align: middle; }
+    .swatch { display: inline-block; inline-size: 0.9rem; block-size: 0.9rem; border-radius: var(--radius-sm); vertical-align: middle; }
     .swatch.stage { background: var(--c-accent); }
     .swatch.unit { background: var(--c-muted); }
     .swatch.wheelchair { background: #2b6cb0; }

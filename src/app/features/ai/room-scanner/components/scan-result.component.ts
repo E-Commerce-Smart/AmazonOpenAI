@@ -103,28 +103,28 @@ import { MarkerPhotoComponent } from './marker-photo.component';
   styles: `
     .result { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-4); margin-block-start: var(--space-3); }
     .head { margin-block-end: var(--space-3); }
-    .eyebrow { margin: 0; color: var(--c-muted); font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-    h2 { margin: var(--space-1) 0; font-family: var(--font-heading); font-size: 1.5rem; color: var(--c-heading); }
-    h3 { margin: var(--space-4) 0 var(--space-2); font-family: var(--font-heading); font-size: 1.1rem; color: var(--c-heading); }
+    .eyebrow { margin: 0; color: var(--c-muted); font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    h2 { margin: var(--space-1) 0; font-family: var(--font-heading); font-size: var(--fs-xl); color: var(--c-heading); }
+    h3 { margin: var(--space-4) 0 var(--space-2); font-family: var(--font-heading); font-size: var(--fs-lg); color: var(--c-heading); }
     .compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-3); margin-block-end: var(--space-3); padding: var(--space-2); border-radius: var(--radius-lg); background: var(--c-surface-2); }
     figure { margin: 0; }
-    figcaption { display: inline-block; margin-block-end: var(--space-1); padding: .15rem .7rem; border-radius: var(--radius-pill); background: var(--c-accent-soft); color: var(--c-accent); font-size: .8rem; font-weight: 700; }
+    figcaption { display: inline-block; margin-block-end: var(--space-1); padding: .15rem .7rem; border-radius: var(--radius-pill); background: var(--c-accent-soft); color: var(--c-accent); font-size: var(--fs-sm); font-weight: 700; }
     .compare img { inline-size: 100%; block-size: auto; border-radius: var(--radius); }
     .legend { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; counter-reset: place; }
     .legend li { position: relative; padding: var(--space-2) var(--space-3); padding-inline-start: 3rem; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface-2); counter-increment: place; }
     .legend li::before {
       content: counter(place); position: absolute; inset-inline-start: var(--space-2); inset-block-start: var(--space-2); display: grid; place-items: center;
-      inline-size: 1.7rem; block-size: 1.7rem; border-radius: 50%; background: var(--c-accent); color: #fff; font-size: .85rem; font-weight: 700;
+      inline-size: 1.7rem; block-size: 1.7rem; border-radius: 50%; background: var(--c-accent); color: #fff; font-size: var(--fs-sm); font-weight: 700;
     }
-    .linked { display: block; margin-block-start: .2rem; color: var(--c-accent); font-size: .9rem; font-weight: 600; }
+    .linked { display: block; margin-block-start: .2rem; color: var(--c-accent); font-size: var(--fs-md); font-weight: 600; }
     .card { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-block-end: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
     .card.missing { background: repeating-linear-gradient(135deg, var(--c-surface-2), var(--c-surface-2) 8px, var(--c-surface) 8px, var(--c-surface) 16px); color: var(--c-muted); }
     .card-main { display: grid; gap: var(--space-1); }
     .cost { color: var(--c-accent); white-space: nowrap; }
     .summary { margin-block-start: var(--space-4); padding: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface-2); }
-    .total { margin: 0 0 var(--space-1); font-size: 1.15rem; color: var(--c-heading); }
+    .total { margin: 0 0 var(--space-1); font-size: var(--fs-lg); color: var(--c-heading); }
     .buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-3); }
-    .small, .note { color: var(--c-muted); font-size: .9rem; margin: 0; }
+    .small, .note { color: var(--c-muted); font-size: var(--fs-md); margin: 0; }
     .problem { color: var(--c-danger); }
   `,
 })

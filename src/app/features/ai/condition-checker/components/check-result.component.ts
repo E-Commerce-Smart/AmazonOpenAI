@@ -59,16 +59,16 @@ export interface ConfirmedRating {
   `,
   styles: `
     .result { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-4); margin-block-start: var(--space-3); }
-    h2 { margin: 0 0 var(--space-3); font-family: var(--font-heading); font-size: 1.3rem; color: var(--c-heading); }
+    h2 { margin: 0 0 var(--space-3); font-family: var(--font-heading); font-size: var(--fs-lg); color: var(--c-heading); }
     .findings { display: grid; gap: var(--space-2); margin: 0 0 var(--space-3); padding: 0; list-style: none; }
     .findings li { padding: var(--space-2) var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface-2); }
-    .badge { display: inline-block; padding: .1rem .6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: #fff; background: var(--c-muted); }
+    .badge { display: inline-block; padding: .1rem .6rem; border-radius: var(--radius-pill); font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; color: #fff; background: var(--c-muted); }
     .badge.high { background: var(--c-danger); }
     .badge.medium { background: var(--c-warning, #b7791f); }
     form { display: grid; gap: var(--space-3); margin-block-start: var(--space-3); padding: var(--space-3); border-radius: var(--radius-lg); background: var(--c-surface-2); }
     select, textarea { inline-size: 100%; max-inline-size: 28rem; }
     .buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-    .small { color: var(--c-muted); font-size: 0.9rem; }
+    .small { color: var(--c-muted); font-size: var(--fs-md); }
     .problem { color: var(--c-danger); }
   `,
 })

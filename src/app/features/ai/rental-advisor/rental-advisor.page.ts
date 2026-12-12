@@ -95,13 +95,13 @@ const MAX_DISTANCE_KM = 500;
     form { display: grid; gap: var(--space-2); max-width: 24rem; margin-block-end: var(--space-4); }
     .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-3); }
     .columns section { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-3); }
-    h2 { margin: 0 0 var(--space-2); font-size: 1.1rem; }
-    .badge { font-size: 0.8rem; color: var(--c-success); }
+    h2 { margin: 0 0 var(--space-2); font-size: var(--fs-lg); }
+    .badge { font-size: var(--fs-sm); color: var(--c-success); }
     dl { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-3); margin: 0; }
     dd { margin: 0; text-align: end; }
     .total { font-weight: 700; }
     .recommendation { font-weight: 600; }
-    .small { color: var(--c-muted); font-size: 0.9rem; }
+    .small { color: var(--c-muted); font-size: var(--fs-md); }
     .problem { color: var(--c-danger); }
     .buttons { display: flex; gap: var(--space-3); margin-block-start: var(--space-3); }
   `,

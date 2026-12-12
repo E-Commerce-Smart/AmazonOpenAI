@@ -108,10 +108,10 @@ interface PendingAction {
     .event { display: block; margin-block: var(--space-3); }
     .card { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); align-items: center; border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-3); margin-block-end: var(--space-2); }
     .alternatives { flex-basis: 100%; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
-    .card h3 { margin: 0 0 var(--space-1); font-size: 1.05rem; }
+    .card h3 { margin: 0 0 var(--space-1); font-size: var(--fs-lg); }
     .card p { margin: 0; }
     .actions { display: grid; gap: var(--space-2); justify-items: end; }
-    .small { color: var(--c-muted); font-size: 0.9rem; }
+    .small { color: var(--c-muted); font-size: var(--fs-md); }
     .ok { color: var(--c-success); }
   `,
 })

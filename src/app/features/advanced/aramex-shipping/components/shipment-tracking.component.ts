@@ -34,7 +34,7 @@ import { CURRENCY, SHIPMENT_STEPS, STEP_LABELS, stepState } from '../aramex-ship
     </app-data-state>
   `,
   styles: `
-    .summary code { background: var(--c-surface-2, transparent); padding: 0 0.3rem; border-radius: 0.3rem; }
+    .summary code { background: var(--c-surface-2, transparent); padding: 0 0.3rem; border-radius: var(--radius-sm); }
     .timeline { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-2); }
     li { position: relative; padding-inline-start: 1.8rem; color: var(--c-text-muted); }
     li::before { content: ''; position: absolute; inset-inline-start: 0; inset-block-start: 0.25rem; inline-size: 0.9rem; block-size: 0.9rem; border-radius: 50%; border: 2px solid var(--c-border); }

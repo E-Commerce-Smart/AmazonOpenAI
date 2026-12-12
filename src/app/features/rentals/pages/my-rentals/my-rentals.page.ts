@@ -119,9 +119,9 @@ interface EarlyReturnRequest {
     .filters button { text-transform: capitalize; }
     .filters .selected { background: var(--c-accent); color: var(--c-on-accent); }
     .rental { display: flex; justify-content: space-between; gap: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-3); margin-block-end: var(--space-2); }
-    .rental h2 { font-size: 1.1rem; margin: 0 0 var(--space-1); }
+    .rental h2 { font-size: var(--fs-lg); margin: 0 0 var(--space-1); }
     .rental p { margin: 0 0 var(--space-1); }
-    .small { color: var(--c-muted); font-size: 0.9rem; }
+    .small { color: var(--c-muted); font-size: var(--fs-md); }
     .side { display: grid; gap: var(--space-2); justify-items: end; align-content: start; }
     .ok { color: var(--c-success); }
     .problem { color: var(--c-danger); }

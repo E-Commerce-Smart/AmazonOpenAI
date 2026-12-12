@@ -53,28 +53,28 @@ export const SUCCESS_PAUSE_MS = 900;
   `,
   styles: `
     .backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: var(--space-3); background: rgb(0 0 0 / 0.6); animation: fade-in var(--speed) var(--ease) backwards; }
-    .dialog { --v-cream: #faf5ee; --v-muted: #c9a7b7; --v-gold: #f4be82; inline-size: min(100%, 22rem); padding: var(--space-4); text-align: center; background: linear-gradient(162deg, #6f3d5b 0%, #60344e 55%, #34202f 100%); color: var(--v-cream, #faf5ee); border: 1px solid rgb(244 190 130 / 0.3); border-radius: 24px; box-shadow: 0 40px 110px rgb(0 0 0 / 0.7), inset 0 1px 0 rgb(250 245 238 / 0.3); }
-    h2 { margin: 0 0 var(--space-3); font-size: 1.25rem; }
+    .dialog { --v-cream: #faf5ee; --v-muted: #c9a7b7; --v-gold: #f4be82; inline-size: min(100%, 22rem); padding: var(--space-4); text-align: center; background: linear-gradient(162deg, #6f3d5b 0%, #60344e 55%, #34202f 100%); color: var(--v-cream, #faf5ee); border: 1px solid rgb(244 190 130 / 0.3); border-radius: var(--radius-xl); box-shadow: 0 40px 110px rgb(0 0 0 / 0.7), inset 0 1px 0 rgb(250 245 238 / 0.3); }
+    h2 { margin: 0 0 var(--space-3); font-size: var(--fs-lg); }
     .frame { position: relative; inline-size: 15rem; max-inline-size: 100%; aspect-ratio: 1; margin: 0 auto var(--space-3); }
     /* Only the video is round and clipped, so the result badge can sit on the edge of the circle. */
     /* Mirrored on purpose, so the picture moves like a mirror does. */
     .video { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; transform: scaleX(-1); border-radius: 50%; background: #000; }
-    .ring { position: absolute; inset: 0; border: 4px solid transparent; border-top-color: var(--v-gold, #f4be82); border-radius: 50%; animation: spin 1.1s linear infinite; }
+    .ring { position: absolute; inset: 0; border: 4px solid transparent; border-top-color: var(--v-gold, var(--c-gold)); border-radius: 50%; animation: spin 1.1s linear infinite; }
     .frame[data-state='success'] .ring { border-color: var(--c-success); animation: none; }
     .frame[data-state='failed'] .ring { border-color: var(--c-danger); animation: none; }
-    .badge { position: absolute; inset-block-end: var(--space-2); inset-inline-end: var(--space-2); display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; border-radius: 50%; color: #fff; font-size: 1.5rem; }
+    .badge { position: absolute; inset-block-end: var(--space-2); inset-inline-end: var(--space-2); display: grid; place-items: center; inline-size: 3rem; block-size: 3rem; border-radius: 50%; color: #fff; font-size: var(--fs-xl); }
     .badge.success { background: var(--c-success); }
     .badge.failed { background: var(--c-danger); }
     .status { margin: 0; font-weight: 600; }
     .hint { margin: var(--space-1) 0 0; color: var(--v-muted, #c9a7b7); }
     .error { margin: var(--space-2) 0 0; color: var(--c-danger); }
     .buttons { display: grid; gap: var(--space-2); margin-block-start: var(--space-3); }
-    button { font: inherit; font-weight: 700; cursor: pointer; border-radius: 14px; min-block-size: 48px; padding: var(--space-2) var(--space-3); }
-    .primary { background: linear-gradient(135deg, #fadcb4 0%, #f4be82 55%, #e6a868 100%); color: #241b24; border: 0; }
+    button { font: inherit; font-weight: 700; cursor: pointer; border-radius: var(--radius); min-block-size: 48px; padding: var(--space-2) var(--space-3); }
+    .primary { background: linear-gradient(135deg, #fadcb4 0%, #f4be82 55%, #e6a868 100%); color: var(--c-text); border: 0; }
     .secondary { background: rgb(36 27 36 / 0.25); color: var(--v-cream, #faf5ee); border: 1px solid rgb(244 190 130 / 0.3); }
     @keyframes spin { to { transform: rotate(360deg); } }
     @keyframes fade-in { from { opacity: 0; } }
-    @media (prefers-reduced-motion: reduce) { .ring { animation: none; border-color: var(--v-gold, #f4be82); } }
+    @media (prefers-reduced-motion: reduce) { .ring { animation: none; border-color: var(--v-gold, var(--c-gold)); } }
   `,
 })
 export class FaceScanDialogComponent {

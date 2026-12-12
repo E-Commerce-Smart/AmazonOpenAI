@@ -99,18 +99,18 @@ type PendingAction = 'cart' | 'requirements' | null;
     }
     .badge {
       display: inline-flex; align-items: center; gap: var(--space-1); padding: .25rem .7rem; border-radius: var(--radius-pill);
-      background: rgb(244 190 130 / .18); color: var(--c-gold); font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+      background: rgb(244 190 130 / .18); color: var(--c-gold); font-size: var(--fs-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
     }
     h1 { margin: var(--space-3) 0 var(--space-1); font-family: var(--font-heading); font-size: clamp(1.7rem, 4vw, 2.3rem); color: #fff8f0; }
-    .lead { margin: 0; max-inline-size: 36rem; color: #ead9e1; font-size: 1.05rem; }
+    .lead { margin: 0; max-inline-size: 36rem; color: #ead9e1; font-size: var(--fs-lg); }
     .perks { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
-    .perks li { padding: .3rem .8rem; border: 1px solid rgb(244 190 130 / .4); border-radius: var(--radius-pill); font-size: .85rem; color: #ffe7cc; }
+    .perks li { padding: .3rem .8rem; border: 1px solid rgb(244 190 130 / .4); border-radius: var(--radius-pill); font-size: var(--fs-sm); color: #ffe7cc; }
     .banner { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius); background: var(--c-surface-2); color: var(--c-text); }
     .banner.problem { background: color-mix(in srgb, var(--c-danger) 12%, var(--c-surface)); color: var(--c-danger); }
     .banner.saved { background: color-mix(in srgb, var(--c-success) 14%, var(--c-surface)); color: var(--c-success); font-weight: 600; }
     .spinner { inline-size: 1rem; block-size: 1rem; border: 2px solid var(--c-accent-tint); border-top-color: var(--c-accent); border-radius: 50%; animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .event-choice { display: grid; gap: var(--space-1); margin-block-start: var(--space-3); max-inline-size: 22rem; font-weight: 600; font-size: .9rem; }
+    .event-choice { display: grid; gap: var(--space-1); margin-block-start: var(--space-3); max-inline-size: 22rem; font-weight: 600; font-size: var(--fs-md); }
     .link { background: none; border: 0; box-shadow: none; padding: 0; color: var(--c-accent); text-decoration: underline; cursor: pointer; }
     @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
   `,

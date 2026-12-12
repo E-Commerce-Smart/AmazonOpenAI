@@ -168,14 +168,14 @@ const STRENGTH_LABELS: Record<PasswordStrength, string> = { weak: 'Weak', medium
   styles: `
     /* Progress: one bar for each step. */
     .steps { display: flex; gap: 6px; margin: 0 0 22px; padding: 0; list-style: none; }
-    .steps li { flex: 1; block-size: 4px; border-radius: 999px; background: var(--v-line); transition: background 0.3s; }
+    .steps li { flex: 1; block-size: 4px; border-radius: var(--radius-pill); background: var(--v-line); transition: background 0.3s; }
     .steps li.done, .steps li.current { background: var(--v-gold); }
     .steps li.current { opacity: 0.6; }
 
     /* Account type cards. The real radio button stays for keyboards and screen readers, but is not drawn. */
     fieldset { display: grid; gap: 10px; margin: 0 0 18px; padding: 0; border: 0; }
     legend { padding: 0; margin-block-end: 10px; font-weight: 700; font-size: 15px; }
-    .type { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px; cursor: pointer; background: var(--v-field); border: 1.5px solid var(--v-line); border-radius: 14px; transition: border-color 0.25s, background 0.25s, transform 0.25s; }
+    .type { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px; cursor: pointer; background: var(--v-field); border: 1.5px solid var(--v-line); border-radius: var(--radius); transition: border-color 0.25s, background 0.25s, transform 0.25s; }
     .type:hover { border-color: #b99aac; }
     .type input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; }
     .type:focus-within { outline: 2px solid var(--v-gold); outline-offset: 3px; }
@@ -189,7 +189,7 @@ const STRENGTH_LABELS: Record<PasswordStrength, string> = { weak: 'Weak', medium
     .buttons button { flex: 1; margin-block-start: 0; }
 
     .meter { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: -6px 0 6px; }
-    .meter span { block-size: 4px; border-radius: 999px; background: var(--v-line); }
+    .meter span { block-size: 4px; border-radius: var(--radius-pill); background: var(--v-line); }
     .meter[data-strength='weak'] span:nth-child(1) { background: #d9604f; }
     .meter[data-strength='medium'] span:nth-child(-n + 2) { background: var(--v-gold); }
     .meter[data-strength='strong'] span { background: #3a9a6a; }
@@ -198,7 +198,7 @@ const STRENGTH_LABELS: Record<PasswordStrength, string> = { weak: 'Weak', medium
     .strength[data-strength='strong'] { color: #1d6b43; }
 
     .message { text-align: center; color: var(--v-muted); }
-    .button-link { display: flex; align-items: center; justify-content: center; block-size: 52px; margin-block-start: 18px; font-weight: 800; text-decoration: none; color: var(--c-on-accent); background: var(--c-accent); border-radius: .9rem; }
+    .button-link { display: flex; align-items: center; justify-content: center; block-size: 52px; margin-block-start: 18px; font-weight: 800; text-decoration: none; color: var(--c-on-accent); background: var(--c-accent); border-radius: var(--radius); }
     @media (prefers-reduced-motion: reduce) { .type, .steps li { transition: none; } }
   `,
 })

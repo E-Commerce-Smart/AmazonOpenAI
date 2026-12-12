@@ -129,19 +129,19 @@ interface PendingDecision {
   styles: `
     /* Cards, table and buttons follow the design system (only design-token colours) */
     .page { max-width: 64rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: var(--shadow); margin-block-end: var(--space-3); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); margin-block-end: var(--space-3); }
     table { inline-size: 100%; border-collapse: collapse; }
     th, td { text-align: start; padding: var(--space-3); border-block-end: 1px solid var(--c-border); }
-    th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--c-muted); background: var(--c-accent-soft); }
+    th { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.05em; color: var(--c-muted); background: var(--c-accent-soft); }
     tbody tr { transition: background-color var(--speed) var(--ease); }
     tbody tr:hover { background: var(--c-accent-soft); }
     tbody tr:last-child td { border-block-end: none; }
     td.buttons { display: table-cell; white-space: nowrap; }
     td.buttons button { margin-inline-end: var(--space-2); }
-    .panel { border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-4); margin-block: var(--space-3); }
-    .panel h2 { margin: 0 0 var(--space-2); font-size: 1.35rem; }
+    .panel { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-4); margin-block: var(--space-3); }
+    .panel h2 { margin: 0 0 var(--space-2); font-size: var(--fs-xl); }
     .buttons { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-    button { border-radius: 999px; font-weight: 600; padding: 0.45rem 1.1rem; }
+    button { border-radius: var(--radius-pill); font-weight: 600; padding: 0.45rem 1.1rem; }
     .outline { background: transparent; color: var(--c-accent); border: 1.5px solid var(--c-accent); }
     .danger { background: transparent; color: var(--c-danger); border: 1.5px solid var(--c-danger); }
     .danger-button { background: var(--c-danger); color: var(--c-on-accent); border-color: transparent; }
@@ -152,7 +152,7 @@ interface PendingDecision {
     dd { margin: 0; }
     .warning { color: var(--c-warning); font-weight: 600; }
     /* Status tabs as a pill switch, like the filter tabs of the design system */
-    .tabs { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1); margin-block-end: var(--space-4); border: 1px solid var(--c-border); border-radius: 999px; background: var(--c-surface); }
+    .tabs { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1); margin-block-end: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-pill); background: var(--c-surface); }
     .tabs button { border: none; background: transparent; color: var(--c-muted); }
     .tabs button:hover:not(:disabled) { color: var(--c-text); background: var(--c-accent-soft); box-shadow: none; transform: none; }
     .tabs .selected, .tabs .selected:hover:not(:disabled) { background: var(--c-accent); color: var(--c-on-accent); }

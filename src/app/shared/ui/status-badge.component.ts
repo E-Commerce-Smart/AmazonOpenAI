@@ -19,12 +19,12 @@ export function statusTone(status: string): StatusTone {
   template: `<span class="badge" [class]="tone()">@if (icon()) { <span class="icon" aria-hidden="true">{{ icon() }}</span> } @else { <span class="dot"></span> }{{ status() }}</span>`,
   styles: `
     .badge {
-      display: inline-flex; align-items: center; gap: .4rem; padding: .22rem .75rem; border-radius: 999px;
-      font-size: .75rem; font-weight: 800; text-transform: capitalize; border: 0;
+      display: inline-flex; align-items: center; gap: .4rem; padding: .22rem .75rem; border-radius: var(--radius-pill);
+      font-size: var(--fs-xs); font-weight: 800; text-transform: capitalize; border: 0;
       background: color-mix(in srgb, currentColor 14%, transparent);
       animation: pop var(--speed) var(--ease) backwards;
     }
-    .icon { font-size: .75rem; font-weight: 700; line-height: 1; }
+    .icon { font-size: var(--fs-xs); font-weight: 700; line-height: 1; }
     .dot { inline-size: .45rem; block-size: .45rem; border-radius: 50%; background: currentColor; }
     /* waiting statuses breathe so they look "in progress" */
     .wait .dot { animation: breathe 1.6s ease-in-out infinite; }

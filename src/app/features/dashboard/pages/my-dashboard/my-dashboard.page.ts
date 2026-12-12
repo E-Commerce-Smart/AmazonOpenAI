@@ -117,27 +117,27 @@ const KIND_LABEL: Record<ComingUpKind, string> = { event: 'Event', booking: 'Boo
 
     :host { display: block; }
     .page { inline-size: min(100%, 80rem); margin: var(--space-3) auto var(--space-6); }
-    .head h1 { margin: 0; font-size: 2.6rem; line-height: 1.1; }
+    .head h1 { margin: 0; font-size: var(--fs-3xl); line-height: 1.1; }
     .head p { margin: .3rem 0 1.5rem; color: var(--c-muted); }
-    h2 { margin: 0; font-size: 1rem; color: var(--c-text); }
-    .next-card { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin-block-end: 1.25rem; padding: 1.75rem 2rem; border-radius: 1.3rem; background: #241b24; color: #efe3ea; }
-    .next-label { margin: 0 0 .5rem; color: var(--c-gold); font-size: .75rem; font-weight: 800; letter-spacing: .12em; }
+    h2 { margin: 0; font-size: var(--fs-md); color: var(--c-text); }
+    .next-card { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; margin-block-end: 1.25rem; padding: 1.75rem 2rem; border-radius: var(--radius-lg); background: var(--c-plum); color: #efe3ea; }
+    .next-label { margin: 0 0 .5rem; color: var(--c-gold); font-size: var(--fs-xs); font-weight: 800; letter-spacing: .12em; }
     .next-card h2 { color: #fff; font: 400 1.9rem var(--font-heading); }
     .next-meta { margin: .4rem 0 0; color: #c9b5c2; }
-    .next-open { padding: .85rem 1.6rem; border-radius: .8rem; background: var(--c-gold); color: #241b24; font-weight: 800; text-decoration: none; }
+    .next-open { padding: .85rem 1.6rem; border-radius: var(--radius); background: var(--c-gold); color: var(--c-text); font-weight: 800; text-decoration: none; }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1rem; margin-block-end: 1.75rem; }
-    .stat, .panel { padding: 1.2rem 1.3rem; border: 1px solid var(--c-border); border-radius: 1.1rem; background: var(--c-surface); }
+    .stat, .panel { padding: 1.2rem 1.3rem; border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); }
     .stat { color: inherit; text-decoration: none; }
-    .stat h2 { color: var(--c-muted); font-size: .85rem; font-weight: 700; }
+    .stat h2 { color: var(--c-muted); font-size: var(--fs-sm); font-weight: 700; }
     .stat:hover { border-color: var(--c-accent); }
     .number { margin: .5rem 0 0; font: 800 2rem var(--font); color: var(--c-heading); }
-    .hint, small, .empty { color: var(--c-muted); font-size: .85rem; }
+    .hint, small, .empty { color: var(--c-muted); font-size: var(--fs-sm); }
     .hint { margin: 0; }
     .lists { display: grid; gap: 1.25rem; }
     .panel { display: grid; gap: .25rem; align-content: start; padding: 1.4rem 1.5rem; }
-    .panel h2 { font-size: 1.15rem; margin-block-end: .5rem; }
+    .panel h2 { font-size: var(--fs-lg); margin-block-end: .5rem; }
     .panel-head { display: flex; justify-content: space-between; align-items: baseline; }
-    .panel-head a { font-weight: 700; font-size: .9rem; }
+    .panel-head a { font-weight: 700; font-size: var(--fs-md); }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem 0; border-block-start: 1px solid var(--c-border); color: inherit; text-decoration: none; }
     .row span:first-child { display: grid; flex: 1; }
     .row .total { flex: none; font-weight: 800; }

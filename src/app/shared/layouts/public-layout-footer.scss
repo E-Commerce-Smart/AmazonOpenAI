@@ -32,14 +32,14 @@
   margin: 0;
   color: var(--shell-accent);
   font-family: var(--font-heading);
-  font-size: 1rem;
+  font-size: var(--fs-md);
   font-style: italic;
 }
 .footer-about {
   max-inline-size: 22rem;
   margin: 0;
   color: var(--shell-muted);
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
   line-height: 1.7;
 }
 
@@ -54,14 +54,14 @@
   inline-size: 100%;
   color: var(--shell-accent);
   font-family: var(--font);
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 .footer-group a {
   color: var(--shell-soft);
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
   line-height: 1.5;
   transition: color 0.2s ease;
 }
@@ -94,7 +94,7 @@
 }
 .social-link:hover {
   background: var(--shell-accent);
-  color: #241b24;
+  color: var(--c-text);
   transform: translateY(-2px);
 }
 .social-link svg {
@@ -116,7 +116,7 @@
   padding-block: 1.3rem 1.5rem;
   border-block-start: 1px solid var(--shell-line);
   color: var(--shell-muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
 }
 .copyright {
   margin: 0;

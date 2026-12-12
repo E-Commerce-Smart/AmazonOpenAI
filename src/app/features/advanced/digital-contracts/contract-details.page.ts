@@ -168,16 +168,16 @@ const PHASES: Phase[] = ['before-delivery', 'after-return'];
   `,
   styles: `
     .page { max-width: 54rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    .panel { border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-4); margin-block-end: var(--space-4); }
-    .panel h2 { margin: 0 0 var(--space-2); font-size: 1.35rem; }
-    button { border-radius: 999px; font-weight: 600; padding: 0.45rem 1.1rem; }
+    .panel { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-4); margin-block-end: var(--space-4); }
+    .panel h2 { margin: 0 0 var(--space-2); font-size: var(--fs-xl); }
+    button { border-radius: var(--radius-pill); font-weight: 600; padding: 0.45rem 1.1rem; }
     .subform { margin-block-start: var(--space-3); padding-block-start: var(--space-3); border-block-start: 1px solid var(--c-border); }
     .signature-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-block-end: var(--space-2); }
-    .signature-image { block-size: 3rem; background: #fff; border: 1px solid var(--c-border); border-radius: 0.5rem; }
+    .signature-image { block-size: 3rem; background: #fff; border: 1px solid var(--c-border); border-radius: var(--radius-sm); }
     .notes { white-space: pre-wrap; }
     .check { display: flex; gap: var(--space-2); }
     .buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-    .muted { color: var(--c-muted); font-size: 0.9rem; }
+    .muted { color: var(--c-muted); font-size: var(--fs-md); }
     .ok { color: var(--c-success); }
     .problem { color: var(--c-danger); }
     .danger { background: transparent; color: var(--c-danger); border: 1.5px solid var(--c-danger); }

@@ -20,7 +20,7 @@ export function filledStars(value: number, max = 5): number {
     .star { animation: star-pop 300ms var(--ease) backwards; }
     .on { color: var(--c-star); }
     @keyframes star-pop { from { opacity: 0; transform: scale(.3) rotate(-30deg); } }
-    .num { margin-inline-start: var(--space-2); color: var(--c-muted); font-size: .85rem; }
+    .num { margin-inline-start: var(--space-2); color: var(--c-muted); font-size: var(--fs-sm); }
   `,
 })
 export class RatingStarsComponent {

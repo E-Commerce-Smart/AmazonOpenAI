@@ -26,10 +26,10 @@ import { CURRENCY, deliveryChoice, pickupChoice, type DeliveryChoice, type Deliv
   styles: `
     .choice { display: grid; gap: var(--space-2); border: 0; padding: 0; margin: 0; }
     legend { font-weight: 600; margin-block-end: var(--space-2); }
-    .option { display: grid; grid-template-columns: auto 1fr auto; gap: 0.1rem var(--space-2); align-items: center; border: 1.5px solid var(--c-border); border-radius: 1rem; padding: var(--space-2) var(--space-3); cursor: pointer; }
+    .option { display: grid; grid-template-columns: auto 1fr auto; gap: 0.1rem var(--space-2); align-items: center; border: 1.5px solid var(--c-border); border-radius: var(--radius-lg); padding: var(--space-2) var(--space-3); cursor: pointer; }
     .option.selected { border-color: var(--c-accent); }
     .price { font-weight: 600; }
-    .hint { grid-column: 2 / 4; color: var(--c-text-muted); font-size: 0.85rem; }
+    .hint { grid-column: 2 / 4; color: var(--c-text-muted); font-size: var(--fs-sm); }
   `,
 })
 export class DeliveryChoiceComponent {

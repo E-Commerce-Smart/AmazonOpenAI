@@ -28,11 +28,11 @@ import { I18nService } from '@core/i18n/i18n.service';
       min-block-size: 2.1rem;
       padding-inline: 0.7rem;
       border: 1px solid var(--shell-line, #4a3a48);
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       background: transparent;
       color: var(--shell-soft, #faf5ee);
       font: inherit;
-      font-size: 0.8rem;
+      font-size: var(--fs-sm);
       font-weight: 600;
       cursor: pointer;
     }
@@ -41,13 +41,13 @@ import { I18nService } from '@core/i18n/i18n.service';
       color: var(--shell-ink, #faf5ee);
     }
     select:focus-visible {
-      outline: 2px solid var(--shell-accent, #f4be82);
+      outline: 2px solid var(--shell-accent, var(--c-gold));
       outline-offset: 2px;
     }
     /* The opened list is drawn by the browser, so it gets a normal light look. */
     option {
-      background: #faf5ee;
-      color: #241b24;
+      background: var(--c-bg);
+      color: var(--c-text);
     }
   `,
 })

@@ -20,7 +20,7 @@
   height: clamp(3.5rem, 7vw, 7rem);
 }
 .ribbon-light { fill: #c9a7b7; opacity: .4; }
-.ribbon-dark { fill: #60344e; opacity: .8; }
+.ribbon-dark { fill: var(--c-accent); opacity: .8; }
 .ribbon-edge { fill: none; stroke: #e4ac72; vector-effect: non-scaling-stroke; }
 
 .section-heading {
@@ -37,7 +37,7 @@
   gap: 1rem;
   margin: 0 0 .45rem;
   color: #8c552b;
-  font-size: .73rem;
+  font-size: var(--fs-xs);
   font-weight: 750;
   letter-spacing: .16em;
   text-transform: uppercase;
@@ -45,7 +45,7 @@
 .eyebrow::after { content: ''; inline-size: clamp(1.25rem, 5vw, 4rem); border-block-start: 1px solid #c9925f; }
 h2, h3 { margin: 0; font-family: Georgia, 'Times New Roman', serif; }
 h2 { font-size: clamp(2rem, 4vw, 3.7rem); font-weight: 500; line-height: 1.06; letter-spacing: -.04em; }
-.catalog-link { color: #60344e; font-weight: 700; text-underline-offset: .28em; }
+.catalog-link { color: var(--c-accent); font-weight: 700; text-underline-offset: .28em; }
 
 .equipment-grid {
   display: grid;
@@ -57,7 +57,7 @@ h2 { font-size: clamp(2rem, 4vw, 3.7rem); font-weight: 500; line-height: 1.06; l
   min-inline-size: 0;
   flex-direction: column;
   border: 1px solid #e2ccd1;
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
   background: #fbf3eb;
   box-shadow: 0 .15rem .15rem #48233416, 0 .65rem 1.1rem #48233415;
   transition: translate .24s, box-shadow .24s;
@@ -69,7 +69,7 @@ h2 { font-size: clamp(2rem, 4vw, 3.7rem); font-weight: 500; line-height: 1.06; l
   place-items: center;
   aspect-ratio: 5 / 3;
   overflow: hidden;
-  border-radius: .94rem;
+  border-radius: var(--radius-lg);
   background: #eee1d8;
 }
 .product-media img, .illustration {
@@ -93,7 +93,7 @@ h2 { font-size: clamp(2rem, 4vw, 3.7rem); font-weight: 500; line-height: 1.06; l
 
 .offer-badge, .photo-caption {
   position: absolute;
-  border-radius: 2rem;
+  border-radius: var(--radius-xl);
   padding: .3rem .68rem;
 }
 .offer-badge {
@@ -101,7 +101,7 @@ h2 { font-size: clamp(2rem, 4vw, 3.7rem); font-weight: 500; line-height: 1.06; l
   inset-inline-start: .82rem;
   background: #fff8ee;
   color: #371d2e;
-  font-size: .75rem;
+  font-size: var(--fs-xs);
   font-weight: 750;
 }
 .photo-caption {
@@ -109,9 +109,9 @@ h2 { font-size: clamp(2rem, 4vw, 3.7rem); font-weight: 500; line-height: 1.06; l
   inset-inline-end: .5rem;
   background: #241b24d9;
   color: #faf5ee;
-  font-size: .67rem;
+  font-size: var(--fs-xs);
 }
-.photo-fallback { color: #60344e; text-align: center; font-size: .85rem; }
+.photo-fallback { color: var(--c-accent); text-align: center; font-size: var(--fs-sm); }
 .details {
   display: grid;
   grid-template-rows: auto auto 1fr auto;
@@ -128,7 +128,7 @@ h3 { color: #371d2e; font-size: clamp(1.13rem, 1.55vw, 1.5rem); line-height: 1.1
   gap: .25rem .4rem;
   margin: 0;
 }
-.rating, .supplier { color: #653d4b; font-size: .85rem; }
+.rating, .supplier { color: #653d4b; font-size: var(--fs-sm); }
 .rating strong { color: #371d2e; }
 .star { color: #8d513b; }
 .supplier svg {
@@ -138,8 +138,8 @@ h3 { color: #371d2e; font-size: clamp(1.13rem, 1.55vw, 1.5rem); line-height: 1.1
   stroke: #95634f;
   stroke-width: 2;
 }
-.prices { align-self: end; gap: .3rem .7rem; color: #653d4b; font-size: .87rem; }
-.prices strong { color: #4f2038; font-size: 1.05rem; }
+.prices { align-self: end; gap: .3rem .7rem; color: #653d4b; font-size: var(--fs-sm); }
+.prices strong { color: #4f2038; font-size: var(--fs-lg); }
 .daily-price { padding-inline-start: .7rem; border-inline-start: 1px solid #c9925f; }
 .product-link {
   position: relative;
@@ -148,16 +148,16 @@ h3 { color: #371d2e; font-size: clamp(1.13rem, 1.55vw, 1.5rem); line-height: 1.1
   min-block-size: 2.7rem;
   margin-block-start: .32rem;
   padding: .5rem 2rem;
-  border-radius: .62rem;
+  border-radius: var(--radius);
   background: linear-gradient(105deg, #dcaa73, #f6cf9f 52%, #e1ac76);
   color: #2f1b23;
   font-weight: 750;
   text-align: center;
   text-decoration: none;
 }
-.product-link:hover { background: #f4be82; }
+.product-link:hover { background: var(--c-gold); }
 .product-link span { position: absolute; inset-inline-end: .82rem; }
-a:focus-visible { outline: 2px solid #60344e; outline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
 
 @media (max-width: 64rem) {
   .equipment-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

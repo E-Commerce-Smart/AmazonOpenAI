@@ -1,26 +1,26 @@
 
 .admin-page { container-type: inline-size; max-inline-size: none; padding: clamp(.5rem,1vw,1rem); }
-.transaction-table-wrap { border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: 0 .5rem 1.5rem #241b2409; }
+.transaction-table-wrap { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: 0 .5rem 1.5rem #241b2409; }
 .transaction-table { inline-size: 100%; table-layout: fixed; }
 .col-transaction { width: 17%; } .col-customer { width: 20%; } .col-date { width: 10%; } .col-total { width: 11%; } .col-status { width: 14%; } .col-actions { width: 28%; }
 .transaction-table th, .transaction-table td { padding: 1.25rem; overflow-wrap: anywhere; vertical-align: middle; }
-.transaction-table thead th { background: var(--c-surface-2); color: var(--c-heading); font-size: .72rem; }
+.transaction-table thead th { background: var(--c-surface-2); color: var(--c-heading); font-size: var(--fs-xs); }
 .transaction-table thead th:first-child { border-start-start-radius: .9rem; } .transaction-table thead th:last-child { border-start-end-radius: .9rem; }
 .transaction-table tr > :nth-child(n+3) { text-align: center; }
-.transaction-table tbody th, .transaction-table td { background: transparent; font-size: .8rem; }
+.transaction-table tbody th, .transaction-table td { background: transparent; font-size: var(--fs-sm); }
 .transaction-table tbody th { font-family: var(--font); color: var(--c-text); }
-.transaction-table small { display: block; margin-block-start: .4rem; font-weight: 400; color: var(--c-muted); font-size: .7rem; }
+.transaction-table small { display: block; margin-block-start: .4rem; font-weight: 400; color: var(--c-muted); font-size: var(--fs-xs); }
 .transaction-id { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .transaction-date, .transaction-total { font-variant-numeric: tabular-nums; }
-.transaction-table tbody tr:nth-child(even) { background: #f7f0e8; } .transaction-table tbody tr:hover { background: #f3e6ec; }
+.transaction-table tbody tr:nth-child(even) { background: var(--c-surface-2); } .transaction-table tbody tr:hover { background: var(--c-accent-soft); }
 .transaction-table tbody tr:last-child > * { border-block-end: 0; }
 .transaction-table app-status-badge { margin: 0; white-space: nowrap; }
 .row-actions { display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: .5rem; }
-.row-actions button, .row-actions a { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; white-space: nowrap; margin: 0; min-block-size: 2rem; padding: .3rem .5rem; border-radius: 999px; font-size: .66rem; }
+.row-actions button, .row-actions a { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; white-space: nowrap; margin: 0; min-block-size: 2rem; padding: .3rem .5rem; border-radius: var(--radius-pill); font-size: var(--fs-xs); }
 .row-actions a { border: 1px solid var(--c-accent); color: var(--c-accent); text-decoration: none; }
 .row-actions a:hover { background: var(--c-accent-soft); }
 .transaction-totals { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1rem; margin-block: 1rem; }
-.transaction-totals p { margin: 0; padding: .75rem 1rem; border: 1px solid var(--c-border); border-radius: .75rem; background: var(--c-surface); font-size: .85rem; }
+.transaction-totals p { margin: 0; padding: .75rem 1rem; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); font-size: var(--fs-sm); }
 .sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 @container (max-width: 1100px) {
  .transaction-table, .transaction-table tbody, .transaction-table tr, .transaction-table th, .transaction-table td { display: block; inline-size: auto; }

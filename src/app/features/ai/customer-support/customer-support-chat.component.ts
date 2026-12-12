@@ -71,29 +71,29 @@ const MAX_QUESTION_LENGTH = 500;
     :host { position: fixed; inset-block-end: var(--space-4); inset-inline-end: var(--space-4); z-index: 900; display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-3); }
 
     /* The round bubble in the corner */
-    .launcher { inline-size: 3.5rem; block-size: 3.5rem; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 1.8rem; line-height: 1; background: var(--c-accent); color: var(--c-on-accent); border-color: transparent; box-shadow: var(--shadow); }
+    .launcher { inline-size: 3.5rem; block-size: 3.5rem; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: var(--fs-2xl); line-height: 1; background: var(--c-accent); color: var(--c-on-accent); border-color: transparent; box-shadow: var(--shadow); }
 
     /* The chat window */
-    .chat { inline-size: min(24rem, calc(100vw - 2rem)); block-size: min(32rem, 70vh); display: flex; flex-direction: column; border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: var(--shadow); overflow: hidden; animation: chat-in var(--speed) var(--ease) backwards; }
+    .chat { inline-size: min(24rem, calc(100vw - 2rem)); block-size: min(32rem, 70vh); display: flex; flex-direction: column; border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); overflow: hidden; animation: chat-in var(--speed) var(--ease) backwards; }
     @keyframes chat-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
     .chat-head { display: flex; justify-content: space-between; align-items: center; padding: var(--space-3); background: var(--c-accent); color: var(--c-on-accent); }
     .chat-head div { display: flex; flex-direction: column; line-height: 1.3; }
-    .chat-head span { font-size: 0.8rem; opacity: 0.85; }
-    .icon { padding: 0 0.6rem; font-size: 1.5rem; line-height: 1.3; background: transparent; color: inherit; border-color: transparent; }
+    .chat-head span { font-size: var(--fs-sm); opacity: 0.85; }
+    .icon { padding: 0 0.6rem; font-size: var(--fs-xl); line-height: 1.3; background: transparent; color: inherit; border-color: transparent; }
 
     .chat-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); }
-    .note { margin: 0; color: var(--c-muted); font-size: 0.8rem; text-align: center; }
-    .bubble { margin: 0; max-inline-size: 85%; padding: var(--space-2) var(--space-3); border-radius: 1rem; border-end-start-radius: 0.25rem; background: var(--c-accent-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .note { margin: 0; color: var(--c-muted); font-size: var(--fs-sm); text-align: center; }
+    .bubble { margin: 0; max-inline-size: 85%; padding: var(--space-2) var(--space-3); border-radius: var(--radius-lg); border-end-start-radius: 0.25rem; background: var(--c-accent-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
     .bubble.mine { align-self: flex-end; border-end-start-radius: 1rem; border-end-end-radius: 0.25rem; background: var(--c-accent); color: var(--c-on-accent); }
     .typing { color: var(--c-muted); font-style: italic; }
-    .problem { margin: 0; color: var(--c-danger); font-size: 0.9rem; }
-    .button { align-self: flex-start; padding: 0.4rem 1rem; border-radius: 999px; font-weight: 600; background: var(--c-accent); color: var(--c-on-accent); text-decoration: none; }
+    .problem { margin: 0; color: var(--c-danger); font-size: var(--fs-md); }
+    .button { align-self: flex-start; padding: 0.4rem 1rem; border-radius: var(--radius-pill); font-weight: 600; background: var(--c-accent); color: var(--c-on-accent); text-decoration: none; }
 
     .chat-foot { padding: var(--space-2) var(--space-3) var(--space-3); border-block-start: 1px solid var(--c-border); display: grid; gap: var(--space-2); }
-    .human { font-size: 0.85rem; }
+    .human { font-size: var(--fs-sm); }
     form { display: flex; gap: var(--space-2); }
-    input { flex: 1; min-inline-size: 0; border-radius: 999px; padding-inline: 1rem; }
-    .send { background: var(--c-accent); color: var(--c-on-accent); border-color: transparent; border-radius: 999px; font-weight: 600; }
+    input { flex: 1; min-inline-size: 0; border-radius: var(--radius-pill); padding-inline: 1rem; }
+    .send { background: var(--c-accent); color: var(--c-on-accent); border-color: transparent; border-radius: var(--radius-pill); font-weight: 600; }
     .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   `,
 })

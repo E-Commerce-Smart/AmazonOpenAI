@@ -27,7 +27,7 @@ import type { RentalQuote } from '@core/rental-engine';
   `,
   styles: `
     .box { border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); padding: var(--space-3) var(--space-4); box-shadow: var(--shadow); }
-    h2 { margin: 0 0 var(--space-2); font-size: 1.1rem; }
+    h2 { margin: 0 0 var(--space-2); font-size: var(--fs-lg); }
     dl { display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-3); margin: 0; }
     dd { margin: 0; text-align: end; }
     .total { font-weight: 700; padding-block-start: var(--space-2); border-block-start: 1px solid var(--c-border); }

@@ -35,7 +35,7 @@ const MOVE_ERROR = 'We could not save the new status. Please try again.';
   styles: `
     .page { max-inline-size: 50rem; margin: 2rem auto; display: grid; gap: var(--space-3); padding-inline: var(--space-3); }
     .problem { color: var(--c-danger); }
-    .move { justify-self: start; border-radius: 999px; font-weight: 600; padding: 0.5rem 1.2rem; background: var(--c-accent); color: var(--c-on-accent); border-color: transparent; }
+    .move { justify-self: start; border-radius: var(--radius-pill); font-weight: 600; padding: 0.5rem 1.2rem; background: var(--c-accent); color: var(--c-on-accent); border-color: transparent; }
   `,
 })
 export class AramexShippingPage {

@@ -32,14 +32,14 @@ import type { CheckoutGroup, OrderTotals } from '../services/checkout.logic';
     :host { display: block; }
     .group { padding: 0 0 .75rem; margin-block-end: .75rem; border-block-end: 1px solid rgb(255 255 255 / .14); }
     h3 { margin: 0 0 var(--space-2); color: #b9a3b3; font: 700 .72rem var(--font); letter-spacing: .08em; text-transform: uppercase; }
-    .item { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0 0 .45rem; font-size: .95rem; }
+    .item { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0 0 .45rem; font-size: var(--fs-md); }
     .item strong { font-weight: 400; white-space: nowrap; }
-    .note { color: #b9a3b3; font-size: .85rem; margin: 0 0 var(--space-1); }
+    .note { color: #b9a3b3; font-size: var(--fs-sm); margin: 0 0 var(--space-1); }
     .problem { color: #ffb4a8; margin: 0 0 var(--space-1); }
-    .totals { display: grid; grid-template-columns: 1fr auto; gap: .5rem var(--space-3); margin: 0; padding: 0; color: #b9a3b3; font-size: .92rem; }
+    .totals { display: grid; grid-template-columns: 1fr auto; gap: .5rem var(--space-3); margin: 0; padding: 0; color: #b9a3b3; font-size: var(--fs-md); }
     .totals dt, .totals dd { margin: 0; }
     .totals dd { text-align: end; color: #efe3ea; }
-    .grand { align-self: end; margin-block-start: .75rem; padding-block-start: 1rem; border-block-start: 1px solid rgb(255 255 255 / .14); color: #fff; font-weight: 700; font-size: 1rem; }
+    .grand { align-self: end; margin-block-start: .75rem; padding-block-start: 1rem; border-block-start: 1px solid rgb(255 255 255 / .14); color: #fff; font-weight: 700; font-size: var(--fs-md); }
     dd.grand { color: var(--c-gold); font: 400 1.9rem var(--font-heading); text-decoration: none; }
   `,
 })

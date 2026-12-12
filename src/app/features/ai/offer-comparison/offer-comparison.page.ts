@@ -122,17 +122,17 @@ const MAX_SEARCH_RESULTS = 8;
   `,
   styles: `
     .page { max-width: 70rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    .panel { border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-4); margin-block-end: var(--space-4); }
-    .panel h2 { margin: 0 0 var(--space-2); font-size: 1.35rem; }
-    button { border-radius: 999px; font-weight: 600; padding: 0.45rem 1.1rem; }
+    .panel { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-4); margin-block-end: var(--space-4); }
+    .panel h2 { margin: 0 0 var(--space-2); font-size: var(--fs-xl); }
+    button { border-radius: var(--radius-pill); font-weight: 600; padding: 0.45rem 1.1rem; }
     .picker { list-style: none; padding: 0; display: grid; gap: var(--space-1); }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: 1rem; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: var(--radius-lg); }
     table { inline-size: 100%; border-collapse: collapse; }
-    th { background: var(--c-accent-soft); color: var(--c-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    th { background: var(--c-accent-soft); color: var(--c-muted); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.05em; }
     th, td { text-align: start; padding: var(--space-3); border-block-end: 1px solid var(--c-border); vertical-align: top; }
     tr.best { background: color-mix(in srgb, var(--c-accent) 12%, transparent); }
     .buttons { display: flex; flex-direction: column; gap: var(--space-1); }
-    .muted { color: var(--c-muted); font-size: 0.9rem; }
+    .muted { color: var(--c-muted); font-size: var(--fs-md); }
     .ok { color: var(--c-success); }
     .problem { color: var(--c-danger); }
     .primary { background: var(--c-accent); color: var(--c-on-accent); border-color: transparent; }

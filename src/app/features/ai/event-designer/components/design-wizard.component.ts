@@ -129,33 +129,33 @@ function areaOrPhoto(group: AbstractControl): ValidationErrors | null {
   `,
   styles: `
     .card { padding: var(--space-4); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); }
-    h2 { margin: 0 0 var(--space-3); font-family: var(--font-heading); font-size: 1.3rem; color: var(--c-heading); }
+    h2 { margin: 0 0 var(--space-3); font-family: var(--font-heading); font-size: var(--fs-lg); color: var(--c-heading); }
     .steps { display: flex; align-items: center; margin: 0 0 var(--space-3); padding: 0; list-style: none; }
-    .steps li { display: flex; flex: 1; align-items: center; gap: var(--space-2); color: var(--c-muted); font-size: .85rem; font-weight: 600; }
-    .steps li:not(:last-child)::after { content: ''; flex: 1; block-size: 2px; margin-inline: var(--space-2); border-radius: 2px; background: var(--c-border); }
+    .steps li { display: flex; flex: 1; align-items: center; gap: var(--space-2); color: var(--c-muted); font-size: var(--fs-sm); font-weight: 600; }
+    .steps li:not(:last-child)::after { content: ''; flex: 1; block-size: 2px; margin-inline: var(--space-2); border-radius: var(--radius-sm); background: var(--c-border); }
     .steps li:last-child { flex: 0 0 auto; }
     .steps li.done::after { background: var(--c-accent); }
     .dot { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; border: 2px solid var(--c-border); border-radius: 50%; background: var(--c-surface); font-weight: 700; flex: none; }
     .steps li.current { color: var(--c-heading); }
     .steps li.current .dot { border-color: var(--c-accent); background: var(--c-accent); color: var(--c-on-accent); box-shadow: 0 0 0 4px var(--c-accent-soft); }
     .steps li.done .dot { border-color: var(--c-accent); background: var(--c-accent-soft); color: var(--c-accent); }
-    .eyebrow { margin: 0 0 var(--space-2); color: var(--c-muted); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
+    .eyebrow { margin: 0 0 var(--space-2); color: var(--c-muted); font-size: var(--fs-sm); letter-spacing: .06em; text-transform: uppercase; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); column-gap: var(--space-3); }
     input[type='number'], input[type='date'], select { inline-size: 100%; block-size: 2.9rem; }
     .chips { margin: 0 0 var(--space-3); padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
-    .chips legend { margin-block-end: var(--space-2); padding: 0; font-weight: 600; font-size: .9rem; }
+    .chips legend { margin-block-end: var(--space-2); padding: 0; font-weight: 600; font-size: var(--fs-md); }
     .chip { cursor: pointer; }
     .chip input { position: absolute; opacity: 0; pointer-events: none; }
     .chip span { display: inline-block; padding: .45rem 1rem; border: 1px solid var(--c-border); border-radius: var(--radius-pill); background: var(--c-surface); text-transform: capitalize; transition: all var(--speed) var(--ease); }
     .chip:hover span { border-color: var(--c-accent-tint); background: var(--c-accent-soft); }
     .chip input:checked + span { border-color: var(--c-accent); background: var(--c-accent); color: var(--c-on-accent); box-shadow: var(--shadow); }
     .chip input:focus-visible + span { outline: 3px solid var(--c-accent-tint); outline-offset: 2px; }
-    .or { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); color: var(--c-muted); font-size: .85rem; text-transform: uppercase; }
+    .or { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); color: var(--c-muted); font-size: var(--fs-sm); text-transform: uppercase; }
     .or::before, .or::after { content: ''; flex: 1; block-size: 1px; background: var(--c-border); }
     .drop { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-4); border: 2px dashed var(--c-accent-tint); border-radius: var(--radius-lg); background: var(--c-accent-soft); color: var(--c-accent); text-align: center; cursor: pointer; transition: all var(--speed) var(--ease); }
     .drop:hover, .drop:focus-within { border-color: var(--c-accent); background: var(--c-surface-2); }
     .drop.has-file { border-style: solid; }
-    .drop span { color: var(--c-muted); font-size: .85rem; }
+    .drop span { color: var(--c-muted); font-size: var(--fs-sm); }
     .visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
     .buttons { display: flex; justify-content: flex-end; gap: var(--space-2); margin-block-start: var(--space-4); }
     .secondary { background: transparent; }

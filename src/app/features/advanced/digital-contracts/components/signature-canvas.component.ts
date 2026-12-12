@@ -14,9 +14,9 @@ import type SignaturePad from 'signature_pad';
     </div>
   `,
   styles: `
-    .pad { inline-size: 100%; max-inline-size: 500px; border: 1.5px dashed var(--c-accent); border-radius: 1rem; background: #fff; touch-action: none; }
+    .pad { inline-size: 100%; max-inline-size: 500px; border: 1.5px dashed var(--c-accent); border-radius: var(--radius-lg); background: #fff; touch-action: none; }
     .buttons { display: flex; gap: var(--space-2); margin-block-start: var(--space-2); }
-    button { border-radius: 999px; font-weight: 600; padding: 0.45rem 1.1rem; }
+    button { border-radius: var(--radius-pill); font-weight: 600; padding: 0.45rem 1.1rem; }
     .problem { color: var(--c-danger); }
     .primary { background: var(--c-accent); color: var(--c-on-accent); border-color: transparent; }
   `,

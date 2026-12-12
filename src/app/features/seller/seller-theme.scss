@@ -38,7 +38,7 @@
 :host h3 { color: var(--seller-mauve); font-family: var(--font-heading); font-weight: 400; }
 :host .panel-head h2, :host .panel h2 { color: var(--seller-plum); font: 700 1.1rem var(--font); }
 
-:host .eyebrow { color: var(--seller-muted) !important; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+:host .eyebrow { color: var(--seller-muted) !important; font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 
 :host .panel,
 :host .table-wrap,
@@ -50,7 +50,7 @@
 :host .unit,
 :host .ai-card {
   border: 1px solid var(--seller-border) !important;
-  border-radius: 1.1rem !important;
+  border-radius: var(--radius-lg);
   background: var(--seller-surface) !important;
   box-shadow: none;
 }
@@ -59,7 +59,7 @@
 :host .cards article,
 :host .summary article {
   border: 1px solid var(--seller-border) !important;
-  border-radius: 1.1rem !important;
+  border-radius: var(--radius-lg);
   background: var(--seller-surface) !important;
   box-shadow: none;
 }
@@ -72,7 +72,7 @@
 :host .tabs,
 :host .controls,
 :host .navigation,
-:host .section-head { border-color: var(--seller-border) !important; border-radius: 0.9rem; background: transparent; }
+:host .section-head { border-color: var(--seller-border) !important; border-radius: var(--radius); background: transparent; }
 :host .toolbar,
 :host .filters,
 :host .controls,
@@ -84,7 +84,7 @@
 :host a.button {
   min-height: 2.5rem;
   border: 1px solid var(--seller-border);
-  border-radius: 0.75rem;
+  border-radius: var(--radius);
   background: var(--seller-surface);
   color: var(--seller-plum);
   font-weight: 700;
@@ -110,7 +110,7 @@
 :host select,
 :host textarea {
   border: 1px solid var(--seller-border) !important;
-  border-radius: 0.75rem !important;
+  border-radius: var(--radius);
   background: var(--seller-ivory) !important;
   color: var(--seller-plum) !important;
 }
@@ -145,9 +145,9 @@
 :host .table-wrap td small { color: var(--seller-muted); }
 :host .table-wrap .actions { gap: 0.45rem !important; }
 :host .table-wrap .actions button,
-:host .table-wrap .actions a { min-height: 2rem; padding: 0.35rem 0.7rem; font-size: 0.78rem; white-space: nowrap; }
+:host .table-wrap .actions a { min-height: 2rem; padding: 0.35rem 0.7rem; font-size: var(--fs-xs); white-space: nowrap; }
 
-:host .tabs { display: flex; gap: 0.35rem; padding: 0.3rem; background: var(--seller-ivory-shade); border-radius: 0.9rem; }
+:host .tabs { display: flex; gap: 0.35rem; padding: 0.3rem; background: var(--seller-ivory-shade); border-radius: var(--radius); }
 :host .tabs button { border: 0; background: transparent; }
 :host .tabs button.active,
 :host .segmented button.active,
@@ -174,7 +174,7 @@
 :host .booked { color: var(--seller-mauve) !important; }
 :host .blocked,
 :host .warning { color: #9a5b20 !important; }
-:host .calendar button { border-radius: 0.75rem !important; background: var(--seller-surface) !important; }
+:host .calendar button { border-radius: var(--radius); background: var(--seller-surface) !important; }
 :host .calendar button:hover { border-color: var(--seller-gold) !important; background: #fff2e1 !important; }
 :host .chart .bar,
 :host .mix .sales { background: var(--seller-gold) !important; }

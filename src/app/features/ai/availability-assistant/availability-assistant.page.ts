@@ -114,11 +114,11 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
     form { display: grid; gap: var(--space-2); max-width: 24rem; margin-block-end: var(--space-4); }
     .verdict { border: 1px solid var(--c-danger); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-3); margin-block-end: var(--space-3); }
     .verdict.free { border-color: var(--c-success); }
-    .verdict h2 { margin: 0 0 var(--space-2); font-size: 1.15rem; }
+    .verdict h2 { margin: 0 0 var(--space-2); font-size: var(--fs-lg); }
     .verdict p { margin: 0 0 var(--space-1); }
     .message { font-weight: 600; }
     .option { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; border: 1px solid var(--c-border); border-radius: var(--radius); padding: var(--space-2) var(--space-3); }
-    .small { color: var(--c-muted); font-size: 0.9rem; }
+    .small { color: var(--c-muted); font-size: var(--fs-md); }
     .problem { color: var(--c-danger); }
   `,
 })

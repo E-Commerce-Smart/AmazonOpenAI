@@ -109,21 +109,21 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
   styles: `
     .page { max-width: 72rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
     .counts { color: var(--c-muted); margin-block: 0 var(--space-3); }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: var(--shadow); margin-block-end: var(--space-3); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); margin-block-end: var(--space-3); }
     table { inline-size: 100%; border-collapse: collapse; }
     th, td { text-align: start; padding: var(--space-3); border-block-end: 1px solid var(--c-border); vertical-align: top; }
-    th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--c-muted); background: var(--c-accent-soft); }
+    th { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.05em; color: var(--c-muted); background: var(--c-accent-soft); }
     tbody tr:last-child td { border-block-end: none; }
     td.text { max-inline-size: 28rem; overflow-wrap: anywhere; }
     .rating { color: var(--c-muted); }
-    button { border-radius: 999px; font-weight: 600; padding: 0.45rem 1.1rem; white-space: nowrap; }
+    button { border-radius: var(--radius-pill); font-weight: 600; padding: 0.45rem 1.1rem; white-space: nowrap; }
     .outline { background: transparent; color: var(--c-accent); border: 1.5px solid var(--c-accent); }
     .danger { background: transparent; color: var(--c-danger); border: 1.5px solid var(--c-danger); }
     .ok { color: var(--c-success); font-weight: 600; }
     .problem { color: var(--c-danger); font-weight: 600; }
     .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-end: var(--space-4); }
-    .filters input[type='search'] { flex: 1 1 14rem; border-radius: 999px; padding-inline: 1.1rem; }
-    .filters select { border-radius: 999px; padding-inline: 1rem; }
+    .filters input[type='search'] { flex: 1 1 14rem; border-radius: var(--radius-pill); padding-inline: 1.1rem; }
+    .filters select { border-radius: var(--radius-pill); padding-inline: 1rem; }
   `,
 })
 export class ModerateFeedbackPage {

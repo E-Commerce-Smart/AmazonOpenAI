@@ -37,21 +37,21 @@ import { canDecrease, canIncrease, type CartEntry } from '../services/cart.logic
     .line { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; padding-block: 1rem; border-block-end: 1px solid var(--c-border); }
     .line:last-child { border-block-end: 0; padding-block-end: 0; }
     .line:first-of-type { padding-block-start: 0; }
-    .line.has-problem { outline: 1px solid var(--c-danger); outline-offset: .5rem; border-radius: .75rem; }
-    img { inline-size: 6rem; block-size: 6rem; border-radius: 1rem; object-fit: cover; background: var(--c-surface-2); }
+    .line.has-problem { outline: 1px solid var(--c-danger); outline-offset: .5rem; border-radius: var(--radius); }
+    img { inline-size: 6rem; block-size: 6rem; border-radius: var(--radius-lg); object-fit: cover; background: var(--c-surface-2); }
     .info { flex: 1; min-inline-size: 10rem; }
     h3 { margin: 0 0 .25rem; color: var(--c-text); font: 700 1.05rem var(--font); }
     p { margin: 0 0 .2rem; }
-    .stepper { display: inline-flex; align-items: center; border: 1px solid var(--c-border); border-radius: .75rem; background: var(--c-surface); overflow: hidden; }
-    .stepper button { inline-size: 2.4rem; block-size: 2.6rem; padding: 0; border: 0; border-radius: 0; background: var(--c-surface-2); font-size: 1.1rem; line-height: 1; cursor: pointer; }
+    .stepper { display: inline-flex; align-items: center; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); overflow: hidden; }
+    .stepper button { inline-size: 2.4rem; block-size: 2.6rem; padding: 0; border: 0; border-radius: 0; background: var(--c-surface-2); font-size: var(--fs-lg); line-height: 1; cursor: pointer; }
     .stepper button:hover:not(:disabled) { background: var(--c-accent-soft); }
     .stepper span { min-inline-size: 2.6rem; text-align: center; font-weight: 700; }
     .side { display: flex; align-items: center; gap: 1.25rem; }
-    .side strong { min-inline-size: 5.5rem; text-align: end; font-size: 1.05rem; }
+    .side strong { min-inline-size: 5.5rem; text-align: end; font-size: var(--fs-lg); }
     .side button { border: 0; background: transparent; color: var(--c-muted); padding: 0; font-size: 0; cursor: pointer; }
-    .side button::before { content: '×'; font-size: 1.4rem; line-height: 1; }
+    .side button::before { content: '×'; font-size: var(--fs-xl); line-height: 1; }
     .side button:hover { color: var(--c-danger); }
-    .small { color: var(--c-muted); font-size: .9rem; }
+    .small { color: var(--c-muted); font-size: var(--fs-md); }
     .problem { color: var(--c-danger); }
   `,
 })

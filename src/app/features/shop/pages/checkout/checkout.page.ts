@@ -113,17 +113,17 @@ const MAX_NOTES_LENGTH = 300;
   styles: `
     :host { display: block; }
     .page { inline-size: min(100%, 66rem); margin: var(--space-4) auto var(--space-6); padding-inline: var(--space-3); }
-    .page-title { margin: 0 0 1.75rem; font-size: 2.6rem; line-height: 1.1; }
-    h2 { margin-block: 0 var(--space-3); font-size: 1.4rem; }
+    .page-title { margin: 0 0 1.75rem; font-size: var(--fs-3xl); line-height: 1.1; }
+    h2 { margin-block: 0 var(--space-3); font-size: var(--fs-xl); }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) 24.5rem; gap: 2rem; align-items: start; }
     form { display: grid; gap: 1.25rem; }
-    .card { display: grid; gap: var(--space-2); padding: 1.6rem; border: 1px solid var(--c-border); border-radius: 1.2rem; background: var(--c-surface); }
-    .summary-card { position: sticky; inset-block-start: 8rem; padding: 1.7rem; border-radius: 1.4rem; background: #241b24; color: #efe3ea; }
+    .card { display: grid; gap: var(--space-2); padding: 1.6rem; border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); }
+    .summary-card { position: sticky; inset-block-start: 8rem; padding: 1.7rem; border-radius: var(--radius-xl); background: var(--c-plum); color: #efe3ea; }
     .summary-card h2 { color: var(--c-gold); }
     .summary-card a { color: var(--c-gold); }
     @media (max-width: 52rem) { .layout { grid-template-columns: 1fr; } .summary-card { position: static; order: -1; } }
     .check { display: flex; gap: var(--space-2); align-items: center; }
-    .submit { padding: .95rem 1rem; border: 0; border-radius: .9rem; background: var(--c-accent); color: var(--c-on-accent); font: 800 1rem var(--font); cursor: pointer; }
+    .submit { padding: .95rem 1rem; border: 0; border-radius: var(--radius); background: var(--c-accent); color: var(--c-on-accent); font: 800 1rem var(--font); cursor: pointer; }
     .submit:disabled { opacity: .5; cursor: not-allowed; }
     .problem { color: var(--c-danger); }
     .summary-card .problem { color: #ffb4a8; }

@@ -17,10 +17,10 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
     .tabs {
       display: inline-flex; flex-wrap: wrap; gap: var(--space-1);
       padding: var(--space-1); margin-block-end: var(--space-4);
-      border: 1px solid var(--c-border); border-radius: 999px; background: var(--c-surface);
+      border: 1px solid var(--c-border); border-radius: var(--radius-pill); background: var(--c-surface);
     }
     a {
-      padding: 0.4rem 1.1rem; border-radius: 999px; font-weight: 600; text-decoration: none; color: var(--c-muted);
+      padding: 0.4rem 1.1rem; border-radius: var(--radius-pill); font-weight: 600; text-decoration: none; color: var(--c-muted);
       transition: background-color var(--speed) var(--ease), color var(--speed) var(--ease);
     }
     a:hover { color: var(--c-text); background: var(--c-accent-soft); }

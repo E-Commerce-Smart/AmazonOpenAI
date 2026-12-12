@@ -29,7 +29,7 @@
 .eyebrow {
   margin-block-end: .5rem;
   color: var(--plum);
-  font-size: .74rem;
+  font-size: var(--fs-xs);
   font-weight: 750;
   letter-spacing: .13em;
   text-transform: uppercase;
@@ -45,7 +45,7 @@ h2 {
   align-items: center;
   gap: .5rem;
   color: var(--muted);
-  font-size: .82rem;
+  font-size: var(--fs-sm);
 }
 .hint-icon {
   display: grid;
@@ -55,7 +55,7 @@ h2 {
   border: 1px solid #dec7be;
   border-radius: 50%;
   color: var(--plum);
-  background: #fff8ef;
+  background: var(--c-surface);
 }
 .mobile-hint { display: none; }
 
@@ -71,7 +71,7 @@ h2 {
   touch-action: pan-y;
 }
 .stage:focus-visible, blockquote:focus-visible {
-  border-radius: .55rem;
+  border-radius: var(--radius-sm);
   outline: 2px solid var(--plum);
   outline-offset: 3px;
 }
@@ -86,7 +86,7 @@ h2 {
   box-sizing: border-box;
   padding: clamp(1.1rem, 2.35vw, 2rem);
   border: 1px solid #dbc4bb;
-  border-radius: 1.4rem;
+  border-radius: var(--radius-xl);
   background: #f1e5da;
   box-shadow: 0 .3rem .9rem #4d263312;
   transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--angle, 0deg)) scale(var(--scale, 1));
@@ -151,7 +151,7 @@ h2 {
 }
 .person div { display: grid; gap: .2rem; overflow-wrap: anywhere; }
 .person strong { font: 600 clamp(1.07rem, 1.7vw, 1.35rem)/1.15 Georgia, 'Times New Roman', serif; }
-.person div span { color: var(--muted); font-size: .8rem; }
+.person div span { color: var(--muted); font-size: var(--fs-sm); }
 .avatar, .quote {
   display: grid;
   place-items: center;
@@ -184,7 +184,7 @@ blockquote {
 }
 .rating { display: flex; gap: .17rem; color: #d5beb9; }
 .rating .filled { color: #a66428; }
-.score { color: var(--plum); font-size: .8rem; font-weight: 700; }
+.score { color: var(--plum); font-size: var(--fs-sm); font-weight: 700; }
 .carousel-status { display: flex; justify-content: center; align-items: center; gap: .55rem; }
 .autoplay-toggle {
   display: grid;
@@ -193,16 +193,16 @@ blockquote {
   aspect-ratio: 1;
   border: 1px solid #dec7be;
   border-radius: 50%;
-  background: #fff8ef;
+  background: var(--c-surface);
   color: var(--plum);
   cursor: pointer;
   font: inherit;
-  font-size: .72rem;
+  font-size: var(--fs-xs);
 }
 .autoplay-toggle:focus-visible { outline: 2px solid var(--plum); outline-offset: 2px; }
 .progress {
   color: var(--muted);
-  font-size: .78rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   text-align: center;
   font-variant-numeric: tabular-nums;

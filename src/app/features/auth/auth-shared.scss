@@ -4,8 +4,8 @@
 .auth-panel { display: block; }
 
 .auth-header { margin-block-end: 1.25rem; text-align: start; }
-.auth-header h1 { margin: 0; font-family: var(--font-heading); font-size: 2.1rem; font-weight: 400; letter-spacing: -0.01em; color: var(--v-cream); }
-.auth-sub { margin: .35rem 0 0; font-size: 1rem; color: var(--v-muted); }
+.auth-header h1 { margin: 0; font-family: var(--font-heading); font-size: var(--fs-2xl); font-weight: 400; letter-spacing: -0.01em; color: var(--v-cream); }
+.auth-sub { margin: .35rem 0 0; font-size: var(--fs-md); color: var(--v-muted); }
 
 input:not([type='radio']):not([type='checkbox']), textarea, select {
   box-sizing: border-box;
@@ -16,7 +16,7 @@ input:not([type='radio']):not([type='checkbox']), textarea, select {
   color: var(--c-text);
   background: var(--c-bg);
   border: 1px solid var(--c-border);
-  border-radius: .9rem;
+  border-radius: var(--radius);
   outline: none;
   transition: border-color .2s, box-shadow .2s;
 }
@@ -29,29 +29,29 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
 .password-box { position: relative; }
 .password-box input { padding-inline-end: 3rem; }
 // No transform here: the site's global button rule moves every button 1px up on hover, so the eye is centred with margins instead.
-.eye { position: absolute; inset-block: 0; inset-inline-end: .4rem; margin-block: auto; display: grid; place-items: center; inline-size: 2.4rem; block-size: 2.4rem; min-block-size: 0; padding: 0; color: var(--c-muted); background: none; border: 0; border-radius: .6rem; box-shadow: none; }
+.eye { position: absolute; inset-block: 0; inset-inline-end: .4rem; margin-block: auto; display: grid; place-items: center; inline-size: 2.4rem; block-size: 2.4rem; min-block-size: 0; padding: 0; color: var(--c-muted); background: none; border: 0; border-radius: var(--radius); box-shadow: none; }
 .eye:hover:not(:disabled), .eye:active:not(:disabled) { transform: none; box-shadow: none; background: rgb(96 52 78 / .08); color: var(--c-accent); }
 .eye svg { inline-size: 22px; block-size: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-button { font: inherit; font-weight: 700; cursor: pointer; border-radius: .9rem; }
+button { font: inherit; font-weight: 700; cursor: pointer; border-radius: var(--radius); }
 button:disabled { opacity: .6; cursor: not-allowed; }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
 
-.primary { inline-size: 100%; block-size: 3.4rem; margin-block-start: .5rem; font-weight: 800; font-size: 1rem; color: var(--c-on-accent); background: var(--c-accent); border: 0; transition: background .2s; }
+.primary { inline-size: 100%; block-size: 3.4rem; margin-block-start: .5rem; font-weight: 800; font-size: var(--fs-md); color: var(--c-on-accent); background: var(--c-accent); border: 0; transition: background .2s; }
 .primary:not(:disabled):hover { background: #4d2a3f; }
 
 .secondary { inline-size: 100%; block-size: 3.1rem; font-weight: 700; color: var(--c-heading); background: var(--c-surface); border: 1px solid var(--c-border); transition: background .2s, border-color .2s; }
 .secondary:not(:disabled):hover { background: var(--c-surface-2); border-color: #b99aac; }
 
-.link { padding: .4rem 0; font-size: .9rem; color: var(--c-accent); background: none; border: 0; text-decoration: underline; }
+.link { padding: .4rem 0; font-size: var(--fs-md); color: var(--c-accent); background: none; border: 0; text-decoration: underline; }
 
-.error, .notice { margin: 0 0 1rem; padding: .7rem 1rem; font-size: .9rem; border-radius: .75rem; border-inline-start: 4px solid; }
+.error, .notice { margin: 0 0 1rem; padding: .7rem 1rem; font-size: var(--fs-md); border-radius: var(--radius); border-inline-start: 4px solid; }
 .error { color: #8a2a1c; background: #fdebe7; }
 .notice { color: #1d6b43; background: #e3f1e8; }
 
-.divider { display: flex; align-items: center; gap: .9rem; margin: 1.1rem 0; font-size: .9rem; color: var(--v-muted); }
+.divider { display: flex; align-items: center; gap: .9rem; margin: 1.1rem 0; font-size: var(--fs-md); color: var(--v-muted); }
 .divider::before, .divider::after { content: ''; flex: 1; block-size: 1px; background: var(--v-line); }
-.switch { margin: 1.4rem 0 0; font-size: .95rem; color: var(--v-muted); }
+.switch { margin: 1.4rem 0 0; font-size: var(--fs-md); color: var(--v-muted); }
 .switch a { font-weight: 800; color: var(--c-accent); }
 .alt-methods { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
 .alt-methods .secondary:only-child, .alt-methods .secondary:last-child:nth-child(odd) { grid-column: 1 / -1; }

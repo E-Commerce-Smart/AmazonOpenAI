@@ -117,7 +117,7 @@ const NEW_ADDRESS = '';
     .page { max-width: 50rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
     .line { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-2) var(--space-3); margin-block-end: var(--space-2); }
     .line h3, .line p { margin: 0 0 var(--space-1); }
-    .small { color: var(--c-muted); font-size: 0.9rem; }
+    .small { color: var(--c-muted); font-size: var(--fs-md); }
     .total { font-weight: 700; }
     .problem { color: var(--c-danger); margin: 0; }
     .check { display: flex; gap: var(--space-2); align-items: flex-start; }

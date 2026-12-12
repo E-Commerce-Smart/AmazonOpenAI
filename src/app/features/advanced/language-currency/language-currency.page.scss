@@ -1,6 +1,6 @@
 :host {
   display: block;
-  color: #241B24;
+  color: var(--c-text);
   font-family: inherit;
   --ink: #241B24;
   --muted: #7A5E6B;
@@ -37,7 +37,7 @@ form {
 }
 header {
   padding: clamp(1.25rem, 4vw, 3rem);
-  border-radius: 1.5rem;
+  border-radius: var(--radius-xl);
   background: var(--paper);
   margin-block-end: 1.5rem;
 }
@@ -48,14 +48,14 @@ article {
   align-content: start;
   padding: 1rem;
   border: 1px solid var(--line);
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
   background: #FFFFFF;
 }
 img {
   max-width: 100%;
   display: block;
   object-fit: cover;
-  border-radius: 0.75rem;
+  border-radius: var(--radius);
 }
 article img {
   width: 100%;
@@ -83,7 +83,7 @@ button,
   background: var(--accent);
   color: #FAF5EE;
   text-decoration: none;
-  border-radius: 0.65rem;
+  border-radius: var(--radius);
   padding: 0.6rem 0.9rem;
   font: inherit;
   cursor: pointer;
@@ -111,8 +111,8 @@ textarea {
   min-width: 0;
   width: 100%;
   border: 1px solid var(--line);
-  border-radius: 0.55rem;
-  background: #FAF5EE;
+  border-radius: var(--radius-sm);
+  background: var(--c-bg);
   padding: 0.6rem;
   color: var(--ink);
   font: inherit;
@@ -174,7 +174,7 @@ summary {
 }
 .badge {
   padding: 0.18rem 0.55rem;
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
   background: var(--paper);
   color: var(--accent);
   width: fit-content;
@@ -188,7 +188,7 @@ summary {
   height: 3rem;
 }
 .best {
-  background: #F1E8DE;
+  background: var(--c-surface-2);
 }
 .nested {
   margin-inline-start: 1.2rem;

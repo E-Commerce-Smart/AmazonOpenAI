@@ -122,14 +122,14 @@ const REPLACE_ERROR = 'Could not update the requirement.';
     }
     .panel {
       border: 1px solid var(--c-border);
-      border-radius: 1rem;
+      border-radius: var(--radius-lg);
       background: var(--c-surface);
       box-shadow: var(--shadow);
       padding: var(--space-4);
       margin-block-end: var(--space-4);
     }
     button {
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       font-weight: 600;
       padding: 0.45rem 1.1rem;
     }
@@ -141,13 +141,13 @@ const REPLACE_ERROR = 'Could not update the requirement.';
       gap: var(--space-2);
       padding: var(--space-2) var(--space-3);
       border: 1px solid var(--c-border);
-      border-radius: 0.8rem;
+      border-radius: var(--radius);
       background: var(--c-bg);
       margin-block-end: var(--space-2);
     }
     .muted {
       color: var(--c-muted);
-      font-size: 0.9rem;
+      font-size: var(--fs-md);
     }
     .error {
       color: var(--c-danger);

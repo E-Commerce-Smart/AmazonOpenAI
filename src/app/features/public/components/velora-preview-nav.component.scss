@@ -22,15 +22,15 @@
   min-block-size: 5.2rem;
   padding: 0.8rem clamp(1rem, 3vw, 2rem);
   color: #FAF5EE;
-  background: #241B24;
+  background: var(--c-plum);
   border-block-end: 1px solid #D8C5CF3d;
 }
 
 .brand {
   flex: 0 0 auto;
   gap: 0.65rem;
-  color: #F4BE82;
-  font-size: 1.1rem;
+  color: var(--c-gold);
+  font-size: var(--fs-lg);
   font-weight: 760;
   letter-spacing: 0.29em;
   text-decoration: none;
@@ -49,24 +49,24 @@
 .links a,
 .login {
   color: #F1E8DE;
-  font-size: 0.9rem;
+  font-size: var(--fs-md);
   font-weight: 620;
   text-decoration: none;
 }
 
 .links a {
   padding: 0.6rem 0.55rem;
-  border-radius: 0.7rem;
+  border-radius: var(--radius);
 }
 
 .links .active {
-  color: #F4BE82;
+  color: var(--c-gold);
   background: #ffffff0d;
 }
 
 .links a:hover,
 .login:hover {
-  color: #F4BE82;
+  color: var(--c-gold);
 }
 
 .actions {
@@ -80,22 +80,22 @@
   gap: 0.5rem;
   min-block-size: 2.7rem;
   padding: 0.6rem 0.9rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius);
   color: #291d22;
-  background: #F4BE82;
-  font-size: 0.9rem;
+  background: var(--c-gold);
+  font-size: var(--fs-md);
   font-weight: 760;
   text-decoration: none;
 }
 
 .signup:hover {
-  background: #F4BE82;
+  background: var(--c-gold);
 }
 
 @media (max-width: 64rem) {
   .links a {
     padding-inline: 0.4rem;
-    font-size: 0.82rem;
+    font-size: var(--fs-sm);
   }
 }
 

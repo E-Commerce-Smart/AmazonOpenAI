@@ -82,7 +82,7 @@ const ACTION_ERROR = 'That did not work. Please try again.';
     li.unread { border-inline-start: 4px solid var(--c-accent); }
     p { margin: 0 0 var(--space-1); }
     .title { font-weight: 600; }
-    .small { color: var(--c-muted); font-size: 0.85rem; }
+    .small { color: var(--c-muted); font-size: var(--fs-sm); }
     .actions { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
     .problem { color: var(--c-danger); }
   `,

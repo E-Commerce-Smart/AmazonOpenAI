@@ -95,29 +95,29 @@ import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHea
     .list-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 1.5rem 0; }
     .list-toolbar p { margin: 0; color: var(--c-muted); }
     .status-filter { display: flex; align-items: center; gap: .75rem; font-weight: 650; }
-    .status-filter select { min-width: 10rem; min-height: 2.8rem; padding: .55rem .8rem; border: 1px solid var(--c-border); border-radius: .8rem; color: var(--c-text); background: var(--c-surface); font: inherit; }
+    .status-filter select { min-width: 10rem; min-height: 2.8rem; padding: .55rem .8rem; border: 1px solid var(--c-border); border-radius: var(--radius); color: var(--c-text); background: var(--c-surface); font: inherit; }
     .event-list { display: grid; gap: 1rem; }
-    .event-card { padding: clamp(1.15rem, 3vw, 2rem); border: 1px solid var(--c-border); border-radius: 1rem; background: linear-gradient(145deg, var(--c-surface), var(--c-bg)); box-shadow: var(--shadow); }
+    .event-card { padding: clamp(1.15rem, 3vw, 2rem); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: linear-gradient(145deg, var(--c-surface), var(--c-bg)); box-shadow: var(--shadow); }
     .card-topline { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
-    .event-type, .eyebrow { margin: 0 0 .35rem; color: var(--c-muted); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
+    .event-type, .eyebrow { margin: 0 0 .35rem; color: var(--c-muted); font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
     .card-topline h2 { margin: 0; color: var(--c-heading); font-family: var(--font-heading); font-size: clamp(1.25rem, 3vw, 1.7rem); }
     .event-meta { display: flex; flex-wrap: wrap; gap: .65rem 1.1rem; margin: 1rem 0; padding-block: .85rem; border-block: 1px solid var(--c-border); color: var(--c-text); }
     .event-meta span + span::before, .event-meta strong::before { content: '•'; margin-inline-end: 1.1rem; color: var(--c-accent-tint); }
     .event-meta strong { color: var(--c-heading); }
     .card-actions, .dialog-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
-    .button { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; padding: .55rem 1rem; border: 1px solid var(--c-heading); border-radius: .75rem; color: var(--c-heading); background: transparent; font: 650 1rem var(--font); text-decoration: none; cursor: pointer; }
+    .button { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; padding: .55rem 1rem; border: 1px solid var(--c-heading); border-radius: var(--radius); color: var(--c-heading); background: transparent; font: 650 1rem var(--font); text-decoration: none; cursor: pointer; }
     .button:hover:not(:disabled) { background: var(--c-accent-soft); }
     .button-primary { color: var(--c-on-accent); background: var(--c-accent); }
     .button-primary:hover:not(:disabled) { color: var(--c-on-accent); background: var(--c-accent-hover); }
     .button-danger { border-color: #9b4b55; color: #873440; }
     .button:disabled { cursor: wait; opacity: .65; }
     .dialog-backdrop { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgb(36 27 36 / .62); }
-    .edit-dialog { width: min(100%, 54rem); max-height: min(92dvh, 58rem); overflow: auto; padding: clamp(1rem, 3vw, 1.75rem); border: 1px solid var(--c-border); border-radius: 1.1rem; background: var(--c-bg); box-shadow: 0 1.5rem 4rem rgb(36 27 36 / .28); }
+    .edit-dialog { width: min(100%, 54rem); max-height: min(92dvh, 58rem); overflow: auto; padding: clamp(1rem, 3vw, 1.75rem); border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-bg); box-shadow: 0 1.5rem 4rem rgb(36 27 36 / .28); }
     .dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; margin-block-end: 1rem; }
-    .dialog-heading h2 { margin: 0; color: var(--c-heading); font-family: var(--font-heading); font-size: 1.8rem; }
-    .icon-button { width: 2.5rem; height: 2.5rem; border: 1px solid var(--c-border); border-radius: 50%; color: var(--c-heading); background: var(--c-surface); font-size: 1.5rem; cursor: pointer; }
-    .form-group { margin-block-end: 1rem; overflow: hidden; border: 1px solid var(--c-border); border-radius: .9rem; background: var(--c-surface); }
-    .form-group h3 { margin: 0 0 .9rem; padding: .65rem 1rem; color: var(--c-heading); background: var(--c-accent-soft); font-family: var(--font-heading); font-size: 1.2rem; }
+    .dialog-heading h2 { margin: 0; color: var(--c-heading); font-family: var(--font-heading); font-size: var(--fs-2xl); }
+    .icon-button { width: 2.5rem; height: 2.5rem; border: 1px solid var(--c-border); border-radius: 50%; color: var(--c-heading); background: var(--c-surface); font-size: var(--fs-xl); cursor: pointer; }
+    .form-group { margin-block-end: 1rem; overflow: hidden; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface); }
+    .form-group h3 { margin: 0 0 .9rem; padding: .65rem 1rem; color: var(--c-heading); background: var(--c-accent-soft); font-family: var(--font-heading); font-size: var(--fs-lg); }
     .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem 1rem; padding: 0 1rem 1rem; }
     .field-wide { grid-column: 1 / -1; }
     .dialog-actions { justify-content: flex-end; padding-block-start: .5rem; }

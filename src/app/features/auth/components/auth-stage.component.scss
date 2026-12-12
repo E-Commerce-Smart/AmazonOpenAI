@@ -113,7 +113,7 @@
   block-size: 100%;
   overflow: hidden;
   border: 1px solid var(--v-gold-line);
-  border-radius: 30px;
+  border-radius: var(--radius-xl);
   box-shadow:
     0 30px 80px rgb(96 52 78 / 0.35),
     0 0 0 1px rgb(0 0 0 / 0.2),
@@ -121,12 +121,12 @@
     inset 0 0 70px rgb(201 167 183 / 0.14),
     inset 0 -30px 60px rgb(0 0 0 / 0.35);
 }
-.stitch { position: absolute; inset: 12px; z-index: 4; pointer-events: none; border-radius: 20px; border: 1px dashed rgb(244 190 130 / 0.38); }
+.stitch { position: absolute; inset: 12px; z-index: 4; pointer-events: none; border-radius: var(--radius-lg); border: 1px dashed rgb(244 190 130 / 0.38); }
 .sheen { position: absolute; inset: 0; z-index: 6; pointer-events: none; border-radius: inherit; overflow: hidden; }
 
 // shown while the card is still small inside the envelope
 .cover { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; border-radius: inherit; background: radial-gradient(circle at 50% 30%, rgb(216 197 207 / 0.18), transparent 60%), linear-gradient(162deg, #6f3d5b 0%, #60344e 55%, #34202f 100%); }
-.cover::before { content: ''; position: absolute; inset: 26px; border: 2px solid rgb(244 190 130 / 0.55); border-radius: 18px; }
+.cover::before { content: ''; position: absolute; inset: 26px; border: 2px solid rgb(244 190 130 / 0.55); border-radius: var(--radius-lg); }
 .cover .logo-big { inline-size: 200px; block-size: 200px; margin-block-start: -40px; filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.5)); }
 .cover small { position: absolute; inset-block-end: 92px; padding-inline-start: 0.5em; font-size: 22px; letter-spacing: 0.5em; }
 

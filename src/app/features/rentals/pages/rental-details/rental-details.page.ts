@@ -112,7 +112,7 @@ const CART_ERROR = 'We could not add the rental to your cart. Please try again.'
     .problem { color: var(--c-danger); margin: 0; }
     .ok { color: var(--c-success); margin: 0; }
     aside { display: grid; gap: var(--space-3); align-content: start; }
-    .terms h2 { font-size: 1.1rem; }
+    .terms h2 { font-size: var(--fs-lg); }
     .terms ul { padding-inline-start: var(--space-4); margin: 0; }
   `,
 })

@@ -39,7 +39,7 @@ export interface RowChange {
   `,
   styles: `
     table { inline-size: 100%; border-collapse: separate; border-spacing: 0; margin-block-end: var(--space-3); border: 1px solid var(--c-border); border-radius: var(--radius); overflow: hidden; }
-    th { text-align: start; padding: var(--space-2); background: var(--c-surface-2); color: var(--c-heading); font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; }
+    th { text-align: start; padding: var(--space-2); background: var(--c-surface-2); color: var(--c-heading); font-size: var(--fs-sm); letter-spacing: .04em; text-transform: uppercase; }
     td { text-align: start; padding: var(--space-1) var(--space-2); border-block-start: 1px solid var(--c-border); vertical-align: top; }
     tbody tr:hover { background: var(--c-surface-2); }
     td input[type='text'] { inline-size: 100%; min-inline-size: 8rem; }

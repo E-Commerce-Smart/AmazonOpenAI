@@ -147,19 +147,19 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
   styles: `
     /* Cards, table and buttons follow the design system (only design-token colours) */
     .page { max-width: 64rem; margin: var(--space-4) auto; padding-inline: var(--space-3); }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: var(--shadow); margin-block-end: var(--space-3); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); margin-block-end: var(--space-3); }
     table { inline-size: 100%; border-collapse: collapse; }
     th, td { text-align: start; padding: var(--space-3); border-block-end: 1px solid var(--c-border); }
-    th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--c-muted); background: var(--c-accent-soft); }
+    th { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.05em; color: var(--c-muted); background: var(--c-accent-soft); }
     tbody tr { transition: background-color var(--speed) var(--ease); }
     tbody tr:hover { background: var(--c-accent-soft); }
     tbody tr:last-child td { border-block-end: none; }
     td.buttons { display: table-cell; white-space: nowrap; }
     td.buttons button { margin-inline-end: var(--space-2); }
-    .panel { border: 1px solid var(--c-border); border-radius: 1rem; background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-4); margin-block: var(--space-3); }
-    .panel h2 { margin: 0 0 var(--space-2); font-size: 1.35rem; }
+    .panel { border: 1px solid var(--c-border); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow); padding: var(--space-4); margin-block: var(--space-3); }
+    .panel h2 { margin: 0 0 var(--space-2); font-size: var(--fs-xl); }
     .buttons { display: flex; gap: var(--space-2); flex-wrap: wrap; }
-    button { border-radius: 999px; font-weight: 600; padding: 0.45rem 1.1rem; }
+    button { border-radius: var(--radius-pill); font-weight: 600; padding: 0.45rem 1.1rem; }
     .outline { background: transparent; color: var(--c-accent); border: 1.5px solid var(--c-accent); }
     .danger { background: transparent; color: var(--c-danger); border: 1.5px solid var(--c-danger); }
     .danger-button { background: var(--c-danger); color: var(--c-on-accent); border-color: transparent; }
@@ -169,8 +169,8 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
     dt { font-weight: 600; color: var(--c-muted); }
     dd { margin: 0; }
     .filters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-end: var(--space-4); }
-    .filters input[type='search'] { flex: 1 1 14rem; border-radius: 999px; padding-inline: 1.1rem; }
-    .filters select { border-radius: 999px; padding-inline: 1rem; }
+    .filters input[type='search'] { flex: 1 1 14rem; border-radius: var(--radius-pill); padding-inline: 1.1rem; }
+    .filters select { border-radius: var(--radius-pill); padding-inline: 1rem; }
   `,
 })
 export class ManageUsersPage {

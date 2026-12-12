@@ -25,7 +25,7 @@ import { Component, HostListener, input, output } from '@angular/core';
     .dialog { inline-size: min(26rem, 92vw); padding: var(--space-4); border-radius: var(--radius); background: var(--c-surface); color: var(--c-text); box-shadow: var(--shadow); animation: dialog-pop 240ms var(--ease) backwards; }
     @keyframes fade { from { opacity: 0; } }
     @keyframes dialog-pop { from { opacity: 0; transform: translateY(12px) scale(.95); } }
-    h2 { margin: 0 0 var(--space-2); font-size: 1.2rem; }
+    h2 { margin: 0 0 var(--space-2); font-size: var(--fs-lg); }
     p { margin: 0 0 var(--space-3); color: var(--c-muted); }
     .buttons { display: flex; justify-content: flex-end; gap: var(--space-2); }
     .ok { background: var(--c-accent); color: var(--c-on-accent); border: 0; padding: .45rem .9rem; border-radius: var(--radius); cursor: pointer; }

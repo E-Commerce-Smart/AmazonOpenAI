@@ -30,13 +30,13 @@ const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
     }
     .drop:hover, .drop:focus-within { border-color: var(--c-accent); background: var(--c-accent-tint); }
     .drop.busy { opacity: .6; cursor: not-allowed; }
-    .drop strong { color: var(--c-heading); font-size: 1.05rem; }
-    .hint { color: var(--c-muted); font-size: .9rem; }
+    .drop strong { color: var(--c-heading); font-size: var(--fs-lg); }
+    .hint { color: var(--c-muted); font-size: var(--fs-md); }
     /* The real input stays in the page for keyboards and screen readers, but the dashed box is what people see. */
     input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; overflow: hidden; }
     .problem { color: var(--c-danger); margin: var(--space-2) 0 0; }
     .names { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 0; padding: 0; list-style: none; }
-    .names li { padding: .25rem .8rem; border-radius: var(--radius-pill); background: var(--c-accent-soft); color: var(--c-accent); font-size: .85rem; font-weight: 600; }
+    .names li { padding: .25rem .8rem; border-radius: var(--radius-pill); background: var(--c-accent-soft); color: var(--c-accent); font-size: var(--fs-sm); font-weight: 600; }
   `,
 })
 export class PhotoFieldComponent {
