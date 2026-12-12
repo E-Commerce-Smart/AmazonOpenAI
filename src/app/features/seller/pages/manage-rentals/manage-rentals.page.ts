@@ -16,7 +16,7 @@ const NOTIFIABLE_STATUSES: RentalStatus[] = ['approved', 'rejected', 'delivered'
 
 @Component({
   selector: 'app-manage-rentals-page',
-  styleUrls: ['../../seller-theme.scss'],
+  styleUrls: ['../../seller-theme.scss', '../../seller-theme-polish.scss'],
   imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, AiSlot, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <section class="page">

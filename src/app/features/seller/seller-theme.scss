@@ -68,14 +68,10 @@
 :host .summary article strong { color: var(--seller-mauve); font: 400 2rem var(--font-heading); }
 
 :host .toolbar,
-:host .filters,
 :host .tabs,
-:host .controls,
 :host .navigation,
 :host .section-head { border-color: var(--seller-border) !important; border-radius: 0.9rem; background: transparent; }
 :host .toolbar,
-:host .filters,
-:host .controls,
 :host .navigation { padding: 0; }
 :host .panel-head { background: transparent; border: 0; padding: 0 0 0.75rem; }
 
@@ -188,5 +184,7 @@
   :host .filters,
   :host .controls,
   :host .navigation { align-items: stretch !important; }
+  :host .filters > label, :host .controls > label { flex: 1 1 100%; }
   :host .modal { max-height: 92vh; overflow: auto; }
 }
+

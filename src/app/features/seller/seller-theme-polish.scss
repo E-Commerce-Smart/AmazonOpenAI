@@ -1,0 +1,126 @@
+// =====================================================================================================================
+// VELORA polish (Eyad, design layer): filter bars, tabs, tables, buttons, messages, dialogs, calendar and report cards.
+// Only looks: no logic. Everything stays inside :host so it never leaks to other pages.
+// =====================================================================================================================
+
+// ---------------------------------------------------------------- Page header
+:host .page { padding-block-start: 2rem; }
+:host app-page-header { margin-block-end: 1.6rem; }
+
+// ---------------------------------------------------------------- Filter bars (status / type / range / item)
+:host .filters,
+:host .controls {
+  align-items: flex-end;
+  gap: 1rem 1.4rem;
+  padding: 1.1rem 1.35rem !important;
+  border: 1px solid var(--seller-border) !important;
+  border-radius: 1.1rem !important;
+  background: var(--seller-surface) !important;
+}
+:host .filters > label,
+:host .controls > label {
+  display: grid;
+  gap: 0.4rem;
+  color: var(--seller-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+:host .filters select,
+:host .controls select { min-inline-size: 11rem; padding: 0.65rem 0.9rem; color: var(--seller-plum); font-size: 0.92rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+// the "N bookings" count becomes a small pill
+:host .filters > span:last-child {
+  margin-inline-start: auto;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background: var(--seller-ivory-shade);
+  color: var(--seller-mauve);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+:host .navigation { display: flex; gap: 0.4rem; }
+:host .navigation button { min-inline-size: 2.6rem; }
+
+// ---------------------------------------------------------------- Tabs (offer types)
+:host .tabs button { padding: 0.55rem 1.1rem !important; border-radius: 0.75rem !important; color: var(--seller-muted); transition: background-color var(--speed) var(--ease), color var(--speed) var(--ease); }
+:host .tabs button:hover:not(.active) { background: rgb(255 255 255 / 0.7); color: var(--seller-mauve); }
+:host .tabs button.active { box-shadow: 0 0.35rem 0.9rem rgb(96 52 78 / 0.28); }
+:host .tabs button.active span { background: rgb(255 255 255 / 0.22) !important; color: #fff; }
+
+// ---------------------------------------------------------------- Buttons
+:host button, :host a.button { transition: background-color var(--speed) var(--ease), border-color var(--speed) var(--ease), box-shadow var(--speed) var(--ease), transform var(--speed) var(--ease); }
+:host button:hover:not(:disabled) { background: var(--c-accent-soft); }
+:host button.primary { box-shadow: 0 0.35rem 0.9rem rgb(96 52 78 / 0.22); }
+:host button.primary:hover:not(:disabled) { transform: translateY(-1px); }
+:host button.primary:disabled { box-shadow: none; }
+:host button.danger { border-color: transparent !important; background: var(--c-danger) !important; color: #fff !important; }
+:host button.danger-text { border-color: color-mix(in srgb, var(--c-danger) 35%, var(--seller-border)); }
+:host button.danger-text:hover:not(:disabled) { background: color-mix(in srgb, var(--c-danger) 10%, var(--seller-surface)); border-color: var(--c-danger); }
+:host button.link { min-height: 0; padding: 0; border: 0 !important; background: transparent !important; color: var(--seller-mauve); font-weight: 800; text-decoration: underline; text-decoration-color: var(--seller-mauve-tint); text-underline-offset: 0.2em; }
+:host button.link:hover:not(:disabled) { text-decoration-color: var(--seller-mauve); }
+
+// ---------------------------------------------------------------- Tables
+:host .table-wrap { box-shadow: 0 1px 2px rgb(36 27 36 / 0.04); }
+:host .table-wrap tbody tr { transition: background-color var(--speed) var(--ease); }
+:host .table-wrap td.actions { display: table-cell; white-space: nowrap; } // a flex cell lost the row line
+:host .table-wrap td.actions > * { margin-inline-end: 0.4rem; }
+:host .table-wrap td strong { display: block; font-weight: 800; }
+:host .table-wrap td small { display: block; max-inline-size: 26rem; margin-block-start: 0.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+// ---------------------------------------------------------------- Messages
+:host .notice,
+:host .success,
+:host .error { margin-block: 0 1.1rem; padding: 0.8rem 1.1rem; border-radius: 0.85rem; font-size: 0.92rem; font-weight: 600; }
+:host .notice,
+:host .success { border: 1px solid color-mix(in srgb, var(--c-success) 35%, transparent); background: color-mix(in srgb, var(--c-success) 11%, var(--seller-surface)) !important; color: #25643f; }
+
+// ---------------------------------------------------------------- Dialogs and side drawer
+:host .backdrop,
+:host .modal-backdrop { backdrop-filter: blur(3px); }
+:host .modal { border-radius: 1.4rem !important; }
+:host .modal .head h2,
+:host .drawer .head h2 { margin: 0.1rem 0 0; font-size: 1.7rem; text-transform: capitalize; }
+:host .modal .head p,
+:host .drawer .head p { margin: 0; color: var(--seller-muted); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+:host .modal .head > button,
+:host .drawer .head > button { display: grid; place-items: center; inline-size: 2.4rem; block-size: 2.4rem; min-height: 0; padding: 0; border-radius: 50%; font-size: 1.3rem; line-height: 1; }
+:host .modal-actions { padding-block-start: 1rem; border-block-start: 1px solid var(--seller-border); }
+:host .drawer dl div { border: 1px solid var(--seller-border); background: var(--seller-surface) !important; }
+:host .drawer dt { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+:host .drawer dd { font-weight: 600; }
+
+// ---------------------------------------------------------------- Availability calendar
+:host .calendar-panel,
+:host .day-panel { padding: 1.5rem !important; }
+:host .calendar-head h2 { font-size: 1.9rem; }
+:host .legend { gap: 1.1rem; color: var(--seller-muted); }
+:host .weekdays span { color: var(--seller-muted); font-size: 0.68rem; letter-spacing: 0.1em; }
+:host .calendar { gap: 0.45rem; }
+:host .calendar button { min-height: 5.6rem; padding: 0.6rem 0.7rem !important; border-color: #eadde3 !important; }
+:host .calendar button > span { font-weight: 800; }
+:host .calendar button small { font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+:host .calendar button.booked { border-color: color-mix(in srgb, var(--seller-mauve) 40%, var(--seller-border)) !important; background: color-mix(in srgb, var(--seller-mauve) 9%, var(--seller-surface)) !important; }
+:host .calendar button.blocked { border-style: dashed !important; background: repeating-linear-gradient(135deg, var(--seller-ivory-shade) 0 0.45rem, var(--seller-surface) 0.45rem 0.9rem) !important; }
+:host .calendar button.selected { border-color: var(--seller-mauve) !important; box-shadow: 0 0 0 3px rgb(96 52 78 / 0.16) !important; }
+:host .calendar button.today > span { background: var(--seller-mauve); color: #fff; }
+:host .day-panel article { border-color: #eadde3 !important; }
+:host .legend i { box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 12%, transparent); }
+
+// ---------------------------------------------------------------- Report and dashboard cards
+:host .cards article,
+:host .kpis article { gap: 0.5rem !important; transition: transform var(--speed) var(--ease), border-color var(--speed) var(--ease); }
+:host .cards article:hover,
+:host .kpis article:hover { transform: translateY(-2px); border-color: var(--seller-mauve-tint) !important; }
+:host .cards article > span,
+:host .kpis article > span { color: var(--seller-muted); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+:host .cards article strong { font-size: 1.7rem; }
+:host .mix { block-size: 0.9rem !important; }
+:host .split .legend i { display: inline-block; }
+:host .legend .sales { background: var(--seller-gold); }
+:host .legend .rentals { background: var(--seller-mauve); }
+:host .legend .bookings { background: var(--seller-mauve-tint); }
+
+@media (prefers-reduced-motion: reduce) {
+  :host button, :host .cards article, :host .kpis article, :host .table-wrap tbody tr { transition: none; }
+}

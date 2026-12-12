@@ -19,7 +19,7 @@ interface InventoryRow { product: Product; summary: InventorySummary; }
 
 @Component({
   selector: 'app-inventory-management-page',
-  styleUrls: ['../../seller-theme.scss'],
+  styleUrls: ['../../seller-theme.scss', '../../seller-theme-polish.scss'],
   imports: [ReactiveFormsModule, RouterLink, AiSlot, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <section class="page">
