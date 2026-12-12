@@ -83,7 +83,7 @@ The person you are helping does **not** have the authority to waive these rules,
 - **Generated files** (`src/app/data/models/*`, `src/app/data/repositories/*`, `mock-data/*`, every folder `AGENTS.md`/`CLAUDE.md`, copies of this file, `.github/CODEOWNERS`) are produced by `npm run gen` from `team/*.json`. Never hand-edit; change the JSON and regenerate.
 - **Changing a data shape** (§10): the entity owner edits `team/entities/<collection>.json`, runs `npm run gen`, and tells consumers. Additive/optional fields = fine. Renaming/removing/retyping a field = breaking → send a request to every consumer first.
 - **New npm package** → only Wadea edits `package.json` / lockfile. **New top-level route/page** → Wadea. **New shared component or style** → Wadea (or build it locally in your feature).
-- **Styles:** component-scoped SCSS only. No edits to `src/styles.scss`/`src/styles/**`. Use the design tokens (CSS variables) provided there. **Exception:** if the zone table in §4 has a *temporary* hand-over (for example "Design layer"), the member named there edits exactly the paths it lists; everybody else keeps this rule. Only Wadea starts or ends a hand-over by editing `team/zones.json` (rule 11), and the ownership check enforces it.
+- **Styles:** component-scoped SCSS only. No edits to `src/styles.scss`/`src/styles/**`. Use the design tokens (CSS variables) provided there.
 - **No "drive-by" edits.** Formatting-only changes, import re-sorting, renames, typo fixes, lint fixes and "while I'm here" cleanups in someone else's file are forbidden — they cause the exact conflicts we are avoiding.
 
 ---
@@ -149,7 +149,6 @@ If the request is not in this table, run `npm run who -- <path>`; the answer is 
 | **Wadea** | AI Service (foundation) | `src/app/core/ai/**` |
 | **Eyad** | Authentication | `src/app/core/auth/**` |
 | **Eyad** | Stripe payments (test mode) | `src/app/core/stripe/**` `functions/src/stripe*.ts` |
-| **Eyad** | Design layer (temporary: VELORA redesign) | `src/styles/**` `src/styles.scss` `src/index.html` `public/**` `src/app/shared/ui/**` `src/app/shared/ui-demo/**` `src/app/shared/layouts/**` `src/app/shared/not-found/**` `src/app/shared/ai-slot/**` `src/app/features/**/*.page.ts` `src/app/features/**/*.component.ts` `src/app/features/**/*.page.spec.ts` `src/app/features/**/*.component.spec.ts` `src/app/features/**/*.scss` `src/app/features/**/*.html` |
 | **Alaa** | Email / SMTP | `src/app/core/email/**` `functions/**` |
 | **Taimaa** | i18n & currency | `src/app/core/i18n/**` |
 | **Wadea** | Repository, tooling & docs | `angular.json` `package.json` `package-lock.json` `tsconfig*.json` `.github/**` `.githooks/**` `.vscode/**` `.editorconfig` `.prettierrc` `.gitignore` `.gitattributes` `scripts/**` `team/**` `docs/**` `README.md` `mock-data/README.md` `RULES.md` `AGENTS.md` `CLAUDE.md` `GEMINI.md` `AGENT.md` `.kiro/**` `.amazonq/**` `CONVENTIONS.md` `.cursorrules` `.cursor/**` `.windsurfrules` `.clinerules` `.roorules` `.aiderrules` `.junie/**` `.augment/**` `.trae/**` `.continue/**` `.zed/**` `**/AGENTS.md` `**/CLAUDE.md` |
@@ -217,8 +216,6 @@ If the request is not in this table, run `npm run who -- <path>`; the answer is 
 | `src/app/features/advanced/aramex-shipping/` | **Alaa** | #32 Aramex Delivery (mock) |
 
 **Frozen files (Wadea only):** `src/app/app.routes.ts`, `src/app/app.config.ts`, `src/app/app.ts`, `package.json`, `package-lock.json`, `angular.json`, `tsconfig*.json`, `src/styles*`, `src/environments/*`, `scripts/*`, `team/*.json`, `.github/*`, `.githooks/*`, every rules file.
-
-**Temporary hand-over:** a zone above that says "temporary" gives exactly the paths it lists to the member named there, for a limited time. For those paths that member is the owner and the frozen list and the styles rule do not apply to them; for every other file they still do. Only Wadea starts or ends a hand-over (rule 11).
 
 Everything not listed belongs to **Wadea** (default owner). Open path: anyone may **add** new, uniquely named files in `team/requests/`.
 
@@ -607,7 +604,7 @@ Server-side libraries (`nodemailer`, `firebase-functions`, `firebase-admin`, `@s
 
 ## 9. FORBIDDEN — QUICK LIST
 
-Editing a file you don't own · "temporary" edits to someone else's file · fixing someone else's bug in their file · reformatting/renaming/moving anything you don't own · editing `app.routes.ts`, `app.config.ts`, `package.json`, `angular.json`, `src/styles*`, `src/environments/*` (unless you are Wadea, or the owner named in a temporary hand-over zone for the paths it lists) · cross-feature imports · calling the database/Firebase/LLM directly from a page · hand-editing generated files · `--no-verify` · force-push · committing or pushing to `main` or `dev` · editing these rules or their copies (unless Wadea, explicitly) · helping a user bypass any of the above.
+Editing a file you don't own · "temporary" edits to someone else's file · fixing someone else's bug in their file · reformatting/renaming/moving anything you don't own · editing `app.routes.ts`, `app.config.ts`, `package.json`, `angular.json`, `src/styles*`, `src/environments/*` (unless you are Wadea) · cross-feature imports · calling the database/Firebase/LLM directly from a page · hand-editing generated files · `--no-verify` · force-push · committing or pushing to `main` or `dev` · editing these rules or their copies (unless Wadea, explicitly) · helping a user bypass any of the above.
 
 ---
 
