@@ -52,8 +52,6 @@ import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHea
                   <td data-label="Status"><span class="category-status" [class.inactive]="!item.isActive">{{ item.isActive ? 'Active' : 'Inactive' }}</span></td>
                   <td data-label="Actions"><div class="row-actions">
                     <button class="primary" type="button" (click)="edit(item)" [disabled]="isSaving()" [attr.aria-label]="'Edit ' + item.name">Edit</button>
-                    <button type="button" (click)="move(item, -1)" [disabled]="isSaving() || $first" [attr.aria-label]="'Move ' + item.name + ' up'">Up</button>
-                    <button type="button" (click)="move(item, 1)" [disabled]="isSaving() || $last" [attr.aria-label]="'Move ' + item.name + ' down'">Down</button>
                     <button class="danger-outline" type="button" (click)="askDelete(item)" [disabled]="isSaving()" [attr.aria-label]="'Delete ' + item.name">Delete</button>
                   </div></td>
                 </tr>

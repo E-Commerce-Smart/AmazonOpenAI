@@ -2,7 +2,7 @@
 // Monitor purchase and rental transactions.
 // Data used: orders, rentals
 // YOUR PROMPT: run  npm run task -- 57  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '@core/auth/auth.service';
@@ -19,6 +19,17 @@ interface TransactionRow { id: string; number: string; userId: string; companyId
   selector: 'app-admin-orders-rentals-page',
   imports: [RouterLink, ReactiveFormsModule, ConfirmDialogComponent, FormFieldComponent, DataStateComponent, PageHeaderComponent, StatusBadgeComponent],
   styleUrls: ['../../raghad-palette.scss', '../../admin-polish.scss', './transaction-table.scss'],
+  styles: `
+    .transaction-dialog { width: min(38rem, calc(100vw - 2rem)); max-height: 85dvh; overflow: auto; padding: 1.75rem; border: 1px solid #d8c5cf; border-radius: 1.25rem; background: #fffcf8; color: #241b24; box-shadow: 0 1rem 4rem #241b2440; }
+    .transaction-dialog::backdrop { background: #241b2499; }
+    .transaction-dialog header { display:flex; justify-content:space-between; gap:1rem; align-items:start; margin-bottom:1rem; }
+    .transaction-dialog h2 { margin:.25rem 0; overflow-wrap:anywhere; }
+    .transaction-dialog header p { font-size:.75rem; letter-spacing:.1em; margin:0; }
+    .transaction-dialog dl { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; margin:1.5rem 0; }
+    .transaction-dialog dt { color:#7a5e6b; font-size:.85rem; margin-bottom:.35rem; }
+    .transaction-dialog dd { margin:0; overflow-wrap:anywhere; font-weight:600; }
+    @media(max-width:32rem) { .transaction-dialog dl { grid-template-columns:1fr; } }
+  `,
   template: `
     <section class="admin-page">
       <header class="admin-hero">
@@ -26,10 +37,10 @@ interface TransactionRow { id: string; number: string; userId: string; companyId
         <app-page-header title="Orders and rentals" subtitle="Follow every purchase and rental, from first request to final detail." />
       </header>
       <div class="filters" role="group" aria-label="Filter results">
-        <label>Type <select #kindInput (change)="kind.set(kindInput.value)"><option value="order">Orders</option><option value="rental">Rentals</option></select></label>
+        <label>Type <select #kindInput (change)="kind.set(kindInput.value); status.set('')"><option value="order">Orders</option><option value="rental">Rentals</option></select></label>
         <label>Search number <input #searchInput (input)="search.set(searchInput.value)" /></label>
         <label>Company id <input #companyInput (input)="company.set(companyInput.value)" /></label>
-        <label>Status <input #statusInput (input)="status.set(statusInput.value)" /></label>
+        <label>Status <select #statusInput [value]="status()" (change)="status.set(statusInput.value)"><option value="">All statuses</option>@for (value of statusOptions(); track value) { <option [value]="value">{{ value }}</option> }</select></label>
         <label>From <input type="date" #fromInput (change)="from.set(fromInput.value)" /></label>
         <label>To <input type="date" #toInput (change)="to.set(toInput.value)" /></label>
       </div>
@@ -50,7 +61,7 @@ interface TransactionRow { id: string; number: string; userId: string; companyId
                   <td data-label="Status"><app-status-badge [status]="item.status" /></td>
                   <td data-label="Actions"><div class="row-actions">
                     <a [routerLink]="kind() === 'order' ? ['/shop/orders', item.id] : ['/rentals', item.id]" [attr.aria-label]="'Open details for ' + item.number">Open details</a>
-                    <button class="primary" type="button" (click)="selected.set(item)" [attr.aria-label]="'View transaction ' + item.number">View transaction</button>
+                    <button class="primary" type="button" (click)="viewTransaction(item)" [attr.aria-label]="'View transaction ' + item.number">View transaction</button>
                     @if (kind() === 'order' && item.status === 'pending') {
                       <button class="danger-outline" type="button" (click)="requestCancellation(item.id)" [disabled]="isSaving()" [attr.aria-label]="'Cancel order ' + item.number">Cancel order</button>
                     }
@@ -62,12 +73,14 @@ interface TransactionRow { id: string; number: string; userId: string; companyId
         </div>
         <div class="transaction-totals">@for (total of totals(); track total.currency) { <p>Total <strong>{{ total.amount }} {{ total.currency }}</strong></p> }</div>
       </app-data-state>
-      @if (selected(); as item) {
-        <section aria-label="Transaction details"><h2>{{ item.number }}</h2><p>Customer {{ item.userId }} · Company {{ item.companyId }}</p>
-          <p>{{ item.date }} · {{ item.status }} · {{ item.total }} {{ item.currency }}</p>
-          <button type="button" (click)="selected.set(null)">Close details</button>
-        </section>
-      }
+      <dialog #transactionDialog class="transaction-dialog" aria-labelledby="transaction-title" (close)="selected.set(null)" (click)="$event.target === transactionDialog && transactionDialog.close()">
+        @if (selected(); as item) {
+          <header><div><p>TRANSACTION DETAILS</p><h2 id="transaction-title">{{ item.number }}</h2></div><button type="button" aria-label="Close transaction details" (click)="transactionDialog.close()">×</button></header>
+          <app-status-badge [status]="item.status" />
+          <dl><div><dt>Customer</dt><dd>{{ item.userId }}</dd></div><div><dt>Company</dt><dd>{{ item.companyId }}</dd></div><div><dt>Date</dt><dd>{{ item.date }}</dd></div><div><dt>Total</dt><dd>{{ item.total }} {{ item.currency }}</dd></div></dl>
+          <button class="primary" type="button" (click)="transactionDialog.close()">Close details</button>
+        }
+      </dialog>
       @if (cancellingOrder()) {
         <section aria-label="Cancel order">
           <app-form-field label="Cancellation reason" [control]="reason"><textarea [formControl]="reason"></textarea></app-form-field>
@@ -85,6 +98,11 @@ export class AdminOrdersRentalsPage {
   private readonly ordersRepository = inject(OrdersRepository);
   private readonly rentalsRepository = inject(RentalsRepository);
   private readonly auth = inject(AuthService);
+  @ViewChild('transactionDialog') private transactionDialog?: ElementRef<HTMLDialogElement>;
+  readonly statusOptions = computed(() => this.kind() === 'order'
+    ? ['pending', 'confirmed', 'preparing', 'shipped', 'delivered', 'cancelled', 'refunded']
+    : ['requested', 'approved', 'rejected', 'delivered', 'active', 'returned', 'late', 'cancelled', 'completed']);
+  viewTransaction(item: TransactionRow): void { this.selected.set(item); this.transactionDialog?.nativeElement.showModal(); }
   readonly selected = signal<TransactionRow | null>(null);
   readonly cancellingOrder = signal<Order | null>(null);
   readonly isSaving = signal(false);

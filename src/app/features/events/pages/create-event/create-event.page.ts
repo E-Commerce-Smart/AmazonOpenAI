@@ -1,3 +1,4 @@
+import { EventPhotoUploadComponent } from '../../components/event-photo-upload.component';
 // Page #26 | Owner: Raghad | URL: /events/new
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -15,7 +16,7 @@ const MAX_ATTENDEES = 100_000;
 
 @Component({
   selector: 'app-create-event-page',
-  imports: [ReactiveFormsModule, AiSlot, DataStateComponent, FormFieldComponent],
+  imports: [EventPhotoUploadComponent, ReactiveFormsModule, AiSlot, DataStateComponent, FormFieldComponent],
   styleUrl: '../../raghad-palette.scss',
   template: `
     <section class="page">
@@ -66,7 +67,7 @@ const MAX_ATTENDEES = 100_000;
               </div>
               <div class="field-grid">
                 <app-form-field class="field-wide" label="Description" [control]="form.controls.description" [required]="true"><textarea [formControl]="form.controls.description" rows="4" placeholder="What should your guests remember most?" maxlength="1000"></textarea></app-form-field>
-                <app-form-field class="field-wide" label="Venue photo link" [control]="form.controls.venuePhotoUrl" hint="Optional. Add an https link for a little visual inspiration."><input type="url" [formControl]="form.controls.venuePhotoUrl" autocomplete="url" placeholder="https://" /></app-form-field>
+                <div class="field-wide"><app-event-photo-upload [value]="form.controls.venuePhotoUrl.value" [disabled]="isSaving()" (valueChange)="form.controls.venuePhotoUrl.setValue($event)" (processing)="photoProcessing.set($event)" /></div>
               </div>
             </section>
 
@@ -76,7 +77,7 @@ const MAX_ATTENDEES = 100_000;
                 <span class="estimate-icon" aria-hidden="true">✧</span>
                 <div><span class="estimate-label">Your starting budget</span><strong>{{ form.controls.budget.value }} <small>JOD</small></strong></div>
               </div>
-              <button type="submit" [disabled]="isSaving()"><span>{{ isSaving() ? 'Creating…' : 'Create my event' }}</span><span aria-hidden="true">→</span></button>
+              <button type="submit" [disabled]="isSaving() || photoProcessing()"><span>{{ isSaving() ? 'Creating…' : 'Create my event' }}</span><span aria-hidden="true">→</span></button>
             </footer>
           </form>
         </div>
@@ -162,6 +163,7 @@ export class CreateEventPage {
   readonly isLoading = signal(false);
   readonly loadError = signal<string | null>(null);
   readonly isSaving = signal(false);
+  readonly photoProcessing = signal(false);
   readonly saveError = signal('');
   readonly form = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(3), Validators.maxLength(120), Validators.pattern(/\S/)] }),
@@ -173,7 +175,7 @@ export class CreateEventPage {
     attendees: new FormControl(1, { nonNullable: true, validators: [Validators.required, quantity(1, MAX_ATTENDEES)] }),
     budget: new FormControl(0, { nonNullable: true, validators: [Validators.required, Validators.min(0)] }),
     description: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(1000), Validators.pattern(/\S/)] }),
-    venuePhotoUrl: new FormControl('', { nonNullable: true, validators: [Validators.pattern(/^$|^https:\/\/\S+$/)] }),
+    venuePhotoUrl: new FormControl('', { nonNullable: true, validators: [Validators.pattern(/^$|^https:\/\/\S+$|^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/)] }),
   });
   private readonly formValue = signal(this.form.getRawValue());
   readonly perGuestBudget = computed(() => budgetPerGuest(this.formValue().budget, this.formValue().attendees));
@@ -189,7 +191,7 @@ export class CreateEventPage {
   async save(): Promise<void> {
     this.form.markAllAsTouched();
     const owner = this.auth.profile();
-    if (this.form.invalid || this.isSaving()) return;
+    if (this.form.invalid || this.isSaving() || this.photoProcessing()) return;
     if (!owner) { this.saveError.set('Your session is unavailable. Please log in again.'); return; }
 
     this.isSaving.set(true);
