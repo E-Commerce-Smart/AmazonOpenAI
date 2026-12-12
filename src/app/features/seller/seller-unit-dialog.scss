@@ -1,0 +1,30 @@
+:host .unit-dialog {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(30rem, calc(100% - 1.5rem));
+  max-block-size: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--seller-mauve);
+  border-block-start-width: .25rem;
+  border-radius: 1rem;
+  background: var(--seller-ivory);
+  color: var(--seller-plum);
+  box-shadow: 0 1rem 3rem rgb(36 27 36 / .28);
+}
+
+:host .unit-dialog::backdrop { background: rgb(36 27 36 / .53); }
+:host .unit-dialog-content { padding: .95rem; overflow-wrap: anywhere; }
+:host .unit-dialog .head { justify-content: space-between; gap: .6rem; margin-block-end: .65rem; }
+:host .unit-dialog h2 { margin: 0; font-size: 1.35rem; }
+:host .unit-dialog h3 { font-size: 1rem; }
+:host .unit-dialog .unit-close { width: 2rem; min-height: 2rem; padding: 0; font-size: 1.2rem; }
+:host .unit-dialog .unit { padding: .65rem; margin-block-start: .45rem; font-size: .88rem; }
+:host .unit-dialog .qr-box { gap: .35rem; padding: .6rem; margin-block: .55rem; }
+:host .unit-dialog .qr-box img, :host .unit-dialog .qr-loading { width: 9rem; height: 9rem; }
+:host .unit-dialog .qr-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem; }
+:host .unit-dialog .qr-actions button { min-height: 2rem; padding: .3rem .65rem; font-size: .8rem; }
+:host .unit-dialog dl { margin-block: .65rem; gap: .4rem; font-size: .88rem; }
+:host .unit-dialog ol { margin-block: .5rem 0; }

@@ -1,7 +1,7 @@
 // Page #46   |   Owner: Sara Alrjoub   |   URL: /seller/bookings
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { NotificationService } from '@core/notifications';
@@ -13,21 +13,30 @@ import { VenuesRepository } from '@data/repositories/venues.repository';
 import { DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent } from '@shared/ui';
 import { BOOKING_STATUS_TRANSITIONS, canTransition, type BookingStatus } from '../../seller.logic';
 
+import { SellerSuccessDialogComponent } from '../../seller-success-dialog.component';
+
 @Component({
   selector: 'app-manage-bookings-page',
-  styleUrls: ['../../seller-theme.scss', '../../seller-theme-polish.scss'],
-  imports: [CurrencyPipe, DatePipe, ReactiveFormsModule, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
+  styleUrls: ['../../seller-theme.scss', '../../seller-theme-polish.scss', '../../seller-live-filters.scss', '../../seller-compact-forms.scss'],
+  imports: [SellerSuccessDialogComponent, CurrencyPipe, DatePipe, ReactiveFormsModule, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <section class="page">
       <app-page-header title="Manage bookings" subtitle="Review service, venue, and catering requests in one place." />
-      <div class="filters">
+      <div class="filters live-filter-bar" role="group" aria-label="Booking filters">
+        <label class="live-search">Search
+          <input #searchBox type="search" placeholder="Booking number, listing, or event" [value]="search()" (input)="search.set(searchBox.value)" />
+        </label>
         <label>Status<select [value]="statusFilter()" (change)="statusFilter.set(selectValue($event))"><option value="all">All</option>@for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }</select></label>
         <label>Type<select [value]="kindFilter()" (change)="kindFilter.set(selectValue($event))"><option value="all">All</option><option value="service">Service</option><option value="venue">Venue</option><option value="catering">Catering</option></select></label>
-        <span>{{ filteredBookings().length }} bookings</span>
+        <button class="clear-search" type="button" aria-label="Clear booking search" [disabled]="!search()"
+          (click)="search.set(''); searchBox.focus()">Clear</button>
+        <span class="filter-count">{{ filteredBookings().length }} bookings</span>
       </div>
-      @if (actionMessage()) { <p class="notice" role="status">{{ actionMessage() }}</p> }
+      <app-seller-success-dialog [message]="actionMessage()" (dismissed)="actionMessage.set(null)" />
       @if (actionError()) { <p class="error" role="alert">{{ actionError() }}</p> }
-      <app-data-state [loading]="isLoading()" [error]="loadError()" [empty]="filteredBookings().length === 0" emptyTitle="No bookings found" emptyMessage="New booking requests will appear here." (retry)="load()">
+      <app-data-state [loading]="isLoading()" [error]="loadError()" [empty]="filteredBookings().length === 0"
+        [emptyTitle]="bookings().length ? 'No matching bookings' : 'No bookings found'"
+        [emptyMessage]="bookings().length ? 'Try another search, status, or type.' : 'New booking requests will appear here.'" (retry)="load()">
         <div class="table-wrap"><table>
           <thead><tr><th>Booking</th><th>Type</th><th>Event</th><th>Date</th><th>Guests</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody>@for (booking of filteredBookings(); track booking.id) {
@@ -35,12 +44,12 @@ import { BOOKING_STATUS_TRANSITIONS, canTransition, type BookingStatus } from '.
               <td><button type="button" class="link" (click)="selectedBooking.set(booking)">{{ booking.bookingNo }}</button><small>{{ booking.refName }}</small></td>
               <td>{{ booking.kind }}</td><td>{{ booking.eventType }}</td><td>{{ booking.date | date:'mediumDate' }}</td><td>{{ booking.guests }}</td>
               <td>{{ booking.price.total | currency:booking.price.currency:'symbol':'1.3-3' }}</td><td><app-status-badge [status]="booking.status" /></td>
-              <td class="actions">
+              <td class="action-cell"><div class="row-actions">
                 @if (canMove(booking, 'accepted')) { <button class="primary" type="button" (click)="accept(booking)">Accept</button> }
                 @if (canMove(booking, 'rejected')) { <button class="danger-text" type="button" (click)="openReject(booking)">Reject</button> }
                 @if (canMove(booking, 'completed')) { <button type="button" (click)="changeStatus(booking, 'completed')">Complete</button> }
                 <button type="button" (click)="selectedBooking.set(booking)">Details</button>
-              </td>
+              </div></td>
             </tr>
           }</tbody>
         </table></div>
@@ -53,7 +62,7 @@ import { BOOKING_STATUS_TRANSITIONS, canTransition, type BookingStatus } from '.
         </aside>
       }
       @if (bookingToReject(); as booking) {
-        <div class="backdrop"><form class="modal" (ngSubmit)="confirmReject()"><div class="head"><div><p>Reject booking</p><h2>{{ booking.refName }}</h2></div><button type="button" (click)="closeReject()">×</button></div>
+        <div class="backdrop"><form class="modal" [formGroup]="rejectionForm" (ngSubmit)="confirmReject()" novalidate><div class="head"><div><p>Reject booking</p><h2>{{ booking.refName }}</h2></div><button type="button" (click)="closeReject()">×</button></div>
           <app-form-field label="Reason" [control]="rejectionReason" [required]="true"><textarea rows="4" [formControl]="rejectionReason"></textarea></app-form-field>
           <div class="modal-actions"><button type="button" (click)="closeReject()">Cancel</button><button class="danger" type="submit" [disabled]="isSaving()">Reject booking</button></div>
         </form></div>
@@ -85,12 +94,24 @@ export class ManageBookingsPage {
   readonly actionMessage = signal<string | null>(null);
   readonly isSaving = signal(false);
   readonly statusFilter = signal<string>('all');
+  readonly search = signal('');
   readonly kindFilter = signal<string>('all');
   readonly selectedBooking = signal<Booking | null>(null);
   readonly bookingToReject = signal<Booking | null>(null);
   readonly statuses: BookingStatus[] = ['pending', 'accepted', 'completed', 'rejected', 'cancelled'];
   readonly rejectionReason = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(5), Validators.maxLength(400)] });
-  readonly filteredBookings = computed(() => this.bookings().filter((booking) => (this.statusFilter() === 'all' || booking.status === this.statusFilter()) && (this.kindFilter() === 'all' || booking.kind === this.kindFilter())));
+  readonly rejectionForm = new FormGroup({ rejectionReason: this.rejectionReason });
+  readonly filteredBookings = computed(() => {
+    const status = this.statusFilter();
+    const kind = this.kindFilter();
+    const query = this.search().trim().toLowerCase();
+    return this.bookings().filter((booking) => {
+      if (status !== 'all' && booking.status !== status) return false;
+      if (kind !== 'all' && booking.kind !== kind) return false;
+      return !query || [booking.bookingNo, booking.refName, booking.eventType]
+        .some((field) => field?.toLowerCase().includes(query));
+    });
+  });
 
   constructor() { void this.load(); }
   selectValue(event: Event): string { return (event.target as HTMLSelectElement).value; }

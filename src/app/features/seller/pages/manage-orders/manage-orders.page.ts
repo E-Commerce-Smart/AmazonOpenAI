@@ -11,10 +11,12 @@ import { ORDER_STATUS_TRANSITIONS, canTransition, type OrderStatus } from '../..
 
 const PAGE_SIZE = 10;
 
+import { SellerSuccessDialogComponent } from '../../seller-success-dialog.component';
+
 @Component({
   selector: 'app-manage-orders-page',
   styleUrls: ['../../seller-theme.scss', '../../seller-theme-polish.scss'],
-  imports: [CurrencyPipe, DatePipe, ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent],
+  imports: [SellerSuccessDialogComponent, CurrencyPipe, DatePipe, ConfirmDialogComponent, DataStateComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent],
   template: `
     <section class="page">
       <app-page-header title="Manage orders" subtitle="Prepare, ship, and complete customer purchases." />
@@ -24,7 +26,7 @@ const PAGE_SIZE = 10;
         <label>To<input type="date" [value]="toDate()" (change)="toDate.set(inputValue($event)); page.set(1)" /></label>
         <button type="button" (click)="clearDates()">Clear dates</button>
       </div>
-      @if (actionMessage()) { <p class="notice" role="status">{{ actionMessage() }}</p> }
+      <app-seller-success-dialog [message]="actionMessage()" (dismissed)="actionMessage.set(null)" />
       @if (actionError()) { <p class="error" role="alert">{{ actionError() }}</p> }
       <app-data-state [loading]="isLoading()" [error]="loadError()" [empty]="filteredOrders().length === 0" emptyTitle="No orders found" emptyMessage="Try another filter or wait for a new customer order." (retry)="load()">
         <div class="table-wrap"><table>
@@ -33,13 +35,13 @@ const PAGE_SIZE = 10;
             <tr><td><button class="link" type="button" (click)="selectedOrder.set(order)">{{ order.orderNo }}</button><small>{{ order.items.length }} items</small></td>
               <td>{{ order.delivery.address.recipientName }}<small>{{ order.contactEmail ?? order.delivery.address.phone }}</small></td><td>{{ order.createdAt | date:'mediumDate' }}</td>
               <td>{{ order.totals.total | currency:order.totals.currency:'symbol':'1.3-3' }}</td><td><app-status-badge [status]="order.status" /></td>
-              <td class="actions">
+              <td class="action-cell"><div class="row-actions">
                 @for (status of nextStatuses(order); track status) {
                   @if (status === 'cancelled') { <button class="danger-text" type="button" (click)="askCancel(order)">Cancel</button> }
                   @else { <button [class.primary]="status === 'shipped' || status === 'delivered'" type="button" (click)="changeStatus(order, status)">{{ actionLabel(status) }}</button> }
                 }
                 <button type="button" (click)="selectedOrder.set(order)">Details</button>
-              </td>
+              </div></td>
             </tr>
           }</tbody>
         </table></div>
