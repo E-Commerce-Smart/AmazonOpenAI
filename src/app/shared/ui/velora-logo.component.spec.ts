@@ -22,6 +22,12 @@ describe('VeloraLogoComponent', () => {
     expect(host.querySelector('img')?.getAttribute('src')).toBe('/brand/velora-monogram.webp');
   });
 
+  it('shows the V mark as the first letter of VELORA in the letter logo (the navbar)', () => {
+    const host = render({ variant: 'letter' });
+    expect(host.querySelector('.monogram')).not.toBeNull();
+    expect(host.querySelector('.word-after-v .wordmark')).not.toBeNull();
+  });
+
   it('uses the ivory wordmark on a dark background and the plum one on a light background', () => {
     expect(render({ tone: 'dark' }).querySelector('.wordmark')?.getAttribute('src')).toBe('/brand/velora-wordmark-ivory.webp');
     TestBed.resetTestingModule();

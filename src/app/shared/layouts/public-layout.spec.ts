@@ -108,8 +108,8 @@ describe('PublicLayout VELORA navbar and footer', () => {
     const links = [...fixture.nativeElement.querySelectorAll('a[aria-label="VELORA home"]')] as HTMLAnchorElement[];
     expect(links).toHaveLength(2);
     expect(links.every((link) => link.getAttribute('href') === '/')).toBe(true);
-    // The full logo: the V mark with the VELORA word, in the navbar and the footer.
-    expect(fixture.nativeElement.querySelector('.brand app-velora-logo.horizontal .monogram')).not.toBeNull();
+    // The navbar logo reads VELORA with the V mark as its first letter; the footer has the stacked logo.
+    expect(fixture.nativeElement.querySelector('.brand app-velora-logo.letter .monogram')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.footer-logo app-velora-logo.stacked .monogram')).not.toBeNull();
   });
 

@@ -15,7 +15,7 @@
   }
 }
 
-// Not enough room for the full logo next to the links: show only the V mark.
+// Not enough room next to the links: a smaller logo.
 @media (min-width: 75.0625rem) and (max-width: 96rem) {
   .brand-logo-wide {
     display: none;
@@ -31,6 +31,7 @@
     display: none;
   }
   .main-nav a {
-    padding-inline: 0.55rem;
+    padding-inline: 0.45rem;
+    font-size: 0.88rem;
   }
 }

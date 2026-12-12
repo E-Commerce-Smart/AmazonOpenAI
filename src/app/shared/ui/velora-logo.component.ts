@@ -3,7 +3,8 @@
 // The pictures live in public/brand/ (cut from the official logo, transparent background).
 import { Component, computed, input } from '@angular/core';
 
-export type VeloraLogoVariant = 'horizontal' | 'stacked' | 'monogram' | 'wordmark';
+/** `letter` = the word VELORA whose first letter is the gold V mark (the navbar logo). */
+export type VeloraLogoVariant = 'horizontal' | 'stacked' | 'monogram' | 'wordmark' | 'letter';
 /** `light` = for a light background (plum letters). `dark` = for a dark background (ivory letters). */
 export type VeloraLogoTone = 'light' | 'dark';
 export type VeloraLogoSize = 'navbar' | 'mobile' | 'footer' | 'sidebar' | 'rail' | 'auth';
@@ -26,11 +27,19 @@ const WORDMARK_HEIGHT = 192;
     '[attr.aria-hidden]': 'decorative() ? "true" : null',
   },
   template: `
-    @if (variant() !== 'wordmark') {
+    @if (variant() === 'letter') {
       <img class="monogram" [src]="monogramSrc" alt="" [attr.width]="monogramWidth" [attr.height]="monogramHeight" />
-    }
-    @if (variant() !== 'monogram') {
-      <img class="wordmark" [src]="wordmarkSrc()" alt="" [attr.width]="wordmarkWidth" [attr.height]="wordmarkHeight" />
+      <!-- The word picture without its own V: only "ELORA" is visible through this window. -->
+      <span class="word-after-v">
+        <img class="wordmark" [src]="wordmarkSrc()" alt="" [attr.width]="wordmarkWidth" [attr.height]="wordmarkHeight" />
+      </span>
+    } @else {
+      @if (variant() !== 'wordmark') {
+        <img class="monogram" [src]="monogramSrc" alt="" [attr.width]="monogramWidth" [attr.height]="monogramHeight" />
+      }
+      @if (variant() !== 'monogram') {
+        <img class="wordmark" [src]="wordmarkSrc()" alt="" [attr.width]="wordmarkWidth" [attr.height]="wordmarkHeight" />
+      }
     }
   `,
   styles: `
@@ -80,6 +89,26 @@ const WORDMARK_HEIGHT = 192;
     :host(.wordmark.size-auth) { --word-h: 1.8rem; }
     /* Footer: the largest brand block. */
     :host(.size-footer) { --mono-h: 6rem; --word-h: 2.7rem; }
+    /*
+     * The "letter" logo: the V mark stands where the V of VELORA was.
+     * In the word picture (1016 x 192) the V ends at x = 189, so "ELORA" is 827 wide.
+     * The mark is 1.4 times the word height and sits on the same baseline, a little under the E.
+     */
+    :host(.letter) { align-items: flex-end; }
+    :host(.letter) .monogram { block-size: calc(var(--word-h) * 1.4); }
+    .word-after-v {
+      display: block;
+      overflow: hidden;
+      block-size: var(--word-h);
+      inline-size: calc(var(--word-h) * 827 / 192);
+      margin-inline-start: calc(var(--word-h) * -0.23);
+    }
+    .word-after-v .wordmark {
+      max-inline-size: none;
+      margin-inline-start: calc(var(--word-h) * -189 / 192);
+    }
+    :host(.letter.size-navbar) { --word-h: 1.4rem; }
+    :host(.letter.size-mobile) { --word-h: 1.1rem; }
     :host(.size-footer.stacked) { gap: 0.8rem; }
     /* Expanded sidebar. */
     :host(.size-sidebar) { --mono-h: 4.5rem; --word-h: 2rem; }
