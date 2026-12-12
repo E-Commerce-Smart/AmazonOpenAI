@@ -42,13 +42,30 @@ describe('MyEventsPage', () => {
     fixture.componentInstance.events.set([event]);
     fixture.componentInstance.isLoading.set(false);
     fixture.detectChanges();
-    const detailsLink = fixture.nativeElement.querySelector('.event-card a.button-primary') as HTMLAnchorElement;
+    const detailsLink = fixture.nativeElement.querySelector('.events-table a.button-primary') as HTMLAnchorElement;
     expect(detailsLink.textContent).toContain('Details');
     expect(detailsLink.getAttribute('href')).toBe('/events/event');
-    fixture.nativeElement.querySelector('.event-card button')?.click();
+    fixture.nativeElement.querySelector('.events-table button')?.click();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[role="dialog"]')).not.toBeNull();
     expect(fixture.nativeElement.textContent).toContain('Basic information');
+  });
+
+  it('shows event tab counts, filters events, and sorts newest first', async () => {
+    const older = { ...sampleEvent(), id: 'older', createdAt: '2026-12-01T00:00:00Z', status: 'completed' as const };
+    const newer = { ...sampleEvent(), id: 'newer', createdAt: '2026-12-10T00:00:00Z' };
+    repository.list.mockReturnValue(of([older, newer]));
+    const fixture = TestBed.createComponent(MyEventsPage);
+    await fixture.whenStable();
+    const page = fixture.componentInstance;
+    expect(page.countFor('all')).toBe(2);
+    expect(page.countFor('completed')).toBe(1);
+    expect(page.filtered().map(event => event.id)).toEqual(['newer', 'older']);
+    page.changeCategory('completed');
+    expect(page.filtered().map(event => event.id)).toEqual(['older']);
+    page.typeDraft.set('wedding');
+    page.applyFilters();
+    expect(page.filtered()).toHaveLength(0);
   });
 
   it('renders loading and errors, and retries', async () => {

@@ -19,34 +19,52 @@ import { AiSlot } from '@shared/ai-slot/ai-slot';
   selector: 'app-event-requirements-page',
   imports: [AiSlot, ReactiveFormsModule, RouterLink, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
   styleUrl: '../../raghad-palette.scss',
+  styles: `
+    .requirements-page { width:min(100% - 2rem, 76rem); margin:2rem auto 4rem; }
+    .requirement-form { padding:1.5rem; border:1px solid var(--c-border); border-radius:1rem; background:var(--c-surface); }
+    .requirement-form h2 { margin:0 0 1rem; font-family:var(--font-heading); }
+    .requirement-form form { display:grid; grid-template-columns:minmax(0,4fr) minmax(0,2fr) minmax(0,3fr) minmax(0,3fr); gap:1rem; align-items:end; }
+    .requirement-form app-form-field { min-width:0; margin:0; }
+    .requirement-form app-form-field input, .requirement-form app-form-field select { display:block; width:100%; min-width:0; height:2.8rem; box-sizing:border-box; }
+    .form-actions { display:flex; align-items:end; gap:.5rem; min-width:0; }
+    .form-actions button { min-height:2.8rem; white-space:nowrap; }
+    .form-actions button[type=submit] { flex:1; }
+    .requirement-form button[type=submit] { background:var(--c-accent); color:#fff; }
+    .requirements-page button { padding:.5rem .85rem; border:1px solid var(--c-heading); border-radius:.65rem; cursor:pointer; font:inherit; }
+    .requirements-page button:hover:not(:disabled) { box-shadow:0 0 0 2px var(--c-accent-tint); }
+    .requirements-page button:disabled { opacity:.5; cursor:wait; }
+    .list-title { margin:1.75rem 0 1rem; font-family:var(--font-heading); }
+    .requirements-table-wrap { border:1px solid var(--c-border); border-radius:1rem; overflow:hidden; margin-bottom:2rem; }
+    .requirements-table-wrap th, .requirements-table-wrap td { padding:1rem; vertical-align:middle; }
+    .requirements-table-wrap tbody th { background:var(--c-surface); overflow-wrap:anywhere; }
+    .requirements-table-wrap small { display:block; margin-top:.35rem; font-size:.75rem; color:var(--c-muted); font-weight:400; }
+    .requirement-actions { display:flex; gap:.5rem; flex-wrap:wrap; } .requirement-actions button { white-space:nowrap; font-size:.8rem; }
+    .requirement-actions .remove { border-color:var(--c-danger); color:var(--c-danger); }
+    @media(max-width:58rem) { .requirement-form form { grid-template-columns:repeat(2,minmax(0,1fr)); } .form-actions { grid-column:1/-1; } .requirements-table-wrap table, .requirements-table-wrap tbody, .requirements-table-wrap tr, .requirements-table-wrap td, .requirements-table-wrap th { display:block; } .requirements-table-wrap thead { display:none; } .requirements-table-wrap tr { padding:.75rem; border-bottom:1px solid var(--c-border); } .requirements-table-wrap td { display:flex; justify-content:space-between; gap:1rem; padding:.5rem; border:0; } .requirements-table-wrap td::before { content:attr(data-label); font-weight:600; } }
+    @media(max-width:36rem) { .requirement-form { padding:1rem; } .requirement-form form { grid-template-columns:minmax(0,1fr); } .form-actions { grid-column:auto; flex-wrap:wrap; } }
+  `,
   template: `
-    <section style="max-width: 50rem; margin: 2rem auto">
+    <section class="requirements-page">
       <app-page-header title="Event requirements"><a [routerLink]="['/events', eventId]">Event details</a></app-page-header>
       <p>{{ completed() }} of {{ items().length }} complete</p>
       @for (total of costByCurrency(); track total.currency) { <p>Estimated cost {{ total.amount }} {{ total.currency }}</p> }
-      <progress [value]="completed()" [max]="items().length || 1" aria-label="Requirements completed"></progress>
-      <form [formGroup]="form" (ngSubmit)="add()" novalidate>
-        <app-form-field label="Requirement" [control]="form.controls.label"><input [formControl]="form.controls.label" /></app-form-field>
-        <app-form-field label="Quantity" [control]="form.controls.quantity"><input type="number" [formControl]="form.controls.quantity" /></app-form-field>
-        <app-form-field label="Category" [control]="form.controls.category">
+      <section class="requirement-form"><h2>{{ editingId() ? 'Edit requirement' : 'Add requirement' }}</h2><form [formGroup]="form" (ngSubmit)="add()" novalidate>
+        <app-form-field class="requirement-field" label="Requirement" [control]="form.controls.label"><input [formControl]="form.controls.label" placeholder="e.g., Tables, Chairs…" /></app-form-field>
+        <app-form-field class="quantity-field" label="Quantity" [control]="form.controls.quantity"><input type="number" [formControl]="form.controls.quantity" /></app-form-field>
+        <app-form-field class="category-field" label="Category" [control]="form.controls.category">
           <select [formControl]="form.controls.category">@for (category of categories; track category) { <option [value]="category">{{ category }}</option> }</select>
         </app-form-field>
-        <button type="submit" [disabled]="isSaving()">{{ editingId() ? 'Save requirement' : 'Add requirement' }}</button>
-        <button type="button" (click)="editingId.set(''); form.reset()">Reset</button>
-      </form>
+        <div class="form-actions"><button type="submit" [disabled]="isSaving()">{{ editingId() ? 'Save requirement' : 'Add requirement' }}</button>
+        <button type="button" (click)="editingId.set(''); form.reset()">Reset</button></div>
+      </form></section>
       @if (saveError()) { <p role="alert">{{ saveError() }}</p> }
-      <app-data-state [loading]="isLoading()" [error]="error()" [empty]="items().length === 0" emptyTitle="No requirements yet" (retry)="load()">
+      <h2 class="list-title">Requirements list</h2><app-data-state [loading]="isLoading()" [error]="error()" [empty]="items().length === 0" emptyTitle="No requirements yet" (retry)="load()">
+        <div class="requirements-table-wrap"><table><thead><tr><th>#</th><th>Requirement</th><th>Quantity</th><th>Category</th><th>Status</th><th>Actions</th></tr></thead><tbody>
         @for (item of items(); track item.id) {
-          <article>
-            <h2>{{ item.label }} × {{ item.quantity }}</h2>
-            <app-status-badge [status]="item.status" />
-            @if (item.linkedItem; as linked) { <p>{{ linked.name }} · {{ linked.unitPrice }} {{ linked.currency }} per unit</p> }
-            <button type="button" (click)="edit(item)" [disabled]="isSaving()">Edit</button>
-            <button type="button" (click)="linking.set(item)" [disabled]="isSaving()">Link item</button>
-            <button type="button" (click)="toggleDone(item)" [disabled]="isSaving()">{{ item.status === 'done' ? 'Mark open' : 'Mark done' }}</button>
-            <button type="button" (click)="pendingDelete.set(item)" [disabled]="isSaving()">Remove</button>
-          </article>
-        }
+          <tr><td data-label="#">{{ $index + 1 }}</td><th scope="row">{{ item.label }}@if (item.linkedItem; as linked) { <small>{{ linked.name }} · {{ linked.unitPrice }} {{ linked.currency }} per unit</small> }</th><td data-label="Quantity">{{ item.quantity }}</td><td data-label="Category">{{ item.category }}</td><td data-label="Status"><app-status-badge [status]="item.status" /></td><td data-label="Actions"><div class="requirement-actions">
+            <button type="button" (click)="edit(item)" [disabled]="isSaving()">Edit</button><button type="button" (click)="linking.set(item)" [disabled]="isSaving()">Link item</button><button type="button" (click)="toggleDone(item)" [disabled]="isSaving()">{{ item.status === 'done' ? 'Mark open' : 'Mark done' }}</button><button class="remove" type="button" (click)="pendingDelete.set(item)" [disabled]="isSaving()">Remove</button>
+          </div></td></tr>
+        }</tbody></table></div>
       </app-data-state>
       @if (linking(); as requirement) {
         <section aria-label="Link catalog item">

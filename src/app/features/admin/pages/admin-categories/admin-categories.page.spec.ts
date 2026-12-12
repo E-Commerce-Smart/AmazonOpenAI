@@ -16,7 +16,7 @@ describe('AdminCategoriesPage', () => {
     products.list.mockReturnValue(of([]));
     TestBed.configureTestingModule({ providers: [{ provide: CategoriesRepository, useValue: repository }, { provide: ProductsRepository, useValue: products }] });
   });
-  it('renders the category table with edit, reorder boundaries and delete confirmation', async () => {
+  it('renders the category table with edit and delete confirmation without reorder actions', async () => {
     repository.list.mockReturnValue(of([category, { ...category, id: 'second', name: 'Tables', sortOrder: 1, isActive: false }]));
     const fixture = TestBed.createComponent(AdminCategoriesPage);
     await fixture.whenStable();
@@ -25,8 +25,8 @@ describe('AdminCategoriesPage', () => {
     expect(root.querySelectorAll('tbody tr')).toHaveLength(2);
     expect(root.querySelector('tbody')?.textContent).toContain('كراسي');
     expect(root.querySelector('tbody')?.textContent).toContain('Inactive');
-    expect((root.querySelector('[aria-label="Move Chairs up"]') as HTMLButtonElement).disabled).toBe(true);
-    expect((root.querySelector('[aria-label="Move Tables down"]') as HTMLButtonElement).disabled).toBe(true);
+    expect(root.querySelector('[aria-label="Move Chairs up"]')).toBeNull();
+    expect(root.querySelector('[aria-label="Move Tables down"]')).toBeNull();
     const dialog = root.querySelector('dialog') as HTMLDialogElement;
     const showModal = vi.fn(() => dialog.setAttribute('open', ''));
     Object.defineProperty(dialog, 'showModal', { value: showModal });
