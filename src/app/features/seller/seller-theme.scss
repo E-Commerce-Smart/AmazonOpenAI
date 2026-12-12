@@ -73,10 +73,22 @@
 :host .controls,
 :host .navigation,
 :host .section-head { border-color: var(--seller-border) !important; border-radius: var(--radius); background: transparent; }
-:host .toolbar,
-:host .filters,
 :host .controls,
 :host .navigation { padding: 0; }
+
+// Search and filter bars are small cards, the same as the cards around them.
+:host .toolbar,
+:host .filters {
+  align-items: flex-end;
+  padding: 1rem 1.25rem !important;
+  border: 1px solid var(--seller-border);
+  border-radius: var(--radius-lg);
+  background: var(--seller-surface);
+}
+:host .toolbar label,
+:host .filters label { display: grid; gap: 0.35rem; color: var(--seller-mauve); font-size: var(--fs-sm); font-weight: 700; }
+:host .toolbar > span,
+:host .filters > span { margin-inline-start: auto; color: var(--seller-muted); font-size: var(--fs-sm); font-weight: 600; }
 :host .panel-head { background: transparent; border: 0; padding: 0 0 0.75rem; }
 
 :host button,
@@ -128,7 +140,7 @@
   position: sticky;
   z-index: 1;
   inset-block-start: 0;
-  padding: 0.85rem 1.1rem !important;
+  padding: 0.85rem 0.9rem !important;
   border-color: var(--seller-border) !important;
   border-block-end: 1px solid var(--seller-border) !important;
   background: var(--seller-surface) !important;
@@ -138,12 +150,13 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-:host .table-wrap tbody td { padding: 0.9rem 1.1rem !important; border-color: #eadde3 !important; vertical-align: middle; }
+:host .table-wrap tbody td { padding: 0.9rem 0.9rem !important; border-color: #eadde3 !important; vertical-align: middle; }
 :host .table-wrap tbody tr:hover { background: rgb(241 232 222 / 0.5) !important; }
 :host .table-wrap tbody tr:last-child td { border-block-end: 0 !important; }
 :host .table-wrap td strong { color: var(--seller-plum); }
 :host .table-wrap td small { color: var(--seller-muted); }
-:host .table-wrap .actions { gap: 0.45rem !important; }
+:host .table-wrap .actions { flex-wrap: wrap; gap: 0.45rem !important; min-inline-size: 9rem; }
+:host .table-wrap .product-cell { min-inline-size: 11rem !important; }
 :host .table-wrap .actions button,
 :host .table-wrap .actions a { min-height: 2rem; padding: 0.35rem 0.7rem; font-size: var(--fs-xs); white-space: nowrap; }
 
