@@ -66,11 +66,30 @@ describe('RentalDetailsPage', () => {
     expect(page.form.getRawValue()).toEqual({ startDate: start, endDate: end, quantity: 6 });
   });
 
+  it('shows the dates from the product page once, without asking for them again', async () => {
+    const { fixture, page, text } = await createPage({ query: { startDate: start, endDate: end } });
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelectorAll('input[type="date"]').length).toBe(0);
+    expect(text()).toContain('Change dates');
+
+    element.querySelector<HTMLButtonElement>('.link-button')!.click();
+    fixture.detectChanges();
+    expect(page.showDateInputs()).toBe(true);
+    expect(element.querySelectorAll('input[type="date"]').length).toBe(2);
+  });
+
+  it('asks for the dates when the link has none', async () => {
+    const { fixture } = await createPage();
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('input[type="date"]').length).toBe(2);
+  });
+
   it('shows the dates the company allows and keeps the date pickers inside them', async () => {
     const from = addDays(today, 5);
     const to = addDays(today, 60);
     const { fixture, text } = await createPage({ productResult: of({ ...product, availability: { from, to, blockedDates: [addDays(today, 20)] } }) });
-    expect(text()).toContain(`Available to rent from ${from} to ${to}`);
+    expect(text()).toContain('Available from');
+    expect(fixture.componentInstance.firstDay()).toBe(from);
+    expect(fixture.componentInstance.lastDay()).toBe(to);
     expect(text()).toContain(`Not available on: ${addDays(today, 20)}`);
     const [startInput, endInput] = (fixture.nativeElement as HTMLElement).querySelectorAll('input[type="date"]');
     expect([startInput.getAttribute('min'), startInput.getAttribute('max')]).toEqual([from, to]);
