@@ -24,7 +24,7 @@ const WAIT_AFTER_TOO_MANY_MS = 3000;
 const MAX_TRIES = 5;
 // Stay in Firebase (same list as FIREBASE_COLLECTIONS in src/app/core/data-access/mock-api.repository.ts).
 // Their ids do not change, so links to them (userId, ownerUserId...) stay right.
-const FIREBASE_COLLECTIONS = ['users', 'aiRuns', 'notifications', 'reviews'];
+const FIREBASE_COLLECTIONS = ['users', 'orders', 'rentals', 'payments', 'aiRuns', 'notifications', 'reviews'];
 const OUTPUT_FOLDER = 'mockapi-copy';
 
 function saveLocalFile(name, value) {
