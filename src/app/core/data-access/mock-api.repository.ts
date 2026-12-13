@@ -1,7 +1,8 @@
 // OWNER: Wadea (wadea) — basic CRUD for one collection. Every generated repository extends this.
 // The data lives in MockAPI (mockapi.io): one resource per collection, at <environment.mockApiUrl>/<collection>.
-// EXCEPT FIREBASE_COLLECTIONS (below): the auth data (users) and the collections that grow past MockAPI's limit of
-// 100 rows per resource (aiRuns, notifications, reviews). They stay in Firebase Realtime Database, protected by
+// EXCEPT FIREBASE_COLLECTIONS (below): the auth data (users), the money data the Stripe server reads (orders, rentals,
+// payments) and the collections that grow past MockAPI's limit of 100 rows per resource (aiRuns, notifications,
+// reviews). They stay in Firebase Realtime Database, protected by
 // database.rules.json. A page never needs to know where its collection is stored.
 //
 // How to use a repository in a component:
@@ -28,10 +29,11 @@ import { shrinkPhotosInRow } from './shrink-photos';
 export type ListParams = Record<string, string | number | boolean>;
 
 /**
- * Collections that stay in Firebase: users = auth data; aiRuns, notifications, reviews = more than MockAPI's 100 rows.
+ * Collections that stay in Firebase: users = auth data; orders, rentals, payments = read and marked paid by the Stripe
+ * server (functions/src/stripe*.ts); aiRuns, notifications, reviews = more than MockAPI's 100 rows.
  * Keep in step with FIREBASE_COLLECTIONS in scripts/seed-mockapi.mjs.
  */
-export const FIREBASE_COLLECTIONS = ['users', 'aiRuns', 'notifications', 'reviews'];
+export const FIREBASE_COLLECTIONS = ['users', 'orders', 'rentals', 'payments', 'aiRuns', 'notifications', 'reviews'];
 
 /** Collects every text and number inside a row (also inside nested objects and lists). */
 function textOf(value: unknown): string {

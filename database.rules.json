@@ -85,7 +85,7 @@
       "carts":             { ".read": "auth != null", ".write": "auth != null" },
       "orders":            { ".read": "auth != null", ".write": "auth != null" },
       "payments":          { ".read": "auth != null", ".write": "auth != null" },
-      "rentals":           { ".read": "auth != null", ".write": "auth != null" },
+      "rentals":           { ".read": true, ".write": "auth != null" },
       "bookings":          { ".read": "auth != null", ".write": "auth != null" },
       "events":            { ".read": "auth != null", ".write": "auth != null" },
       "eventRequirements": { ".read": "auth != null", ".write": "auth != null" },
