@@ -2,29 +2,34 @@
 //
 //   1. Passwords live ONLY in demo-data/accounts.local.json (git-ignored, never committed). Copy
 //      demo-data/accounts.local.example.json to that name and choose a password per email.
-//   2. Run (use your own admin login; it is only used on your machine to write the records):
+//   2. Check first (changes nothing, needs no password):  npm run seed:accounts -- --dry-run
+//   3. Run (use your own admin login; it is only used on your machine to write the users in Firebase):
 //        $env:DEMO_ADMIN_EMAIL="you@example.com"; $env:DEMO_ADMIN_PASSWORD="..."; npm run seed:accounts
 //
-// Safe to run twice: an existing Firebase account is signed in instead of created again, records are overwritten
-// with the same values and nothing else is deleted. The demo company records come from `npm run seed:demo` (run it first).
+// Where things go: the logins in Firebase Authentication, the users in Firebase (data/users), and the company owner
+// link + the demo events in MockAPI (where companies and events live). The demo companies are found in MockAPI by name.
+// Safe to run twice: an existing Firebase account is signed in instead of created again, users are overwritten with
+// the same values, an event that already exists is skipped, and nothing is deleted.
 import { readFileSync, existsSync } from 'node:fs';
 
 const environmentText = readFileSync('src/environments/environment.ts', 'utf8');
 const API_KEY = /apiKey:\s*'([^']+)'/.exec(environmentText)?.[1];
 const DATABASE_URL = /databaseURL:\s*'([^']+)'/.exec(environmentText)?.[1];
 const AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts';
+const MOCK_API_URL = /mockApiUrl:\s*'([^']+)'/.exec(environmentText)?.[1];
 const NOW = new Date().toISOString();
+const IS_DRY_RUN = process.argv.includes('--dry-run');
 
-// role: customer | company | provider | admin. companyId = a record created by `npm run seed:demo`.
+// role: customer | company | provider | admin. company = the exact name of a demo company in MockAPI.
 const ACCOUNTS = [
   { email: 'omar.khalil@venuekit-demo.test', name: 'Omar Khalil', role: 'admin', status: 'active' },
-  { email: 'rami.haddad@venuekit-demo.test', name: 'Rami Haddad', role: 'company', status: 'active', companyId: 'demo-company-1' },
-  { email: 'dana.nasser@venuekit-demo.test', name: 'Dana Nasser', role: 'company', status: 'active', companyId: 'demo-company-2' },
-  { email: 'yousef.almasri@venuekit-demo.test', name: 'Yousef Al-Masri', role: 'provider', status: 'active', companyId: 'demo-company-3' },
-  { email: 'hala.qasem@venuekit-demo.test', name: 'Hala Qasem', role: 'provider', status: 'active', companyId: 'demo-company-5' },
-  { email: 'khaled.sweidan@venuekit-demo.test', name: 'Khaled Sweidan', role: 'provider', status: 'active', companyId: 'demo-company-7' },
-  { email: 'samer.odeh@venuekit-demo.test', name: 'Samer Odeh', role: 'company', status: 'pending', companyId: 'demo-company-9' }, // waits for approval
-  { email: 'nour.barakat@venuekit-demo.test', name: 'Nour Barakat', role: 'company', status: 'suspended', companyId: 'demo-company-10' }, // blocked
+  { email: 'rami.haddad@venuekit-demo.test', name: 'Rami Haddad', role: 'company', status: 'active', company: 'Amman Event Rentals' },
+  { email: 'dana.nasser@venuekit-demo.test', name: 'Dana Nasser', role: 'company', status: 'active', company: 'Petra Sound & Light' },
+  { email: 'yousef.almasri@venuekit-demo.test', name: 'Yousef Al-Masri', role: 'provider', status: 'active', company: 'Jerash Garden Venues' },
+  { email: 'hala.qasem@venuekit-demo.test', name: 'Hala Qasem', role: 'provider', status: 'active', company: 'Levant Table Catering' },
+  { email: 'khaled.sweidan@venuekit-demo.test', name: 'Khaled Sweidan', role: 'provider', status: 'active', company: 'Cedar Event Planners' },
+  { email: 'samer.odeh@venuekit-demo.test', name: 'Samer Odeh', role: 'company', status: 'pending', company: 'Zarqa Tents & Outdoor' }, // waits for approval
+  { email: 'nour.barakat@venuekit-demo.test', name: 'Nour Barakat', role: 'company', status: 'suspended', company: 'Old City Decor' }, // blocked
   { email: 'lina.haddad@venuekit-demo.test', name: 'Lina Haddad', role: 'customer', status: 'active' },
   { email: 'mohammad.tarawneh@venuekit-demo.test', name: 'Mohammad Tarawneh', role: 'customer', status: 'active' },
   { email: 'sara.abuzaid@venuekit-demo.test', name: 'Sara Abu-Zaid', role: 'customer', status: 'active' },
@@ -59,15 +64,32 @@ async function ensureLogin(email, password, name) {
   return { uid: signedIn.data.localId, idToken: signedIn.data.idToken, isNew: false };
 }
 
+/** Reads or writes MockAPI (no login: MockAPI is public). */
+async function mockApi(method, path, body) {
+  const response = await fetch(`${MOCK_API_URL}/${path}`, { method, headers: { 'Content-Type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  if (!response.ok) throw new Error(`MockAPI ${method} ${path} -> ${response.status}`);
+  return response.json();
+}
+
+/** Finds the MockAPI id of every demo company by its name, so the script never depends on ids. */
+async function findCompanyIds() {
+  const companies = await mockApi('GET', 'companies');
+  const idByName = new Map(companies.map((company) => [company.name, company.id]));
+  for (const account of ACCOUNTS.filter((item) => item.company)) {
+    if (!idByName.has(account.company)) throw new Error(`No company named "${account.company}" in MockAPI. Run npm run seed:mockapi first.`);
+  }
+  return idByName;
+}
+
 async function write(method, path, token, body) {
   const response = await fetch(`${DATABASE_URL}/${path}.json?auth=${token}`, { method, body: JSON.stringify(body) });
   if (!response.ok) throw new Error(`${method} ${path} -> ${response.status} ${await response.text()}`);
 }
 
-function buildUser(account, uid) {
+function buildUser(account, uid, companyId) {
   return {
     id: userKey(account), createdAt: NOW, updatedAt: NOW, uid, email: account.email, displayName: account.name,
-    role: account.role, status: account.status, ...(account.companyId ? { companyId: account.companyId } : {}),
+    role: account.role, status: account.status, ...(companyId ? { companyId } : {}),
     preferences: { language: 'en', currency: 'JOD' }, biometric: { passkeyEnabled: false, faceEnabled: false },
   };
 }
@@ -77,7 +99,7 @@ function buildEvent(owner, template, index) {
   const end = new Date(Date.parse(start) + 86_400_000).toISOString().slice(0, 10);
   const share = (part) => Math.round(template.budget * part);
   return {
-    id: `demo-event-${slug(owner.email)}-${index + 1}`, createdAt: NOW, updatedAt: NOW, userId: userKey(owner),
+    createdAt: NOW, updatedAt: NOW, userId: userKey(owner),
     name: `${template.name} (${owner.name.split(' ')[0]})`, type: template.type, startDate: start, endDate: end,
     location: { name: template.place, address: `${template.place}, ${template.city}`, city: template.city },
     attendees: template.attendees, description: `Demo event for testing: ${template.name}.`,
@@ -89,13 +111,33 @@ function buildEvent(owner, template, index) {
   };
 }
 
+/** The two demo events of every customer. */
+function buildAllEvents() {
+  const customers = ACCOUNTS.filter((account) => account.role === 'customer');
+  return customers.flatMap((customer, customerIndex) =>
+    [0, 1].map((index) => buildEvent(customer, EVENT_TEMPLATES[(customerIndex + index) % EVENT_TEMPLATES.length], index)),
+  );
+}
+
+/** Shows what would be written, without logging in or changing anything. */
+async function dryRun() {
+  const idByName = await findCompanyIds();
+  for (const account of ACCOUNTS) {
+    const company = account.company ? `-> company ${idByName.get(account.company)} ${account.company}` : '';
+    console.log(`${account.role.padEnd(9)} ${account.status.padEnd(9)} ${account.email} ${company}`);
+  }
+  console.log(`\nDry run: ${ACCOUNTS.length} accounts and ${buildAllEvents().length} events would be written. Nothing was changed.`);
+}
+
 async function main() {
+  if (!API_KEY || !DATABASE_URL || !MOCK_API_URL) throw new Error('Could not read apiKey / databaseURL / mockApiUrl from src/environments/environment.ts');
+  if (IS_DRY_RUN) return dryRun();
   const adminEmail = process.env.DEMO_ADMIN_EMAIL;
   const adminPassword = process.env.DEMO_ADMIN_PASSWORD;
-  if (!API_KEY || !DATABASE_URL) throw new Error('Could not read apiKey / databaseURL from src/environments/environment.ts');
   if (!adminEmail || !adminPassword) throw new Error('Set DEMO_ADMIN_EMAIL and DEMO_ADMIN_PASSWORD (your own admin login) first.');
   if (!existsSync('demo-data/accounts.local.json')) throw new Error('Create demo-data/accounts.local.json from accounts.local.example.json first (passwords are never committed).');
   const passwords = JSON.parse(readFileSync('demo-data/accounts.local.json', 'utf8'));
+  const idByName = await findCompanyIds();
 
   const logins = new Map();
   for (const account of ACCOUNTS) {
@@ -110,18 +152,22 @@ async function main() {
   const token = admin.data.idToken;
 
   for (const account of ACCOUNTS) {
-    await write('PUT', `data/users/${userKey(account)}`, token, buildUser(account, logins.get(account.email).uid));
-    if (account.companyId) await write('PATCH', `data/companies/${account.companyId}`, token, { ownerUserId: userKey(account) });
-  }
-  const customers = ACCOUNTS.filter((account) => account.role === 'customer');
-  for (const [customerIndex, customer] of customers.entries()) {
-    for (const index of [0, 1]) {
-      const event = buildEvent(customer, EVENT_TEMPLATES[(customerIndex + index) % EVENT_TEMPLATES.length], index);
-      await write('PUT', `data/events/${event.id}`, token, event);
+    const companyId = account.company ? idByName.get(account.company) : undefined;
+    await write('PUT', `data/users/${userKey(account)}`, token, buildUser(account, logins.get(account.email).uid, companyId));
+    if (companyId) {
+      // MockAPI replaces the whole row on PUT, so send the full company with only the owner changed.
+      const company = await mockApi('GET', `companies/${companyId}`);
+      await mockApi('PUT', `companies/${companyId}`, { ...company, ownerUserId: userKey(account), updatedAt: NOW });
     }
   }
+
+  const existingEvents = await mockApi('GET', 'events');
+  const isAlreadySaved = (event) => existingEvents.some((saved) => saved.userId === event.userId && saved.name === event.name);
+  const newEvents = buildAllEvents().filter((event) => !isAlreadySaved(event));
+  for (const event of newEvents) await mockApi('POST', 'events', event);
+
   const demoAdmin = ACCOUNTS.find((account) => account.role === 'admin');
-  console.log(`\nDone: ${ACCOUNTS.length} accounts, ${customers.length * 2} events.`);
+  console.log(`\nDone: ${ACCOUNTS.length} accounts, ${newEvents.length} new events.`);
   console.log(`LAST STEP (only you can do it, rules block it from the app): Firebase console > Realtime Database > add  admins/${logins.get(demoAdmin.email).uid} = true  to make ${demoAdmin.email} an admin.`);
 }
 
