@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — shared UI kit.
+// Shared UI kit.
 // Page title + optional subtitle; anything you put inside the tag (buttons, links) is shown on the right.
 //   <app-page-header title="My Events" subtitle="All your events"> <a routerLink="/events/new">Create</a> </app-page-header>
 // Add `hero` for the calm gradient banner (plum with a gold glow) that the AI pages and the shop pages use.

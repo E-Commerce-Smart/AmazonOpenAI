@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — validators that only the auth forms need.
+// Validators that only the auth forms need.
 import type { AbstractControl, ValidationErrors } from '@angular/forms';
 
 /** On a FormGroup with the controls `password` and `confirmPassword`: both must be the same. */

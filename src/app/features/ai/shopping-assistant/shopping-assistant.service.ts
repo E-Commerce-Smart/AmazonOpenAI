@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — what the AI Shopping Assistant reads and saves (always through repositories).
+// What the AI Shopping Assistant reads and saves (always through repositories).
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { CatalogSearch } from '@core/ai';

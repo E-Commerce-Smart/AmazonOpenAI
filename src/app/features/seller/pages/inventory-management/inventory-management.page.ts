@@ -1,4 +1,4 @@
-// Page #44   |   Owner: Sara Alrjoub   |   URL: /seller/inventory
+// URL: /seller/inventory
 import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';

@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — makes photos small enough for MockAPI before a row is saved.
+// Makes photos small enough for MockAPI before a row is saved.
 //
 // Why: a photo chosen from a file is saved inside the row as text ("data:image/...;base64,...").
 // MockAPI refuses a request bigger than about 100 KB ("413 Payload Too Large"), but one phone photo

@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — sidebar shell for /seller (company dashboard), /provider (service-provider dashboard) and /admin. Menu comes from nav.generated.ts.
+// Sidebar shell for /seller (company dashboard), /provider (service-provider dashboard) and /admin. Menu comes from nav.generated.ts.
 // A floating rounded sidebar: it collapses to an icon rail on a wide screen and is an off-canvas drawer on a phone.
 import { Component, ElementRef, OnDestroy, OnInit, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -7,7 +7,7 @@ import { AuthService } from '@core/auth/auth.service';
 import { NotificationService } from '@core/notifications';
 import { VeloraLogoComponent } from '../ui/velora-logo.component';
 import { iconForPath, shortNavLabel, SIDEBAR_ACTION_ICONS } from './nav-icons';
-import { ADMIN_NAV, NavItem, PROVIDER_NAV, SELLER_NAV } from './nav.generated';
+import { ADMIN_NAV, NavItem, PROVIDER_NAV, SELLER_NAV } from './nav';
 
 /** A titled block of menu links, like "Catalog" or "Operations". */
 interface MenuGroup {

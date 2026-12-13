@@ -1,4 +1,4 @@
-// Owner: Sara Aldoulat — module #14 AI Customer Support
+// AI Customer Support
 import { Routes } from '@angular/router';
 
 export const CUSTOMER_SUPPORT_ROUTES: Routes = [

@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — camera face unlock, a CONVENIENCE LOCK for a session that is already saved on THIS device.
+// Camera face unlock, a CONVENIENCE LOCK for a session that is already saved on THIS device.
 // A face match only lets that saved Firebase session through. It never signs anybody in alone, never creates a session,
 // and never replaces the password or the passkey. Passkeys are the secure option.
 //

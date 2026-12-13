@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — the little "weak / medium / strong" hint under the password field on the Register page.
+// The little "weak / medium / strong" hint under the password field on the Register page.
 export type PasswordStrength = 'weak' | 'medium' | 'strong';
 
 export const MIN_PASSWORD_LENGTH = 8;

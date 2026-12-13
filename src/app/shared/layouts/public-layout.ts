@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — shell for all public/customer pages. Nav items come from nav.generated.ts.
+// Shell for all public/customer pages. Nav items come from nav.generated.ts.
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -16,9 +16,9 @@ import { VeloraLogoComponent } from '../ui/velora-logo.component';
 import { AccountShellComponent } from './account-shell.component';
 import { isAccountPath } from './account-paths';
 import { HeaderPreferencesComponent } from './header-preferences.component';
-// The one place the shared layout loads a feature: the support chat bubble on every page (Alaa's request). It is lazy, see @defer in the html.
+// The one place the shared layout loads a feature: the support chat bubble on every page. It is lazy, see @defer in the html.
 import { CustomerSupportChatComponent } from '../../features/ai/customer-support/customer-support-chat.component';
-import { PUBLIC_NAV } from './nav.generated';
+import { PUBLIC_NAV } from './nav';
 import { FOOTER_SOCIAL_LINKS, LEGAL_LINKS } from './social-links';
 
 const MAX_BADGE_NUMBER = 99;

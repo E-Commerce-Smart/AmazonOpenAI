@@ -1,6 +1,3 @@
-// GENERATED from team/entities/eventRequirements.json — DO NOT EDIT BY HAND.
-// Owner: Raghad (raghad). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Event requirement — Checklist line of an event (e.g. 150 chairs). Can be linked to a real item once chosen. */
 export interface EventRequirement {
   id: string; // assigned by MockAPI

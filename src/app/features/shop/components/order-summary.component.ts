@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the order summary of the checkout: items per seller and the final costs.
+// The order summary of the checkout: items per seller and the final costs.
 import { DecimalPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import type { CheckoutGroup, OrderTotals } from '../services/checkout.logic';

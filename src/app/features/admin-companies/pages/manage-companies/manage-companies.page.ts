@@ -1,4 +1,4 @@
-// Page #53   |   Owner: Alaa   |   URL: /admin/companies
+// URL: /admin/companies
 // Review company / provider accounts: approve, reject, suspend. The company and its owner change together.
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';

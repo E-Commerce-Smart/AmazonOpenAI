@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea). The shape of the data we keep in Firebase Realtime Database for fingerprint / Face ID.
+// The shape of the data we keep in Firebase Realtime Database for fingerprint / Face ID.
 // These are NOT normal entities (no repository). The database keeps all other data (users, products, orders...).
 //
 // A "passkey" is how the browser talks to the fingerprint / Face ID sensor of the device (WebAuthn).

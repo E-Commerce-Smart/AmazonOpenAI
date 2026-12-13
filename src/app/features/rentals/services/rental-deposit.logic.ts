@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — rules of the rental DEPOSIT paid by card through Stripe (no Angular, easy to unit test).
+// Rules of the rental DEPOSIT paid by card through Stripe (no Angular, easy to unit test).
 import type { Rental } from '@data/models/rental.model';
 
 /** After Stripe, the webhook marks the rental as paid a few seconds later: the page asks again every 2 seconds, at most 10 times. */

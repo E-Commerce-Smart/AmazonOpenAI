@@ -8,7 +8,7 @@ Real e-mails while you develop, without Firebase Blaze and without deploying any
 3. The mail server uses the same templates and rules as the real function in `functions/src` and sends the e-mail through SMTP.
 4. The SMTP password is only in your local `.env` file (git-ignored). It is never in the Angular code.
 
-It does NOT check the Firebase login (the real function does) and listens only on `127.0.0.1`, so only your own computer can use it. It is for development only: on a real site use Alaa's `functions/` function.
+It does NOT check the Firebase login (the real function does) and listens only on `127.0.0.1`, so only your own computer can use it. It is for development only: on a real site use the `functions/` function.
 
 ## Set it up (Gmail)
 1. Turn on 2-step verification for the Gmail account, then create an **app password** (Google Account, Security, App passwords).

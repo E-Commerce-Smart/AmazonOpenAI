@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the payment rules of page #32.
+// Tests of the payment rules of page #32.
 import type { Order } from '@data/models/order.model';
 import {
   PAYMENT_METHODS,

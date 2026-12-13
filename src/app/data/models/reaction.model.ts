@@ -1,6 +1,3 @@
-// GENERATED from team/entities/reactions.json — DO NOT EDIT BY HAND.
-// Owner: Taimaa (taimaa). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Comment reaction — One row per (user, comment). Create/delete the row; then update comment.likeCount. */
 export interface Reaction {
   id: string; // assigned by MockAPI

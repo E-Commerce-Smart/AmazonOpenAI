@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — the ONLY place in core/auth that talks to the browser's fingerprint / Face ID (WebAuthn) library.
+// The ONLY place in core/auth that talks to the browser's fingerprint / Face ID (WebAuthn) library.
 // AuthService uses this class, so tests can give AuthService a fake one (no real sensor needed).
 import { Injectable } from '@angular/core';
 import {

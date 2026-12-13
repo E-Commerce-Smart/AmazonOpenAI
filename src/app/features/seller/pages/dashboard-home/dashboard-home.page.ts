@@ -1,4 +1,4 @@
-// Page #41   |   Owner: Sara Alrjoub   |   URL: /seller
+// URL: /seller
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';

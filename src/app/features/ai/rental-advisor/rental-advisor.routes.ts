@@ -1,4 +1,4 @@
-// Owner: Wadea — module #7 AI Rental Advisor
+// AI Rental Advisor
 import { Routes } from '@angular/router';
 
 export const RENTAL_ADVISOR_ROUTES: Routes = [

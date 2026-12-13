@@ -1,4 +1,4 @@
-// OWNER: Alaa (alaa) — the ONLY way the app sends an email.
+// The ONLY way the app sends an email.
 //
 // HOW TO USE (everyone):
 //   private email = inject(EmailService);
@@ -11,7 +11,7 @@ import { Injectable, inject } from '@angular/core';
 import { FirebaseService } from '@core/firebase';
 import { environment } from '@env/environment';
 
-/** The email types the platform sends. Alaa owns the wording of each one (in `functions/`). */
+/** The email types the platform sends. The wording of each one is in `functions/`. */
 export type EmailTemplate =
   | 'welcome'
   | 'account-approved'

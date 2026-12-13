@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — checks that a webhook call really comes from Stripe (no package needed: plain HMAC-SHA256).
+// Checks that a webhook call really comes from Stripe (no package needed: plain HMAC-SHA256).
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 /** A call older than this is refused (it could be a copy somebody saved and sends again). */

@@ -1,5 +1,3 @@
-// GENERATED from team/entities/packages.json — DO NOT EDIT BY HAND.
-// Owner: Sara Alrjoub (sara-alrjoub). To change this shape: edit the JSON, then run `npm run gen`.
 import { Injectable } from '@angular/core';
 import { MockApiRepository } from '@core/data-access/mock-api.repository';
 import type { EventPackage } from '../models/event-package.model';

@@ -1,4 +1,4 @@
-// Page #52   |   Owner: Alaa   |   URL: /admin/users
+// URL: /admin/users
 // View and manage customer accounts: search, filters, suspend / reactivate (only the `status` changes).
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';

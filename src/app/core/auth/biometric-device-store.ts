@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — remembers, on THIS browser only, which account has fingerprint / Face ID or face unlock here.
+// Remembers, on THIS browser only, which account has fingerprint / Face ID or face unlock here.
 // It holds no password, no token and no face data: just the user id, the passkey id, a face yes/no and whether the app is locked.
 import { Injectable } from '@angular/core';
 

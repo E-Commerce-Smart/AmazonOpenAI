@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the maths of the AI Availability Assistant (no Angular, easy to unit test).
+// The maths of the AI Availability Assistant (no Angular, easy to unit test).
 // Availability and alternatives are calculated HERE with the rental engine. The AI never says what is free.
 import { addDays, checkRentalRequest, rentalDays, type RentalBlock, type RentalCheck } from '@core/rental-engine';
 import type { Product } from '@data/models/product.model';

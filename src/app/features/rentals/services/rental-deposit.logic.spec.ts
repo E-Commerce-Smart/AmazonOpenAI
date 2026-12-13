@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the rental deposit rules.
+// Tests of the rental deposit rules.
 import { describe, expect, it } from 'vitest';
 import type { Rental } from '@data/models/rental.model';
 import { depositTargets, needsDeposit } from './rental-deposit.logic';

@@ -1,6 +1,3 @@
-// GENERATED from team/entities/events.json — DO NOT EDIT BY HAND.
-// Owner: Raghad (raghad). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Customer event — An event a customer is planning. Orders / rentals / bookings / requirements point TO the event via eventId. */
 export interface EventPlan {
   id: string; // assigned by MockAPI

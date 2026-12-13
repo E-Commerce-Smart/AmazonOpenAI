@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the My Rentals logic.
+// Tests of the My Rentals logic.
 import type { Rental } from '@data/models/rental.model';
 import { canCancel, canReturnEarly, cancelChanges, earlyReturnChanges, earlyReturnPreview, filterRentals } from './my-rentals.logic';
 

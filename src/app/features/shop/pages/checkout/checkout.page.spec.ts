@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of page #31 Checkout.
+// Tests of page #31 Checkout.
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';

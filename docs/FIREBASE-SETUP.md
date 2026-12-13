@@ -1,16 +1,16 @@
-# Firebase setup (Eyad creates the project; Wadea pastes the config and must be Owner)
+# Firebase setup
 
 Firebase gives us two things:
 
-| Part | What we use it for | Who writes the code |
+| Part | What we use it for | Code |
 |---|---|---|
-| **Authentication** | Email + password and Google login, password reset | Eyad (`src/app/core/auth`) |
-| **Realtime Database** | ALL our data: every collection (`data/<collection>/<id>`) and the **fingerprint / Face ID passkeys** (`passkeys/<uid>`) | Wadea (`src/app/core/firebase`, repositories); Eyad for the passkeys |
+| **Authentication** | Email + password and Google login, password reset | `src/app/core/auth` |
+| **Realtime Database** | `users`, `orders`, `rentals`, `payments`, `aiRuns`, `notifications`, `reviews` (`data/<collection>/<id>`) and the **fingerprint / Face ID passkeys** (`passkeys/<uid>`) | `src/app/core/firebase`, `src/app/core/data-access` |
 
 The repositories read and write `data/<collection>` for everyone; the rules are in `database.rules.json`.
 Only `core/` (auth and the repositories) talks to Firebase. Pages read the user through `AuthService`.
 
-## 1. Create the project (Eyad, about 10 minutes, Firebase console)
+## 1. Create the project (about 10 minutes, Firebase console)
 
 1. Open <https://console.firebase.google.com> → **Add project** (Google Analytics is not needed).
 2. **Project settings → Your apps → Web (`</>`)** → register an app. Copy the config values.
@@ -18,9 +18,9 @@ Only `core/` (auth and the repositories) talks to Firebase. Pages read the user 
 4. **Authentication → Settings → Authorized domains**: `localhost` is there already; add the real domain later.
 5. **Build → Realtime Database → Create database**: pick the location closest to the users, start in **locked mode**. Copy the database URL (it looks like `https://<project>-default-rtdb.<region>.firebasedatabase.app`).
 
-## 2. Send the config to Wadea
+## 2. Put the config in the app
 
-Add Wadea's Google account as **Owner** (Project settings → Users and permissions) and send him the config values. `src/environments/environment.ts` is a frozen file, so **Wadea pastes them** (the Firebase web config is public by design; never send or commit any secret such as a service-account key):
+Paste the config values into `src/environments/environment.ts` (the Firebase web config is public by design; never commit any secret such as a service-account key):
 
 ```ts
 firebase: {
@@ -29,9 +29,9 @@ firebase: {
 },
 ```
 
-Wadea also puts the project id in `.firebaserc` (`"default": "<project>"`).
+Also put the project id in `.firebaserc` (`"default": "<project>"`).
 
-## 3. Publish the security rules (Eyad)
+## 3. Publish the security rules
 
 The rules are in `database.rules.json` (they are the same text you can paste into **Realtime Database → Rules**). Two ways:
 
@@ -79,17 +79,17 @@ const mine = await this.db.read<Record<string, PasskeyRecord>>(databasePaths.pas
 - Browsers talk to the device sensor through **WebAuthn passkeys** (library `@simplewebauthn/browser`). The browser cannot say if it was a finger or a face, so we store a name the user types (`deviceName`).
 - It only works on `https` or `localhost`.
 - **Mode A (first version, no server):** after a normal login the user enables the sensor; we store the passkey record under their uid; later the sensor unlocks the saved Firebase session. This is a convenience, not a new password.
-- **Mode B (fully server-verified):** a Cloud Function checks the WebAuthn signature (`@simplewebauthn/server`) and returns a Firebase custom token. It needs the **Blaze** plan and Alaa's `functions/` folder. When Mode B is built, change the `passkeys` `.write` rule to `false`, so only the server writes credentials.
+- **Mode B (fully server-verified):** a Cloud Function checks the WebAuthn signature (`@simplewebauthn/server`) and returns a Firebase custom token. It needs the **Blaze** plan and the `functions/` folder. When Mode B is built, change the `passkeys` `.write` rule to `false`, so only the server writes credentials.
 - A "face recognition by camera" login is **not** Face ID, is easy to spoof in a browser, and is not planned.
 
 ## 6. Check that it works
 
 1. `npm start`, then in the browser console nothing mentions Firebase errors.
-2. Register a test user (Eyad's page) → **Authentication → Users** in the console shows it.
+2. Register a test user on the Register page → **Authentication → Users** in the console shows it.
 3. In **Realtime Database → Data** a signed-in test user can create `passkeys/<their uid>/...`; writing to another uid is rejected (use the **Rules playground** to try it).
 
 ## 7. Costs and limits (free Spark plan)
 
 - Authentication email/password and Google: free.
 - Realtime Database: 1 GB stored, 10 GB/month download: plenty for passkeys.
-- Cloud Functions (Mode B, SMTP): need the Blaze (pay as you go) plan. Wadea and Eyad decide this before the server parts are built.
+- Cloud Functions (Mode B, SMTP): need the Blaze (pay as you go) plan.

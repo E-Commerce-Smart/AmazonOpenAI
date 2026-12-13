@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the fake AI. Every AI page can be built and shown to the team before a real model exists.
+// The fake AI. Every AI page can be built and shown to the team before a real model exists.
 // It answers with the demo answer the feature gave (AiPrompt.mockAnswer) and suggests REAL items from the catalog.
 import { Injectable, inject } from '@angular/core';
 import type { AiProvider, AiRequest, AiResponse } from './ai.contract';

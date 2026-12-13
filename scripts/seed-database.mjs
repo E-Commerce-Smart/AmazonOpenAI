@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — puts the sample collections of mock-data/ into Firebase Realtime Database (data/<collection>/<id>).
+// Puts the sample collections of mock-data/ into Firebase Realtime Database (data/<collection>/<id>).
 //
 //   npm run seed -- https://<project>-default-rtdb.<region>.firebasedatabase.app     (writes to the database)
 //   npm run seed -- --file                                                          (only writes mock-data/database.json, for the console's "Import JSON")

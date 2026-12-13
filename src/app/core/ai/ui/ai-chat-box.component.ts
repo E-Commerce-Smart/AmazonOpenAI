@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — a simple chat box for the chat-like AI features (shopping assistant, customer support...).
+// A simple chat box for the chat-like AI features (shopping assistant, customer support...).
 //
 //   <app-ai-chat-box [messages]="messages()" [busy]="busy()" [error]="error()" (sendMessage)="ask($event)" />
 //

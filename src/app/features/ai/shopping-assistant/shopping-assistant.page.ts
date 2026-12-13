@@ -1,4 +1,4 @@
-// Module #6   |   Owner: Wadea   |   URL: /ai/shopping-assistant[?event=<id>&product=<id>]
+// URL: /ai/shopping-assistant[?event=<id>&product=<id>]
 // Chat: the customer says what they need, the shop catalog gives REAL products, the customer adds them to the cart
 // or to an event checklist. The assistant stops before the payment.
 import { Component, computed, inject, signal } from '@angular/core';

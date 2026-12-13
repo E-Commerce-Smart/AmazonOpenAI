@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — makes a picture with NVIDIA's image model (no Angular, easy to test).
+// Makes a picture with NVIDIA's image model (no Angular, easy to test).
 // The hosted model can only CREATE images from text (it does not accept our own photos), so the product image
 // enhancer works in two steps: the vision model describes the photo, then this model draws a clean studio picture of
 // that kind of product. The result is a NEW illustration, never the user's real photo, and the answer says so.

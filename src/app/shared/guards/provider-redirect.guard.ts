@@ -1,10 +1,10 @@
-// OWNER: Wadea (wadea) — sends a service provider who opens an old /seller link (a saved link, a notification, a profile link) to the same page of /provider.
+// Sends a service provider who opens an old /seller link (a saved link, a notification, a profile link) to the same page of /provider.
 import { inject } from '@angular/core';
 import type { CanActivateFn } from '@angular/router';
 import { Router } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 
-/** The seller pages that also exist under /provider (see "reuse" in team/pages.json). */
+/** The seller pages that also exist under /provider (they use the same page). */
 export const PAGES_SHARED_WITH_PROVIDER = ['services', 'bookings', 'calendar', 'reports', 'profile'];
 
 /** /seller/bookings?x=1 -> 'bookings'; /seller -> ''. */

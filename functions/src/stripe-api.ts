@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — the ONE place that talks to Stripe's REST API (plain fetch, no Stripe package).
+// The ONE place that talks to Stripe's REST API (plain fetch, no Stripe package).
 const STRIPE_API_BASE = 'https://api.stripe.com/v1';
 
 export class StripeApiError extends Error {

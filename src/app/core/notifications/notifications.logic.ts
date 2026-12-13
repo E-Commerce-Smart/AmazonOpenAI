@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — simple helpers for the notification centre (no Angular, easy to unit test).
+// Simple helpers for the notification centre (no Angular, easy to unit test).
 import type { AppNotification, NewAppNotification } from '@data/models/app-notification.model';
 
 export type NotificationType = AppNotification['type'];

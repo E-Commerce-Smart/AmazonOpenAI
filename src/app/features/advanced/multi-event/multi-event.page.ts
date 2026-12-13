@@ -1,7 +1,6 @@
-// Module #27   |   Owner: Raghad   |   URL: /modules/multi-event
+// URL: /modules/multi-event
 // Many events under one account, each with its own budget, suppliers, reports.
 // Data used: events
-// YOUR PROMPT: run  npm run task -- multi-event  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';

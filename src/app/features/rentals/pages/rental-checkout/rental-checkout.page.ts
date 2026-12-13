@@ -1,4 +1,4 @@
-// Page #12   |   Owner: Wadea   |   URL: /rentals/checkout
+// URL: /rentals/checkout
 // Review the rent lines of the cart, choose the delivery address, accept the terms and send the rental request.
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';

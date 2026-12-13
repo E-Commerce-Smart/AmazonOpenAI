@@ -1,4 +1,4 @@
-// Owner: Alaa — module #32 Aramex Delivery (mock)
+// Aramex Delivery (mock)
 import { Routes } from '@angular/router';
 
 export const ARAMEX_SHIPPING_ROUTES: Routes = [

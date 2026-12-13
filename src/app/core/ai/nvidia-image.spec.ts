@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the picture helpers and of the log shortening.
+// Tests of the picture helpers and of the log shortening.
 import { shortenForLog, timeoutFor } from './ai-gateway.service';
 import { NVIDIA_IMAGE_MODEL, buildImageBody, buildImagePrompt, readImageUrl } from './nvidia-image';
 

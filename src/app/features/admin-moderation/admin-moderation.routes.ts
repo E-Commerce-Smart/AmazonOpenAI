@@ -1,4 +1,4 @@
-// Owner: Wadea — the URLs of the "Admin: reviews & comments" feature.
+// The URLs of the "Admin: reviews & comments" feature.
 import { Routes } from '@angular/router';
 
 export const ADMIN_MODERATION_ROUTES: Routes = [

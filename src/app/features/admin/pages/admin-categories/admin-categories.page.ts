@@ -1,7 +1,6 @@
-// Page #56   |   Owner: Raghad   |   URL: /admin/categories
+// URL: /admin/categories
 // CRUD categories.
 // Data used: categories
-// YOUR PROMPT: run  npm run task -- 56  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';

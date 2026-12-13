@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — shared UI kit. A coloured label for any status string.   <app-status-badge [status]="order.status" />
+// Shared UI kit. A coloured label for any status string.   <app-status-badge [status]="order.status" />
 // Green = good, orange = waiting, red = bad/stopped, grey = anything else. Add words to the lists below if needed.
 import { Component, computed, input } from '@angular/core';
 

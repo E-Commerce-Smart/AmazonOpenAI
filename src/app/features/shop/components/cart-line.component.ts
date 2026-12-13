@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — one line of the shopping cart: image, name, quantity stepper, line total, remove.
+// One line of the shopping cart: image, name, quantity stepper, line total, remove.
 import { DecimalPipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import { canDecrease, canIncrease, type CartEntry } from '../services/cart.logic';

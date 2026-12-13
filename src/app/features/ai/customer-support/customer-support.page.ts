@@ -1,4 +1,4 @@
-// Module #14   |   Owner: Alaa   |   URL: /ai/customer-support
+// URL: /ai/customer-support
 // The support chat itself is a floating bubble (CustomerSupportChatComponent). This page just shows it, already open.
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';

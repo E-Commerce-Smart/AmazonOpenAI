@@ -1,4 +1,4 @@
-// OWNER: Alaa (alaa) — AI prompt and parser for #14 AI Customer Support.
+// AI prompt and parser for #14 AI Customer Support.
 import type { AiPrompt } from '@core/ai';
 import { KNOWN_ROUTES, SUPPORT_RULES, type FaqEntry, type StatusLine } from './customer-support.logic';
 

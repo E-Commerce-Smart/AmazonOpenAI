@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea). Every path we use in Firebase Realtime Database, in ONE place (never type a path by hand).
+// Every path we use in Firebase Realtime Database, in ONE place (never type a path by hand).
 // The matching security rules are in database.rules.json at the project root.
 
 /** Realtime Database keys cannot contain these characters: . $ # [ ] / */

@@ -1,4 +1,4 @@
-// Module #5   |   Owner: Eyad   |   URL: /ai/budget-planner[?event=<id>]
+// URL: /ai/budget-planner[?event=<id>]
 // The user gives a budget, the AI suggests how to split it. Percentages and amounts are calculated in code.
 // The budget is saved on the event only after the user confirms.
 import { DecimalPipe } from '@angular/common';

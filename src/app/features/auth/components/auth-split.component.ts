@@ -1,4 +1,4 @@
-// Feature-local component of "Login & register" (Eyad). The VELORA split card: a photo with the tagline on the left,
+// Feature-local component of "Login & register". The VELORA split card: a photo with the tagline on the left,
 // the form (projected content) on the right, and the Log in / Sign up tabs above the form.
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';

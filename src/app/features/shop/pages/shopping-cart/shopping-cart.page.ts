@@ -1,4 +1,4 @@
-// Page #30   |   Owner: Wadea   |   URL: /shop/cart
+// URL: /shop/cart
 // The user's cart: purchases and rentals, quantity stepper, remove, totals and the checkout buttons.
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';

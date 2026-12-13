@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — DEMO accounts + demo events, so every role can be tried without registering by hand.
+// DEMO accounts + demo events, so every role can be tried without registering by hand.
 //
 //   1. Passwords live ONLY in demo-data/accounts.local.json (git-ignored, never committed). Copy
 //      demo-data/accounts.local.example.json to that name and choose a password per email.

@@ -1,4 +1,4 @@
-// Owner: Wadea — the URLs of the "Service provider dashboard (venues, catering, services)" feature.
+// The URLs of the "Service provider dashboard (venues, catering, services)" feature.
 // You may add routes here for new pages of YOUR feature. Never edit app.routes.ts.
 import { Routes } from '@angular/router';
 

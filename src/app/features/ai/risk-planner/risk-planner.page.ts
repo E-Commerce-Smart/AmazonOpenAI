@@ -1,4 +1,4 @@
-// Module #20   |   Owner: Alaa   |   URL: /ai/risk-planner
+// URL: /ai/risk-planner
 // Pick an event: get a table of risks with probability, impact and a contingency plan. "Save as notes" appends it to the event description.
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';

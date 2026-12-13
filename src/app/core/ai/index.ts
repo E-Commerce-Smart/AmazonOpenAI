@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea). Import from here:  import { AiGateway, type AiPrompt } from '@core/ai';
+// Import from here:  import { AiGateway, type AiPrompt } from '@core/ai';
 export { AiGateway, AI_PROVIDER, type AiJsonResult } from './ai-gateway.service';
 export type { AiItemType, AiPrompt, AiProvider, AiRequest, AiResponse, AiSuggestedItem } from './ai.contract';
 export { AiError, AI_LIMITS, AI_MESSAGES, type AiErrorCode } from './ai-errors';

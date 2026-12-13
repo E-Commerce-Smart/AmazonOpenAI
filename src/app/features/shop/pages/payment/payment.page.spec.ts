@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of page #32 Payment.
+// Tests of page #32 Payment.
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';

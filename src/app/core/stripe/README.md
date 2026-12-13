@@ -1,6 +1,5 @@
 # core/stripe — card payment with Stripe (TEST mode only)
 
-Owner: Eyad. Approved by Wadea (`team/requests/2026-12-10__wadea__to__eyad__stripe-test-mode.md`).
 The **mock payment stays** as the fallback: it runs whenever Stripe is not set up.
 
 ## The idea in 5 lines
@@ -10,7 +9,7 @@ The **mock payment stays** as the fallback: it runs whenever Stripe is not set u
 4. Stripe calls OUR server function `stripeWebhook`. Only after it checks Stripe's signature, the server writes the `payments` row (`method: 'card'`, `mock: false`, `reference` = the Stripe session id) and marks the orders **confirmed** (rentals: gets its `paymentId`).
 5. The customer comes back to `successPath?session_id=cs_test_...`. That page only **reads** the result (the order is "confirmed" only once the webhook has arrived, so show "waiting for the bank..." for a few seconds, then reload the order).
 
-## Use it (for Wadea's payment pages)
+## Use it (in the payment pages)
 ```ts
 private readonly stripe = inject(StripeService);
 
@@ -29,20 +28,20 @@ if (this.stripe.isEnabled()) {
 - The amount is NEVER sent: the server reads it from the database (order = `totals.total`, rental = `depositAmount`).
 - `readSessionId(location.search)` gives the `session_id` on the return page.
 - The mock payment must not also create a payment for the same orders when Stripe is used.
-- Stock reduction and notifications are NOT done by the webhook (Wadea does them once, on the return page, with `stockReducedAt`).
+- Stock reduction and notifications are NOT done by the webhook (the return page does them once, with `stockReducedAt`).
 
 ## Turn it on (one time)
-**Environment (`src/environments/environment.ts`, Wadea):** add
+**Environment (`src/environments/environment.ts`):** add
 `stripeCheckoutApiUrl: 'https://<region>-<project>.cloudfunctions.net/createCheckoutSession'`
 (optional: `stripePublishableKey: 'pk_test_...'`; it is only checked to be a TEST key, the redirect flow does not need it).
 Until `stripeCheckoutApiUrl` is a real address, `isEnabled()` is `false` and nothing changes.
 
-**Server (Eyad runs it; the CLI asks for each value, never put a key in a chat, a file or the repo):**
+**Server (the CLI asks for each value, never put a key in a chat, a file or the repo):**
 ```bash
 firebase functions:secrets:set STRIPE_SECRET_KEY        # sk_test_...  (a live key is refused by the code)
 firebase functions:secrets:set STRIPE_WEBHOOK_SECRET    # whsec_...  (shown after step 3)
 ```
-1. Alaa adds to `functions/src/index.ts`: `export { createCheckoutSession, stripeWebhook } from './stripe-checkout';`
+1. Add to `functions/src/index.ts`: `export { createCheckoutSession, stripeWebhook } from './stripe-checkout';`
 2. Deploy: `npm --prefix functions run deploy` (it asks for the parameter `APP_BASE_URL`, e.g. `https://<project>.web.app`, or `http://localhost:4200` for local tests).
 3. In the Stripe dashboard (test mode) → Developers → Webhooks → add the URL of `stripeWebhook`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Copy its signing secret into `STRIPE_WEBHOOK_SECRET`.
 4. Test card: `4242 4242 4242 4242`, any future date, any CVC. The Stripe page shows the price in US dollars (see Currency).

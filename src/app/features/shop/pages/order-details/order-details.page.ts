@@ -1,4 +1,4 @@
-// Page #35   |   Owner: Wadea   |   URL: /shop/orders/:id
+// URL: /shop/orders/:id
 // One order in detail: items, seller, payment, delivery, status timeline and cancel while it is pending. Owner only.
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';

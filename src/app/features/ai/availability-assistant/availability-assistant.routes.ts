@@ -1,4 +1,4 @@
-// Owner: Wadea — module #8 AI Availability Assistant
+// AI Availability Assistant
 import { Routes } from '@angular/router';
 
 export const AVAILABILITY_ASSISTANT_ROUTES: Routes = [

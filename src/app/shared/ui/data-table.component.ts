@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — shared UI kit. A simple read-only table: you give columns and rows, it draws them.
+// Shared UI kit. A simple read-only table: you give columns and rows, it draws them.
 //
 //   columns = [{ key: 'name', label: 'Name' }, { key: 'status', label: 'Status' }];
 //   <app-data-table [columns]="columns" [rows]="items()" caption="Events" (rowClick)="open($event)" />

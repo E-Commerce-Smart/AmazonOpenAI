@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — plain functions behind the provider home page (counts, rating, booking lists). No Angular here, so they are easy to test.
+// Plain functions behind the provider home page (counts, rating, booking lists). No Angular here, so they are easy to test.
 import type { Booking } from '@data/models/booking.model';
 
 const MAX_LIST_LENGTH = 5;

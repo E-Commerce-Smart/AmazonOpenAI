@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the notifications page.
+// Tests of the notifications page.
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';

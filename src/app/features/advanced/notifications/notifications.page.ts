@@ -1,4 +1,4 @@
-// Module #28   |   Owner: Wadea   |   URL: /modules/notifications   (signed-in users; the route guard is set)
+// URL: /modules/notifications   (signed-in users; the route guard is set)
 // The notification centre: list, mark read, mark all read, delete, open the related page.
 // Other features send notifications with NotificationService.notify() (see src/app/core/notifications/README.md).
 import { DatePipe } from '@angular/common';

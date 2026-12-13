@@ -1,4 +1,4 @@
-// Page #38   |   Owner: Alaa   |   URL: /account/profile
+// URL: /account/profile
 // Personal info, contact, password, activity summary.
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';

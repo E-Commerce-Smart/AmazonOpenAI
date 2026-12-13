@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — the ONLY place in core/auth that calls the Firebase Authentication functions.
+// The ONLY place in core/auth that calls the Firebase Authentication functions.
 // AuthService uses this class, so tests can give AuthService a fake one (no network, no module mocking).
 import { Injectable, inject } from '@angular/core';
 import {

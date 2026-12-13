@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of how the delivery choice becomes fees and shipments.
+// Tests of how the delivery choice becomes fees and shipments.
 import { describe, expect, it } from 'vitest';
 import { deliveriesFor } from './delivery.logic';
 

@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the prompt and the plain functions of the AI Shopping Assistant.
+// Tests of the prompt and the plain functions of the AI Shopping Assistant.
 import type { Product } from '@data/models/product.model';
 import {
   MAX_ALTERNATIVES,

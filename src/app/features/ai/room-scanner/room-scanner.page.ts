@@ -1,4 +1,4 @@
-// Module #2   |   Owner: Eyad   |   URL: /ai/room-scanner[?event=<id>]
+// URL: /ai/room-scanner[?event=<id>]
 // The user sends 1 to 3 photos of the room. The AI suggests where things go; real products and prices are found and
 // calculated in code. Nothing goes to the cart or to the event until the user confirms.
 import { Component, computed, inject, signal } from '@angular/core';

@@ -1,4 +1,4 @@
-// Owner: Taimaa — the URLs of the "Companies" feature.
+// The URLs of the "Companies" feature.
 // You may add routes here for new pages of YOUR feature. Never edit app.routes.ts.
 import { Routes } from '@angular/router';
 

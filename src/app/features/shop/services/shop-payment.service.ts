@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — loads the orders to pay and runs the MOCK payment.
+// Loads the orders to pay and runs the MOCK payment.
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { NotificationService } from '@core/notifications';

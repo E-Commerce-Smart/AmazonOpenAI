@@ -1,4 +1,4 @@
-// Owner: Alaa — the URLs of the "Login & register" feature.
+// The URLs of the "Login & register" feature.
 // You may add routes here for new pages of YOUR feature. Never edit app.routes.ts.
 import { Routes } from '@angular/router';
 

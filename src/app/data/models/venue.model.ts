@@ -1,6 +1,3 @@
-// GENERATED from team/entities/venues.json — DO NOT EDIT BY HAND.
-// Owner: Sara Aldoulat (sara-aldoulat). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Venue — Halls, meeting rooms, gardens, hotels and outdoor spaces. */
 export interface Venue {
   id: string; // assigned by MockAPI

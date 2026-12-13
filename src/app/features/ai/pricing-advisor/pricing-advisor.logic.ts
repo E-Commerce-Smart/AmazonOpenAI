@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the maths of the AI Dynamic Pricing Advisor (no Angular, easy to unit test).
+// The maths of the AI Dynamic Pricing Advisor (no Angular, easy to unit test).
 // The statistics and the limits of a price are calculated HERE. The AI only suggests; the company decides.
 import { addDays, rentalDays } from '@core/rental-engine';
 import type { Product } from '@data/models/product.model';

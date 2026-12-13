@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — loads the user's cart with fresh product data and saves changes to it.
+// Loads the user's cart with fresh product data and saves changes to it.
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type { Cart } from '@data/models/cart.model';

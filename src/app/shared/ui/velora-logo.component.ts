@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the official VELORA logo. One component, used by the navbar, footer and sidebar.
+// The official VELORA logo. One component, used by the navbar, footer and sidebar.
 //   <app-velora-logo variant="stacked" tone="dark" size="footer" />
 // The pictures live in public/brand/ (cut from the official logo, transparent background).
 import { Component, computed, input } from '@angular/core';

@@ -1,6 +1,3 @@
-// GENERATED from team/entities/inventoryItems.json — DO NOT EDIT BY HAND.
-// Owner: Sara Alrjoub (sara-alrjoub). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Tracked equipment unit — One physical unit (QR/barcode) of a product, for smart inventory tracking. */
 export interface InventoryItem {
   id: string; // assigned by MockAPI

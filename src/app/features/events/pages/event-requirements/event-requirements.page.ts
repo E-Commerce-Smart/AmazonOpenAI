@@ -1,7 +1,6 @@
-// Page #29   |   Owner: Raghad   |   URL: /events/:id/requirements
+// URL: /events/:id/requirements
 // Needs checklist; search items and link them to the event.
 // Data used: eventRequirements, products, services
-// YOUR PROMPT: run  npm run task -- 29  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
 // TODO: replace the placeholder below with the real page.
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';

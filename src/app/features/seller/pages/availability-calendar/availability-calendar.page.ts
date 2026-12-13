@@ -1,4 +1,4 @@
-// Page #47   |   Owner: Sara Alrjoub   |   URL: /seller/calendar
+// URL: /seller/calendar
 import { Component, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';

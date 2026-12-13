@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of page #35 Order Details and its rules.
+// Tests of page #35 Order Details and its rules.
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';

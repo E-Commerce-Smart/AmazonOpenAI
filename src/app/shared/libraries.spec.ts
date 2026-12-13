@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea). Proves that every library we installed can be loaded, so a broken install is found by `npm test`.
+// Proves that every library we installed can be loaded, so a broken install is found by `npm test`.
 import { describe, expect, it } from 'vitest';
 
 // Loading a big library is slow while the whole suite runs in parallel: 5 s (the default) timed out on @zxing/browser.

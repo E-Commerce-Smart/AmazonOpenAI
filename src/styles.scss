@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — FROZEN global styles. Everyone else styles inside their own components.
+// Global styles. Pages and components keep their own styles next to them.
 @use './styles/tokens';
 @use './styles/velora';
 
@@ -53,7 +53,7 @@ input[type='checkbox'], input[type='radio'], input[type='range'] { accent-color:
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-// The support chat bubble (Alaa's component) takes its colours from the accent variables. In dark mode the accent is
+// The support chat bubble takes its colours from the accent variables. In dark mode the accent is
 // Champagne Gold, so the bubble, the header and the send button became one flat gold slab. The chat now always gets
 // the VELORA plum, with a thin gold ring on the bubble and the window.
 app-customer-support-chat {

@@ -1,7 +1,6 @@
-// Module #25   |   Owner: Raghad   |   URL: /modules/event-dashboard
+// URL: /modules/event-dashboard
 // One overview of bookings, suppliers, tasks, schedule, budget, payments, progress.
 // Data used: events, bookings, rentals, orders, eventRequirements
-// YOUR PROMPT: run  npm run task -- event-dashboard  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';

@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — pure maths and rules of the MOCK payment of page #32 (no Angular, easy to unit test).
+// Pure maths and rules of the MOCK payment of page #32 (no Angular, easy to unit test).
 // No card number is ever asked for or stored: the method is only a label.
 import type { Order } from '@data/models/order.model';
 import type { NewPayment, Payment } from '@data/models/payment.model';

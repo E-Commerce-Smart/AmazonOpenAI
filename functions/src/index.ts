@@ -1,4 +1,4 @@
-// The server-side e-mail function (owner: Alaa). The SMTP password lives ONLY here, as server secrets.
+// The server-side e-mail function. The SMTP password lives ONLY here, as server secrets.
 // Set the secrets once:  firebase functions:secrets:set SMTP_HOST   (and SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_FROM)
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';

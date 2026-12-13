@@ -1,4 +1,4 @@
-// Owner: Sara Aldoulat — module #29 Supplier Performance & Quality Score
+// Supplier Performance & Quality Score
 import { Routes } from '@angular/router';
 
 export const SUPPLIER_SCORE_ROUTES: Routes = [

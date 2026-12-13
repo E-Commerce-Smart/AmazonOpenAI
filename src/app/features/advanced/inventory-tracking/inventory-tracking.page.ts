@@ -1,4 +1,4 @@
-// Module #23   |   Owner: Sara Alrjoub   |   URL: /modules/inventory-tracking
+// URL: /modules/inventory-tracking
 import { DatePipe } from '@angular/common';
 import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';

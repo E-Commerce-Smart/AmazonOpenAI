@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — "Pay the deposit by card" box of a rental. Used on the rental confirmation and the rental details.
+// "Pay the deposit by card" box of a rental. Used on the rental confirmation and the rental details.
 // The card is typed on Stripe's own page. The deposit counts as paid only when Stripe's webhook saves the payment on the rental,
 // so after the customer is back the box asks the database again every 2 seconds (at most 10 times).
 import { DecimalPipe } from '@angular/common';

@@ -1,4 +1,4 @@
-// Page #37   |   Owner: Eyad   |   URL: /auth/register
+// URL: /auth/register
 // 3 steps: account type -> your details -> company details (company / provider only).
 // Every role then gets the offer to turn on a passkey (fingerprint / Face ID) and the face login, before the sign-up ends.
 // The page only calls AuthService.register(): it never stores the password anywhere.

@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the ONLY entry point features use for AI. Read HOW-TO-BUILD-AN-AI-FEATURE.md first.
+// The ONLY entry point features use for AI. Read HOW-TO-BUILD-AN-AI-FEATURE.md first.
 //
 //   private readonly ai = inject(AiGateway);
 //   const result = await this.ai.runJson(myPrompt, formValues);   // validated JSON, real catalog ids only

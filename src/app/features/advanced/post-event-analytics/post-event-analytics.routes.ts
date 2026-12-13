@@ -1,4 +1,4 @@
-// Owner: Sara Aldoulat — module #30 Post-Event Analytics & Reports
+// Post-Event Analytics & Reports
 import { Routes } from '@angular/router';
 
 export const POST_EVENT_ANALYTICS_ROUTES: Routes = [

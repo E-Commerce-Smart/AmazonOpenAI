@@ -1,6 +1,6 @@
 # How to build an AI feature (one page)
 
-Your feature lives in `src/app/features/ai/<slug>/`. You only write **a prompt file** and **a page**. Never call a model directly, never put a key in the code, never edit `core/ai` (ask Wadea with a request file).
+Your feature lives in `src/app/features/ai/<slug>/`. You only write **a prompt file** and **a page**. Never call a model directly, never put a key in the code.
 
 Everything comes from one import: `import { AiGateway, AiError, type AiPrompt } from '@core/ai';`
 
@@ -70,8 +70,8 @@ Template: wrap it in `<app-data-state [loading]="loading()" [error]="error()">` 
 
 `environment.aiProvider` is `'nvidia'`: answers come from the NVIDIA model `nvidia/nemotron-3.5-super-vl-120b-a12b` (text, images and JSON). Set it to `'mock'` to work without network.
 
-- **One-time setup on your computer:** copy `.env.example` to `.env` and paste the test key (ask Wadea). Then run `npm start`. The dev proxy (`proxy.conf.mjs`) adds the key; the key is never in the Angular code and `.env` is never committed.
+- **One-time setup on your computer:** copy `.env.example` to `.env` and paste your test key. Then run `npm start`. The dev proxy (`proxy.conf.mjs`) adds the key; the key is never in the Angular code and `.env` is never committed.
 - Without the key every AI call fails with the friendly "AI is not available" message; use `'mock'` if you only want demo answers.
 - A real answer takes about 5 to 15 seconds: show a loading state (the gateway gives up after 30 s).
-- The real site needs a server function at `/api/ai` doing what the proxy does (Wadea / Alaa, Blaze plan).
+- The real site needs a server function at `/api/ai` doing what the proxy does (Blaze plan).
 - To add another provider: implement `AiProvider` (see `nvidia-ai.provider.ts`) and change the factory of `AI_PROVIDER` in `ai-gateway.service.ts`.

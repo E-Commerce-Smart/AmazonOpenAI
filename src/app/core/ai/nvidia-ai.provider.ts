@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the REAL AI. It sends the request to our own address (environment.aiApiUrl = /api/ai).
+// The REAL AI. It sends the request to our own address (environment.aiApiUrl = /api/ai).
 // A proxy adds the secret key and forwards the call to NVIDIA (dev: proxy.conf.mjs, real site: a server function),
 // so no key is ever in this code. NVIDIA speaks the same chat format as OpenAI.
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';

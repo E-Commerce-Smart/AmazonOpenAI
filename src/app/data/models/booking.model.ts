@@ -1,6 +1,3 @@
-// GENERATED from team/entities/bookings.json — DO NOT EDIT BY HAND.
-// Owner: Sara Aldoulat (sara-aldoulat). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Service / venue / catering booking — One collection for all booking requests. `kind` + `refId` say what was booked. */
 export interface Booking {
   id: string; // assigned by MockAPI

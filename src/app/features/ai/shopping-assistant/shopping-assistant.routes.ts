@@ -1,4 +1,4 @@
-// Owner: Taimaa — module #6 AI Shopping Assistant
+// AI Shopping Assistant
 import { Routes } from '@angular/router';
 
 export const SHOPPING_ASSISTANT_ROUTES: Routes = [

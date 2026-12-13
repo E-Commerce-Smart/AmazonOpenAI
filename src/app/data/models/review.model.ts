@@ -1,6 +1,3 @@
-// GENERATED from team/entities/reviews.json — DO NOT EDIT BY HAND.
-// Owner: Taimaa (taimaa). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Rating & review — Star rating + written review for a product, service, venue, catering offer or company. */
 export interface Review {
   id: string; // assigned by MockAPI

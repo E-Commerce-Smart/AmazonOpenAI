@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — a small server for testing Stripe on YOUR OWN computer, without Firebase Functions (no Blaze plan).
+// A small server for testing Stripe on YOUR OWN computer, without Firebase Functions (no Blaze plan).
 // It does the same job as the two cloud functions: opens the Stripe page, then writes the payment ONCE when Stripe says
 // "paid". Instead of a webhook it asks Stripe every few seconds, so no Stripe CLI and no public address are needed.
 // Start it with:   npm --prefix functions run build   then   node --env-file=.env functions/lib/stripe-local-server.js

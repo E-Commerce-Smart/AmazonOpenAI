@@ -1,4 +1,4 @@
-// Page #39   |   Owner: Alaa   |   URL: /account/addresses
+// URL: /account/addresses
 // Delivery addresses and event locations. One default address per user.
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';

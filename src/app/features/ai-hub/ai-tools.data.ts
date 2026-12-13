@@ -1,6 +1,5 @@
-// Page #67 data   |   Owner: Wadea
 // The list of the AI features shown on /ai. A new AI feature needs one new line here (and a route in app.routes.ts, which npm run scaffold makes).
-// `access` must match the route guard of the feature in team/modules.json: anyone = public, login = signed-in users, company = company or provider.
+// `access` must match the route guard of the feature: anyone = public, login = signed-in users, company = company or provider.
 export type ToolGroup = 'plan' | 'find' | 'help' | 'company';
 export type ToolAccess = 'anyone' | 'login' | 'company';
 

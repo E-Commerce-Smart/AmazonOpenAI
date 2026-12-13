@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — reads an order or a rental from the database row and says what Stripe must charge for it.
+// Reads an order or a rental from the database row and says what Stripe must charge for it.
 import type { PayableType } from './stripe-rules';
 
 /** What the server needs to know about one thing to pay. The amount always comes from the database, never from the browser. */

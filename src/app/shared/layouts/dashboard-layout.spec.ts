@@ -6,7 +6,7 @@ import { AuthService } from '@core/auth/auth.service';
 import { NotificationService } from '@core/notifications';
 import { DashboardLayout, SIDEBAR_COLLAPSED_KEY } from './dashboard-layout';
 import { iconForPath, shortNavLabel } from './nav-icons';
-import { ADMIN_NAV, PROVIDER_NAV, SELLER_NAV } from './nav.generated';
+import { ADMIN_NAV, PROVIDER_NAV, SELLER_NAV } from './nav';
 
 const unread = signal(0);
 const startPolling = vi.fn();
