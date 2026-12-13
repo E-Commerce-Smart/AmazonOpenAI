@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the AI Availability Assistant: the engine-based logic, the prompt and the page.
+// Tests of the AI Availability Assistant: the engine-based logic, the prompt and the page.
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { AiError, AiGateway } from '@core/ai';

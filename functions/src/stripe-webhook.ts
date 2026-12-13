@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — the Stripe webhook rules. ONLY here an order becomes "paid" (never in the browser).
+// The Stripe webhook rules. ONLY here an order becomes "paid" (never in the browser).
 // Everything that needs the outside world is given in (`deps`), so the tests use fakes.
 import { decodeTargets, isSupportedCurrency, toStripeCharge, type PayableType } from './stripe-rules';
 import { verifyStripeSignature } from './stripe-signature';

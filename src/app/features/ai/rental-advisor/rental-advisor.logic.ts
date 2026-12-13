@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the maths of the AI Rental Advisor (no Angular, easy to unit test).
+// The maths of the AI Rental Advisor (no Angular, easy to unit test).
 // All money is calculated HERE with the rental engine. The AI only writes the sentence about the result.
 import { quoteRental } from '@core/rental-engine';
 import type { Product } from '@data/models/product.model';

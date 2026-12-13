@@ -1,4 +1,4 @@
-// Feature-local component of "Login & register" (Eyad). The dark plum stage of both pages.
+// Feature-local component of "Login & register". The dark plum stage of both pages.
 // Its content (the form) is the "letter" of a velvet envelope: the first time in a browser session the envelope opens by itself
 // (or when the person clicks it, or presses a key), then the letter grows into the card. After that the card is a normal part of the page.
 // The opening is skipped at once when the browser asks for less motion, cannot animate, or already showed it in this session.

@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the texts of the notifications of the money path (orders, payments, rentals).
+// The texts of the notifications of the money path (orders, payments, rentals).
 // Pure functions (no Angular), so the wording is easy to read and to test. Title max 100, body max 300 characters.
 import type { Order } from '@data/models/order.model';
 import type { Payment } from '@data/models/payment.model';

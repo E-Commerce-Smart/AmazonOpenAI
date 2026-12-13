@@ -1,7 +1,6 @@
-// Page #55   |   Owner: Raghad   |   URL: /admin/services-venues
+// URL: /admin/services-venues
 // Moderate services and venues.
 // Data used: services, venues, catering
-// YOUR PROMPT: run  npm run task -- 55  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
 import { Component, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type { Service } from '@data/models/service.model';

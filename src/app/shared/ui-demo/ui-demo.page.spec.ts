@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the UI kit style guide page.
+// Tests of the UI kit style guide page.
 import { TestBed } from '@angular/core/testing';
 import { UiDemoPage } from './ui-demo.page';
 

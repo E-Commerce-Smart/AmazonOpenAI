@@ -1,4 +1,4 @@
-// Page #11   |   Owner: Wadea   |   URL: /rentals/details/:productId
+// URL: /rentals/details/:productId
 // The customer picks dates and quantity, sees the price and the terms, and puts the rental in the cart.
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';

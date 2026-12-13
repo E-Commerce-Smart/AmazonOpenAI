@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — shows the price breakdown of a rental (numbers come from the rental engine).
+// Shows the price breakdown of a rental (numbers come from the rental engine).
 import { DecimalPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import type { RentalQuote } from '@core/rental-engine';

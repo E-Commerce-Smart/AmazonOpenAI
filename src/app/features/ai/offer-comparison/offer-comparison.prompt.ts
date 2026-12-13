@@ -1,4 +1,4 @@
-// OWNER: Alaa (alaa) — AI prompt and parser for #4 AI Smart Offer Comparison.
+// AI prompt and parser for #4 AI Smart Offer Comparison.
 import type { AiPrompt } from '@core/ai';
 import type { OfferFacts } from './offer-comparison.logic';
 

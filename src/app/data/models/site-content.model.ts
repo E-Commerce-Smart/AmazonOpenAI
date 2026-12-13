@@ -1,6 +1,3 @@
-// GENERATED from team/entities/siteContent.json — DO NOT EDIT BY HAND.
-// Owner: Taimaa (taimaa). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Site content — Admin-editable content blocks: FAQs, banners, offers, static page text. */
 export interface SiteContent {
   id: string; // assigned by MockAPI

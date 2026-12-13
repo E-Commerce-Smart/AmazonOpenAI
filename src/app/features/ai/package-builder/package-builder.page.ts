@@ -1,4 +1,4 @@
-// Module #12   |   Owner: Eyad   |   URL: /ai/package-builder   (company / provider only, the route guard is set)
+// URL: /ai/package-builder   (company / provider only, the route guard is set)
 // The company gives an event type and a number of guests. The AI picks items from the company's OWN catalog.
 // Prices, quantities and the total are calculated in code. The package is saved as a DRAFT, only after the company confirms.
 import { DecimalPipe } from '@angular/common';

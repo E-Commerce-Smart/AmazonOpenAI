@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — checks the rent lines of the cart and turns them into rental requests.
+// Checks the rent lines of the cart and turns them into rental requests.
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { NotificationService } from '@core/notifications';

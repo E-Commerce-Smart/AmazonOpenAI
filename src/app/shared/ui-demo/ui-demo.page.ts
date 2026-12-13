@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the style guide page of the shared UI kit, open it at /ui-kit.
+// The style guide page of the shared UI kit, open it at /ui-kit.
 // Use it to check every component in light / dark mode and left-to-right / right-to-left.
 import { Component, computed, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';

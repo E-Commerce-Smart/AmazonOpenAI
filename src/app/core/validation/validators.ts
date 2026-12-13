@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — shared form validators. The brief demands validation on EVERYTHING (dates, email, quantity).
+// Shared form validators. The brief demands validation on EVERYTHING (dates, email, quantity).
 import type { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
 const toDate = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v) ? Date.parse(v.slice(0, 10) + 'T00:00:00Z') : NaN);

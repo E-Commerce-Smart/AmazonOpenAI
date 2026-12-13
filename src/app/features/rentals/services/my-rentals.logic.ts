@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — small plain functions for the "My Rentals" page (easy to test, no Angular).
+// Small plain functions for the "My Rentals" page (easy to test, no Angular).
 import { canChangeStatus, canCustomerCancel, earlyReturnRefund, rentalPhase, type EarlyReturnPolicy } from '@core/rental-engine';
 import type { Rental } from '@data/models/rental.model';
 

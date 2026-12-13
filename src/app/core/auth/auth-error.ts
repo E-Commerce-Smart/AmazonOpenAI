@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — turns any login / sign-up failure into ONE friendly message.
+// Turns any login / sign-up failure into ONE friendly message.
 // Pages never show raw Firebase codes (like "auth/invalid-credential") and never reveal whether an email exists.
 
 export type AuthErrorCode =

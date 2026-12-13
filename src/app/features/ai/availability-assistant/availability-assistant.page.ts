@@ -1,4 +1,4 @@
-// Module #8   |   Owner: Wadea   |   URL: /ai/availability-assistant[?product=<id>&start=<date>&end=<date>&quantity=<n>]
+// URL: /ai/availability-assistant[?product=<id>&start=<date>&end=<date>&quantity=<n>]
 // Is the product free on these dates? If not: other dates, similar products or a split between companies.
 // The rental engine decides what is free; the AI only phrases the answer.
 import { DecimalPipe } from '@angular/common';

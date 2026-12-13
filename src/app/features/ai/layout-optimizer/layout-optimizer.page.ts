@@ -1,4 +1,4 @@
-// Module #17   |   Owner: Eyad   |   URL: /ai/layout-optimizer[?event=<id>|?venue=<id>]
+// URL: /ai/layout-optimizer[?event=<id>|?venue=<id>]
 // The user gives the room, the guests, the layout type, a stage and screens. The geometry and the safety checks are
 // computed in code and drawn as a plan. The AI only explains the plan. The equipment of the layout is added to the
 // checklist of an event only after the user confirms.

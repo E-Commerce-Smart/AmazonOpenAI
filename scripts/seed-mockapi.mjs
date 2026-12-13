@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — copies our data into MockAPI (one resource per collection, see environment.mockApiUrl).
+// Copies our data into MockAPI (one resource per collection, see environment.mockApiUrl).
 //
 //   npm run seed:mockapi -- --check            shows how many rows each resource has (nothing is written)
 //   npm run seed:mockapi                       copies the LIVE Firebase data (data/<collection>/<id>) into MockAPI
@@ -41,10 +41,10 @@ function readSetting(name) {
   return match[1].replace(/\/+$/, '');
 }
 
-/** The collections stored in MockAPI = the files in team/entities/, without the Firebase ones. */
+/** The collections stored in MockAPI = the files in mock-data/, without the Firebase ones. */
 function collectionNames() {
-  return readdirSync('team/entities')
-    .filter((name) => name.endsWith('.json'))
+  return readdirSync('mock-data')
+    .filter((name) => name.endsWith('.json') && name !== 'database.json')
     .map((name) => name.replace('.json', ''))
     .filter((name) => !FIREBASE_COLLECTIONS.includes(name));
 }

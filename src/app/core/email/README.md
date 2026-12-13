@@ -6,16 +6,16 @@
 4. Templates: welcome, account-approved, account-rejected, order-confirmation, rental-update, booking-update, quote-received, contact-reply. Add `lang: 'ar'` to `data` for an Arabic e-mail (default is English).
 5. Never build an e-mail yourself, never put a password in the app. Sending needs a logged-in user.
 
-| Template | Values in `data` | Who calls it |
+| Template | Values in `data` | Sent by |
 |---|---|---|
-| welcome | name | Eyad (Register) |
-| account-approved | name | Alaa (admin pages) |
-| account-rejected | name, reason | Alaa (admin pages) |
-| order-confirmation | name, orderNo, total | Wadea (checkout) |
-| rental-update | name, rentalNo, status | Wadea (rentals) |
-| booking-update | name, bookingNo, status | Sara Aldoulat (bookings) |
-| quote-received | name, quoteNo, amount | Sara Aldoulat (RFQ) |
-| contact-reply | name, reply | Taimaa (contact) |
+| welcome | name | Register page |
+| account-approved | name | admin approval pages |
+| account-rejected | name, reason | admin approval pages |
+| order-confirmation | name, orderNo, total | checkout |
+| rental-update | name, rentalNo, status | rentals |
+| booking-update | name, bookingNo, status | bookings |
+| quote-received | name, quoteNo, amount | RFQ |
+| contact-reply | name, reply | contact page |
 
 **Who may send what** (the server checks it and answers `{ ok: false, error }` with 403 otherwise):
 - `account-approved`, `account-rejected`, `contact-reply`: only a logged-in **admin**.

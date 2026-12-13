@@ -1,4 +1,4 @@
-// Owner: Sara Alrjoub — module #12 AI Package Builder
+// AI Package Builder
 import { Routes } from '@angular/router';
 
 export const PACKAGE_BUILDER_ROUTES: Routes = [

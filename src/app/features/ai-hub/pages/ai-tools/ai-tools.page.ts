@@ -1,6 +1,6 @@
-// Page #67   |   Owner: Wadea   |   URL: /ai
+// URL: /ai
 // One page that lists every AI feature of the platform by purpose, with who can use it, and opens it.
-// It only links to the AI pages: no prompt, no model call (RULES section 15).
+// It only links to the AI pages: no prompt, no model call.
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';

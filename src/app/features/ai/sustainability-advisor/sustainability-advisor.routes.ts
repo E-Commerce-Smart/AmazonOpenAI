@@ -1,4 +1,4 @@
-// Owner: Sara Aldoulat — module #21 AI Sustainability Advisor
+// AI Sustainability Advisor
 import { Routes } from '@angular/router';
 
 export const SUSTAINABILITY_ADVISOR_ROUTES: Routes = [

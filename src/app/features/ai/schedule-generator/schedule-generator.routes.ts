@@ -1,4 +1,4 @@
-// Owner: Raghad — module #13 AI Event Schedule Generator
+// AI Event Schedule Generator
 import { Routes } from '@angular/router';
 
 export const SCHEDULE_GENERATOR_ROUTES: Routes = [

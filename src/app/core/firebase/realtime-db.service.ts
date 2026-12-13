@@ -1,5 +1,5 @@
-// OWNER: Wadea (wadea) — a tiny, typed wrapper around Firebase Realtime Database.
-// Use the paths from database-paths.ts. Only core/auth (Eyad) uses it: it stores passkeys (fingerprint / Face ID).
+// A tiny, typed wrapper around Firebase Realtime Database.
+// Use the paths from database-paths.ts. Only core/auth uses it: it stores passkeys (fingerprint / Face ID).
 import { Injectable, inject } from '@angular/core';
 import { get, onValue, push, ref, remove, set, update } from 'firebase/database';
 import { FirebaseService } from './firebase.service';

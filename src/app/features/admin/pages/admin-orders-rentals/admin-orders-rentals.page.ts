@@ -1,7 +1,6 @@
-// Page #57   |   Owner: Raghad   |   URL: /admin/orders-rentals
+// URL: /admin/orders-rentals
 // Monitor purchase and rental transactions.
 // Data used: orders, rentals
-// YOUR PROMPT: run  npm run task -- 57  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
 import { Component, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';

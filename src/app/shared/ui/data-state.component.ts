@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — shared UI kit. THE component that gives every page its loading / empty / error states.
+// Shared UI kit. THE component that gives every page its loading / empty / error states.
 //
 //   <app-data-state [loading]="loading()" [error]="error()" [empty]="items().length === 0"
 //                   emptyTitle="No products found" (retry)="load()">

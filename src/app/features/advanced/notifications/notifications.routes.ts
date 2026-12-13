@@ -1,4 +1,4 @@
-// Owner: Wadea — module #28 Real-Time Notifications & Alerts
+// Real-Time Notifications & Alerts
 import { Routes } from '@angular/router';
 
 export const NOTIFICATIONS_ROUTES: Routes = [

@@ -1,4 +1,4 @@
-// Page #40   |   Owner: Alaa   |   URL: /account/reviews
+// URL: /account/reviews
 // Manage my reviews: list, edit rating and text, delete.
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';

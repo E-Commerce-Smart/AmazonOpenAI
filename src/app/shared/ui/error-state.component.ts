@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — shared UI kit.
+// Shared UI kit.
 // Error box with a "Try again" button.   <app-error-state message="Could not load products" (retry)="load()" />
 import { Component, input, output } from '@angular/core';
 

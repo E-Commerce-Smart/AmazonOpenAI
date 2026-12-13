@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — which reminders a customer should get today (no Angular, easy to unit test).
+// Which reminders a customer should get today (no Angular, easy to unit test).
 // There is no server to send reminders at night, so the customer's dashboard asks for them when it opens.
 import { addDays } from '@core/rental-engine';
 import type { Order } from '@data/models/order.model';

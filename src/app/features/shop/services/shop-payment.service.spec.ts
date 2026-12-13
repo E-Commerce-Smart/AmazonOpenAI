@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the payment service of page #32.
+// Tests of the payment service of page #32.
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { NotificationService } from '@core/notifications';

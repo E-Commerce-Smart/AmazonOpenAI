@@ -1,6 +1,3 @@
-// GENERATED from team/entities/users.json — DO NOT EDIT BY HAND.
-// Owner: Eyad (eyad). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** User profile — App profile for every Firebase account. Firebase only stores the login; role, status and companyId live HERE (looked up by uid). */
 export interface User {
   id: string; // assigned by MockAPI

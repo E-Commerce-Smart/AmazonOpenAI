@@ -1,4 +1,4 @@
-// Owner: Alaa — module #24 Digital Contracts & Rental Deposits
+// Digital Contracts & Rental Deposits
 import { Routes } from '@angular/router';
 
 export const DIGITAL_CONTRACTS_ROUTES: Routes = [

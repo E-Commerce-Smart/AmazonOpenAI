@@ -1,4 +1,4 @@
-# Design system (owner: Wadea)
+# Design system
 
 One look for every page. It comes from the **UI/UX Design System board** (Deep Mauve, Dark Plum, Champagne Gold, Warm Ivory).
 Do not copy hex colours into your page: use the CSS variables below, then your page follows the palette (and dark mode) for free.
@@ -33,7 +33,7 @@ Text and buttons: `--font` (Manrope; Noto Sans Arabic). The heading **colour** i
 
 ## Shell
 The navbar, footer and the dashboard sidebar are always Dark Plum with Warm Ivory text and a Champagne Gold edge (in light and dark mode).
-They live in `src/app/shared/layouts/` (Wadea). Ask for changes with a request file.
+They live in `src/app/shared/layouts/`.
 - **Navbar:** a floating glass pill. It floats over the hero on the home page and gets more solid when the page scrolls.
 - **Footer:** the stacked VELORA logo, link columns, and the social icons. An icon shows only when its address is filled in `src/app/shared/layouts/social-links.ts`.
 - **Dashboard sidebar:** a floating rounded sidebar (company, provider and admin). It collapses to an icon rail (the choice is kept on the device) and is a drawer on a phone.
@@ -49,7 +49,7 @@ Never type the name as plain text and never draw your own V. Use the one compone
 The site is **light by default** and does NOT follow the device any more (the redesigned pages are built on the light ivory board, and following the device made them half dark, half light). Dark mode is opt-in: `data-theme="dark"` on `<html>` (the `/ui-kit` page has the switch).
 If your page has its own `@media (prefers-color-scheme: dark)` with its own colours, replace them with the variables above.
 
-## Checklist for a page owner
+## Checklist for a new page
 - No hex colours in your SCSS: only `var(--c-…)`.
 - Cards use `--radius-lg` and `--shadow`; buttons use the global classes.
 - Look at the page in light and in dark mode, and in Arabic (RTL) with the `/ui-kit` switches.

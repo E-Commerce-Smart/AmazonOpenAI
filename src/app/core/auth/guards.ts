@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — route guards used by the frozen app.routes.ts and every feature's *.routes.ts.
+// Route guards used by app.routes.ts and every feature's *.routes.ts.
 import { inject } from '@angular/core';
 import { Router, type CanActivateFn } from '@angular/router';
 import type { User } from '@data/models/user.model';

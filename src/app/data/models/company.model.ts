@@ -1,6 +1,3 @@
-// GENERATED from team/entities/companies.json — DO NOT EDIT BY HAND.
-// Owner: Taimaa (taimaa). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Company / service provider — Public business profile of an equipment owner, service provider, venue or caterer. Owned by a user (role company/provider). */
 export interface Company {
   id: string; // assigned by MockAPI

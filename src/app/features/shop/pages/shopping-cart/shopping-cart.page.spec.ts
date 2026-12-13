@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of page #30 Shopping Cart.
+// Tests of page #30 Shopping Cart.
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';

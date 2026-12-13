@@ -1,4 +1,4 @@
-// Module #7   |   Owner: Wadea   |   URL: /ai/rental-advisor[?product=<id>&days=<n>&quantity=<n>]
+// URL: /ai/rental-advisor[?product=<id>&days=<n>&quantity=<n>]
 // Buy or rent? The numbers come from code (rental engine + product prices); the AI only writes one sentence.
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';

@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the cart service of page #30.
+// Tests of the cart service of page #30.
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { addDays } from '@core/rental-engine';

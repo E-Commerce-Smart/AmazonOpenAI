@@ -1,4 +1,4 @@
-// Owner: Eyad — module #17 AI Venue Layout Optimizer
+// AI Venue Layout Optimizer
 import { Routes } from '@angular/router';
 
 export const LAYOUT_OPTIMIZER_ROUTES: Routes = [

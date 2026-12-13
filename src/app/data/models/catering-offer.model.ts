@@ -1,6 +1,3 @@
-// GENERATED from team/entities/catering.json — DO NOT EDIT BY HAND.
-// Owner: Sara Aldoulat (sara-aldoulat). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Catering offer — Buffets, meals, desserts, drinks, coffee/hospitality, live stations and serving staff. */
 export interface CateringOffer {
   id: string; // assigned by MockAPI

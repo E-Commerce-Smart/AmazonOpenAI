@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — shared UI kit.
+// Shared UI kit.
 // "Nothing here yet" box. Put a button or link inside the tag to give the user a next step.
 //   <app-empty-state title="No events yet" message="Create your first event."> <a routerLink="/events/new">Create event</a> </app-empty-state>
 import { Component, input } from '@angular/core';

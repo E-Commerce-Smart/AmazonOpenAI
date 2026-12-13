@@ -1,6 +1,3 @@
-// GENERATED from team/entities/categories.json — DO NOT EDIT BY HAND.
-// Owner: Taimaa (taimaa). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Category — Categories for products, services, venues and catering (admin-managed). */
 export interface Category {
   id: string; // assigned by MockAPI

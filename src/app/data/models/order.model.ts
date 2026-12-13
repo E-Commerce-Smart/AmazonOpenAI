@@ -1,6 +1,3 @@
-// GENERATED from team/entities/orders.json — DO NOT EDIT BY HAND.
-// Owner: Wadea (wadea). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Purchase order — A purchase from ONE company (a mixed cart is split into one order per company). Items are embedded snapshots. */
 export interface Order {
   id: string; // assigned by MockAPI

@@ -1,4 +1,4 @@
-// Owner: Raghad — module #20 AI Risk & Contingency Planner
+// AI Risk & Contingency Planner
 import { Routes } from '@angular/router';
 
 export const RISK_PLANNER_ROUTES: Routes = [

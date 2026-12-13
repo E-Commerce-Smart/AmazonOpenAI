@@ -1,6 +1,3 @@
-// GENERATED from team/entities/payments.json — DO NOT EDIT BY HAND.
-// Owner: Wadea (wadea). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Mock payment — Record of a MOCK payment (no real gateway). One payment can settle several orders/rentals/bookings. */
 export interface Payment {
   id: string; // assigned by MockAPI

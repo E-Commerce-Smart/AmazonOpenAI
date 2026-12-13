@@ -1,4 +1,4 @@
-// Page #31   |   Owner: Wadea   |   URL: /shop/checkout
+// URL: /shop/checkout
 // Order summary, customer details, delivery address or pick-up, final costs. Creates the pending orders and opens payment.
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';

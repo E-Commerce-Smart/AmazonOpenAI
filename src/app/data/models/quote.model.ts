@@ -1,6 +1,3 @@
-// GENERATED from team/entities/quotes.json — DO NOT EDIT BY HAND.
-// Owner: Sara Aldoulat (sara-aldoulat). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Supplier quote (bid) — A company bid on an RFQ, with a negotiation thread. */
 export interface Quote {
   id: string; // assigned by MockAPI

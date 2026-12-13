@@ -1,4 +1,4 @@
-// Page #48   |   Owner: Sara Alrjoub   |   URL: /seller/orders
+// URL: /seller/orders
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';

@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — shared UI kit. Progress steps of a flow (cart -> details -> payment -> confirm).
+// Shared UI kit. Progress steps of a flow (cart -> details -> payment -> confirm).
 //   <app-stepper [steps]="['Cart', 'Details', 'Payment', 'Confirm']" [current]="3" />
 // current is 1-based: steps before it show a check, the current one is highlighted. current = steps.length + 1 means "all done".
 import { Component, input } from '@angular/core';

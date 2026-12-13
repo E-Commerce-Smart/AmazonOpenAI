@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of page #15 Rental Order Details.
+// Tests of page #15 Rental Order Details.
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';

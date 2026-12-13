@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — one outline icon for each sidebar link. The menus come from nav.generated.ts (labels and paths only),
+// One outline icon for each sidebar link. The menus come from nav.generated.ts (labels and paths only),
 // so the icon is chosen from the last word of the path. Every icon is a list of SVG paths in a 24 x 24 box.
 export const NAV_ICONS: Record<string, string[]> = {
   home: ['M3 11l9-7.5 9 7.5', 'M5.5 9.5V20h13V9.5', 'M10 20v-6h4v6'],

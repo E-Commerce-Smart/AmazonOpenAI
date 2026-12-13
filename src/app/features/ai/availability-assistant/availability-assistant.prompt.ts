@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the prompt of the AI Availability Assistant. The engine decides what is free;
+// The prompt of the AI Availability Assistant. The engine decides what is free;
 // the AI only phrases the answer from the finished facts.
 import type { AiPrompt } from '@core/ai';
 

@@ -1,4 +1,4 @@
-// Page #33   |   Owner: Wadea   |   URL: /shop/confirmation/:id[?order=id1,id2]
+// URL: /shop/confirmation/:id[?order=id1,id2]
 // Success page after the payment: order number, items, total, delivery and what happens next. Owner only.
 import { DecimalPipe } from '@angular/common';
 import { Component, OnDestroy, computed, inject, signal } from '@angular/core';

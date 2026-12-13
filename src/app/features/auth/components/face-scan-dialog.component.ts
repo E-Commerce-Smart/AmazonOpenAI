@@ -1,4 +1,4 @@
-// Feature-local component of "Login & register" (Eyad). A window that shows the LIVE camera while the face is scanned,
+// Feature-local component of "Login & register". A window that shows the LIVE camera while the face is scanned,
 // then the result. The page decides what happens next (go in, or stay). It only calls AuthService.
 //   mode 'unlock' -> AuthService.unlockWithFace()   (login page, up to MAX_FACE_TRIES pictures)
 //   mode 'enable' -> AuthService.enableFaceUnlock() (after a normal login, one picture)

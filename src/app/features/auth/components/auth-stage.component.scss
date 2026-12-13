@@ -1,4 +1,4 @@
-// The look of the login and register pages (Eyad): a light ivory page with a plum velvet envelope. The envelope opens
+// The look of the login and register pages: a light ivory page with a plum velvet envelope. The envelope opens
 // and its letter becomes the card with the form. Colours are the plum and peach of the site (home page, header).
 
 :host {
@@ -24,7 +24,7 @@
 
   position: relative;
   display: block;
-  // The page layout (Wadea's) adds 1rem of side padding around every page: cancel it so the dark stage reaches both edges.
+  // The page layout adds 1rem of side padding around every page: cancel it so the dark stage reaches both edges.
   margin-inline: -1rem;
   isolation: isolate;
   overflow: hidden;

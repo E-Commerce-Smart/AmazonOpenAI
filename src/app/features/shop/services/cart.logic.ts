@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — pure cart maths for page #30 (no Angular, easy to unit test).
+// Pure cart maths for page #30 (no Angular, easy to unit test).
 import { checkRentalRequest, type RentalBlock } from '@core/rental-engine';
 import type { Cart } from '@data/models/cart.model';
 import type { Product } from '@data/models/product.model';

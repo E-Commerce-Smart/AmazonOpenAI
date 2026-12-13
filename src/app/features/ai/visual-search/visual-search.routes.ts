@@ -1,4 +1,4 @@
-// Owner: Eyad — module #15 AI Visual Product Search
+// AI Visual Product Search
 import { Routes } from '@angular/router';
 
 export const VISUAL_SEARCH_ROUTES: Routes = [

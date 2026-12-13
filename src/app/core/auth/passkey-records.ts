@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — plain functions that build what the fingerprint / Face ID flow needs.
+// Plain functions that build what the fingerprint / Face ID flow needs.
 // No Angular here, so they are easy to read and to test.
 import type { PasskeyRecord } from '@core/firebase';
 import type {

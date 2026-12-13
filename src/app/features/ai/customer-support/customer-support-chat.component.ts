@@ -1,4 +1,3 @@
-// Module #14   |   Owner: Alaa
 // The customer support chat as a floating bubble in the corner of the screen. Click the bubble to open the chat window.
 // It answers from the FAQ and from the customer's own order, rental and booking statuses.
 import { Component, ElementRef, inject, input, signal, viewChild, type OnInit } from '@angular/core';

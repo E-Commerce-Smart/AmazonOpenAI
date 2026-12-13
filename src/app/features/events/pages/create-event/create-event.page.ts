@@ -1,5 +1,5 @@
 import { EventPhotoUploadComponent } from '../../components/event-photo-upload.component';
-// Page #26 | Owner: Raghad | URL: /events/new
+// URL: /events/new
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';

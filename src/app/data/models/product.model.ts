@@ -1,6 +1,3 @@
-// GENERATED from team/entities/products.json — DO NOT EDIT BY HAND.
-// Owner: Taimaa (taimaa). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Product / equipment — Equipment listed for sale, rent or both by a company. */
 export interface Product {
   id: string; // assigned by MockAPI

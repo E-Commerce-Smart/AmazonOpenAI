@@ -1,4 +1,4 @@
-// Page #13   |   Owner: Wadea   |   URL: /rentals/confirmation/:id
+// URL: /rentals/confirmation/:id
 // Success page after a rental request: number, period, cost, status and what happens next.
 import { DecimalPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';

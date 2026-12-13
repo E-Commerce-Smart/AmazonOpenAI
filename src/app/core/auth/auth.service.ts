@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — Firebase Auth (who you are) + the `users` record in Realtime Database (role, status, company).
+// Firebase Auth (who you are) + the `users` record in Realtime Database (role, status, company).
 // Everybody READS this service; nobody else writes auth logic. Names that other code relies on and must stay stable:
 // profile(), role(), isAuthenticated(), isActive(), whenReady(), logout().
 import { Injectable, computed, inject, signal } from '@angular/core';

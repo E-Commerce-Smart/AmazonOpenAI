@@ -1,4 +1,4 @@
-// Owner: Alaa — module #26 Event Collaboration & Team Management
+// Event Collaboration & Team Management
 import { Routes } from '@angular/router';
 
 export const EVENT_COLLABORATION_ROUTES: Routes = [

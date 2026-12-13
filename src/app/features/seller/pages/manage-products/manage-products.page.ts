@@ -1,4 +1,4 @@
-// Page #42   |   Owner: Sara Alrjoub   |   URL: /seller/products
+// URL: /seller/products
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators, type ValidatorFn } from '@angular/forms';

@@ -1,6 +1,3 @@
-// GENERATED from team/entities/rfqs.json — DO NOT EDIT BY HAND.
-// Owner: Sara Aldoulat (sara-aldoulat). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Request for quotation — Customer request sent to several companies. Companies answer with `quotes`. */
 export interface Rfq {
   id: string; // assigned by MockAPI

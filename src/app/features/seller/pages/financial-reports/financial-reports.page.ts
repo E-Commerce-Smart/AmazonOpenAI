@@ -1,4 +1,4 @@
-// Page #49   |   Owner: Sara Alrjoub   |   URL: /seller/reports
+// URL: /seller/reports
 import { CurrencyPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';

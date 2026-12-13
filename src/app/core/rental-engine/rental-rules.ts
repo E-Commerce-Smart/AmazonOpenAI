@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the RULES of renting, as plain functions (no Angular, easy to test).
+// The RULES of renting, as plain functions (no Angular, easy to test).
 // Pages never repeat these rules: they call checkRentalRequest(), lateFee(), earlyReturnRefund()...
 // Decisions the team may change in ONE place (here):
 //   - the late fee is charged per unit and per late day

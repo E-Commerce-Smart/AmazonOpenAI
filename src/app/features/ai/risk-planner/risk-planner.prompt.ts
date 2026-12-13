@@ -1,4 +1,4 @@
-// OWNER: Alaa (alaa) — AI prompt and parser for #20 AI Risk & Contingency Planner.
+// AI prompt and parser for #20 AI Risk & Contingency Planner.
 import type { AiPrompt } from '@core/ai';
 import { cleanRisk, sortRisks, type Risk } from './risk-planner.logic';
 

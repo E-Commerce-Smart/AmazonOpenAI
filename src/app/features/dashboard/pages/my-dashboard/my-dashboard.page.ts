@@ -1,4 +1,4 @@
-// Page #66   |   Owner: Wadea   |   URL: /dashboard
+// URL: /dashboard
 // One page for a customer: orders in progress, rentals, bookings and events coming up, wishlist, recent orders and quick links.
 // Data used: orders, rentals, bookings, events, favorites
 import { CurrencyPipe, DatePipe } from '@angular/common';

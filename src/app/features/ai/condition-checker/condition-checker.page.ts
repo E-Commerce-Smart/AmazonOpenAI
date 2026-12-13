@@ -1,4 +1,4 @@
-// Module #11   |   Owner: Eyad   |   URL: /ai/condition-checker[?item=<id>|?product=<id>]   (company / provider only, the route guard is set)
+// URL: /ai/condition-checker[?item=<id>|?product=<id>]   (company / provider only, the route guard is set)
 // The company picks an inventory item and sends 1 to 4 photos. The AI suggests a rating and lists what it sees.
 // The company confirms or changes the rating; only then the item and its history are updated.
 import { Component, computed, inject, signal } from '@angular/core';

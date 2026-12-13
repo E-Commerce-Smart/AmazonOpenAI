@@ -1,4 +1,4 @@
-// Module #26   |   Owner: Alaa   |   URL: /modules/event-collaboration
+// URL: /modules/event-collaboration
 // A team per event: invite people by e-mail, change roles, give out tasks and see the shared schedule.
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';

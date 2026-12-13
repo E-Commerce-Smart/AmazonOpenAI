@@ -1,6 +1,3 @@
-// GENERATED from team/entities/contactMessages.json — DO NOT EDIT BY HAND.
-// Owner: Taimaa (taimaa). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Contact form message — Messages sent from the Contact Us form. */
 export interface ContactMessage {
   id: string; // assigned by MockAPI

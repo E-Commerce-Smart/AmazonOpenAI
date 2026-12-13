@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the shared UI kit.
+// Tests of the shared UI kit.
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, Validators } from '@angular/forms';

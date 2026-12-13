@@ -1,4 +1,4 @@
-// Owner: Raghad — the URLs of the "Admin dashboard" feature.
+// The URLs of the "Admin dashboard" feature.
 // You may add routes here for new pages of YOUR feature. Never edit app.routes.ts.
 import { Routes } from '@angular/router';
 

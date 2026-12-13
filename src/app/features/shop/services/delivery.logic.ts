@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — turns the delivery choice of the checkout into one delivery fee and one shipment per order.
+// Turns the delivery choice of the checkout into one delivery fee and one shipment per order.
 // One checkout can create several orders (one per company), and every company ships its own parcel.
 import { buildShipment, type DeliveryChoice } from '@shared/delivery';
 import type { GroupDelivery } from './checkout.logic';

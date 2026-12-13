@@ -1,4 +1,4 @@
-# functions/ — server side (owner: Alaa)
+# functions/ — server side
 
 Contains the `sendEmail` function: it sends the e-mails of the platform through SMTP (nodemailer).
 The SMTP password exists ONLY here, as server secrets. It is never in the Angular app or in the repository.
@@ -15,16 +15,16 @@ The body is never logged.
 `src/index.ts` (the function, secrets, SMTP) · `src/send-email.ts` (the rules) · `src/templates.ts` (8 templates, EN and AR) · `src/validation.ts` · `src/rate-limit.ts` · `src/*.spec.ts` (tests)
 
 ## Local development (no deploy, no Blaze plan)
-`npm start` also starts `scripts/mail-server.mjs` (Wadea). It imports the files of `src/` here and sends the e-mails through SMTP with `SMTP_USER` / `SMTP_PASS` from the local `.env`. See `docs/LOCAL-EMAIL.md`.
+`npm start` also starts `scripts/mail-server.mjs`. It imports the files of `src/` here and sends the e-mails through SMTP with `SMTP_USER` / `SMTP_PASS` from the local `.env`. See `docs/LOCAL-EMAIL.md`.
 Because of that, keep these files free of `firebase-admin`, `firebase-functions` and `nodemailer` (only `index.ts` may use them), and do not rename them or the exports `handleSendEmail` and `RateLimiter`: `send-email.ts`, `rate-limit.ts`, `templates.ts`, `validation.ts`, `permissions.ts`, `email-types.ts`.
 The local server does not check the Firebase login; the real function (below) does.
 
 ## First setup of the real function (only if the site goes online)
 1. `cd functions` then `npm install`, `npm test`, `npm run build`.
-2. Wadea must put the project on the Firebase **Blaze** plan and add `functions` to `firebase.json` (see the request file in `team/requests/`).
+2. Put the project on the Firebase **Blaze** plan and add `functions` to `firebase.json`.
 3. Set the secrets (the CLI asks for the value; never write a password in a chat or a file):
    `firebase functions:secrets:set SMTP_HOST` · `SMTP_PORT` (587 or 465) · `SMTP_USER` · `SMTP_PASS` · `SMTP_FROM` (e.g. `Smart Event <you@example.com>`)
-4. `npm run deploy`. Copy the URL of `sendEmail` and send it to Wadea (he fills `emailApiUrl` in `environment.ts`).
+4. `npm run deploy`. Copy the URL of `sendEmail` into `emailApiUrl` in `environment.ts`.
 
 ## Test with a real mailbox
 Use a personal mailbox with an "app password" (Gmail: smtp.gmail.com, port 587) or a test inbox service like Mailtrap.

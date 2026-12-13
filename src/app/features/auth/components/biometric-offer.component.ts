@@ -1,4 +1,4 @@
-// Feature-local component of "Login & register" (Eyad). Shown right after a normal login or sign-up:
+// Feature-local component of "Login & register". Shown right after a normal login or sign-up:
 // offers to enable fingerprint / Face ID (passkey) and camera face unlock on this device.
 // It only calls AuthService; it never touches the camera, a template or a key itself.
 import { Component, computed, inject, output, signal } from '@angular/core';

@@ -1,4 +1,4 @@
-// Page #68   |   Owner: Wadea   |   URL: /admin/moderation
+// URL: /admin/moderation
 // Admins see every review and comment and hide or restore one. Only the `status` changes: nothing is deleted.
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';

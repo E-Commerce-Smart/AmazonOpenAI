@@ -1,6 +1,3 @@
-// GENERATED from team/entities/contracts.json — DO NOT EDIT BY HAND.
-// Owner: Alaa (alaa). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Digital contract & deposit — E-signed agreement for a rental or booking, with deposit state and before/after condition reports. */
 export interface Contract {
   id: string; // assigned by MockAPI

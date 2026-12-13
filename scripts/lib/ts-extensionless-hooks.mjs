@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — lets Node import the TypeScript files of functions/src (used by the local mail server).
+// Lets Node import the TypeScript files of functions/src (used by the local mail server).
 //  1) resolve: those files import each other without ".ts", so we add it.
 //  2) load: Node cannot run every TypeScript feature by itself (for example constructor parameter properties),
 //     so the TypeScript compiler that is already installed turns the file into plain JavaScript.

@@ -1,5 +1,5 @@
 // Module #26 Event Collaboration & Team Management — the team rules, in small pure functions.
-// The event model (Raghad) stores the team as `team[]` with role owner|organizer|viewer and a list of permissions.
+// The event model stores the team as `team[]` with role owner|organizer|viewer and a list of permissions.
 // We map the three roles of the brief onto it, without changing her model:
 //   viewer  -> role 'viewer'
 //   editor  -> role 'organizer'

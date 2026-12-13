@@ -1,4 +1,4 @@
-// Owner: Eyad — module #2 AI Room Scanner
+// AI Room Scanner
 import { Routes } from '@angular/router';
 
 export const ROOM_SCANNER_ROUTES: Routes = [

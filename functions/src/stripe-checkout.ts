@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — the two Stripe functions (TEST mode only): createCheckoutSession and stripeWebhook.
+// The two Stripe functions (TEST mode only): createCheckoutSession and stripeWebhook.
 // The keys live ONLY here, as server secrets. Set them once (the CLI asks for the value, never type it in a chat or a file):
 //   firebase functions:secrets:set STRIPE_SECRET_KEY       (must start with sk_test_)
 //   firebase functions:secrets:set STRIPE_WEBHOOK_SECRET   (starts with whsec_, shown when you add the webhook in Stripe)

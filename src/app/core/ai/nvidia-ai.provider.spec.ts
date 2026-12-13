@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the real AI provider (no network: the HTTP call is faked).
+// Tests of the real AI provider (no network: the HTTP call is faked).
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';

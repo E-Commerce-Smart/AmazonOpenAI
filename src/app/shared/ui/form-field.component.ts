@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — shared UI kit. A label + your input + the validation message, all in one.
+// Shared UI kit. A label + your input + the validation message, all in one.
 //
 //   <app-form-field label="Email" [control]="form.controls.email">
 //     <input type="email" [formControl]="form.controls.email" />

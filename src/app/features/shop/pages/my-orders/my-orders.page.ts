@@ -1,4 +1,4 @@
-// Page #34   |   Owner: Wadea   |   URL: /shop/orders
+// URL: /shop/orders
 // The purchase history of the user: filter by status, pay a pending order, open the details.
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';

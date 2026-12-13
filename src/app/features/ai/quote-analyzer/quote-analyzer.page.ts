@@ -1,4 +1,4 @@
-// Module #18   |   Owner: Alaa   |   URL: /ai/quote-analyzer
+// URL: /ai/quote-analyzer
 // Choose the quotes of one of your requests (or paste a contract text): key terms, hidden costs, risks and a recommendation.
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';

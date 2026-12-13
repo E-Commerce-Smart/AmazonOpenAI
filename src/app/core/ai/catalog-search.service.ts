@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — lets AI answers use REAL items. It searches the catalog through the repositories and
+// Lets AI answers use REAL items. It searches the catalog through the repositories and
 // removes every suggestion whose id does not exist, so the model can never invent a product, service or venue.
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom, type Observable } from 'rxjs';

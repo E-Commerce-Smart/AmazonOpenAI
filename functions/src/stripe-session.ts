@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — the createCheckoutSession rules: who may pay what, and what Stripe is asked to charge.
+// The createCheckoutSession rules: who may pay what, and what Stripe is asked to charge.
 // Everything that needs the outside world is given in (`deps`), so the tests use fakes.
 import { RateLimiter } from './rate-limit';
 import { encodeTargets, isSupportedCurrency, parseCheckoutRequest, toStripeCharge, type SupportedCurrency } from './stripe-rules';

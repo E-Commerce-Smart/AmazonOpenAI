@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — small rules of page #33 Order Confirmation (no Angular, easy to unit test).
+// Small rules of page #33 Order Confirmation (no Angular, easy to unit test).
 import type { Order } from '@data/models/order.model';
 import type { Payment } from '@data/models/payment.model';
 

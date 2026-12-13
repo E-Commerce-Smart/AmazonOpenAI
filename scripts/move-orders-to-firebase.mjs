@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — copies orders, rentals and payments from MockAPI into Firebase (data/<collection>/<id>).
+// Copies orders, rentals and payments from MockAPI into Firebase (data/<collection>/<id>).
 // They moved to Firebase so the Stripe server (functions/src/stripe*.ts) can find and mark them paid.
 //
 //   Check first (changes nothing, needs no password):  node scripts/move-orders-to-firebase.mjs --dry-run

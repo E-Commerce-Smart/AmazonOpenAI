@@ -1,4 +1,4 @@
-// Owner: Sara Alrjoub — module #9 AI Seller Assistant
+// AI Seller Assistant
 import { Routes } from '@angular/router';
 
 export const SELLER_ASSISTANT_ROUTES: Routes = [

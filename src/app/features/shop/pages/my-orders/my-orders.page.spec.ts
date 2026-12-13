@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of page #34 My Orders and its small rules.
+// Tests of page #34 My Orders and its small rules.
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';

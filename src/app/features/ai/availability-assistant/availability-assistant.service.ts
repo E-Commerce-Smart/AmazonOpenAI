@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — reads the products and rentals the AI Availability Assistant needs (repositories only).
+// Reads the products and rentals the AI Availability Assistant needs (repositories only).
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type { Product } from '@data/models/product.model';

@@ -1,4 +1,4 @@
-// OWNER: Alaa (alaa) — AI prompts and parsers for #18 AI Contract & Quote Analyzer.
+// AI prompts and parsers for #18 AI Contract & Quote Analyzer.
 import type { AiPrompt } from '@core/ai';
 import { PASTED_ID, type QuoteFacts } from './quote-analyzer.logic';
 

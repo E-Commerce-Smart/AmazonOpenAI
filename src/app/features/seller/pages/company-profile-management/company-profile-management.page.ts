@@ -1,4 +1,4 @@
-// Page #50   |   Owner: Sara Alrjoub   |   URL: /seller/profile
+// URL: /seller/profile
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';

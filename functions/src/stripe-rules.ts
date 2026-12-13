@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — the small, pure rules of the Stripe test-mode payment (no network, easy to test).
+// The small, pure rules of the Stripe test-mode payment (no network, easy to test).
 // Stripe works in the SMALLEST unit of a currency (cents). This file turns our prices into what Stripe is asked to charge.
 
 /** Our currencies (same list as the `payments` entity). */

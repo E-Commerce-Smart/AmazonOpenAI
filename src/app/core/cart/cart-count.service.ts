@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — how many things are in the logged-in person's cart, for the badge in the header.
+// How many things are in the logged-in person's cart, for the badge in the header.
 // It reloads when someone logs in or out, and whenever any code changes a cart (see data-changes.ts).
 import { effect, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';

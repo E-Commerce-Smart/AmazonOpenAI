@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — models often wrap their JSON in ```json fences or add a sentence around it. This finds the JSON.
+// Models often wrap their JSON in ```json fences or add a sentence around it. This finds the JSON.
 
 /** Returns the JSON object found in a model answer, or null when there is none. */
 export function extractJson(text: string | undefined): unknown {

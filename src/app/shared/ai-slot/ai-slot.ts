@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the "AI slot": an empty placeholder any page can show where an AI feature belongs.
+// The "AI slot": an empty placeholder any page can show where an AI feature belongs.
 //
 // HOW TO USE (everyone, including juniors):
 //   import { AiSlot } from '@shared/ai-slot/ai-slot';
@@ -48,7 +48,7 @@ import { RouterLink } from '@angular/router';
   `,
 })
 export class AiSlot {
-  /** Slug of the AI feature, e.g. 'shopping-assistant' (see the list in RULES.md). */
+  /** Slug of the AI feature, e.g. 'shopping-assistant' (the folder name under features/ai). */
   readonly feature = input.required<string>();
   readonly label = input('Ask AI');
   /** `outline` (default) or `filled` (solid champagne pill). */

@@ -1,4 +1,4 @@
-// Page #45   |   Owner: Sara Alrjoub   |   URL: /seller/services
+// URL: /seller/services
 import { CurrencyPipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';

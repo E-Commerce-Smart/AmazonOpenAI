@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — DEMO data for the whole team: many varied companies, products, services, venues,
+// DEMO data for the whole team: many varied companies, products, services, venues,
 // catering offers and reviews, so every listing page has something to show.
 //
 //   npm run seed:demo -- https://<project>-default-rtdb.<region>.firebasedatabase.app   (adds the demo records)

@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the bell with the unread count. Put it in a layout for signed-in users only.
+// The bell with the unread count. Put it in a layout for signed-in users only.
 // It starts the 30-second check when it appears and stops it when it disappears (for example on log out).
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';

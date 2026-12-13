@@ -1,4 +1,4 @@
-// Owner: Eyad — module #1 AI Event Designer
+// AI Event Designer
 import { Routes } from '@angular/router';
 
 export const EVENT_DESIGNER_ROUTES: Routes = [

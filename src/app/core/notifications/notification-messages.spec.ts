@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the notification texts of the money path.
+// Tests of the notification texts of the money path.
 import {
   newOrderForSellerText,
   newRentalRequestText,

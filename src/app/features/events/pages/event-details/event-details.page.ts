@@ -1,7 +1,6 @@
-// Page #28   |   Owner: Raghad   |   URL: /events/:id
+// URL: /events/:id
 // Venue, equipment, services, catering, budget, linked orders/bookings.
 // Data used: events, rentals, orders, bookings, eventRequirements
-// YOUR PROMPT: run  npm run task -- 28  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
 // TODO: replace the placeholder below with the real page.
 import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
