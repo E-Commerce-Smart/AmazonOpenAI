@@ -11,7 +11,7 @@ import type { User } from '@data/models/user.model';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { NotificationService } from '@core/notifications';
 import { UsersRepository } from '@data/repositories/users.repository';
-import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent } from '@shared/ui';
+import { ConfirmDialogComponent, DataStateComponent, DetailsDialogComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent } from '@shared/ui';
 import {
   COMPANY_TABS,
   MAX_REASON_LENGTH,
@@ -37,7 +37,7 @@ interface PendingDecision {
 
 @Component({
   selector: 'app-manage-companies-page',
-  imports: [DatePipe, ReactiveFormsModule, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
+  imports: [DatePipe, ReactiveFormsModule, ConfirmDialogComponent, DataStateComponent, DetailsDialogComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent],
   template: `
     <section class="page">
       <app-page-header title="Manage companies" subtitle="Approve or suspend company and provider accounts." />
@@ -102,8 +102,7 @@ interface PendingDecision {
       </app-data-state>
 
       @if (selectedCompany(); as details) {
-        <aside class="panel" aria-label="Company details">
-          <h2>{{ details.name }}</h2>
+        <app-details-dialog [title]="details.name" (closed)="selectedCompany.set(null)">
           <p>{{ details.description }}</p>
           <dl>
             <dt>Type</dt><dd>{{ details.businessType }}</dd>
@@ -112,8 +111,7 @@ interface PendingDecision {
             <dt>E-mail</dt><dd>{{ details.contact.email }}</dd>
             <dt>Website</dt><dd>{{ details.contact.website || '—' }}</dd>
           </dl>
-          <button type="button" class="outline" (click)="selectedCompany.set(null)">Close</button>
-        </aside>
+        </app-details-dialog>
       }
 
       <app-confirm-dialog
