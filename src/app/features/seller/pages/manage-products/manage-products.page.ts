@@ -9,7 +9,9 @@ import type { Category } from '@data/models/category.model';
 import type { Product } from '@data/models/product.model';
 import { CategoriesRepository } from '@data/repositories/categories.repository';
 import { InventoryItemsRepository } from '@data/repositories/inventory-items.repository';
+import { OrdersRepository } from '@data/repositories/orders.repository';
 import { ProductsRepository } from '@data/repositories/products.repository';
+import { RentalsRepository } from '@data/repositories/rentals.repository';
 import { AiSlot } from '@shared/ai-slot/ai-slot';
 import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent, pageSlice } from '@shared/ui';
 import { addDays, todayKey } from '../../seller.logic';
@@ -67,7 +69,7 @@ import { SellerSuccessDialogComponent } from '../../seller-success-dialog.compon
         <section class="repeat"><div class="section-head"><h3>Photos *</h3><button class="form-add" type="button" (click)="addImage()">Add photo</button></div><div formArrayName="images">@for (control of images.controls; track $index) { <div class="repeat-row image-row"><app-seller-image-picker label="Product photo" [control]="control" [required]="true" [removable]="false" [disabled]="isSaving()" /><button class="form-remove" type="button" (click)="images.removeAt($index)">Remove</button></div> }</div><app-ai-slot feature="image-enhancer" label="Improve photos" /></section>
         @if (saveError()) { <p class="error" role="alert">{{ saveError() }}</p> }<div class="modal-actions"><button type="button" (click)="closeForm()">Cancel</button><button class="primary" type="submit" [disabled]="isSaving() || form.pending">{{ isSaving() ? 'Saving…' : 'Save product' }}</button></div>
       </form></div> }
-      <app-confirm-dialog [open]="productToDelete() !== null" title="Delete this product?" message="The listing will be removed and cannot be recovered." confirmLabel="Delete product" [danger]="true" (confirmed)="deleteProduct()" (cancelled)="productToDelete.set(null)" />
+      <app-confirm-dialog [open]="productToDelete() !== null" title="Delete this product?" message="We will check for linked orders and rental requests first. Products with orders, rental requests, or tracked inventory cannot be deleted." confirmLabel="Delete product" [danger]="true" (confirmed)="deleteProduct()" (cancelled)="productToDelete.set(null)" />
     </section>
   `,
   styles: `
@@ -84,6 +86,8 @@ export class ManageProductsPage {
   private readonly auth = inject(AuthService); private readonly productsRepository = inject(ProductsRepository); private readonly categoriesRepository = inject(CategoriesRepository);
   readonly products = signal<Product[]>([]); readonly categories = signal<Category[]>([]); readonly isLoading = signal(true); readonly loadError = signal<string | null>(null); readonly actionError = signal<string | null>(null); readonly message = signal<string | null>(null); readonly saveError = signal<string | null>(null); readonly isSaving = signal(false);
   private readonly inventoryItemsRepository = inject(InventoryItemsRepository);
+  private readonly ordersRepository = inject(OrdersRepository);
+  private readonly rentalsRepository = inject(RentalsRepository);
   readonly isDeleting = signal(false);
   readonly search = signal(''); readonly categoryFilter = signal('all'); readonly page = signal(1); readonly pageSize = PAGE_SIZE; readonly formOpen = signal(false); readonly editingProduct = signal<Product | null>(null); readonly productToDelete = signal<Product | null>(null);
   private availabilityDate(field: 'from' | 'to'): ValidatorFn {
@@ -109,9 +113,19 @@ export class ManageProductsPage {
     this.isDeleting.set(true);
 
     try {
-      const trackedUnits = await firstValueFrom(this.inventoryItemsRepository.list({ productId: product.id, limit: 1 }));
+      const [trackedUnits, companyOrders, rentalRequests] = await Promise.all([
+        firstValueFrom(this.inventoryItemsRepository.list({ productId: product.id, limit: 1 })),
+        firstValueFrom(this.ordersRepository.list({ companyId: product.companyId })),
+        firstValueFrom(this.rentalsRepository.list({ companyId: product.companyId, productId: product.id })),
+      ]);
+      const hasOrders = companyOrders.some((order) => order.items.some((item) => item.productId === product.id));
+
       if (trackedUnits.length > 0) {
         this.actionError.set(`${product.name} has tracked units and cannot be deleted.`);
+        return;
+      }
+      if (hasOrders || rentalRequests.length > 0) {
+        this.actionError.set(`${product.name} has orders or rental requests and cannot be deleted.`);
         return;
       }
 
