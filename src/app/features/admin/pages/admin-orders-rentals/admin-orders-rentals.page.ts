@@ -2,21 +2,20 @@
 // Monitor purchase and rental transactions.
 // Data used: orders, rentals
 import { Component, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AuthService } from '@core/auth/auth.service';
-import { firstValueFrom } from 'rxjs';
+
+
+import { firstValueFrom, timeout } from 'rxjs';
 import type { Order } from '@data/models/order.model';
 import type { Rental } from '@data/models/rental.model';
 import { OrdersRepository } from '@data/repositories/orders.repository';
 import { RentalsRepository } from '@data/repositories/rentals.repository';
-import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, StatusBadgeComponent } from '@shared/ui';
+import { DataStateComponent, PageHeaderComponent, StatusBadgeComponent } from '@shared/ui';
 
 interface TransactionRow { id: string; number: string; userId: string; companyId: string; date: string; total: number; currency: string; status: string; }
 
 @Component({
   selector: 'app-admin-orders-rentals-page',
-  imports: [RouterLink, ReactiveFormsModule, ConfirmDialogComponent, FormFieldComponent, DataStateComponent, PageHeaderComponent, StatusBadgeComponent],
+  imports: [ DataStateComponent, PageHeaderComponent, StatusBadgeComponent],
   styleUrls: ['../../raghad-palette.scss', '../../admin-polish.scss', './transaction-table.scss'],
   styles: `
     .transaction-dialog { width: min(38rem, calc(100vw - 2rem)); max-height: 85dvh; overflow: auto; padding: 1.75rem; border: 1px solid #d8c5cf; border-radius: 1.25rem; background: #fffcf8; color: #241b24; box-shadow: 0 1rem 4rem #241b2440; }
@@ -27,6 +26,9 @@ interface TransactionRow { id: string; number: string; userId: string; companyId
     .transaction-dialog dl { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; margin:1.5rem 0; }
     .transaction-dialog dt { color:#7a5e6b; font-size:.85rem; margin-bottom:.35rem; }
     .transaction-dialog dd { margin:0; overflow-wrap:anywhere; font-weight:600; }
+    .full-details { border-top:1px solid #d8c5cf; padding-top:1rem; }
+    .full-details ul { list-style:none; padding:0; }
+    .full-details li { display:flex; flex-wrap:wrap; gap:.75rem; padding:.6rem 0; border-bottom:1px solid #d8c5cf; font-size:.85rem; }
     @media(max-width:32rem) { .transaction-dialog dl { grid-template-columns:1fr; } }
   `,
   template: `
@@ -59,11 +61,7 @@ interface TransactionRow { id: string; number: string; userId: string; companyId
                   <td data-label="Total" class="transaction-total">{{ item.total }} {{ item.currency }}</td>
                   <td data-label="Status"><app-status-badge [status]="item.status" /></td>
                   <td data-label="Actions"><div class="row-actions">
-                    <a [routerLink]="kind() === 'order' ? ['/shop/orders', item.id] : ['/rentals', item.id]" [attr.aria-label]="'Open details for ' + item.number">Open details</a>
-                    <button class="primary" type="button" (click)="viewTransaction(item)" [attr.aria-label]="'View transaction ' + item.number">View transaction</button>
-                    @if (kind() === 'order' && item.status === 'pending') {
-                      <button class="danger-outline" type="button" (click)="requestCancellation(item.id)" [disabled]="isSaving()" [attr.aria-label]="'Cancel order ' + item.number">Cancel order</button>
-                    }
+                    <button class="primary" type="button" (click)="openDetails(item)" aria-haspopup="dialog" [attr.aria-label]="'View details for ' + item.number">View details</button>
                   </div></td>
                 </tr>
               }
@@ -72,42 +70,69 @@ interface TransactionRow { id: string; number: string; userId: string; companyId
         </div>
         <div class="transaction-totals">@for (total of totals(); track total.currency) { <p>Total <strong>{{ total.amount }} {{ total.currency }}</strong></p> }</div>
       </app-data-state>
-      <dialog #transactionDialog class="transaction-dialog" aria-labelledby="transaction-title" (close)="selected.set(null)" (click)="$event.target === transactionDialog && transactionDialog.close()">
+      <dialog #transactionDialog class="transaction-dialog" aria-labelledby="transaction-title" (close)="closeDetails()" (click)="$event.target === transactionDialog && transactionDialog.close()">
         @if (selected(); as item) {
           <header><div><p>TRANSACTION DETAILS</p><h2 id="transaction-title">{{ item.number }}</h2></div><button type="button" aria-label="Close transaction details" (click)="transactionDialog.close()">×</button></header>
           <app-status-badge [status]="item.status" />
           <dl><div><dt>Customer</dt><dd>{{ item.userId }}</dd></div><div><dt>Company</dt><dd>{{ item.companyId }}</dd></div><div><dt>Date</dt><dd>{{ item.date }}</dd></div><div><dt>Total</dt><dd>{{ item.total }} {{ item.currency }}</dd></div></dl>
+          @if (detailsLoading()) { <p role="status">Loading full details…</p> }
+          @if (detailsError()) { <p role="alert">{{ detailsError() }}</p><button type="button" (click)="openDetails(item)">Retry details</button> }
+          @if (fullDetails(); as details) {
+            <section class="full-details"><h3>Items</h3><ul>@for (line of details.lines; track $index) { <li><strong>{{ line.name }}</strong><span>Quantity: {{ line.quantity }}</span><span>{{ line.total }} {{ item.currency }}</span></li> } @empty { <li>No item details recorded.</li> }</ul>
+            <h3>Delivery and payment</h3><dl>@for (field of details.fields; track field.label) { <div><dt>{{ field.label }}</dt><dd>{{ field.value || 'Not recorded' }}</dd></div> }</dl>
+            @if (details.notes) { <h3>Notes</h3><p>{{ details.notes }}</p> }
+            <h3>Status history</h3><ul>@for (entry of details.history; track $index) { <li><app-status-badge [status]="entry.status" /><span>{{ entry.at }}</span></li> } @empty { <li>No status history recorded.</li> }</ul></section>
+          }
           <button class="primary" type="button" (click)="transactionDialog.close()">Close details</button>
         }
       </dialog>
-      @if (cancellingOrder()) {
-        <section aria-label="Cancel order">
-          <app-form-field label="Cancellation reason" [control]="reason"><textarea [formControl]="reason"></textarea></app-form-field>
-          <button class="primary" type="button" (click)="confirmCancellation()" [disabled]="isSaving()">Continue cancellation</button>
-          <button type="button" (click)="cancellingOrder.set(null)" [disabled]="isSaving()">Keep order</button>
-        </section>
-      }
-      @if (actionError()) { <p role="alert">{{ actionError() }}</p> }
-      <app-confirm-dialog [open]="askConfirmation()" title="Cancel pending order?" confirmLabel="Cancel order" [danger]="true" (confirmed)="cancelOrder()" (cancelled)="askConfirmation.set(false)" />
-
     </section>
   `,
 })
 export class AdminOrdersRentalsPage {
   private readonly ordersRepository = inject(OrdersRepository);
   private readonly rentalsRepository = inject(RentalsRepository);
-  private readonly auth = inject(AuthService);
+
   @ViewChild('transactionDialog') private transactionDialog?: ElementRef<HTMLDialogElement>;
+
   readonly statusOptions = computed(() => this.kind() === 'order'
     ? ['pending', 'confirmed', 'preparing', 'shipped', 'delivered', 'cancelled', 'refunded']
     : ['requested', 'approved', 'rejected', 'delivered', 'active', 'returned', 'late', 'cancelled', 'completed']);
-  viewTransaction(item: TransactionRow): void { this.selected.set(item); this.transactionDialog?.nativeElement.showModal(); }
+  readonly detailsLoading = signal(false);
+  readonly detailsError = signal('');
+  readonly fullDetails = signal<{ lines: { name: string; quantity: number; total: number }[]; fields: { label: string; value: string }[]; history: { status: string; at: string }[]; notes: string } | null>(null);
+  private detailsRequest = 0;
+  closeDetails(): void { this.detailsRequest++; this.selected.set(null); this.fullDetails.set(null); this.detailsLoading.set(false); this.detailsError.set(''); }
+  private showDetailsDialog(item: TransactionRow): void {
+    this.closeDetails(); this.selected.set(item);
+    const dialog = this.transactionDialog?.nativeElement; if (dialog && !dialog.open) dialog.showModal();
+  }
+  async openDetails(item: TransactionRow): Promise<void> {
+    this.showDetailsDialog(item);
+    const request = ++this.detailsRequest; const kind = this.kind();
+    this.detailsLoading.set(true);
+    try {
+      const value = kind === 'order' ? await firstValueFrom(this.ordersRepository.get(item.id).pipe(timeout(15000))) : await firstValueFrom(this.rentalsRepository.get(item.id).pipe(timeout(15000)));
+      if (request !== this.detailsRequest || this.selected()?.id !== item.id) return;
+      const address = value.delivery?.address;
+      const fields = [{ label: 'Recipient', value: address?.recipientName ?? '' }, { label: 'Phone', value: address?.phone ?? '' }, { label: 'Address', value: [address?.line1, address?.city].filter(Boolean).join(', ') }, { label: 'Payment reference', value: value.paymentId ?? '' }];
+      let lines: { name: string; quantity: number; total: number }[];
+      let notes = '';
+      if ('orderNo' in value) {
+        lines = (value.items ?? []).map(line => ({ name: line.name, quantity: line.quantity, total: line.lineTotal })); notes = value.notes ?? '';
+        fields.push({ label: 'Delivery method', value: value.delivery?.method ?? '' }, { label: 'Shipping tracking', value: value.shipping?.trackingNo ?? '' });
+        this.orders.update(orders => orders.map(order => order.id === value.id ? value : order));
+      } else {
+        lines = [{ name: value.product?.name || value.productId, quantity: value.quantity, total: value.rentCost }]; notes = value.cancellationReason ?? '';
+        fields.push({ label: 'Rental start', value: value.startDate }, { label: 'Rental end', value: value.endDate }, { label: 'Return due', value: value.return?.dueDate ?? '' }, { label: 'Deposit', value: String(value.depositAmount ?? 0) + ' ' + value.currency });
+        this.rentals.update(rentals => rentals.map(rental => rental.id === value.id ? value : rental));
+      }
+      this.selected.set({ ...item, status: value.status });
+      this.fullDetails.set({ lines, fields, history: value.statusHistory ?? [], notes });
+    } catch { if (request === this.detailsRequest) this.detailsError.set('Could not load transaction details. Please retry.'); }
+    finally { if (request === this.detailsRequest) this.detailsLoading.set(false); }
+  }
   readonly selected = signal<TransactionRow | null>(null);
-  readonly cancellingOrder = signal<Order | null>(null);
-  readonly isSaving = signal(false);
-  readonly askConfirmation = signal(false);
-  readonly actionError = signal('');
-  readonly reason = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(3), Validators.maxLength(500), Validators.pattern(/\S/)] });
   readonly orders = signal<Order[]>([]);
   readonly rentals = signal<Rental[]>([]);
   readonly kind = signal('order');
@@ -130,32 +155,6 @@ export class AdminOrdersRentalsPage {
   });
   readonly totals = computed(() => Array.from(new Set(this.filtered().map(item => item.currency))).map(currency => ({ currency, amount: this.filtered().filter(item => item.currency === currency).reduce((sum, item) => sum + item.total, 0) })));
   constructor() { void this.load(); }
-  requestCancellation(id: string): void {
-    const order = this.orders().find(item => item.id === id && item.status === 'pending');
-    if (!order || this.isSaving()) return;
-    this.cancellingOrder.set(order); this.reason.reset(); this.actionError.set('');
-  }
-  confirmCancellation(): void {
-    this.reason.markAsTouched();
-    if (this.reason.valid && this.cancellingOrder()) this.askConfirmation.set(true);
-  }
-  async cancelOrder(): Promise<void> {
-    const order = this.cancellingOrder();
-    const userId = this.auth.profile()?.id;
-    if (!order || !userId || !this.askConfirmation() || this.reason.invalid || this.isSaving()) return;
-    this.askConfirmation.set(false); this.isSaving.set(true); this.actionError.set('');
-    try {
-      const latest = await firstValueFrom(this.ordersRepository.get(order.id));
-      if (latest.status !== 'pending') { this.actionError.set('Only pending orders can be cancelled here. Reload the latest status.'); return; }
-      const updated = await firstValueFrom(this.ordersRepository.update(order.id, {
-        status: 'cancelled', notes: [latest.notes, 'Admin cancellation: ' + this.reason.value.trim()].filter(Boolean).join('\n'),
-        statusHistory: [...(latest.statusHistory ?? []), { status: 'cancelled', byUserId: userId, at: new Date().toISOString() }],
-      }));
-      this.orders.update(items => items.map(item => item.id === updated.id ? updated : item));
-      this.selected.set(null); this.cancellingOrder.set(null);
-    } catch { this.actionError.set('Could not cancel order. Please retry.'); }
-    finally { this.isSaving.set(false); }
-  }
   async load(): Promise<void> {
     this.isLoading.set(true); this.error.set('');
     try {

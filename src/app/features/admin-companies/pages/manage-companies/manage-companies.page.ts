@@ -3,7 +3,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { EmailService } from '@core/email/email.service';
 import type { Company } from '@data/models/company.model';
@@ -28,7 +28,7 @@ import {
 } from '../../services/manage-companies.logic';
 
 const LOAD_ERROR = 'We could not load the companies. Please try again.';
-const ACTION_ERROR = 'We could not save the change. Nothing else was changed after the failed step. Please try again.';
+const ACTION_ERROR = 'Could not save the company decision. Please retry; saved changes are shown after reloading.';
 
 interface PendingDecision {
   company: Company;
@@ -167,7 +167,7 @@ export class ManageCompaniesPage {
   readonly tabs = COMPANY_TABS;
   readonly companies = signal<Company[]>([]);
   readonly owners = signal<User[]>([]);
-  readonly selectedTab = signal<CompanyStatus>('pending');
+  readonly selectedTab = signal<CompanyStatus>('all');
   readonly isLoading = signal(true);
   readonly loadError = signal<string | null>(null);
   readonly isWorking = signal(false);
@@ -180,7 +180,7 @@ export class ManageCompaniesPage {
 
   readonly reasonControl = new FormControl('', {
     nonNullable: true,
-    validators: [Validators.required, Validators.minLength(MIN_REASON_LENGTH), Validators.maxLength(MAX_REASON_LENGTH)],
+    validators: [Validators.required, Validators.minLength(MIN_REASON_LENGTH), Validators.pattern(/\S/), Validators.maxLength(MAX_REASON_LENGTH)],
   });
 
   readonly visibleCompanies = computed(() => companiesInTab(this.companies(), this.selectedTab()));
@@ -208,7 +208,7 @@ export class ManageCompaniesPage {
   }
 
   ownerName(company: Company): string {
-    return this.owners().find((owner) => owner.id === company.ownerUserId)?.displayName ?? '—';
+    return this.owners().find((owner) => owner.id === company.ownerUserId || owner.uid === company.ownerUserId)?.displayName ?? '—';
   }
 
   chooseTab(status: CompanyStatus): void {
@@ -231,6 +231,8 @@ export class ManageCompaniesPage {
   }
 
   startDecision(company: Company, action: CompanyAction): void {
+    if (this.isWorking()) return;
+    this.actionError.set(null);
     if (needsReason(action)) {
       this.reasonControl.reset('');
       this.reasonDecision.set({ company, action });
@@ -246,12 +248,13 @@ export class ManageCompaniesPage {
   async confirmWithReason(): Promise<void> {
     const decision = this.reasonDecision();
     if (!decision) return;
+    this.reasonControl.setValue(this.reasonControl.value.trim());
     if (this.reasonControl.invalid) {
       this.reasonControl.markAsTouched();
       return;
     }
     await this.decide(decision, this.reasonControl.value);
-    this.reasonDecision.set(null);
+    if (!this.actionError()) this.reasonDecision.set(null);
   }
 
   async confirmWithoutReason(): Promise<void> {
@@ -269,14 +272,22 @@ export class ManageCompaniesPage {
     this.actionWarning.set(null);
     this.actionError.set(null);
     try {
-      const owner = await firstValueFrom(this.usersRepository.get(company.ownerUserId));
+      const owners = this.owners().filter(user => user.id === company.ownerUserId || user.uid === company.ownerUserId);
+      const owner = owners.length === 1 ? owners[0] : await firstValueFrom(this.usersRepository.get(company.ownerUserId).pipe(timeout({ first: 15000 })));
       const statuses = statusesAfter(action);
-      await firstValueFrom(this.usersRepository.update(owner.id, { status: statuses.user }));
+      await firstValueFrom(this.usersRepository.update(owner.id, { status: statuses.user }).pipe(timeout({ first: 15000 })));
       const companyChanges = statuses.company === 'approved' ? { status: statuses.company, approvedAt: new Date().toISOString() } : { status: statuses.company };
-      await firstValueFrom(this.companiesRepository.update(company.id, companyChanges));
+      try { await firstValueFrom(this.companiesRepository.update(company.id, companyChanges).pipe(timeout({ first: 15000 }))); }
+      catch (error) {
+        try { await firstValueFrom(this.usersRepository.update(owner.id, { status: owner.status }).pipe(timeout({ first: 15000 }))); }
+        catch { this.actionWarning.set('The owner status may have changed. Reload and review both account and company status before retrying.'); }
+        throw error;
+      }
       this.companies.update((list) => list.map((item) => (item.id === company.id ? { ...item, ...companyChanges } : item)));
       this.owners.update((list) => list.map((item) => (item.id === owner.id ? { ...item, status: statuses.user } : item)));
-      await this.tellOwner(owner, company, action, reason);
+      if (this.selectedCompany()?.id === company.id) this.selectedCompany.set({ ...company, ...companyChanges });
+      try { await this.tellOwner(owner, company, action, reason); }
+      catch { this.actionWarning.set('The decision was saved, but the owner notification could not be delivered.'); }
       this.actionMessage.set(`${company.name}: ${actionLabel(action).toLowerCase()} done.`);
     } catch {
       this.actionError.set(ACTION_ERROR);
@@ -292,7 +303,9 @@ export class ManageCompaniesPage {
       const message = decisionMessage(company, action, reason);
       await this.notifications.notify(owner.id, 'system', message.title, message.body, message.link);
     }
-    const emailResult = await this.emailService.send(buildDecisionEmail(owner, action, reason));
+    let emailResult;
+    try { emailResult = await this.emailService.send(buildDecisionEmail(owner, action, reason)); }
+    catch { this.actionWarning.set('The decision was saved, but the email could not be sent.'); return; }
     if (!emailResult.ok) {
       this.actionWarning.set(`The decision was saved, but the e-mail was not sent: ${emailResult.error ?? 'unknown error'}`);
     }

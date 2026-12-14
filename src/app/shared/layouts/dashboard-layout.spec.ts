@@ -198,7 +198,7 @@ describe('dashboard notifications', () => {
 describe('shortNavLabel', () => {
   it('shortens long page titles for the narrow sidebar', () => {
     expect(shortNavLabel('Manage Products (Admin)')).toBe('Products');
-    expect(shortNavLabel('Manage Services & Venues')).toBe('Services & venues');
+    expect(shortNavLabel('Manage Services & Venues')).toBe('Services');
     expect(shortNavLabel('Admin Dashboard Home')).toBe('Dashboard');
     expect(shortNavLabel('Company Profile Management')).toBe('Profile');
     expect(shortNavLabel('Manage Users')).toBe('Users');

@@ -1,18 +1,16 @@
 // URL: /admin/bookings
 // Monitor venue and service bookings.
 // Data used: bookings
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
-import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { AuthService } from '@core/auth/auth.service';
 import type { Booking } from '@data/models/booking.model';
 import { BookingsRepository } from '@data/repositories/bookings.repository';
-import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent, pageSlice } from '@shared/ui';
+import { DataStateComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent, pageSlice } from '@shared/ui';
 
 @Component({
   selector: 'app-admin-bookings-page',
-  imports: [CurrencyPipe, ReactiveFormsModule, ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent],
+  imports: [CurrencyPipe, DatePipe, DataStateComponent, PageHeaderComponent, PaginationComponent, StatusBadgeComponent],
   styleUrls: ['../../raghad-palette.scss', '../../admin-polish.scss', './booking-details.scss', './booking-table.scss'],
   template: `
     <section class="admin-page">
@@ -42,7 +40,7 @@ import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHea
                   <td data-label="Status"><app-status-badge [status]="booking.status" /></td>
                   <td data-label="Actions"><div class="booking-actions">
                     <button type="button" aria-haspopup="dialog" [attr.aria-label]="'Details for ' + booking.bookingNo" (click)="openDetails(booking)">Details</button>
-                    @if (canCancel(booking)) { <button class="danger-outline" type="button" [attr.aria-label]="'Cancel booking ' + booking.bookingNo" (click)="requestCancel(booking)" [disabled]="isSaving()">Cancel booking</button> }
+                    <button class="primary" type="button" aria-haspopup="dialog" [attr.aria-label]="'Track booking ' + booking.bookingNo" (click)="track(booking)" [disabled]="isSaving()">Track</button>
                   </div></td>
                 </tr>
               }
@@ -70,26 +68,21 @@ import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHea
             <div><dt>Total</dt><dd>{{ booking.price.total }} {{ booking.price.currency }}</dd></div>
             @if (booking.price.depositAmount != null) { <div><dt>Deposit</dt><dd>{{ booking.price.depositAmount }} {{ booking.price.currency }}</dd></div> }
           </dl>
+          <h3>Booking timeline</h3>
+          <ol class="booking-timeline"><li><strong>Created</strong><span>{{ booking.createdAt | date:'medium' }}</span></li>
+          @for (entry of booking.statusHistory ?? []; track $index) { <li><app-status-badge [status]="entry.status" /><span>{{ entry.at | date:'medium' }}</span></li> }
+          @empty { <li>No status history recorded yet.</li> }</ol>
           <h3>Notes</h3><p class="booking-notes">{{ booking.notes || 'No notes provided.' }}</p>
           @if (booking.rejectionReason) { <h3>Rejection reason</h3><p>{{ booking.rejectionReason }}</p> }
         }
       </dialog>
-      @if (cancelling(); as booking) {
-        <section aria-label="Cancel booking"><h2>Cancel {{ booking.bookingNo }}</h2>
-          <app-form-field label="Cancellation reason" [control]="reason"><textarea [formControl]="reason"></textarea></app-form-field>
-          <button class="primary" type="button" (click)="confirmCancel()" [disabled]="isSaving()">Continue</button>
-          <button type="button" (click)="cancelling.set(null)" [disabled]="isSaving()">Keep booking</button>
-        </section>
-      }
       @if (actionError()) { <p role="alert">{{ actionError() }}</p> }
-      <app-confirm-dialog [open]="askConfirmation()" title="Confirm cancellation?" confirmLabel="Cancel booking" [danger]="true" (confirmed)="cancel()" (cancelled)="askConfirmation.set(false)" />
 
     </section>
   `,
 })
 export class AdminBookingsPage {
   private readonly repository = inject(BookingsRepository);
-  private readonly auth = inject(AuthService);
   readonly items = signal<Booking[]>([]);
   readonly isLoading = signal(true);
   readonly isSaving = signal(false);
@@ -101,9 +94,6 @@ export class AdminBookingsPage {
   readonly date = signal('');
   readonly page = signal(1);
   readonly selected = signal<Booking | null>(null);
-  readonly cancelling = signal<Booking | null>(null);
-  readonly askConfirmation = signal(false);
-  readonly reason = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(3), Validators.maxLength(500), Validators.pattern(/\S/)] });
   readonly statuses: Booking['status'][] = ['pending', 'accepted', 'rejected', 'cancelled', 'completed'];
   readonly filtered = computed(() => this.items().filter(item =>
     (!this.kind() || item.kind === this.kind()) && (!this.status() || item.status === this.status()) &&
@@ -116,31 +106,20 @@ export class AdminBookingsPage {
     this.selected.set(booking);
     this.detailsDialog().nativeElement.showModal();
   }
-  canCancel(booking: Booking): boolean { return booking.status === 'pending' || booking.status === 'accepted'; }
-  requestCancel(booking: Booking): void { this.cancelling.set(booking); this.reason.reset(); this.actionError.set(''); }
-  confirmCancel(): void { this.reason.markAsTouched(); if (this.reason.valid) this.askConfirmation.set(true); }
+  async track(booking: Booking): Promise<void> {
+    if (this.isSaving()) return;
+    this.isSaving.set(true); this.actionError.set('');
+    try {
+      const latest = await firstValueFrom(this.repository.get(booking.id));
+      this.items.update(items => items.map(item => item.id === latest.id ? latest : item));
+      this.openDetails(latest);
+    } catch { this.actionError.set('Could not refresh booking tracking. Please retry.'); }
+    finally { this.isSaving.set(false); }
+  }
   async load(): Promise<void> {
     this.isLoading.set(true); this.error.set('');
     try { this.items.set(await firstValueFrom(this.repository.list())); }
     catch { this.error.set('Could not load bookings. Please retry.'); }
     finally { this.isLoading.set(false); }
-  }
-  async cancel(): Promise<void> {
-    const booking = this.cancelling();
-    const userId = this.auth.profile()?.id;
-    if (!booking || !userId || this.reason.invalid || !this.canCancel(booking) || this.isSaving() || !this.askConfirmation()) return;
-    this.askConfirmation.set(false); this.isSaving.set(true); this.actionError.set('');
-    try {
-      const latest = await firstValueFrom(this.repository.get(booking.id));
-      if (!this.canCancel(latest)) { this.actionError.set('This booking can no longer be cancelled. Reload its status.'); return; }
-      const updated = await firstValueFrom(this.repository.update(booking.id, {
-        status: 'cancelled', notes: [latest.notes, 'Admin cancellation: ' + this.reason.value.trim()].filter(Boolean).join('\n'),
-        statusHistory: [...(latest.statusHistory ?? []), { status: 'cancelled', at: new Date().toISOString(), byUserId: userId }],
-      }));
-      this.items.update(items => items.map(item => item.id === updated.id ? updated : item));
-      if (this.selected()?.id === updated.id) this.selected.set(updated);
-      this.cancelling.set(null);
-    } catch { this.actionError.set('Could not cancel booking. Please retry.'); }
-    finally { this.isSaving.set(false); }
   }
 }

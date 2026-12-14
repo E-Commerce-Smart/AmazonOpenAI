@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
 import { BookingsRepository } from '@data/repositories/bookings.repository';
@@ -16,7 +16,7 @@ describe('AdminBookingsPage', () => {
     repository.update.mockImplementation((_id, changes) => of({ ...booking, ...changes }));
     TestBed.configureTestingModule({ providers: [{ provide: BookingsRepository, useValue: repository }, { provide: AuthService, useValue: { profile: () => ({ id: 'admin' }) } }] });
   });
-  it('renders booking columns and filters rows without changing cancellation eligibility', async () => {
+  it('renders booking columns with tracking and no cancellation actions', async () => {
     repository.list.mockReturnValue(of([booking, { ...booking, id: 'completed', bookingNo: 'B2', refName: 'Catering buffet', kind: 'catering', status: 'completed' }]));
     const fixture = TestBed.createComponent(AdminBookingsPage);
     await fixture.whenStable();
@@ -28,8 +28,8 @@ describe('AdminBookingsPage', () => {
     expect(rows[0].querySelector('[data-label="Date"]')).toBeNull();
     expect(rows[0].textContent).toContain('JOD100.000');
     expect(rows[1].querySelector('[aria-label="Cancel booking B2"]')).toBeNull();
-    (rows[0].querySelector('[aria-label="Cancel booking B1"]') as HTMLButtonElement).click();
-    expect(fixture.componentInstance.cancelling()?.id).toBe('booking');
+    expect(rows[0].querySelector('[aria-label="Cancel booking B1"]')).toBeNull();
+    expect(rows[0].querySelector('[aria-label="Track booking B1"]')).not.toBeNull();
     expect(repository.update).not.toHaveBeenCalled();
     fixture.componentInstance.kind.set('venue');
     await fixture.whenStable();
@@ -74,26 +74,21 @@ describe('AdminBookingsPage', () => {
     expect(dialog.textContent).toContain('No notes provided.');
     expect(dialog.textContent).not.toContain('Original notes');
   });
-  it('requires reason and confirmation, preserving notes and history on cancellation', async () => {
-    const fixture = TestBed.createComponent(AdminBookingsPage);
-    await fixture.whenStable();
-    const page = fixture.componentInstance;
-    page.requestCancel(booking); page.confirmCancel();
-    expect(page.askConfirmation()).toBe(false);
-    page.reason.setValue('Supplier unavailable');
-    await page.cancel();
-    expect(repository.update).not.toHaveBeenCalled();
-    page.confirmCancel(); await page.cancel();
-    expect(repository.update).toHaveBeenCalledWith('booking', expect.objectContaining({ status: 'cancelled', notes: 'Original notes\nAdmin cancellation: Supplier unavailable', statusHistory: [expect.objectContaining({ status: 'cancelled', byUserId: 'admin' })] }));
+  it('refreshes the booking timeline without changing the booking', async () => {
+    const latest = { ...booking, status: 'completed', statusHistory: [{ status: 'completed', at: '2027-01-01T12:00:00Z' }] };
+    repository.get.mockReturnValue(of(latest));
+    const fixture = TestBed.createComponent(AdminBookingsPage); await fixture.whenStable();
+    const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+    Object.defineProperty(dialog, 'showModal', { value: vi.fn() });
+    await fixture.componentInstance.track(booking); fixture.detectChanges();
+    expect(fixture.componentInstance.selected()?.status).toBe('completed');
+    expect(dialog.textContent).toContain('Booking timeline'); expect(repository.update).not.toHaveBeenCalled();
   });
-  it('refuses cancellation if the booking completed after opening the dialog', async () => {
-    const fixture = TestBed.createComponent(AdminBookingsPage);
-    await fixture.whenStable();
-    const page = fixture.componentInstance;
-    page.requestCancel(booking); page.reason.setValue('Cancel request'); page.confirmCancel();
-    repository.get.mockReturnValue(of({ ...booking, status: 'completed' }));
-    await page.cancel();
-    expect(repository.update).not.toHaveBeenCalled();
-    expect(page.actionError()).toContain('no longer');
+  it('shows a tracking error and permits retry when refreshing fails', async () => {
+    const fixture = TestBed.createComponent(AdminBookingsPage); await fixture.whenStable();
+    repository.get.mockReturnValue(throwError(() => new Error('offline')));
+    await fixture.componentInstance.track(booking);
+    expect(fixture.componentInstance.actionError()).toContain('Could not refresh');
+    expect(fixture.componentInstance.isSaving()).toBe(false); expect(repository.update).not.toHaveBeenCalled();
   });
 });

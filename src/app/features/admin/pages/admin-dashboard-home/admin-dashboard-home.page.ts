@@ -1,9 +1,10 @@
 // URL: /admin
 // Platform-wide statistics.
 // Data used: users, companies, products, services, orders, rentals, bookings
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { orderTrend, type TrendPeriod } from './order-trend';
 import { UsersRepository } from '@data/repositories/users.repository';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { ProductsRepository } from '@data/repositories/products.repository';
@@ -39,15 +40,15 @@ import { DataStateComponent, PageHeaderComponent } from '@shared/ui';
         </div>
         <div class="overview-grid">
           <section class="panel monthly-panel">
-            <div class="panel-heading"><div><p class="section-kicker">PERFORMANCE</p><h2>Orders by month</h2></div><a routerLink="/admin/reports">View reports →</a></div>
-            <div class="monthly-orders">
-              @for (month of months(); track month.month) {
-                <div class="month-column">
-                  <strong>{{ month.count }}</strong>
-                  <div class="bar-track"><div class="month-bar" [style.height.%]="month.count / maxMonthlyCount() * 100"></div></div>
-                  <span>{{ month.month }}</span>
+            <div class="panel-heading trend-heading"><h2 id="orders-trend-title">Orders trend</h2><div class="period-switch" role="group" aria-label="Orders chart period">
+              @for (option of periods; track option.value) { <button type="button" [class.active]="period() === option.value" [attr.aria-pressed]="period() === option.value" (click)="period.set(option.value)">{{ option.label }}</button> }
+            </div></div>
+            <div class="orders-trend" role="list" aria-labelledby="orders-trend-title" aria-live="polite">
+              @for (point of trend(); track point.key) {
+                <div class="trend-column" role="listitem" [attr.aria-label]="point.fullLabel + ': ' + point.count + ' orders'">
+                  <strong>{{ point.count }}</strong><div class="trend-track"><div class="trend-bar" [style.height.%]="point.count / trendMaximum() * 100"></div></div><span>{{ point.label }}</span>
                 </div>
-              } @empty { <p class="empty-note">No orders yet.</p> }
+              }
             </div>
           </section>
           <section class="panel attention-panel">
@@ -86,11 +87,15 @@ export class AdminDashboardHomePage {
   readonly error = signal('');
   readonly counts = signal<{ label: string; count: number }[]>([]);
   readonly pendingCompanies = signal<{ id: string; name: string }[]>([]);
-  readonly months = signal<{ month: string; count: number }[]>([]);
-  readonly maxMonthlyCount = signal(1);
+  readonly period = signal<TrendPeriod>('month');
+  readonly periods: { value: TrendPeriod; label: string }[] = [{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }];
+  private readonly orderDates = signal<string[]>([]);
+  private readonly chartDate = signal(new Date());
+  readonly trend = computed(() => orderTrend(this.orderDates(), this.period(), this.chartDate()));
+  readonly trendMaximum = computed(() => Math.max(1, ...this.trend().map(point => point.count)));
   readonly links = [
-    { path: '/admin/users', title: 'Users' }, { path: '/admin/companies', title: 'Companies' }, { path: '/admin/products', title: 'Products' },
-    { path: '/admin/services-venues', title: 'Services and venues' }, { path: '/admin/categories', title: 'Categories' },
+    { path: '/admin/users', title: 'Users' }, { path: '/admin/companies', title: 'Companies' }, { path: '/admin/categories', title: 'Categories' }, { path: '/admin/products', title: 'Products' },
+    { path: '/admin/services-venues', title: 'Services and venues' }, 
     { path: '/admin/orders-rentals', title: 'Orders and rentals' }, { path: '/admin/bookings', title: 'Bookings' }, { path: '/admin/reports', title: 'Reports' },
   ];
   constructor() { void this.load(); }
@@ -104,10 +109,8 @@ export class AdminDashboardHomePage {
       ]);
       this.counts.set([{ label: 'Users', count: users.length }, { label: 'Companies', count: companies.length }, { label: 'Products', count: products.length }, { label: 'Services', count: services.length }, { label: 'Orders', count: orders.length }, { label: 'Rentals', count: rentals.length }, { label: 'Bookings', count: bookings.length }]);
       this.pendingCompanies.set(companies.filter(company => company.status === 'pending').sort((first, second) => second.createdAt.localeCompare(first.createdAt)).slice(0, 5));
-      const monthCounts = new Map<string, number>();
-      for (const order of orders) { const month = order.createdAt.slice(0, 7); monthCounts.set(month, (monthCounts.get(month) ?? 0) + 1); }
-      this.months.set(Array.from(monthCounts, ([month, count]) => ({ month, count })).sort((first, second) => first.month.localeCompare(second.month)));
-      this.maxMonthlyCount.set(Math.max(1, ...monthCounts.values()));
+      this.chartDate.set(new Date());
+      this.orderDates.set(orders.map(order => order.createdAt));
       const paid = payments.filter(payment => payment.status === 'paid');
       this.revenue.set(Array.from(new Set(paid.map(payment => payment.currency))).map(currency => ({ currency, amount: paid.filter(payment => payment.currency === currency).reduce((sum, payment) => sum + payment.amount, 0) })));
     } catch { this.error.set('Could not load platform statistics. Please retry.'); }

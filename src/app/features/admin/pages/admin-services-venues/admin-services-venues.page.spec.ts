@@ -1,3 +1,4 @@
+import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
@@ -13,7 +14,7 @@ describe('AdminServicesVenuesPage', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     for (const repository of [services, venues, catering]) repository.list.mockReturnValue(of([]));
-    TestBed.configureTestingModule({ providers: [
+    TestBed.configureTestingModule({ providers: [{ provide: CompaniesRepository, useValue: { list: () => of([]) } },
       { provide: ServicesRepository, useValue: services }, { provide: VenuesRepository, useValue: venues }, { provide: CateringRepository, useValue: catering },
     ] });
   });

@@ -124,11 +124,11 @@ describe('manage-companies logic', () => {
 });
 
 describe('ManageCompaniesPage', () => {
-  it('shows the pending companies first with their owner', async () => {
+  it('shows all companies first with their owner', async () => {
     const { text } = await createPage({ companies: [makeCompany(), makeCompany({ id: 'c2', name: 'Active Shop', status: 'approved' })] });
     expect(text()).toContain('Gold Events');
     expect(text()).toContain('Omar');
-    expect(text()).not.toContain('Active Shop');
+    expect(text()).toContain('Active Shop');
   });
 
   it('shows the empty state of a tab with no companies', async () => {
@@ -191,7 +191,7 @@ describe('ManageCompaniesPage', () => {
     fixture.detectChanges();
     expect(companyUpdate).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
-    expect(text()).toContain('We could not save the change.');
+    expect(text()).toContain('Could not save the company decision.');
   });
 
   it('notifies the owner with the reason when a company is rejected', async () => {
@@ -236,4 +236,24 @@ describe('ManageCompaniesPage', () => {
     expect(page.companies()[0].status).toBe('approved');
     expect(text()).toContain('the e-mail was not sent');
   });
+  it('shows every company before choosing a status filter', async () => {
+    const { page } = await createPage({ companies: [makeCompany(), makeCompany({ id: 'active', status: 'approved' })] });
+    expect(page.selectedTab()).toBe('all'); expect(page.visibleCompanies()).toHaveLength(2);
+    page.chooseTab('approved'); expect(page.visibleCompanies()).toHaveLength(1);
+  });
+  it('keeps the rejection form and reason after a save failure', async () => {
+    const { page } = await createPage({ companies: [makeCompany()], userUpdateFails: true });
+    page.startDecision(makeCompany(), 'reject'); page.reasonControl.setValue('Missing company documents');
+    await page.confirmWithReason(); expect(page.reasonDecision()).not.toBeNull();
+    expect(page.reasonControl.value).toBe('Missing company documents');
+  });
+  it('keeps a successful rejection successful when the email service throws', async () => {
+    const { page, send, companyUpdate } = await createPage({ companies: [makeCompany()] });
+    send.mockRejectedValue(new Error('SMTP unavailable'));
+    page.startDecision(makeCompany(), 'reject'); page.reasonControl.setValue('Missing company documents');
+    await page.confirmWithReason(); expect(companyUpdate).toHaveBeenCalled();
+    expect(page.companies()[0].status).toBe('rejected'); expect(page.actionError()).toBeNull();
+    expect(page.actionWarning()).toContain('email');
+  });
+
 });

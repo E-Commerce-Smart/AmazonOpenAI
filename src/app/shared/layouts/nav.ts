@@ -112,16 +112,16 @@ export const ADMIN_NAV: NavItem[] = [
     "path": "/admin/companies"
   },
   {
+    "label": "Manage Categories",
+    "path": "/admin/categories"
+  },
+  {
     "label": "Manage Products (Admin)",
     "path": "/admin/products"
   },
   {
-    "label": "Manage Services & Venues",
+    "label": "Services",
     "path": "/admin/services-venues"
-  },
-  {
-    "label": "Manage Categories",
-    "path": "/admin/categories"
   },
   {
     "label": "Manage Orders & Rentals",

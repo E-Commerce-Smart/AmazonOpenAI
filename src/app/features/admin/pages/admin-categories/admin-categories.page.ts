@@ -1,3 +1,6 @@
+import { CateringRepository } from '@data/repositories/catering.repository';
+import { VenuesRepository } from '@data/repositories/venues.repository';
+import { ServicesRepository } from '@data/repositories/services.repository';
 // URL: /admin/categories
 // CRUD categories.
 // Data used: categories
@@ -65,6 +68,9 @@ import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHea
 })
 export class AdminCategoriesPage {
   private readonly repository = inject(CategoriesRepository);
+  private readonly services = inject(ServicesRepository);
+  private readonly venues = inject(VenuesRepository);
+  private readonly catering = inject(CateringRepository);
   private readonly products = inject(ProductsRepository);
   readonly items = signal<Category[]>([]);
   readonly sorted = computed(() => [...this.items()].sort((first, second) => first.sortOrder - second.sortOrder));
@@ -118,11 +124,15 @@ export class AdminCategoriesPage {
     } catch { this.actionError.set('Could not save category. Please retry.'); }
     finally { this.isSaving.set(false); }
   }
+  private async categoryUsage(categoryId: string) {
+    const lists = await Promise.all([firstValueFrom(this.products.list({ categoryId })), firstValueFrom(this.services.list({ categoryId })), firstValueFrom(this.venues.list({ categoryId })), firstValueFrom(this.catering.list({ categoryId }))]);
+    return lists.flat();
+  }
   async askDelete(item: Category): Promise<void> {
     this.isSaving.set(true); this.actionError.set('');
     try {
-      const products = await firstValueFrom(this.products.list({ categoryId: item.id }));
-      if (products.length) { this.actionError.set('This category is used by products and cannot be deleted.'); return; }
+      const products = await this.categoryUsage(item.id);
+      if (products.length) { this.actionError.set('This category is used by products or other listings and cannot be deleted.'); return; }
       this.pendingDelete.set(item);
     } catch { this.actionError.set('Could not check category usage. Please retry.'); }
     finally { this.isSaving.set(false); }
@@ -132,8 +142,8 @@ export class AdminCategoriesPage {
     if (!item || this.isSaving()) return;
     this.pendingDelete.set(null); this.isSaving.set(true); this.actionError.set('');
     try {
-      const products = await firstValueFrom(this.products.list({ categoryId: item.id }));
-      if (products.length) { this.actionError.set('This category is now used by products.'); return; }
+      const products = await this.categoryUsage(item.id);
+      if (products.length) { this.actionError.set('This category is now used by products or other listings.'); return; }
       await firstValueFrom(this.repository.delete(item.id)); await this.load();
     } catch { this.actionError.set('Could not delete category. Please retry.'); }
     finally { this.isSaving.set(false); }

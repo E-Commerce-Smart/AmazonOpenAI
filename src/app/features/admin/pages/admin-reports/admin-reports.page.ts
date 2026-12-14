@@ -1,27 +1,17 @@
-// URL: /admin/reports
-// Platform performance reports (company/provider/admin reports on everything).
-// Data used: users, companies, orders, rentals, bookings, products
 import { Component, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import type { Company } from '@data/models/company.model';
 import type { Order } from '@data/models/order.model';
 import type { Rental } from '@data/models/rental.model';
 import type { Booking } from '@data/models/booking.model';
-import type { User } from '@data/models/user.model';
-import type { Company } from '@data/models/company.model';
-import type { Payment } from '@data/models/payment.model';
-import { UsersRepository } from '@data/repositories/users.repository';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
 import { OrdersRepository } from '@data/repositories/orders.repository';
 import { RentalsRepository } from '@data/repositories/rentals.repository';
 import { BookingsRepository } from '@data/repositories/bookings.repository';
-import { PaymentsRepository } from '@data/repositories/payments.repository';
 import { DataStateComponent, PageHeaderComponent } from '@shared/ui';
-
-export function csvCell(value: string | number): string {
-  const text = String(value);
-  const safe = /^[=+@\-\t\r]/.test(text) ? "'" + text : text;
-  return '"' + safe.replace(/"/g, '""') + '"';
-}
+import { downloadCsv } from '@shared/utils/export-csv';
+import { CompanyFinancialExportService } from '../../services/company-financial-export.service';
+export { csvCell } from '@shared/utils/export-csv';
 
 @Component({
   selector: 'app-admin-reports-page',
@@ -29,164 +19,87 @@ export function csvCell(value: string | number): string {
   styleUrls: ['../../raghad-palette.scss', '../../admin-polish.scss', './reports-layout.scss'],
   template: `
     <section class="admin-page">
-      <header class="admin-hero">
-        <p class="eyebrow">ADMINISTRATION <span aria-hidden="true">✦</span> Insights and performance</p>
-        <app-page-header title="Reports and analytics" subtitle="Turn marketplace activity into a clearer picture of growth." />
-      </header>
-      <form class="filters date-range" (submit)="$event.preventDefault(); applyRange()">
-        <h2>Date range</h2>
-        <label>From <input type="date" #fromInput [value]="draftFrom()" (input)="draftFrom.set(fromInput.value)" /></label>
-        <label>To <input type="date" #toInput [value]="draftTo()" (input)="draftTo.set(toInput.value)" /></label>
-        <button class="primary" type="submit" [disabled]="invalidDraftRange()">Apply</button>
-      </form>
-      @if (invalidRange() || invalidDraftRange()) { <p role="alert">End date must not precede start date.</p> }
+      <header class="admin-hero"><p class="eyebrow">ADMINISTRATION <span aria-hidden="true">✦</span> Company reports</p><app-page-header title="Reports" subtitle="Download one complete Excel workbook with financial activity and marketplace data." /></header>
+      <div class="report-filter"><label>Company name<select #companyInput [value]="selectedCompanyId()" (change)="selectedCompanyId.set(companyInput.value)"><option value="">All companies</option>@for (company of companyOptions(); track company.id) { <option [value]="company.id">{{ company.name }}</option> }</select></label><label>Created from<input type="date" #fromInput [value]="from()" (change)="from.set(fromInput.value)" /></label><label>Created to<input type="date" #toInput [value]="to()" (change)="to.set(toInput.value)" /></label><button type="button" (click)="selectedCompanyId.set(''); from.set(''); to.set('')">Clear</button></div>
+      @if (from() && to() && from() > to()) { <p role="alert">End date must not precede start date.</p> }
       <app-data-state [loading]="isLoading()" [error]="error()" [empty]="false" (retry)="load()">
-        <div class="stat-grid">
-          <article class="stat-card"><h2>New users</h2><p class="stat-value">{{ newUsers() }}</p></article>
-          <article class="stat-card"><h2>New companies</h2><p class="stat-value">{{ newCompanies() }}</p></article>
-          <article class="stat-card"><h2>Orders</h2><p class="stat-value">{{ visibleOrders().length }}</p></article>
-          <article class="stat-card"><h2>Rentals</h2><p class="stat-value">{{ visibleRentals().length }}</p></article>
-          <article class="stat-card"><h2>Bookings</h2><p class="stat-value">{{ visibleBookings().length }}</p></article>
-        </div>
-        <div class="overview-grid summary-grid">
-          <section class="panel revenue-panel">
-            <h2>Paid revenue</h2>
-            @for (total of revenue(); track total.currency) { <p class="revenue-value">{{ total.amount }} <span>{{ total.currency }}</span></p> }
-            @empty { <p class="empty-note">No paid revenue in this range.</p> }
-          </section>
-          <section class="panel"><h2>Bookings by kind</h2>
-            <div class="booking-bars">
-              @for (kind of bookingCounts(); track kind.kind) {
-                <div class="booking-row"><span>{{ kind.kind }}</span><div class="bar-track"><div class="bar-fill" [style.width.%]="kind.count / maxBookingCount() * 100"></div></div><strong>{{ kind.count }}</strong></div>
-              }
-            </div>
-          </section>
-        </div>
         <section class="panel companies-panel">
-          <div class="company-heading"><div><h2>Companies by transaction value</h2><p class="section-note">Transaction values include confirmed records; paid revenue is shown separately above.</p></div>
-          <button class="outline" type="button" (click)="exportCsv()" [disabled]="invalidRange() || companyTotals().length === 0">Export visible company totals</button></div>
-          <div class="table-scroll" role="region" aria-label="Company transaction values" tabindex="0"><table><thead><tr><th scope="col">Company</th><th scope="col">Currency</th><th scope="col">Value</th></tr></thead><tbody>
-            @for (company of companyTotals(); track company.id + company.currency) { <tr><td>{{ company.name }}</td><td>{{ company.currency }}</td><td>{{ company.amount }}</td></tr> }
-            @empty { <tr><td colspan="3" class="empty-note">No company transactions in this range.</td></tr> }
+          <div class="company-heading"><div><h2>Companies <span class="result-count">{{ companySummaries().length }}</span></h2><p>All companies are shown, including companies without transactions.</p></div><button class="primary" type="button" (click)="exportFinancial()" [disabled]="exporting() || isLoading() || invalidRange()">{{ exporting() ? 'Preparing…' : 'Export complete Excel' }}</button></div>
+          <div class="table-scroll" role="region" aria-label="Company reports" tabindex="0"><table><thead><tr><th>Company</th><th>Status</th><th>Orders</th><th>Rentals</th><th>Bookings</th><th>Confirmed value</th><th>Report</th></tr></thead><tbody>
+            @for (row of companySummaries(); track row.id) { <tr><th scope="row">{{ row.name }}</th><td>{{ row.status }}</td><td>{{ row.orders }}</td><td>{{ row.rentals }}</td><td>{{ row.bookings }}</td><td>@for (total of row.totals; track total.currency) { <span class="currency-total">{{ total.amount }} {{ total.currency }}</span> } @empty { <span class="no-activity">No transactions</span> }</td><td><button type="button" (click)="exportCompany(row.id)" [disabled]="exporting() || invalidRange()">Report Excel</button></td></tr> }
+            @empty { <tr><td colspan="7">No companies found.</td></tr> }
           </tbody></table></div>
+          <p class="section-note">Values include confirmed orders, approved rentals and accepted bookings. They are transaction values, not paid revenue. Currencies are kept separate.</p>
         </section>
-        <div class="overview-grid detail-grid">
-          <section class="panel"><h2>Top products by units</h2>
-            <div class="product-list">
-              @for (product of topProducts(); track product.id) {
-                <div class="product-row"><strong>{{ product.name }}</strong><span>sold: {{ product.sold }} · rented: {{ product.rented }}</span><div class="bar-track"><div class="bar-fill" [style.width.%]="(product.sold + product.rented) / maxProductUnits() * 100"></div></div></div>
-              } @empty { <p class="empty-note">No product activity in this range.</p> }
-            </div>
-          </section>
-          <section class="panel"><h2>Orders by month</h2>
-            <div class="monthly-chart">
-              @for (month of monthlyOrders(); track month.month) {
-                <div class="month-column"><strong>{{ month.count }}</strong><div class="column-track"><div class="column-fill" [style.height.%]="month.count / maxMonthlyCount() * 100"></div></div><span>{{ month.month }}</span></div>
-              } @empty { <p class="empty-note">No orders in this range.</p> }
-            </div>
-          </section>
-        </div>
+        @if (exporting()) { <p role="status">Preparing the complete Excel report…</p> }
+        @if (exportError()) { <p role="alert">{{ exportError() }}</p> }
       </app-data-state>
-
     </section>
   `,
 })
 export class AdminReportsPage {
-  private readonly usersRepository = inject(UsersRepository);
   private readonly companiesRepository = inject(CompaniesRepository);
   private readonly ordersRepository = inject(OrdersRepository);
   private readonly rentalsRepository = inject(RentalsRepository);
   private readonly bookingsRepository = inject(BookingsRepository);
-  private readonly paymentsRepository = inject(PaymentsRepository);
-  readonly users = signal<User[]>([]);
+  private readonly financialExport = inject(CompanyFinancialExportService);
   readonly companies = signal<Company[]>([]);
   readonly orders = signal<Order[]>([]);
   readonly rentals = signal<Rental[]>([]);
   readonly bookings = signal<Booking[]>([]);
-  readonly payments = signal<Payment[]>([]);
-  readonly draftFrom = signal('');
-  readonly draftTo = signal('');
-  readonly invalidDraftRange = computed(() => !!this.draftFrom() && !!this.draftTo() && this.draftFrom() > this.draftTo());
+  readonly selectedCompanyId = signal('');
   readonly from = signal('');
   readonly to = signal('');
+  readonly invalidRange = computed(() => !!this.from() && !!this.to() && this.from() > this.to());
+  private inPeriod(createdAt: string): boolean { return !this.invalidRange() && (!this.from() || (createdAt ?? '').slice(0, 10) >= this.from()) && (!this.to() || (createdAt ?? '').slice(0, 10) <= this.to()); }
   readonly isLoading = signal(true);
   readonly error = signal('');
-  readonly invalidRange = computed(() => !!this.from() && !!this.to() && this.from() > this.to());
-  readonly newUsers = computed(() => this.users().filter(item => this.inRange(item.createdAt)).length);
-  readonly newCompanies = computed(() => this.companies().filter(item => this.inRange(item.createdAt)).length);
-  readonly visibleOrders = computed(() => this.orders().filter(item => this.inRange(item.createdAt)));
-  readonly visibleRentals = computed(() => this.rentals().filter(item => this.inRange(item.createdAt)));
-  readonly visibleBookings = computed(() => this.bookings().filter(item => this.inRange(item.createdAt)));
-  readonly revenue = computed(() => {
-    const payments = this.payments().filter(payment => payment.status === 'paid' && this.inRange(payment.paidAt ?? payment.createdAt));
-    return Array.from(new Set(payments.map(payment => payment.currency))).map(currency => ({ currency, amount: payments.filter(payment => payment.currency === currency).reduce((sum, payment) => sum + payment.amount, 0) }));
-  });
-  readonly companyTotals = computed(() => {
-    const rows = [
-      ...this.visibleOrders().filter(item => !['pending', 'cancelled', 'refunded'].includes(item.status)).map(item => ({ id: item.companyId, currency: item.totals.currency, amount: item.totals.total })),
-      ...this.visibleRentals().filter(item => !['requested', 'rejected', 'cancelled'].includes(item.status)).map(item => ({ id: item.companyId, currency: item.currency, amount: item.totalDue })),
+  readonly exporting = signal(false);
+  readonly exportError = signal('');
+  readonly companyOptions = computed(() => [...this.companies()].sort((a, b) => a.name.localeCompare(b.name)));
+  readonly matchingCompanies = computed(() => this.companyOptions().filter(company => !this.selectedCompanyId() || company.id === this.selectedCompanyId()));
+  readonly companySummaries = computed(() => this.matchingCompanies().map(company => {
+    const orders = this.orders().filter(item => item.companyId === company.id && this.inPeriod(item.createdAt));
+    const rentals = this.rentals().filter(item => item.companyId === company.id && this.inPeriod(item.createdAt));
+    const bookings = this.bookings().filter(item => item.companyId === company.id && this.inPeriod(item.createdAt));
+    const values = [
+      ...orders.filter(item => !['pending', 'cancelled', 'refunded'].includes(item.status)).map(item => ({ amount: item.totals.total, currency: item.totals.currency })),
+      ...rentals.filter(item => !['requested', 'rejected', 'cancelled'].includes(item.status)).map(item => ({ amount: item.totalDue, currency: item.currency })),
+      ...bookings.filter(item => ['accepted', 'completed'].includes(item.status)).map(item => ({ amount: item.price.total, currency: item.price.currency })),
     ];
-    const totals = new Map<string, { id: string; name: string; currency: string; amount: number }>();
-    for (const row of rows) {
-      const key = row.id + ':' + row.currency;
-      const total = totals.get(key) ?? { ...row, name: this.companies().find(company => company.id === row.id)?.name ?? row.id, amount: 0 };
-      total.amount += row.amount; totals.set(key, total);
-    }
-    return Array.from(totals.values()).sort((first, second) => second.amount - first.amount);
-  });
-  readonly bookingCounts = computed(() => ['service', 'venue', 'catering'].map(kind => ({ kind, count: this.visibleBookings().filter(booking => booking.kind === kind).length })));
-  readonly topProducts = computed(() => {
-    const totals = new Map<string, { id: string; name: string; sold: number; rented: number }>();
-    for (const order of this.visibleOrders().filter(item => !['pending', 'cancelled', 'refunded'].includes(item.status))) {
-      for (const item of order.items ?? []) {
-        const total = totals.get(item.productId) ?? { id: item.productId, name: item.name, sold: 0, rented: 0 };
-        total.sold += item.quantity; totals.set(item.productId, total);
-      }
-    }
-    for (const rental of this.visibleRentals().filter(item => !['requested', 'rejected', 'cancelled'].includes(item.status))) {
-      const total = totals.get(rental.productId) ?? { id: rental.productId, name: rental.product.name, sold: 0, rented: 0 };
-      total.rented += rental.quantity; totals.set(rental.productId, total);
-    }
-    return Array.from(totals.values()).sort((first, second) => second.sold + second.rented - first.sold - first.rented);
-  });
-  readonly maxBookingCount = computed(() => Math.max(1, ...this.bookingCounts().map(item => item.count)));
-  readonly maxProductUnits = computed(() => Math.max(1, ...this.topProducts().map(item => item.sold + item.rented)));
-  readonly monthlyOrders = computed(() => {
-    const months = new Map<string, number>();
-    for (const order of this.visibleOrders()) {
-      const month = order.createdAt.slice(0, 7);
-      months.set(month, (months.get(month) ?? 0) + 1);
-    }
-    return Array.from(months, ([month, count]) => ({ month, count })).sort((first, second) => first.month.localeCompare(second.month));
-  });
-  readonly maxMonthlyCount = computed(() => Math.max(1, ...this.monthlyOrders().map(item => item.count)));
+    const totals = Array.from(new Set(values.map(item => item.currency))).map(currency => ({ currency, amount: values.filter(item => item.currency === currency).reduce((sum, item) => sum + item.amount, 0) }));
+    return { id: company.id, name: company.name, status: company.status, orders: orders.length, rentals: rentals.length, bookings: bookings.length, totals };
+  }));
   constructor() { void this.load(); }
-  applyRange(): void {
-    if (this.invalidDraftRange()) return;
-    this.from.set(this.draftFrom());
-    this.to.set(this.draftTo());
-  }
-  inRange(timestamp: string): boolean {
-    const date = timestamp.slice(0, 10);
-    return !this.invalidRange() && (!this.from() || date >= this.from()) && (!this.to() || date <= this.to());
-  }
   async load(): Promise<void> {
     this.isLoading.set(true); this.error.set('');
     try {
-      const [users, companies, orders, rentals, bookings, payments] = await Promise.all([
-        firstValueFrom(this.usersRepository.list()), firstValueFrom(this.companiesRepository.list()), firstValueFrom(this.ordersRepository.list()),
-        firstValueFrom(this.rentalsRepository.list()), firstValueFrom(this.bookingsRepository.list()), firstValueFrom(this.paymentsRepository.list()),
-      ]);
-      this.users.set(users); this.companies.set(companies); this.orders.set(orders); this.rentals.set(rentals); this.bookings.set(bookings); this.payments.set(payments);
-    } catch { this.error.set('Could not load reports. Please retry.'); }
+      const [companies, orders, rentals, bookings] = await Promise.all([firstValueFrom(this.companiesRepository.list()), firstValueFrom(this.ordersRepository.list()), firstValueFrom(this.rentalsRepository.list()), firstValueFrom(this.bookingsRepository.list())]);
+      this.companies.set(companies); this.orders.set(orders); this.rentals.set(rentals); this.bookings.set(bookings);
+    } catch { this.error.set('Could not load company reports. Please retry.'); }
     finally { this.isLoading.set(false); }
   }
+  activityRows(companyId?: string, kind = '') {
+    const matches = (id: string) => companyId ? id === companyId : !this.selectedCompanyId().trim() || this.matchingCompanies().some(company => company.id === id);
+    return [
+      ...(!kind || kind === 'order' ? this.orders().filter(item => matches(item.companyId) && this.inPeriod(item.createdAt)).map(item => ['Order', item.orderNo, item.companyId, item.userId, item.createdAt, item.status, item.totals.total, item.totals.currency]) : []),
+      ...(!kind || kind === 'rental' ? this.rentals().filter(item => matches(item.companyId) && this.inPeriod(item.createdAt)).map(item => ['Rental', item.rentalNo, item.companyId, item.userId, item.createdAt, item.status, item.totalDue, item.currency]) : []),
+      ...(!kind || kind === 'booking' ? this.bookings().filter(item => matches(item.companyId) && this.inPeriod(item.createdAt)).map(item => ['Booking', item.bookingNo, item.companyId, item.userId, item.createdAt, item.status, item.price.total, item.price.currency]) : []),
+    ];
+  }
   exportCsv(): void {
-    if (this.invalidRange()) return;
-    const rows = [['Company', 'Currency', 'Value'], ...this.companyTotals().map(row => [row.name, row.currency, row.amount])];
-    const content = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
-    const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a'); link.href = url; link.download = 'company-report.csv'; link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 0);
+    downloadCsv('company-summary.csv', [['Company', 'Status', 'Orders', 'Rentals', 'Bookings', 'Currency', 'Confirmed value'], ...this.companySummaries().flatMap(row => (row.totals.length ? row.totals : [{ currency: '', amount: 0 }]).map(total => [row.name, row.status, row.orders, row.rentals, row.bookings, total.currency, total.amount]))]);
+  }
+  async exportCompany(companyId: string): Promise<void> {
+    const company = this.companies().find(item => item.id === companyId);
+    if (company) await this.exportFinancial([companyId], company.name);
+  }
+  async exportFinancial(companyIds?: string[], title?: string): Promise<void> {
+    if (this.exporting() || this.invalidRange()) return;
+    this.exporting.set(true); this.exportError.set('');
+    try {
+      await this.financialExport.export({ companyIds: companyIds ?? (this.selectedCompanyId().trim() ? this.matchingCompanies().map(c => c.id) : undefined), from: this.from(), to: this.to(), title: title || (this.selectedCompanyId().trim() ? this.companyOptions().find(company => company.id === this.selectedCompanyId())?.name || 'Selected company' : 'All companies') });
+    } catch { this.exportError.set('Could not export the complete report. All data sources must be available. Please retry.'); }
+    finally { this.exporting.set(false); }
   }
 }
