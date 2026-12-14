@@ -46,7 +46,7 @@ import { SellerSuccessDialogComponent } from '../../seller-success-dialog.compon
       <app-seller-success-dialog [message]="message()" (dismissed)="message.set(null)" /> @if (actionError()) { <p class="error" role="alert">{{ actionError() }}</p> }
       <app-data-state [loading]="isLoading()" [error]="loadError()" [empty]="products().length === 0" emptyTitle="No products yet" emptyMessage="Add your first product for sale, rent, or both." (retry)="load()">
         @if (filteredProducts().length === 0) { <p class="empty-filter">No products match these filters.</p> }
-        @else { <div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Sale price</th><th>Rent/day</th><th>Quantity</th><th>Offer</th><th>Status</th><th>Actions</th></tr></thead><tbody>@for (product of visibleProducts(); track product.id) { <tr><td><div class="product-cell">@if ((product.images ?? [])[0]; as image) { <img [src]="image" [alt]="product.name" /> } @else { <span class="image-placeholder">{{ product.name.charAt(0) }}</span> }<div><strong>{{ product.name }}</strong><small>{{ product.condition }} · {{ product.location.city }}</small></div></div></td><td>{{ categoryName(product.categoryId) }}</td><td>{{ product.salePrice == null ? '—' : (product.salePrice | currency:product.currency:'symbol':'1.3-3') }}</td><td>{{ product.rentPriceDaily == null ? '—' : (product.rentPriceDaily | currency:product.currency:'symbol':'1.3-3') }}</td><td>{{ product.quantity.total }}<small>{{ product.quantity.sold }} sold</small></td><td>{{ product.offerType }}</td><td><app-status-badge [status]="product.status" /></td><td class="action-cell"><div class="row-actions"><button type="button" (click)="openEdit(product)">Edit</button><button class="danger-text" type="button" [disabled]="isDeleting()" (click)="productToDelete.set(product)">Delete</button></div></td></tr> }</tbody></table></div><app-pagination [total]="filteredProducts().length" [pageSize]="pageSize" [(page)]="page" /> }
+        @else { <div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Sale price</th><th>Rent/day</th><th>Quantity</th><th>Offer</th><th>Status</th><th>Actions</th></tr></thead><tbody>@for (product of visibleProducts(); track product.id) { <tr><td><div class="product-cell">@if ((product.images ?? [])[0]; as image) { <img [src]="image" [alt]="product.name" /> } @else { <span class="image-placeholder">{{ product.name.charAt(0) }}</span> }<div><strong>{{ product.name }}</strong><small>{{ product.condition }} · {{ product.location.city }}</small></div></div></td><td>{{ categoryName(product.categoryId) }}</td><td>{{ product.salePrice == null ? '—' : (product.salePrice | currency:product.currency:'symbol':'1.3-3') }}</td><td>{{ product.rentPriceDaily == null ? '—' : (product.rentPriceDaily | currency:product.currency:'symbol':'1.3-3') }}</td><td>{{ product.quantity.total }}<small>{{ product.quantity.sold }} sold</small></td><td>{{ product.offerType }}</td><td><app-status-badge [status]="product.status" /></td><td class="action-cell"><div class="row-actions"><button type="button" (click)="openEdit(product)">Edit</button><button class="danger-text" type="button" [disabled]="isDeleting() || isCheckingDelete()" (click)="requestDelete(product)">{{ isCheckingDelete() ? 'Checking…' : 'Delete' }}</button></div></td></tr> }</tbody></table></div><app-pagination [total]="filteredProducts().length" [pageSize]="pageSize" [(page)]="page" /> }
       </app-data-state>
       @if (formOpen()) { <div class="backdrop"><form class="modal listing-form" [formGroup]="form" (ngSubmit)="save()" novalidate><div class="head"><div><p class="eyebrow">{{ editingProduct() ? 'Edit listing' : 'New listing' }}</p><h2>{{ editingProduct()?.name ?? 'Add product' }}</h2></div><button type="button" (click)="closeForm()">×</button></div><app-ai-slot feature="seller-assistant" label="Fill this form from a photo" />
         <div class="two"><app-form-field label="Name" [control]="form.controls.name" [required]="true"><input type="text" [formControl]="form.controls.name" /></app-form-field><app-form-field label="Category" [control]="form.controls.categoryId" [required]="true"><select [formControl]="form.controls.categoryId"><option value="">Choose a category</option>@for (category of categories(); track category.id) { <option [value]="category.id">{{ category.name }}</option> }</select></app-form-field></div>
@@ -69,7 +69,8 @@ import { SellerSuccessDialogComponent } from '../../seller-success-dialog.compon
         <section class="repeat"><div class="section-head"><h3>Photos *</h3><button class="form-add" type="button" (click)="addImage()">Add photo</button></div><div formArrayName="images">@for (control of images.controls; track $index) { <div class="repeat-row image-row"><app-seller-image-picker label="Product photo" [control]="control" [required]="true" [removable]="false" [disabled]="isSaving()" /><button class="form-remove" type="button" (click)="images.removeAt($index)">Remove</button></div> }</div><app-ai-slot feature="image-enhancer" label="Improve photos" /></section>
         @if (saveError()) { <p class="error" role="alert">{{ saveError() }}</p> }<div class="modal-actions"><button type="button" (click)="closeForm()">Cancel</button><button class="primary" type="submit" [disabled]="isSaving() || form.pending">{{ isSaving() ? 'Saving…' : 'Save product' }}</button></div>
       </form></div> }
-      <app-confirm-dialog [open]="productToDelete() !== null" title="Delete this product?" message="We will check for linked orders and rental requests first. Products with orders, rental requests, or tracked inventory cannot be deleted." confirmLabel="Delete product" [danger]="true" (confirmed)="deleteProduct()" (cancelled)="productToDelete.set(null)" />
+      @if (isCheckingDelete()) { <p class="notice" role="status">Checking for customer orders and rental requests…</p> }
+      <app-confirm-dialog [open]="productToDelete() !== null" title="Delete this product?" [message]="deleteMessage()" confirmLabel="Delete product" [danger]="true" (confirmed)="deleteProduct()" (cancelled)="cancelDelete()" />
     </section>
   `,
   styles: `
@@ -89,6 +90,9 @@ export class ManageProductsPage {
   private readonly ordersRepository = inject(OrdersRepository);
   private readonly rentalsRepository = inject(RentalsRepository);
   readonly isDeleting = signal(false);
+  readonly isCheckingDelete = signal(false);
+  readonly deleteHasLinkedRequests = signal(false);
+  readonly deleteMessage = signal('Check for linked customer orders and rental requests before deleting this product.');
   readonly search = signal(''); readonly categoryFilter = signal('all'); readonly page = signal(1); readonly pageSize = PAGE_SIZE; readonly formOpen = signal(false); readonly editingProduct = signal<Product | null>(null); readonly productToDelete = signal<Product | null>(null);
   private availabilityDate(field: 'from' | 'to'): ValidatorFn {
     return (control) => control.value === this.editingProduct()?.availability[field] ? null : futureDate(control);
@@ -104,11 +108,46 @@ export class ManageProductsPage {
   openCreate(): void { this.editingProduct.set(null); this.resetForm(); this.formOpen.set(true); } openEdit(product: Product): void { this.editingProduct.set(product); this.resetForm(); this.specifications.clear(); this.images.clear(); this.form.patchValue({ name: product.name, categoryId: product.categoryId, description: product.description, condition: product.condition, offerType: product.offerType, salePrice: product.salePrice ?? 0, rentPriceDaily: product.rentPriceDaily ?? 0, rentPriceWeekly: product.rentPriceWeekly ?? 0, quantityTotal: product.quantity.total, city: product.location.city, tags: (product.tags ?? []).join(', '), status: product.status, availableFrom: product.availability.from, availableTo: product.availability.to }); for (const spec of product.specifications ?? []) this.addSpecification(spec.label, spec.value); for (const image of product.images ?? []) this.addImage(image); if (this.specifications.length === 0) this.addSpecification(); if (this.images.length === 0) this.addImage(); this.formOpen.set(true); } closeForm(): void { this.formOpen.set(false); this.editingProduct.set(null); this.saveError.set(null); }
   async save(): Promise<void> { if (this.isSaving() || this.form.pending) return; this.saveError.set(null); if (this.form.invalid) { this.form.markAllAsTouched(); this.saveError.set('Complete every required field marked * and correct the highlighted values.'); return; } const profile = this.auth.profile(); if (!profile?.companyId) { this.saveError.set('Your company account is missing a company id. Sign in again and retry.'); return; } const value = this.form.getRawValue(); if ((value.offerType === 'sale' || value.offerType === 'both') && value.salePrice < 0) { this.saveError.set('Sale price cannot be negative.'); return; } if ((value.offerType === 'rent' || value.offerType === 'both') && value.rentPriceDaily <= 0) { this.form.controls.rentPriceDaily.setErrors({ min: { min: 0.001, actual: value.rentPriceDaily } }); this.form.controls.rentPriceDaily.markAsTouched(); this.saveError.set('Daily rental price must be greater than zero for rental products.'); return; } this.isSaving.set(true); this.message.set(null); try { const existing = this.editingProduct(); const payload = { companyId: profile.companyId, company: existing?.company ?? { name: profile.displayName, logoUrl: profile.avatarUrl ?? '' }, categoryId: value.categoryId, name: value.name.trim(), description: value.description.trim(), images: value.images.map((image) => image.trim()), condition: value.condition, specifications: value.specifications.map((spec) => ({ label: spec.label.trim(), value: spec.value.trim() })), offerType: value.offerType, salePrice: value.offerType === 'rent' ? undefined : value.salePrice, rentPriceDaily: value.offerType === 'sale' ? undefined : value.rentPriceDaily, rentPriceWeekly: value.offerType === 'sale' ? undefined : value.rentPriceWeekly, currency: existing?.currency ?? 'JOD' as const, quantity: { total: value.quantityTotal, sold: existing?.quantity.sold ?? 0 }, rentalTerms: existing?.rentalTerms ?? { minDays: 1, maxDays: 30, depositAmount: 0, deliveryFee: 0, lateFeePerDay: 0, earlyReturnPolicy: 'no-refund' as const, cancellationPolicy: 'Contact the company before the rental starts.' }, availability: { from: value.availableFrom, to: value.availableTo, blockedDates: existing?.availability.blockedDates ?? [] }, location: { city: value.city.trim() }, tags: value.tags.split(',').map((tag) => tag.trim()).filter(Boolean), rating: existing?.rating ?? { average: 0, count: 0 }, status: value.status };
       const result = existing ? await firstValueFrom(this.productsRepository.update(existing.id, payload)) : await firstValueFrom(this.productsRepository.create(payload)); const saved = await firstValueFrom(this.productsRepository.get(result.id)); this.products.update((all) => existing ? all.map((product) => product.id === saved.id ? saved : product) : [saved, ...all]); this.closeForm(); this.message.set(`${saved.name} was saved.`); } catch { this.saveError.set('The product could not be saved. Please try again.'); } finally { this.isSaving.set(false); } }
+  async requestDelete(product: Product): Promise<void> {
+    if (this.isCheckingDelete() || this.isDeleting()) return;
+
+    this.actionError.set(null);
+    this.isCheckingDelete.set(true);
+    try {
+      const [trackedUnits, companyOrders, rentalRequests] = await Promise.all([
+        firstValueFrom(this.inventoryItemsRepository.list({ productId: product.id, limit: 1 })),
+        firstValueFrom(this.ordersRepository.list({ companyId: product.companyId })),
+        firstValueFrom(this.rentalsRepository.list({ companyId: product.companyId, productId: product.id })),
+      ]);
+
+      if (trackedUnits.length > 0) {
+        this.actionError.set(`${product.name} has tracked inventory and cannot be deleted.`);
+        return;
+      }
+
+      const hasOrders = companyOrders.some((order) => order.items.some((item) => item.productId === product.id));
+      const hasLinkedRequests = hasOrders || rentalRequests.length > 0;
+      this.deleteHasLinkedRequests.set(hasLinkedRequests);
+      this.deleteMessage.set(hasLinkedRequests
+        ? `${product.name} has a customer order or rental request. Are you sure you still want to delete it?`
+        : `No linked orders or rental requests were found for ${product.name}. Are you sure you want to permanently delete it?`);
+      this.productToDelete.set(product);
+    } catch {
+      this.actionError.set('Could not check customer orders or rental requests. Please try again.');
+    } finally {
+      this.isCheckingDelete.set(false);
+    }
+  }
+
+  cancelDelete(): void {
+    this.productToDelete.set(null);
+    this.deleteHasLinkedRequests.set(false);
+  }
+
   async deleteProduct(): Promise<void> {
     const product = this.productToDelete();
     if (!product || this.isDeleting()) return;
 
-    this.productToDelete.set(null);
     this.actionError.set(null);
     this.isDeleting.set(true);
 
@@ -121,14 +160,19 @@ export class ManageProductsPage {
       const hasOrders = companyOrders.some((order) => order.items.some((item) => item.productId === product.id));
 
       if (trackedUnits.length > 0) {
+        this.cancelDelete();
         this.actionError.set(`${product.name} has tracked units and cannot be deleted.`);
         return;
       }
-      if (hasOrders || rentalRequests.length > 0) {
-        this.actionError.set(`${product.name} has orders or rental requests and cannot be deleted.`);
+
+      const hasLinkedRequests = hasOrders || rentalRequests.length > 0;
+      if (hasLinkedRequests && !this.deleteHasLinkedRequests()) {
+        this.deleteHasLinkedRequests.set(true);
+        this.deleteMessage.set(`${product.name} now has a customer order or rental request. Are you sure you still want to delete it?`);
         return;
       }
 
+      this.cancelDelete();
       await firstValueFrom(this.productsRepository.delete(product.id));
       this.products.update((all) => all.filter((item) => item.id !== product.id));
       this.message.set(`${product.name} was deleted.`);
