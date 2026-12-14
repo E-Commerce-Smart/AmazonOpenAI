@@ -4,7 +4,6 @@ import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
 import type { Product } from '@data/models/product.model';
-import { InventoryItemsRepository } from '@data/repositories/inventory-items.repository';
 import { ProductsRepository } from '@data/repositories/products.repository';
 import { RentalsRepository } from '@data/repositories/rentals.repository';
 import { InventoryManagementPage } from './inventory-management.page';
@@ -20,15 +19,14 @@ const product = {
 } as Product;
 
 describe('InventoryManagementPage', () => {
-  it('closes View units when the backdrop is clicked', async () => {
+  it('shows details for a draft product and closes the dialog on a backdrop click', async () => {
     TestBed.configureTestingModule({
       imports: [InventoryManagementPage],
       providers: [
         provideRouter([]),
         { provide: AuthService, useValue: { whenReady: async () => {}, profile: () => ({ companyId: 'company-1' }) } },
-        { provide: ProductsRepository, useValue: { list: () => of([product]) } },
+        { provide: ProductsRepository, useValue: { list: () => of([{ ...product, status: 'draft' }]) } },
         { provide: RentalsRepository, useValue: { list: () => of([]) } },
-        { provide: InventoryItemsRepository, useValue: { list: () => of([]) } },
       ],
     });
     const fixture = TestBed.createComponent(InventoryManagementPage);
@@ -36,10 +34,16 @@ describe('InventoryManagementPage', () => {
     const dialog = fixture.nativeElement.querySelector('.unit-dialog') as HTMLDialogElement;
     dialog.showModal = () => { dialog.open = true; };
     dialog.close = () => { dialog.open = false; dialog.dispatchEvent(new Event('close')); };
-    fixture.componentInstance.openUnits(product);
+    const inventory = fixture.nativeElement as HTMLElement;
+    const detailsButton = [...inventory.querySelectorAll('button')].find((button) => button.textContent?.trim() === 'View product details');
+    expect(detailsButton).toBeDefined();
+    expect(inventory.querySelector('tbody .stock')?.textContent?.trim()).toBe('In stock');
+    detailsButton?.click();
     fixture.detectChanges();
     expect(dialog.open).toBe(true);
     expect(dialog.textContent).toContain(product.name);
+    expect(dialog.textContent).toContain(product.description);
+    expect(dialog.querySelector('app-status-badge')?.textContent?.trim()).toBe('draft');
     dialog.click();
     expect(fixture.componentInstance.selectedProduct()).toBeNull();
     expect(dialog.open).toBe(false);
@@ -54,7 +58,6 @@ describe('InventoryManagementPage', () => {
         { provide: AuthService, useValue: { whenReady: vi.fn().mockResolvedValue(undefined), profile: () => ({ companyId: 'company-1' }) } },
         { provide: ProductsRepository, useValue: products },
         { provide: RentalsRepository, useValue: { list: vi.fn(() => of([])) } },
-        { provide: InventoryItemsRepository, useValue: { list: vi.fn(() => of([])) } },
       ],
     }).compileComponents();
 
@@ -85,7 +88,6 @@ describe('InventoryManagementPage', () => {
         { provide: AuthService, useValue: { whenReady: vi.fn().mockResolvedValue(undefined), profile: () => ({ companyId: 'company-1' }) } },
         { provide: ProductsRepository, useValue: products },
         { provide: RentalsRepository, useValue: { list: vi.fn(() => of([])) } },
-        { provide: InventoryItemsRepository, useValue: { list: vi.fn(() => of([])) } },
       ],
     }).compileComponents();
 

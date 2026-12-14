@@ -130,10 +130,10 @@ export function revenueSummary(
   startDate: string,
   endDate: string,
 ): RevenueSummary {
-  const paidTargets = paidTargetKeys(payments, startDate, endDate);
-  const paidOrders = orders.filter((order) => inRange(order.createdAt, startDate, endDate) && paidTargets.has(`order:${order.id}`));
-  const paidRentals = rentals.filter((rental) => inRange(rental.createdAt, startDate, endDate) && paidTargets.has(`rental:${rental.id}`));
-  const paidBookings = bookings.filter((booking) => inRange(booking.createdAt, startDate, endDate) && paidTargets.has(`booking:${booking.id}`));
+  const paidDates = paidTargetDates(payments);
+  const paidOrders = orders.filter((order) => inRange(paidDates.get('order:' + order.id), startDate, endDate));
+  const paidRentals = rentals.filter((rental) => inRange(paidDates.get('rental:' + rental.id), startDate, endDate));
+  const paidBookings = bookings.filter((booking) => inRange(paidDates.get('booking:' + booking.id), startDate, endDate));
 
   const sales = sum(paidOrders.map((order) => order.totals.total));
   const rentalRevenue = sum(paidRentals.map((rental) => rental.rentCost));
@@ -158,7 +158,7 @@ export function revenueRows(
   startDate: string,
   endDate: string,
 ): RevenueRow[] {
-  const paidTargets = paidTargetKeys(payments, startDate, endDate);
+  const paidDates = paidTargetDates(payments);
   const rows = new Map<string, RevenueRow>();
   const ensure = (date: string): RevenueRow => {
     const period = date.slice(0, 10);
@@ -168,16 +168,16 @@ export function revenueRows(
   };
 
   for (const order of orders) {
-    if (!inRange(order.createdAt, startDate, endDate) || !paidTargets.has(`order:${order.id}`)) continue;
-    ensure(order.createdAt).sales += order.totals.total;
+    const date = paidDates.get('order:' + order.id);
+    if (date && inRange(date, startDate, endDate)) ensure(date).sales += order.totals.total;
   }
   for (const rental of rentals) {
-    if (!inRange(rental.createdAt, startDate, endDate) || !paidTargets.has(`rental:${rental.id}`)) continue;
-    ensure(rental.createdAt).rentals += rental.rentCost;
+    const date = paidDates.get('rental:' + rental.id);
+    if (date && inRange(date, startDate, endDate)) ensure(date).rentals += rental.rentCost;
   }
   for (const booking of bookings) {
-    if (!inRange(booking.createdAt, startDate, endDate) || !paidTargets.has(`booking:${booking.id}`)) continue;
-    ensure(booking.createdAt).bookings += booking.price.total;
+    const date = paidDates.get('booking:' + booking.id);
+    if (date && inRange(date, startDate, endDate)) ensure(date).bookings += booking.price.total;
   }
 
   return [...rows.values()]
@@ -191,10 +191,16 @@ export function revenueRows(
     .sort((first, second) => first.period.localeCompare(second.period));
 }
 
-export function revenueRowsToCsv(rows: RevenueRow[]): string {
-  const header = 'Date,Sales,Rentals,Bookings,Total';
-  const body = rows.map((row) => [row.period, row.sales, row.rentals, row.bookings, row.total].join(','));
-  return [header, ...body].join('\r\n');
+export type RevenueType = 'all' | 'sales' | 'rentals' | 'bookings';
+
+export function revenueRowsToCsv(rows: RevenueRow[], type: RevenueType = 'all'): string {
+  if (type === 'all') {
+    const body = rows.map((row) => [row.period, row.sales, row.rentals, row.bookings, row.total].join(','));
+    return ['Date,Sales,Rentals,Bookings,Total', ...body].join('\r\n');
+  }
+  const label = { sales: 'Sales', rentals: 'Rentals', bookings: 'Bookings' }[type];
+  const body = rows.map((row) => [row.period, row[type]].join(','));
+  return ['Date,' + label, ...body].join('\r\n');
 }
 
 export function rentalBilledDates(rental: Pick<Rental, 'startDate' | 'endDate'>): string[] {
@@ -202,19 +208,24 @@ export function rentalBilledDates(rental: Pick<Rental, 'startDate' | 'endDate'>)
   return Array.from({ length: days }, (_, index) => addDays(rental.startDate, index));
 }
 
-function paidTargetKeys(payments: Payment[], startDate: string, endDate: string): Set<string> {
-  const keys = new Set<string>();
+function paidTargetDates(payments: Payment[]): Map<string, string> {
+  const dates = new Map<string, string>();
   for (const payment of payments) {
-    const paidDate = payment.paidAt ?? payment.createdAt;
-    if (payment.status !== 'paid' || !inRange(paidDate, startDate, endDate)) continue;
-    for (const target of payment.targets ?? []) keys.add(`${target.type}:${target.id}`);
+    if (payment.status !== 'paid') continue;
+    const paidDate = new Date(payment.paidAt ?? payment.createdAt);
+    if (Number.isNaN(paidDate.getTime())) continue;
+    const day = todayKey(paidDate);
+    for (const target of payment.targets ?? []) {
+      const key = target.type + ':' + target.id;
+      const existing = dates.get(key);
+      if (!existing || day < existing) dates.set(key, day);
+    }
   }
-  return keys;
+  return dates;
 }
 
-function inRange(value: string, startDate: string, endDate: string): boolean {
-  const date = value.slice(0, 10);
-  return date >= startDate && date <= endDate;
+function inRange(date: string | undefined, startDate: string, endDate: string): boolean {
+  return date !== undefined && date >= startDate && date <= endDate;
 }
 
 function sum(values: number[]): number {
