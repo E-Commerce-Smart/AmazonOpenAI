@@ -42,15 +42,13 @@ import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHea
       <app-data-state [loading]="isLoading()" [error]="error()" [empty]="items().length === 0" emptyTitle="No categories yet" (retry)="load()">
         <div class="category-table-wrap" role="region" aria-label="Categories" tabindex="0">
           <table class="category-table">
-            <caption class="sr-only">Categories, types, display order, status, and management actions</caption>
-            <colgroup><col class="col-category" /><col class="col-type" /><col class="col-order" /><col class="col-status" /><col class="col-actions" /></colgroup>
-            <thead><tr><th scope="col">Category</th><th scope="col">Type</th><th scope="col">Sort order</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+            <caption class="sr-only">Categories, status, and management actions</caption>
+            <colgroup><col class="col-category" /><col class="col-status" /><col class="col-actions" /></colgroup>
+            <thead><tr><th scope="col">Category</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
             <tbody>
               @for (item of sorted(); track item.id) {
                 <tr>
                   <th scope="row"><strong>{{ item.name }}</strong>@if (item.nameAr) { <small lang="ar" dir="auto">{{ item.nameAr }}</small> }<small>{{ item.slug }}</small></th>
-                  <td data-label="Type" class="category-type">{{ item.type }}</td>
-                  <td data-label="Sort order">{{ item.sortOrder }}</td>
                   <td data-label="Status"><span class="category-status" [class.inactive]="!item.isActive">{{ item.isActive ? 'Active' : 'Inactive' }}</span></td>
                   <td data-label="Actions"><div class="row-actions">
                     <button class="primary" type="button" (click)="edit(item)" [disabled]="isSaving()" [attr.aria-label]="'Edit ' + item.name">Edit</button>
