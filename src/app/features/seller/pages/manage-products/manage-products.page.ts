@@ -18,6 +18,7 @@ import { addDays, todayKey } from '../../seller.logic';
 
 const PAGE_SIZE = 8;
 type OfferType = Product['offerType'];
+interface ProductDeleteReferences { hasTrackedUnits: boolean; hasLinkedRequests: boolean; linkedOrderCount: number; rentalCount: number; }
 
 import { SELLER_IMAGE_SOURCE, SellerImagePickerComponent } from '../../seller-image-picker.component';
 import { SellerSuccessDialogComponent } from '../../seller-success-dialog.component';
@@ -114,23 +115,14 @@ export class ManageProductsPage {
     this.actionError.set(null);
     this.isCheckingDelete.set(true);
     try {
-      const [trackedUnits, companyOrders, rentalRequests] = await Promise.all([
-        firstValueFrom(this.inventoryItemsRepository.list({ productId: product.id, limit: 1 })),
-        firstValueFrom(this.ordersRepository.list({ companyId: product.companyId })),
-        firstValueFrom(this.rentalsRepository.list({ companyId: product.companyId, productId: product.id })),
-      ]);
-
-      if (trackedUnits.length > 0) {
+      const references = await this.productDeleteReferences(product);
+      if (references.hasTrackedUnits) {
         this.actionError.set(`${product.name} has tracked inventory and cannot be deleted.`);
         return;
       }
 
-      const hasOrders = companyOrders.some((order) => order.items.some((item) => item.productId === product.id));
-      const hasLinkedRequests = hasOrders || rentalRequests.length > 0;
-      this.deleteHasLinkedRequests.set(hasLinkedRequests);
-      this.deleteMessage.set(hasLinkedRequests
-        ? `${product.name} has a customer order or rental request. Are you sure you still want to delete it?`
-        : `No linked orders or rental requests were found for ${product.name}. Are you sure you want to permanently delete it?`);
+      this.deleteHasLinkedRequests.set(references.hasLinkedRequests);
+      this.deleteMessage.set(this.deletePrompt(product, references.linkedOrderCount, references.rentalCount));
       this.productToDelete.set(product);
     } catch {
       this.actionError.set('Could not check customer orders or rental requests. Please try again.');
@@ -152,35 +144,75 @@ export class ManageProductsPage {
     this.isDeleting.set(true);
 
     try {
-      const [trackedUnits, companyOrders, rentalRequests] = await Promise.all([
-        firstValueFrom(this.inventoryItemsRepository.list({ productId: product.id, limit: 1 })),
-        firstValueFrom(this.ordersRepository.list({ companyId: product.companyId })),
-        firstValueFrom(this.rentalsRepository.list({ companyId: product.companyId, productId: product.id })),
-      ]);
-      const hasOrders = companyOrders.some((order) => order.items.some((item) => item.productId === product.id));
+      let references: ProductDeleteReferences;
+      try {
+        references = await this.productDeleteReferences(product);
+      } catch {
+        this.actionError.set('Could not recheck customer orders or rental requests.');
+        this.deleteMessage.set('The product was not deleted because its customer orders and rental requests could not be rechecked. You can try confirming again.');
+        return;
+      }
 
-      if (trackedUnits.length > 0) {
+      if (references.hasTrackedUnits) {
         this.cancelDelete();
         this.actionError.set(`${product.name} has tracked units and cannot be deleted.`);
         return;
       }
 
-      const hasLinkedRequests = hasOrders || rentalRequests.length > 0;
-      if (hasLinkedRequests && !this.deleteHasLinkedRequests()) {
+      if (references.hasLinkedRequests && !this.deleteHasLinkedRequests()) {
         this.deleteHasLinkedRequests.set(true);
-        this.deleteMessage.set(`${product.name} now has a customer order or rental request. Are you sure you still want to delete it?`);
+        this.deleteMessage.set(this.deletePrompt(product, references.linkedOrderCount, references.rentalCount));
         return;
       }
 
       this.cancelDelete();
-      await firstValueFrom(this.productsRepository.delete(product.id));
+      try {
+        await firstValueFrom(this.productsRepository.delete(product.id));
+      } catch {
+        this.actionError.set('The product could not be deleted. Please try again.');
+        return;
+      }
       this.products.update((all) => all.filter((item) => item.id !== product.id));
       this.message.set(`${product.name} was deleted.`);
-    } catch {
-      this.actionError.set('The product could not be deleted. Please try again.');
     } finally {
       this.isDeleting.set(false);
     }
+  }
+
+  private async productDeleteReferences(product: Product): Promise<ProductDeleteReferences> {
+    const [trackedUnits, companyOrders, rentals] = await Promise.all([
+      firstValueFrom(this.inventoryItemsRepository.list({ productId: product.id, limit: 1 })),
+      firstValueFrom(this.ordersRepository.list({ companyId: product.companyId })),
+      firstValueFrom(this.rentalsRepository.list({ companyId: product.companyId, productId: product.id })),
+    ]);
+    const linkedOrderCount = companyOrders.filter((order) => (order.items ?? []).some((item) => item.productId === product.id)).length;
+    const rentalCount = rentals.length;
+    return {
+      hasTrackedUnits: trackedUnits.length > 0,
+      hasLinkedRequests: linkedOrderCount > 0 || rentalCount > 0,
+      linkedOrderCount,
+      rentalCount,
+    };
+  }
+
+  private deletePrompt(product: Product, orderCount: number, rentalCount: number): string {
+    if (orderCount > 0 || rentalCount > 0) {
+      const linkedRecords = [
+        orderCount > 0 ? `${orderCount} customer order${orderCount === 1 ? '' : 's'}` : '',
+        rentalCount > 0 ? `${rentalCount} rental request${rentalCount === 1 ? '' : 's'}` : '',
+      ].filter(Boolean).join(' and ');
+      return `${product.name} is linked to ${linkedRecords}. A customer has ordered or requested this product. Are you sure you still want to delete it?`;
+    }
+
+    if (product.status === 'draft') {
+      return `This draft has no customer orders or rental requests, so it is safe to delete. Do you want to delete ${product.name}?`;
+    }
+    if (product.status === 'published') {
+      return `No customer orders or rental requests were found. Deleting this published product will remove it from the marketplace. Continue?`;
+    }
+
+    const status = product.status.replace('-', ' ');
+    return `No customer orders or rental requests were found for this ${status} product. Are you sure you want to delete ${product.name}?`;
   }
   private resetForm(): void { this.form.reset({ name: '', categoryId: '', description: '', condition: 'new', offerType: 'sale', salePrice: 0, rentPriceDaily: 0, rentPriceWeekly: 0, quantityTotal: 0, city: '', tags: '', status: 'draft', availableFrom: todayKey(), availableTo: addDays(todayKey(), 365), specifications: [], images: [] }); this.specifications.clear(); this.images.clear(); this.addSpecification(); this.addImage(); }
 }

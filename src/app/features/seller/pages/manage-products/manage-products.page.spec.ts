@@ -3,10 +3,14 @@ import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
+import type { Order } from '@data/models/order.model';
 import type { Product } from '@data/models/product.model';
+import type { Rental } from '@data/models/rental.model';
 import { CategoriesRepository } from '@data/repositories/categories.repository';
 import { InventoryItemsRepository } from '@data/repositories/inventory-items.repository';
+import { OrdersRepository } from '@data/repositories/orders.repository';
 import { ProductsRepository } from '@data/repositories/products.repository';
+import { RentalsRepository } from '@data/repositories/rentals.repository';
 import { ManageProductsPage } from './manage-products.page';
 
 function product(name = 'Wireless microphone'): Product {
@@ -22,6 +26,8 @@ describe('ManageProductsPage', () => {
       providers: [
         provideRouter([]),
         { provide: InventoryItemsRepository, useValue: { list: () => of([]) } },
+        { provide: OrdersRepository, useValue: { list: () => of([]) } },
+        { provide: RentalsRepository, useValue: { list: () => of([]) } },
         { provide: AuthService, useValue: { whenReady: async () => {}, profile: () => ({ companyId: 'company-1' }) } },
         { provide: ProductsRepository, useValue: { list: () => of([audio, lighting]) } },
         { provide: CategoriesRepository, useValue: { list: () => of([{ id: 'audio', name: 'Audio' }, { id: 'lighting', name: 'Lighting' }]) } },
@@ -50,7 +56,7 @@ describe('ManageProductsPage', () => {
   it('validates required rows, creates, edits, and reads the saved product back', async () => {
     let persisted = product();
     const products = { list: vi.fn(() => of([])), create: vi.fn(() => of(persisted)), update: vi.fn(() => of(persisted)), get: vi.fn(() => of(persisted)), delete: vi.fn() };
-    await TestBed.configureTestingModule({ imports: [ManageProductsPage], providers: [provideRouter([]), { provide: InventoryItemsRepository, useValue: { list: () => of([]) } }, { provide: AuthService, useValue: { whenReady: vi.fn().mockResolvedValue(undefined), profile: () => ({ companyId: 'company-1', displayName: 'Test company', avatarUrl: '' }) } }, { provide: ProductsRepository, useValue: products }, { provide: CategoriesRepository, useValue: { list: vi.fn(() => of([{ id: 'audio', name: 'Audio' }])) } }] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [ManageProductsPage], providers: [provideRouter([]), { provide: InventoryItemsRepository, useValue: { list: () => of([]) } }, { provide: OrdersRepository, useValue: { list: () => of([]) } }, { provide: RentalsRepository, useValue: { list: () => of([]) } }, { provide: AuthService, useValue: { whenReady: vi.fn().mockResolvedValue(undefined), profile: () => ({ companyId: 'company-1', displayName: 'Test company', avatarUrl: '' }) } }, { provide: ProductsRepository, useValue: products }, { provide: CategoriesRepository, useValue: { list: vi.fn(() => of([{ id: 'audio', name: 'Audio' }])) } }] }).compileComponents();
     const fixture = TestBed.createComponent(ManageProductsPage);
     await fixture.whenStable();
     const page = fixture.componentInstance;
@@ -104,6 +110,8 @@ describe('ManageProductsPage', () => {
         { provide: ProductsRepository, useValue: products },
         { provide: CategoriesRepository, useValue: { list: () => of([]) } },
         { provide: InventoryItemsRepository, useValue: units },
+        { provide: OrdersRepository, useValue: { list: () => of([]) } },
+        { provide: RentalsRepository, useValue: { list: () => of([]) } },
       ],
     });
     const fixture = TestBed.createComponent(ManageProductsPage);
@@ -120,12 +128,115 @@ describe('ManageProductsPage', () => {
     page.productToDelete.set(microphone);
     await page.deleteProduct();
     expect(products.delete).not.toHaveBeenCalled();
-    expect(page.actionError()).toContain('could not be deleted');
+    expect(page.actionError()).toContain('Could not recheck');
 
     page.productToDelete.set(microphone);
     await page.deleteProduct();
     expect(products.delete).toHaveBeenCalledOnce();
     expect(products.delete).toHaveBeenCalledWith(microphone.id);
     expect(page.products()).toEqual([]);
+  });
+
+  it('tells the seller a draft with no customer links is safe to delete', async () => {
+    const draft = product();
+    const products = { list: vi.fn(() => of([draft])), delete: vi.fn(() => of(undefined)) };
+    const units = { list: vi.fn(() => of([])) };
+    const orders = { list: vi.fn(() => of([])) };
+    const rentals = { list: vi.fn(() => of([])) };
+    await TestBed.configureTestingModule({
+      imports: [ManageProductsPage],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { whenReady: vi.fn().mockResolvedValue(undefined), profile: () => ({ companyId: 'company-1' }) } },
+        { provide: ProductsRepository, useValue: products },
+        { provide: CategoriesRepository, useValue: { list: () => of([]) } },
+        { provide: InventoryItemsRepository, useValue: units },
+        { provide: OrdersRepository, useValue: orders },
+        { provide: RentalsRepository, useValue: rentals },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ManageProductsPage);
+    await fixture.whenStable();
+    const page = fixture.componentInstance;
+
+    await page.requestDelete(draft);
+    expect(page.productToDelete()).toBe(draft);
+    expect(page.deleteMessage()).toContain('This draft has no customer orders or rental requests');
+    expect(orders.list).toHaveBeenCalledWith({ companyId: draft.companyId });
+    expect(rentals.list).toHaveBeenCalledWith({ companyId: draft.companyId, productId: draft.id });
+
+    await page.deleteProduct();
+    expect(products.delete).toHaveBeenCalledWith(draft.id);
+
+    page.cancelDelete();
+    const published = { ...draft, id: 'published-product', status: 'published' as const };
+    await page.requestDelete(published);
+    expect(page.deleteMessage()).toContain('Deleting this published product will remove it from the marketplace');
+  });
+
+  it('warns about linked customer orders before allowing a confirmed deletion', async () => {
+    const listed = { ...product(), status: 'published' as const };
+    const linkedOrder = { id: 'order-1', companyId: listed.companyId, status: 'pending', items: [{ productId: listed.id }] } as Order;
+    const linkedRental = { id: 'rental-1', companyId: listed.companyId, productId: listed.id, status: 'requested' } as Rental;
+    const products = { list: vi.fn(() => of([listed])), delete: vi.fn(() => of(undefined)) };
+    const orders = { list: vi.fn(() => of([linkedOrder])) };
+    const rentals = { list: vi.fn(() => of([linkedRental])) };
+    await TestBed.configureTestingModule({
+      imports: [ManageProductsPage],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { whenReady: vi.fn().mockResolvedValue(undefined), profile: () => ({ companyId: listed.companyId }) } },
+        { provide: ProductsRepository, useValue: products },
+        { provide: CategoriesRepository, useValue: { list: () => of([]) } },
+        { provide: InventoryItemsRepository, useValue: { list: () => of([]) } },
+        { provide: OrdersRepository, useValue: orders },
+        { provide: RentalsRepository, useValue: rentals },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ManageProductsPage);
+    await fixture.whenStable();
+    const page = fixture.componentInstance;
+
+    await page.requestDelete(listed);
+    expect(page.deleteMessage()).toContain('1 customer order');
+    expect(page.deleteMessage()).toContain('1 rental request');
+    expect(page.deleteMessage()).toContain('Are you sure you still want to delete it?');
+    expect(products.delete).not.toHaveBeenCalled();
+
+    await page.deleteProduct();
+    expect(products.delete).toHaveBeenCalledWith(listed.id);
+  });
+
+  it('rechecks for a new customer order and asks again before deleting', async () => {
+    const draft = product();
+    const linkedOrder = { id: 'order-1', companyId: draft.companyId, status: 'pending', items: [{ productId: draft.id }] } as Order;
+    const products = { list: vi.fn(() => of([draft])), delete: vi.fn(() => of(undefined)) };
+    const orders = { list: vi.fn().mockReturnValueOnce(of([])).mockReturnValue(of([linkedOrder])) };
+    const rentals = { list: vi.fn(() => of([])) };
+    await TestBed.configureTestingModule({
+      imports: [ManageProductsPage],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { whenReady: vi.fn().mockResolvedValue(undefined), profile: () => ({ companyId: draft.companyId }) } },
+        { provide: ProductsRepository, useValue: products },
+        { provide: CategoriesRepository, useValue: { list: () => of([]) } },
+        { provide: InventoryItemsRepository, useValue: { list: () => of([]) } },
+        { provide: OrdersRepository, useValue: orders },
+        { provide: RentalsRepository, useValue: rentals },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ManageProductsPage);
+    await fixture.whenStable();
+    const page = fixture.componentInstance;
+
+    await page.requestDelete(draft);
+    expect(page.deleteMessage()).toContain('This draft has no customer orders');
+    await page.deleteProduct();
+    expect(products.delete).not.toHaveBeenCalled();
+    expect(page.productToDelete()).toBe(draft);
+    expect(page.deleteMessage()).toContain('1 customer order');
+
+    await page.deleteProduct();
+    expect(products.delete).toHaveBeenCalledWith(draft.id);
   });
 });
