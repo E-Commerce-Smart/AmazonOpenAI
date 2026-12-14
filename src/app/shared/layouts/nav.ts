@@ -26,8 +26,12 @@ export const PUBLIC_NAV: NavItem[] = [
     "path": "/companies"
   },
   {
-    "label": "Plan an event",
-    "path": "/events"
+    "label": "About us",
+    "path": "/about"
+  },
+  {
+    "label": "Contact us",
+    "path": "/contact"
   }
 ];
 export const SELLER_NAV: NavItem[] = [
@@ -78,7 +82,7 @@ export const PROVIDER_NAV: NavItem[] = [
     "path": "/provider"
   },
   {
-    "label": "My Offers",
+    "label": "Services",
     "path": "/provider/services"
   },
   {

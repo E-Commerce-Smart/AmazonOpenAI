@@ -56,11 +56,8 @@ const PROFILE_LINK: SpaceLink = { label: 'My profile', path: '/account/profile' 
 })
 export class PublicLayout {
   protected readonly auth = inject(AuthService);
-  /** The navbar has its own "Plan an event" button, so the events link is not repeated in the row. */
-  protected readonly nav = PUBLIC_NAV.filter((item) => item.path !== '/events');
-  protected readonly marketplaceLinks = PUBLIC_NAV.filter(
-    (item) => item.path !== '/' && item.path !== '/events',
-  );
+  protected readonly nav = PUBLIC_NAV;
+  protected readonly marketplaceLinks = PUBLIC_NAV.filter((item) => item.path !== '/');
   protected readonly cartCount = inject(CartCountService).count;
   /** The badge shows up to 99; the screen-reader label always has the real number. */
   protected readonly cartBadge = computed(() => (this.cartCount() > MAX_BADGE_NUMBER ? `${MAX_BADGE_NUMBER}+` : String(this.cartCount())));

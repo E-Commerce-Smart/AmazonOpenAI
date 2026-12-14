@@ -125,7 +125,15 @@ describe('PublicLayout VELORA navbar and footer', () => {
 
   it('shows Log in and Sign up to a visitor', () => {
     const labels = [...createLayout(null).nativeElement.querySelectorAll('.header-account a')].map((link) => (link as HTMLElement).textContent?.trim());
-    expect(labels).toEqual(['Plan an event', 'Log in', 'Sign up']);
+    expect(labels).toEqual(['Log in', 'Sign up']);
+  });
+
+  it('shows About us and Contact us in the main navbar without Plan an event', () => {
+    const links = [...createLayout(null).nativeElement.querySelectorAll('.main-nav a')] as HTMLAnchorElement[];
+    const destinations = links.map((link) => link.getAttribute('href'));
+    expect(destinations).toContain('/about');
+    expect(destinations).toContain('/contact');
+    expect(destinations).not.toContain('/events');
   });
 
   it('puts a Log out button at the end of the account menu', () => {
