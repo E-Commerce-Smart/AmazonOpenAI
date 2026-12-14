@@ -11,6 +11,7 @@ import { UsersRepository } from '@data/repositories/users.repository';
 import {
   ConfirmDialogComponent,
   DataStateComponent,
+  DetailsDialogComponent,
   FormFieldComponent,
   PageHeaderComponent,
   PaginationComponent,
@@ -39,6 +40,7 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
     ReactiveFormsModule,
     ConfirmDialogComponent,
     DataStateComponent,
+    DetailsDialogComponent,
     FormFieldComponent,
     PageHeaderComponent,
     PaginationComponent,
@@ -119,8 +121,7 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
       </app-data-state>
 
       @if (selectedUser(); as details) {
-        <aside class="panel" aria-label="User details">
-          <h2>{{ details.displayName }}</h2>
+        <app-details-dialog [title]="details.displayName" (closed)="selectedUser.set(null)">
           <dl>
             <dt>E-mail</dt><dd>{{ details.email }}</dd>
             <dt>Phone</dt><dd>{{ details.phone || '—' }}</dd>
@@ -130,8 +131,7 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
             <dt>Created</dt><dd>{{ details.createdAt | date: 'medium' }}</dd>
             <dt>Last login</dt><dd>{{ details.lastLoginAt ? (details.lastLoginAt | date: 'medium') : '—' }}</dd>
           </dl>
-          <button type="button" class="outline" (click)="selectedUser.set(null)">Close</button>
-        </aside>
+        </app-details-dialog>
       }
 
       <app-confirm-dialog

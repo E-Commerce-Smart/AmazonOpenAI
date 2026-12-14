@@ -16,6 +16,7 @@ Add the ones you use to your component's `imports: [...]`. Colours and spacing c
 | `app-empty-state` | "Nothing here yet" box with an optional button inside | `<app-empty-state title="No events"><a routerLink="/events/new">Create</a></app-empty-state>` |
 | `app-error-state` | Error box with a "Try again" button | `<app-error-state message="Could not load" (retry)="load()" />` |
 | `app-confirm-dialog` | "Are you sure?" before delete / cancel | `<app-confirm-dialog [open]="ask()" title="Delete?" confirmLabel="Delete" [danger]="true" (confirmed)="remove()" (cancelled)="ask.set(false)" />` |
+| `app-details-dialog` | a popup with the details of one row | `<app-details-dialog [title]="user.displayName" (closed)="selected.set(null)">...</app-details-dialog>` |
 | `app-status-badge` | Coloured status label (green / orange / red / grey) | `<app-status-badge [status]="order.status" />` |
 | `app-velora-logo` | The official VELORA logo: monogram + wordmark. `variant` horizontal / stacked / monogram, `tone` dark / light (background), `size` navbar / mobile / footer / sidebar / rail | `<app-velora-logo variant="stacked" tone="dark" size="footer" />` |
 | `app-stepper` | Progress steps of a flow (done / current / next). `current` is 1-based; one past the last step = all done | `<app-stepper [steps]="['Cart','Details','Payment','Confirm']" [current]="3" />` |
