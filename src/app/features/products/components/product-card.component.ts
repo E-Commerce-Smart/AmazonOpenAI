@@ -20,6 +20,12 @@ import { productPhotos } from './product-photo.logic';
           </a>
         }
         <span class="offer-badge">{{ item.offerType === 'both' ? 'Buy or rent' : item.offerType === 'rent' ? 'Rent' : 'Buy' }}</span>
+        @if (showAvailability()) {
+          <span class="availability-badge" [class.is-unavailable]="!isAvailable(item)" [attr.aria-label]="isAvailable(item) ? 'Available' : 'Unavailable'">
+            <span class="availability-dot" aria-hidden="true"></span>
+            {{ isAvailable(item) ? 'Available' : 'Unavailable' }}
+          </span>
+        }
         @if (actions()) {
           <button class="favorite-button" type="button" [disabled]="saved()" [attr.aria-pressed]="saved()" [attr.aria-label]="saved() ? 'Saved to wishlist' : 'Save to wishlist'" [title]="saved() ? 'Saved to wishlist' : 'Save to wishlist'" (click)="save.emit(item)">
             <svg viewBox="0 0 24 24" aria-hidden="true" [class.is-saved]="saved()"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" /></svg>
@@ -111,6 +117,32 @@ import { productPhotos } from './product-photo.logic';
       font-weight: 800;
       pointer-events: none;
     }
+    .availability-badge {
+      position: absolute;
+      inset-block-end: 0.8rem;
+      inset-inline-start: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.34rem 0.65rem;
+      border: 1px solid rgb(255 255 255 / 0.72);
+      border-radius: 999px;
+      background: rgb(255 252 248 / 0.96);
+      color: #276444;
+      box-shadow: 0 2px 8px rgb(36 27 36 / 0.12);
+      font-size: 0.72rem;
+      font-weight: 750;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .availability-badge.is-unavailable { color: #9b3434; }
+    .availability-dot {
+      inline-size: 0.48rem;
+      block-size: 0.48rem;
+      border-radius: 50%;
+      background: #32865b;
+    }
+    .is-unavailable .availability-dot { background: #bd4b4b; }
     .favorite-button {
       position: absolute;
       inset-block-start: 0.7rem;
@@ -187,9 +219,24 @@ export class ProductCardComponent {
   readonly compared = input(false);
   readonly saved = input(false);
   readonly actions = input(true);
+  readonly showAvailability = input(false);
+  readonly availabilityDate = input('');
   readonly save = output<Product>();
   readonly compare = output<string>();
   photoFor(item: Product): string {
     return productPhotos(item.images)[0] ?? '';
+  }
+
+  isAvailable(item: Product): boolean {
+    if (item.quantity.total <= item.quantity.sold) return false;
+
+    const date = this.availabilityDate();
+    if (!date) return true;
+
+    return (
+      date >= item.availability.from.slice(0, 10) &&
+      date <= item.availability.to.slice(0, 10) &&
+      !item.availability.blockedDates?.some((blocked) => blocked.slice(0, 10) === date)
+    );
   }
 }
