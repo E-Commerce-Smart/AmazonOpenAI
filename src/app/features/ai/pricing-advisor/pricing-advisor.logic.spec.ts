@@ -79,7 +79,10 @@ describe('limitPrice', () => {
 });
 
 describe('cleanSuggestion', () => {
-  const raw: PriceSuggestion = { suggestedSalePrice: 500, suggestedRentPriceDaily: 10, reason: 'r', expectedEffect: 'e' };
+  const raw: PriceSuggestion = {
+    suggestedSalePrice: 500, suggestedRentPriceDaily: 10, demandLevel: 'low', confidence: 'medium',
+    demandAssessment: 'Demand is soft.', reason: 'r', factors: ['Few rentals'], expectedEffect: 'e', nextStep: 'Review later.',
+  };
 
   it('limits the price and drops a price equal to the current one', () => {
     const cleaned = cleanSuggestion(raw, stats);
@@ -96,24 +99,41 @@ describe('cleanSuggestion', () => {
 
 describe('priceChanges', () => {
   it('contains only the prices that change', () => {
-    expect(priceChanges({ suggestedSalePrice: null, suggestedRentPriceDaily: 12, reason: '', expectedEffect: '' })).toEqual({ rentPriceDaily: 12 });
+    expect(priceChanges({ suggestedSalePrice: null, suggestedRentPriceDaily: 12, demandLevel: 'moderate', confidence: 'low', demandAssessment: '', reason: '', factors: [], expectedEffect: '', nextStep: '' })).toEqual({ rentPriceDaily: 12 });
   });
 });
 
 describe('parsePricingOutput', () => {
   it('accepts a good answer', () => {
-    const result = parsePricingOutput({ suggestedSalePrice: 90, suggestedRentPriceDaily: null, reason: ' Slow demand ', expectedEffect: 'More sales' });
-    expect(result).toEqual({ suggestedSalePrice: 90, suggestedRentPriceDaily: null, reason: 'Slow demand', expectedEffect: 'More sales' });
+    const result = parsePricingOutput({
+      suggestedSalePrice: 90, suggestedRentPriceDaily: null, demandLevel: 'low', confidence: 'medium',
+      demandAssessment: ' Slow demand ', reason: ' Slow demand ', factors: [' Few bookings '], expectedEffect: 'More sales', nextStep: 'Review results.',
+    });
+    expect(result).toEqual({
+      suggestedSalePrice: 90, suggestedRentPriceDaily: null, demandLevel: 'low', confidence: 'medium',
+      demandAssessment: 'Slow demand', reason: 'Slow demand', factors: ['Few bookings'], expectedEffect: 'More sales', nextStep: 'Review results.',
+    });
   });
 
   it('accepts "keep the price" (both prices null) as a real answer', () => {
     const result = parsePricingOutput({ suggestedSalePrice: null, suggestedRentPriceDaily: null, reason: 'No history yet.', expectedEffect: 'No change.' });
-    expect(result).toEqual({ suggestedSalePrice: null, suggestedRentPriceDaily: null, reason: 'No history yet.', expectedEffect: 'No change.' });
+    expect(result).toMatchObject({
+      suggestedSalePrice: null, suggestedRentPriceDaily: null, demandLevel: 'insufficient', confidence: 'low',
+      reason: 'No history yet.', expectedEffect: 'No change.', factors: [],
+    });
   });
 
   it('accepts a missing expectedEffect but rejects a missing reason or an empty answer', () => {
     expect(parsePricingOutput({ suggestedSalePrice: 90, reason: 'r' }).expectedEffect).toBe('');
     expect(() => parsePricingOutput({ suggestedSalePrice: 90, expectedEffect: 'e' })).toThrow();
     expect(() => parsePricingOutput(null)).toThrow();
+  });
+
+  it('limits and sanitizes the extra explanation fields', () => {
+    const result = parsePricingOutput({ suggestedSalePrice: null, reason: 'Keep price', factors: ['a', 'b', 'c', 'd', 'e', 4], confidence: 'certain', demandLevel: 'extreme' });
+    expect(result.factors).toEqual(['a', 'b', 'c', 'd']);
+    expect(result.confidence).toBe('low');
+    expect(result.demandLevel).toBe('insufficient');
+    expect(result.demandAssessment).toContain('not enough information');
   });
 });

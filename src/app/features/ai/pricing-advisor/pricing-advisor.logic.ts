@@ -26,8 +26,13 @@ export interface ProductStats {
 export interface PriceSuggestion {
   suggestedSalePrice: number | null;
   suggestedRentPriceDaily: number | null;
+  demandLevel: 'high' | 'moderate' | 'low' | 'insufficient';
+  confidence: 'high' | 'medium' | 'low';
+  demandAssessment: string;
   reason: string;
+  factors: string[];
   expectedEffect: string;
+  nextStep: string;
 }
 
 const round3 = (value: number): number => Math.round(value * 1000) / 1000;
@@ -80,6 +85,13 @@ export function cleanSuggestion(raw: PriceSuggestion, stats: ProductStats): Pric
     ...raw,
     suggestedSalePrice: sale !== null && sale !== stats.currentSalePrice ? sale : null,
     suggestedRentPriceDaily: rent !== null && rent !== stats.currentRentPriceDaily ? rent : null,
+    demandLevel: ['high', 'moderate', 'low', 'insufficient'].includes(raw.demandLevel) ? raw.demandLevel : 'insufficient',
+    confidence: ['high', 'medium', 'low'].includes(raw.confidence) ? raw.confidence : 'low',
+    demandAssessment: raw.demandAssessment || 'There is not enough information for a detailed demand assessment.',
+    reason: raw.reason || 'There is not enough information to explain a price change.',
+    factors: Array.isArray(raw.factors) ? raw.factors.filter((factor) => typeof factor === 'string' && factor.trim() !== '').slice(0, 4) : [],
+    expectedEffect: raw.expectedEffect || 'The result is uncertain; compare future activity after any price change.',
+    nextStep: raw.nextStep || 'Review this product again after collecting more rental or sales activity.',
   };
 }
 

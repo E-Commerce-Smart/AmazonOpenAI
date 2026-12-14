@@ -8,7 +8,12 @@ import type { ProductStats } from './pricing-advisor.logic';
 import { PricingAdvisorPage } from './pricing-advisor.page';
 import { PricingAdvisorService } from './pricing-advisor.service';
 
-const product = { id: 'p1', companyId: 'c1', name: 'Gold chair', currency: 'JOD', offerType: 'both', salePrice: 100, rentPriceDaily: 10, quantity: { total: 5, sold: 0 } } as unknown as Product;
+const product = {
+  id: 'p1', companyId: 'c1', categoryId: 'chairs', name: 'Gold chair', description: 'Event chair', images: [], condition: 'new',
+  specifications: [], currency: 'JOD', offerType: 'both', salePrice: 100, rentPriceDaily: 10,
+  location: { city: 'Amman' }, tags: [], availability: { from: '2026-01-01', to: '2027-01-01' },
+  rating: { average: 4.5, count: 2 }, quantity: { total: 5, sold: 0 },
+} as unknown as Product;
 
 const stats: ProductStats = {
   rentalsInPeriod: 3,
@@ -24,7 +29,11 @@ async function createPage(options: { products?: Product[]; aiError?: Error; aiAn
   const runJson = vi.fn().mockImplementation(() =>
     options.aiError
       ? Promise.reject(options.aiError)
-      : Promise.resolve({ data: options.aiAnswer ?? { suggestedSalePrice: 500, suggestedRentPriceDaily: 9, reason: 'Slow demand', expectedEffect: 'More bookings' }, suggestedItems: [] }),
+      : Promise.resolve({ data: options.aiAnswer ?? {
+        suggestedSalePrice: 500, suggestedRentPriceDaily: 9, demandLevel: 'low', confidence: 'medium',
+        demandAssessment: 'Recent activity is low.', reason: 'Slow demand', factors: ['3 rentals in 90 days', '10% occupancy'],
+        expectedEffect: 'More bookings', nextStep: 'Review after one month.',
+      }, suggestedItems: [] }),
   );
   const advisor = {
     loadProducts: vi.fn().mockResolvedValue(options.products ?? [product]),
@@ -66,9 +75,13 @@ describe('PricingAdvisorPage', () => {
   });
 
   it('limits the AI price to 30 % and shows the suggestion', async () => {
-    const { page } = await createPage({ query: { product: 'p1' } });
+    const { fixture, page } = await createPage({ query: { product: 'p1' } });
     await page.askForSuggestion();
+    fixture.detectChanges();
     expect(page.suggestion()).toMatchObject({ suggestedSalePrice: 130, suggestedRentPriceDaily: 9 });
+    expect(page.analysis()).toMatchObject({ demandLevel: 'low', confidence: 'medium', factors: ['3 rentals in 90 days', '10% occupancy'] });
+    expect(fixture.nativeElement.textContent).toContain('What the data says');
+    expect(fixture.nativeElement.textContent).toContain('Review after one month.');
   });
 
   it('does not save anything before the company confirms', async () => {
@@ -98,11 +111,15 @@ describe('PricingAdvisorPage', () => {
   });
 
   it('shows "no change" as a note, not as an error, when the AI keeps the price', async () => {
-    const { page } = await createPage({ query: { product: 'p1' }, aiAnswer: { suggestedSalePrice: null, suggestedRentPriceDaily: null, reason: 'No history yet.', expectedEffect: 'None.' } });
+    const { fixture, page } = await createPage({ query: { product: 'p1' }, aiAnswer: { suggestedSalePrice: null, suggestedRentPriceDaily: null, reason: 'No history yet.', expectedEffect: 'None.' } });
     await page.askForSuggestion();
+    fixture.detectChanges();
     expect(page.aiError()).toBe('');
     expect(page.noChangeNote()).toContain('No history yet.');
     expect(page.suggestion()).toBeNull();
+    expect(page.analysis()).not.toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Demand analysis');
+    expect(fixture.nativeElement.textContent).toContain('No price change is recommended');
   });
 
   it('shows an error when the price cannot be saved', async () => {
