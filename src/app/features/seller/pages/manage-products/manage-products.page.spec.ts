@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
 import type { Product } from '@data/models/product.model';
 import { CategoriesRepository } from '@data/repositories/categories.repository';
+import { InventoryItemsRepository } from '@data/repositories/inventory-items.repository';
 import { ProductsRepository } from '@data/repositories/products.repository';
 import { ManageProductsPage } from './manage-products.page';
 
@@ -20,6 +21,7 @@ describe('ManageProductsPage', () => {
       imports: [ManageProductsPage],
       providers: [
         provideRouter([]),
+        { provide: InventoryItemsRepository, useValue: { list: () => of([]) } },
         { provide: AuthService, useValue: { whenReady: async () => {}, profile: () => ({ companyId: 'company-1' }) } },
         { provide: ProductsRepository, useValue: { list: () => of([audio, lighting]) } },
         { provide: CategoriesRepository, useValue: { list: () => of([{ id: 'audio', name: 'Audio' }, { id: 'lighting', name: 'Lighting' }]) } },
@@ -48,12 +50,18 @@ describe('ManageProductsPage', () => {
   it('validates required rows, creates, edits, and reads the saved product back', async () => {
     let persisted = product();
     const products = { list: vi.fn(() => of([])), create: vi.fn(() => of(persisted)), update: vi.fn(() => of(persisted)), get: vi.fn(() => of(persisted)), delete: vi.fn() };
-    await TestBed.configureTestingModule({ imports: [ManageProductsPage], providers: [provideRouter([]), { provide: AuthService, useValue: { whenReady: vi.fn().mockResolvedValue(undefined), profile: () => ({ companyId: 'company-1', displayName: 'Test company', avatarUrl: '' }) } }, { provide: ProductsRepository, useValue: products }, { provide: CategoriesRepository, useValue: { list: vi.fn(() => of([{ id: 'audio', name: 'Audio' }])) } }] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [ManageProductsPage], providers: [provideRouter([]), { provide: InventoryItemsRepository, useValue: { list: () => of([]) } }, { provide: AuthService, useValue: { whenReady: vi.fn().mockResolvedValue(undefined), profile: () => ({ companyId: 'company-1', displayName: 'Test company', avatarUrl: '' }) } }, { provide: ProductsRepository, useValue: products }, { provide: CategoriesRepository, useValue: { list: vi.fn(() => of([{ id: 'audio', name: 'Audio' }])) } }] }).compileComponents();
     const fixture = TestBed.createComponent(ManageProductsPage);
     await fixture.whenStable();
     const page = fixture.componentInstance;
 
     page.openCreate();
+    fixture.detectChanges();
+    const form = (fixture.nativeElement as HTMLElement).querySelector('.listing-form');
+    expect(form?.textContent).toContain('Daily rental price');
+    expect(form?.textContent).toContain('Weekly rental price');
+    const rentalPriceInputs = Array.from(form?.querySelectorAll<HTMLInputElement>('.rental-price') ?? []);
+    expect(rentalPriceInputs.map((input) => input.step)).toEqual(['any', 'any']);
     await page.save();
     expect(page.saveError()).toContain('required field');
     expect(products.create).not.toHaveBeenCalled();
@@ -78,5 +86,46 @@ describe('ManageProductsPage', () => {
       availability: expect.objectContaining(existing.availability),
     }));
     expect(page.products()[0].name).toBe(persisted.name);
+  });
+  it('checks tracked units before deleting and keeps the product when the check fails', async () => {
+    const microphone = product();
+    const products = { list: vi.fn(() => of([microphone])), delete: vi.fn(() => of(undefined)) };
+    const units = {
+      list: vi.fn()
+        .mockReturnValueOnce(of([{ productId: microphone.id }]))
+        .mockReturnValueOnce(throwError(() => new Error('Tracking unavailable')))
+        .mockReturnValueOnce(of([])),
+    };
+    TestBed.configureTestingModule({
+      imports: [ManageProductsPage],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { whenReady: async () => {}, profile: () => ({ companyId: 'company-1' }) } },
+        { provide: ProductsRepository, useValue: products },
+        { provide: CategoriesRepository, useValue: { list: () => of([]) } },
+        { provide: InventoryItemsRepository, useValue: units },
+      ],
+    });
+    const fixture = TestBed.createComponent(ManageProductsPage);
+    await fixture.whenStable();
+    const page = fixture.componentInstance;
+
+    page.productToDelete.set(microphone);
+    await page.deleteProduct();
+    expect(units.list).toHaveBeenCalledWith({ productId: microphone.id, limit: 1 });
+    expect(products.delete).not.toHaveBeenCalled();
+    expect(page.actionError()).toContain('has tracked units');
+    expect(page.products()).toEqual([microphone]);
+
+    page.productToDelete.set(microphone);
+    await page.deleteProduct();
+    expect(products.delete).not.toHaveBeenCalled();
+    expect(page.actionError()).toContain('could not be deleted');
+
+    page.productToDelete.set(microphone);
+    await page.deleteProduct();
+    expect(products.delete).toHaveBeenCalledOnce();
+    expect(products.delete).toHaveBeenCalledWith(microphone.id);
+    expect(page.products()).toEqual([]);
   });
 });

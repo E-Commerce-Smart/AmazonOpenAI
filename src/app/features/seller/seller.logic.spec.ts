@@ -13,6 +13,7 @@ import {
   inventorySummary,
   monthGrid,
   rentalBilledDates,
+  revenueRows,
   revenueRowsToCsv,
   revenueSummary,
 } from './seller.logic';
@@ -60,6 +61,11 @@ describe('seller logic', () => {
       averageOrderValue: 90,
       total: 200,
     });
-    expect(revenueRowsToCsv([{ period: '2026-12-02', sales: 90, rentals: 0, bookings: 0, total: 90 }])).toContain('Date,Sales,Rentals,Bookings,Total');
+    const paidDay = '2026-12-05';
+    const rows = revenueRows(orders, rentals, bookings, payments, paidDay, paidDay);
+    expect(rows).toEqual([{ period: paidDay, sales: 90, rentals: 60, bookings: 50, total: 200 }]);
+    expect(revenueRows(orders, rentals, bookings, payments, '2026-12-02', '2026-12-04')).toEqual([]);
+    expect(revenueRowsToCsv(rows)).toContain('Date,Sales,Rentals,Bookings,Total');
+    expect(revenueRowsToCsv(rows, 'rentals')).toBe('Date,Rentals\r\n2026-12-05,60');
   });
 });

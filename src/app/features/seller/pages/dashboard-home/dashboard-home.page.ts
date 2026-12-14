@@ -18,7 +18,6 @@ import { todayKey } from '../../seller.logic';
 
 type RevenuePeriod = 'week' | 'month' | 'year';
 interface RevenuePoint { label: string; total: number; height: number; }
-interface TopProduct { id: string; name: string; units: number; revenue: number; }
 interface AttentionGroup { label: string; count: number; link: string; tone: 'gold' | 'mauve' | 'red'; }
 interface AttentionItem { label: string; detail: string; status: string; link: string; }
 
@@ -61,11 +60,6 @@ interface AttentionItem { label: string; detail: string; status: string; link: s
             @for (item of attentionItems(); track item.label + item.detail) { <a class="detail-row" [routerLink]="item.link"><div><strong>{{ item.label }}</strong><small>{{ item.detail }}</small></div><app-status-badge [status]="item.status" /></a> }
           </section>
         </div>
-        <section class="panel">
-          <div class="panel-head"><h2>Top products</h2><a routerLink="/seller/products">Manage products →</a></div>
-          @if (topProducts().length === 0) { <p class="quiet">Product sales will appear here.</p> }
-          @else { <div class="table-wrap"><table><thead><tr><th>Product</th><th>Units sold</th><th>Revenue</th></tr></thead><tbody>@for (product of topProducts(); track product.id) { <tr><td>{{ product.name }}</td><td>{{ product.units }}</td><td>{{ product.revenue | currency:'JOD':'symbol':'1.3-3' }}</td></tr> }</tbody></table></div> }
-        </section>
         <section class="ai-card"><div><p class="eyebrow">Smart pricing</p><h2>Improve margins without guessing</h2><p>Review demand and availability before changing a price.</p></div><app-ai-slot feature="pricing-advisor" label="Get pricing suggestions" variant="filled" /></section>
       </app-data-state>
     </section>
@@ -103,7 +97,6 @@ interface AttentionItem { label: string; detail: string; status: string; link: s
     .tone-mauve { background: #f1e3ec; } .tone-mauve .count { background: var(--c-accent); }
     .tone-red { background: #fde7e4; } .tone-red .count { background: #b3261e; }
     .attention .detail-row { justify-content: space-between; padding: .5rem .25rem; border-block-end: 1px solid var(--c-border); border-radius: 0; } .attention small { display: block; color: var(--c-muted); }
-    .table-wrap { overflow-x: auto; margin-block-start: .75rem; } table { width: 100%; border-collapse: collapse; } th, td { text-align: start; }
     .ai-card { padding: 1.5rem; margin-block-start: 1.25rem; background: #241b24 !important; color: #e8dce3; } .ai-card h2 { color: var(--c-gold); } .ai-card p { margin-block: .3rem 0; color: #c9a7b7; }
     @media (max-width: 64rem) { .kpis { grid-template-columns: repeat(2, 1fr); } .layout { grid-template-columns: 1fr; } } @media (max-width: 38rem) { .kpis { grid-template-columns: 1fr; } .page-head, .panel-head, .ai-card { align-items: flex-start; flex-direction: column; } }
   
@@ -119,10 +112,6 @@ export class DashboardHomePage {
   readonly activeRentals = computed(() => this.rentals().filter((r) => ['approved', 'delivered', 'active', 'late'].includes(r.status)).length);
   readonly pendingBookings = computed(() => this.bookings().filter((b) => b.status === 'pending').length);
   readonly lowStockProducts = computed(() => this.products().filter((p) => p.quantity.total - p.quantity.sold <= 3).length);
-  readonly topProducts = computed<TopProduct[]>(() => {
-    const totals = new Map<string, TopProduct>(); for (const order of this.orders().filter((o) => !['cancelled', 'refunded'].includes(o.status))) for (const item of order.items) { const row = totals.get(item.productId) ?? { id: item.productId, name: item.name, units: 0, revenue: 0 }; row.units += item.quantity; row.revenue += item.lineTotal; totals.set(item.productId, row); }
-    return [...totals.values()].sort((a, b) => b.units - a.units).slice(0, 5);
-  });
   readonly attentionItems = computed<AttentionItem[]>(() => {
     const items: AttentionItem[] = []; for (const rental of this.rentals().filter((r) => r.status === 'requested').slice(0, 3)) items.push({ label: 'Rental approval', detail: rental.product.name, status: rental.status, link: '/seller/rentals' });
     for (const booking of this.bookings().filter((b) => b.status === 'pending').slice(0, 3)) items.push({ label: 'Booking request', detail: booking.refName, status: booking.status, link: '/seller/bookings' });

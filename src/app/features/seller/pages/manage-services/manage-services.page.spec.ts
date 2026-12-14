@@ -26,12 +26,14 @@ const venue: Venue = { id: 'venue-1', ...timestamps, companyId: 'company-1', com
 const catering: CateringOffer = { id: 'catering-1', ...timestamps, companyId: 'company-1', company, categoryId: 'catering-general', kind: 'buffet', name: 'Premium buffet', description: 'A complete buffet service suitable for weddings and company events.', images: [], menu: [{ name: 'Main course', description: '', dietaryTags: [] }], pricePerPerson: 18, minimumOrderGuests: 20, maxGuests: 300, leadTimeHours: 24, packages: [], availability, rating: { average: 0, count: 0 }, status: 'draft' };
 const eventPackage: EventPackage = { id: 'package-1', ...timestamps, companyId: 'company-1', company, name: 'Wedding essentials', description: 'A coordinated package for a complete and elegant wedding celebration.', eventType: 'Wedding', guestRange: { min: 20, max: 200 }, items: [{ itemType: 'service', itemId: 'service-1', name: 'Event photography', quantity: 1, unitPrice: 450 }], totalPrice: 450, currency: 'JOD', isAiGenerated: false, status: 'draft' };
 
-async function setup(initialServices: Service[] = []) {
+async function setup(initialServices: Service[] = [], offers: {
+  venues?: Venue[]; catering?: CateringOffer[]; packages?: EventPackage[];
+} = {}) {
   let serviceReadback = initialServices[0] ?? service();
   const services = { list: vi.fn(() => of(initialServices)), create: vi.fn(() => of(serviceReadback)), update: vi.fn(() => of(serviceReadback)), get: vi.fn(() => of(serviceReadback)), delete: vi.fn() };
-  const venues = { list: vi.fn(() => of([])), create: vi.fn(() => of(venue)), update: vi.fn(() => of(venue)), get: vi.fn(() => of(venue)), delete: vi.fn() };
-  const cateringOffers = { list: vi.fn(() => of([])), create: vi.fn(() => of(catering)), update: vi.fn(() => of(catering)), get: vi.fn(() => of(catering)), delete: vi.fn() };
-  const packages = { list: vi.fn(() => of([])), create: vi.fn(() => of(eventPackage)), update: vi.fn(() => of(eventPackage)), get: vi.fn(() => of(eventPackage)), delete: vi.fn() };
+  const venues = { list: vi.fn(() => of(offers.venues ?? [])), create: vi.fn(() => of(venue)), update: vi.fn(() => of(venue)), get: vi.fn(() => of(venue)), delete: vi.fn() };
+  const cateringOffers = { list: vi.fn(() => of(offers.catering ?? [])), create: vi.fn(() => of(catering)), update: vi.fn(() => of(catering)), get: vi.fn(() => of(catering)), delete: vi.fn(() => of(undefined)) };
+  const packages = { list: vi.fn(() => of(offers.packages ?? [])), create: vi.fn(() => of(eventPackage)), update: vi.fn(() => of(eventPackage)), get: vi.fn(() => of(eventPackage)), delete: vi.fn() };
   await TestBed.configureTestingModule({
     imports: [ManageServicesPage],
     providers: [
@@ -52,7 +54,7 @@ async function setup(initialServices: Service[] = []) {
 describe('ManageServicesPage', () => {
   it('shows the package total on selection, quantity and price changes, and row removal', async () => {
     const { fixture, page } = await setup([service()]);
-    page.changeTab('packages');
+    page.setFilter('packages');
     page.openCreate();
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
@@ -77,23 +79,78 @@ describe('ManageServicesPage', () => {
     expect(root.querySelector('.package-total strong')?.textContent).toContain('0.000');
   });
 
-  it('loads existing blocked dates, adds a selected date, and removes an existing date', async () => {
-    const original = { ...service(), availability: { ...availability, blockedDates: ['2027-01-20'] } };
+  it('restores time and blocked dates and toggles multiple individual calendar days', async () => {
+    const original = { ...service(), availability: { ...availability, fromTime: '09:00', toTime: '17:30', blockedDates: ['2027-01-20'] } };
     const { fixture, page, services } = await setup([original]);
     page.openEdit(original);
     fixture.detectChanges();
     const field = fixture.nativeElement.querySelector('app-seller-blocked-dates') as HTMLElement;
-    expect(field.textContent).toContain('2027-01-20');
-    const picker = field.querySelector('input[type=date]') as HTMLInputElement;
-    picker.value = '2027-01-21';
-    picker.dispatchEvent(new Event('input'));
+    expect(field.querySelector('[aria-label="Remove blocked date 2027-01-20"]')).not.toBeNull();
+    const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
+    expect(form.querySelector<HTMLInputElement>('input[formControlName="fromTime"]')?.value).toBe('09:00');
+    expect(form.querySelector<HTMLInputElement>('input[formControlName="toTime"]')?.value).toBe('17:30');
+    expect(form.textContent).not.toContain('Scope');
+    field.querySelector<HTMLButtonElement>('[aria-label="Next month"]')?.click();
     fixture.detectChanges();
-    field.querySelector('button')?.click();
+    field.querySelector<HTMLButtonElement>('[aria-label="2027-01-21"]')?.click();
+    field.querySelector<HTMLButtonElement>('[aria-label="2027-01-23"]')?.click();
     fixture.detectChanges();
-    field.querySelector<HTMLButtonElement>('[aria-label="Remove blocked date 2027-01-20"]')?.click();
+    expect(field.querySelector('[aria-label="2027-01-21"]')?.getAttribute('aria-pressed')).toBe('true');
+    expect(field.textContent).toContain('3 blocked days');
+    field.querySelector<HTMLButtonElement>('[aria-label="2027-01-20"]')?.click();
+    fixture.detectChanges();
+    expect(field.querySelector('[aria-label="2027-01-20"]')?.getAttribute('aria-pressed')).toBe('false');
     await page.saveService();
     expect(services.update).toHaveBeenCalledWith('service-1', expect.objectContaining({
-      availability: { ...availability, blockedDates: ['2027-01-21'] },
+      availability: { ...availability, fromTime: '09:00', toTime: '17:30', blockedDates: ['2027-01-21', '2027-01-23'] },
+      scope: 'Six hours',
+    }));
+  });
+
+  it('lists all categories newest first and selects the matching form and repository', async () => {
+    const recentVenue = { ...venue, id: 'service-1', createdAt: '2026-12-13T00:00:00.000Z' };
+    const { fixture, page, cateringOffers, services } = await setup([service()], {
+      venues: [recentVenue], catering: [catering], packages: [eventPackage],
+    });
+    const root = fixture.nativeElement as HTMLElement;
+    const names = () => Array.from(root.querySelectorAll('tbody tr strong'), (cell) => cell.textContent?.trim());
+    expect(names()).toEqual([venue.name, 'Event photography', catering.name, eventPackage.name]);
+    const filter = root.querySelector<HTMLSelectElement>('#seller-offer-filter')!;
+    filter.value = 'venues';
+    filter.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(names()).toEqual([venue.name]);
+    root.querySelector<HTMLButtonElement>('tbody button')?.click();
+    fixture.detectChanges();
+    expect(page.formType()).toBe('venues');
+    expect(page.venueForm.controls.name.value).toBe(venue.name);
+    expect(root.querySelector<HTMLSelectElement>('#seller-offer-category')?.value).toBe('venues');
+    page.closeForm();
+
+    page.itemToDelete.set(catering);
+    page.setFilter('photography');
+    await page.deleteItem();
+    expect(cateringOffers.delete).toHaveBeenCalledWith(catering.id);
+    expect(services.delete).not.toHaveBeenCalled();
+    expect(page.catering()).toEqual([]);
+  });
+
+  it('validates date and time order and saves a same-day availability window', async () => {
+    const { page, services } = await setup();
+    page.openCreate();
+    page.serviceForm.patchValue({
+      name: 'Event organization', description: 'Complete planning and coordination for the event.',
+      locations: 'Amman', availableFrom: '2027-02-04', availableTo: '2027-02-04',
+      fromTime: '11:00', toTime: '09:00',
+    });
+    await page.saveService();
+    expect(page.serviceForm.hasError('availabilityRange')).toBe(true);
+    expect(services.create).not.toHaveBeenCalled();
+    page.serviceForm.controls.toTime.setValue('15:30');
+    await page.saveService();
+    expect(services.create).toHaveBeenCalledWith(expect.objectContaining({
+      kind: 'planning', scope: '',
+      availability: { from: '2027-02-04', to: '2027-02-04', fromTime: '11:00', toTime: '15:30', blockedDates: [] },
     }));
   });
 
@@ -109,18 +166,19 @@ describe('ManageServicesPage', () => {
     const { page, services, venues, cateringOffers, packages } = await setup();
 
     page.openCreate();
-    page.serviceForm.patchValue({ name: 'Event photography', description: 'Professional event photography for a full celebration.', kind: 'photography', basePrice: 450, scope: 'Six hours', locations: 'Amman' });
+    page.setFormCategory('photography');
+    page.serviceForm.patchValue({ name: 'Event photography', description: 'Professional event photography for a full celebration.', basePrice: 450, locations: 'Amman' });
     await page.saveService();
 
-    page.changeTab('venues'); page.openCreate();
+    page.setFilter('venues'); page.openCreate();
     page.venueForm.patchValue({ name: 'Grand Hall', description: venue.description, city: 'Amman', address: 'Airport Road', capacityMin: 20, capacityMax: 300, areaSqm: 600, price: 1200, amenities: 'Parking, Sound', bookingTerms: venue.bookingTerms });
     await page.saveVenue();
 
-    page.changeTab('catering'); page.openCreate();
+    page.setFilter('catering'); page.openCreate();
     page.cateringForm.patchValue({ name: 'Premium buffet', description: catering.description, pricePerPerson: 18, minimumGuests: 20, maximumGuests: 300, menu: 'Main course', leadTimeHours: 24 });
     await page.saveCatering();
 
-    page.changeTab('packages'); page.openCreate();
+    page.setFilter('packages'); page.openCreate();
     page.packageForm.patchValue({ name: 'Wedding essentials', description: eventPackage.description, eventType: 'Wedding', guestMin: 20, guestMax: 200 });
     page.addPackageItem();
     page.packageItems.at(0).controls.optionKey.setValue('service:service-1');
