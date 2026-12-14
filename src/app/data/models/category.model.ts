@@ -4,6 +4,7 @@ export interface Category {
   createdAt: string; // ISO datetime (set by repository)
   updatedAt: string; // ISO datetime (set by repository)
   type: 'product' | 'service' | 'venue' | 'catering';
+  serviceKind?: 'planning' | 'decoration' | 'photography' | 'technical' | 'transport' | 'other' | null;
   name: string;
   nameAr?: string;
   slug: string;

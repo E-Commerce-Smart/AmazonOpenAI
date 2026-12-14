@@ -1,3 +1,5 @@
+import type { Service } from '@data/models/service.model';
+import { ServicesRepository } from '@data/repositories/services.repository';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
@@ -14,7 +16,7 @@ describe('AdminBookingsPage', () => {
     repository.list.mockReturnValue(of([booking]));
     repository.get.mockReturnValue(of(booking));
     repository.update.mockImplementation((_id, changes) => of({ ...booking, ...changes }));
-    TestBed.configureTestingModule({ providers: [{ provide: BookingsRepository, useValue: repository }, { provide: AuthService, useValue: { profile: () => ({ id: 'admin' }) } }] });
+    TestBed.configureTestingModule({ providers: [{ provide: ServicesRepository, useValue: { list: () => of([]) } }, { provide: BookingsRepository, useValue: repository }, { provide: AuthService, useValue: { profile: () => ({ id: 'admin' }) } }] });
   });
   it('renders booking columns with tracking and no cancellation actions', async () => {
     repository.list.mockReturnValue(of([booking, { ...booking, id: 'completed', bookingNo: 'B2', refName: 'Catering buffet', kind: 'catering', status: 'completed' }]));
@@ -91,4 +93,13 @@ describe('AdminBookingsPage', () => {
     expect(fixture.componentInstance.actionError()).toContain('Could not refresh');
     expect(fixture.componentInstance.isSaving()).toBe(false); expect(repository.update).not.toHaveBeenCalled();
   });
-});
+  it('filters bookings using the linked service group and preserves the all-services option', async () => {
+    repository.list.mockReturnValue(of([{ ...booking, id: 'photo-booking', kind: 'service', refId: 'photo' }, { ...booking, id: 'truck-booking', kind: 'service', refId: 'truck' }, booking]));
+    const fixture = TestBed.createComponent(AdminBookingsPage); await fixture.whenStable();
+    const page = fixture.componentInstance;
+    page.services.set([{ id: 'photo', kind: 'photography' }, { id: 'truck', kind: 'transport' }] as Service[]);
+    page.kind.set('photography'); expect(page.filtered().map(item => item.id)).toEqual(['photo-booking']);
+    page.kind.set('transport'); expect(page.filtered().map(item => item.id)).toEqual(['truck-booking']);
+    page.kind.set('service'); expect(page.filtered()).toHaveLength(2);
+    page.kind.set(''); expect(page.filtered()).toHaveLength(3);
+  });});

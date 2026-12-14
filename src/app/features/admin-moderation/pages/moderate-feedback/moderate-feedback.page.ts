@@ -1,3 +1,4 @@
+import { newestFirst } from '@shared/utils/newest-first';
 // URL: /admin/moderation
 // Admins see every review and comment and hide or restore one. Only the `status` changes: nothing is deleted.
 import { DatePipe } from '@angular/common';
@@ -142,7 +143,7 @@ export class ModerateFeedbackPage {
   readonly actionMessage = signal<string | null>(null);
   readonly actionError = signal<string | null>(null);
 
-  readonly filteredRows = computed(() => filterRows(this.rows(), this.filters()));
+  readonly filteredRows = computed(() => newestFirst(filterRows(this.rows(), this.filters())));
   readonly visibleRows = computed(() => pageSlice(this.filteredRows(), this.page(), PAGE_SIZE));
   readonly flaggedCount = computed(() => countByStatus(this.rows(), 'flagged'));
   readonly hiddenCount = computed(() => countByStatus(this.rows(), 'hidden'));

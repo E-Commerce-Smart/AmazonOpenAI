@@ -1,3 +1,7 @@
+import { newestFirst } from '@shared/utils/newest-first';
+import { ADMIN_SERVICE_GROUPS } from '../../services/admin-service-groups';
+import { ServicesRepository } from '@data/repositories/services.repository';
+import type { Service } from '@data/models/service.model';
 // URL: /admin/bookings
 // Monitor venue and service bookings.
 // Data used: bookings
@@ -20,7 +24,7 @@ import { DataStateComponent, PageHeaderComponent, PaginationComponent, StatusBad
       </header>
       <div class="filters" role="group" aria-label="Filter results">
         <label>Search <input #searchInput (input)="search.set(searchInput.value); page.set(1)" /></label>
-        <label>Kind <select #kindInput (change)="kind.set(kindInput.value); page.set(1)"><option value="">All</option><option value="service">Service</option><option value="venue">Venue</option><option value="catering">Catering</option></select></label>
+        <label>Kind <select #kindInput (change)="kind.set(kindInput.value); page.set(1)"><option value="">All</option><option value="service">All service bookings</option>@for (group of serviceGroups; track group.value) { <option [value]="group.value">{{ group.label }}</option> }</select></label>
         <label>Status <select #statusInput (change)="status.set(statusInput.value); page.set(1)"><option value="">All</option>@for (value of statuses; track value) { <option [value]="value">{{ value }}</option> }</select></label>
         <label>Date <input type="date" #dateInput (change)="date.set(dateInput.value); page.set(1)" /></label>
       </div>
@@ -82,6 +86,9 @@ import { DataStateComponent, PageHeaderComponent, PaginationComponent, StatusBad
   `,
 })
 export class AdminBookingsPage {
+  readonly serviceGroups = ADMIN_SERVICE_GROUPS;
+  private readonly servicesRepository = inject(ServicesRepository);
+  readonly services = signal<Service[]>([]);
   private readonly repository = inject(BookingsRepository);
   readonly items = signal<Booking[]>([]);
   readonly isLoading = signal(true);
@@ -95,8 +102,8 @@ export class AdminBookingsPage {
   readonly page = signal(1);
   readonly selected = signal<Booking | null>(null);
   readonly statuses: Booking['status'][] = ['pending', 'accepted', 'rejected', 'cancelled', 'completed'];
-  readonly filtered = computed(() => this.items().filter(item =>
-    (!this.kind() || item.kind === this.kind()) && (!this.status() || item.status === this.status()) &&
+  readonly filtered = computed(() => newestFirst(this.items()).filter(item =>
+    (!this.kind() || item.kind === this.kind() || (item.kind === 'service' && this.services().some(service => service.id === item.refId && service.kind === this.kind()))) && (!this.status() || item.status === this.status()) &&
     (!this.date() || item.date.slice(0, 10) === this.date()) &&
     (item.refName + ' ' + item.bookingNo).toLowerCase().includes(this.search().trim().toLowerCase())));
   readonly visible = computed(() => pageSlice(this.filtered(), this.page(), 10));
@@ -118,7 +125,7 @@ export class AdminBookingsPage {
   }
   async load(): Promise<void> {
     this.isLoading.set(true); this.error.set('');
-    try { this.items.set(await firstValueFrom(this.repository.list())); }
+    try { const [bookings, services] = await Promise.all([firstValueFrom(this.repository.list()), firstValueFrom(this.servicesRepository.list())]); this.items.set(bookings); this.services.set(services); }
     catch { this.error.set('Could not load bookings. Please retry.'); }
     finally { this.isLoading.set(false); }
   }

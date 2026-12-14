@@ -1,3 +1,5 @@
+import { ADMIN_SERVICE_GROUPS } from '../../services/admin-service-groups';
+import { newestFirst } from '@shared/utils/newest-first';
 import { CateringRepository } from '@data/repositories/catering.repository';
 import { VenuesRepository } from '@data/repositories/venues.repository';
 import { ServicesRepository } from '@data/repositories/services.repository';
@@ -6,7 +8,7 @@ import { ServicesRepository } from '@data/repositories/services.repository';
 // Data used: categories
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 import type { Category } from '@data/models/category.model';
 import { CategoriesRepository } from '@data/repositories/categories.repository';
 import { ProductsRepository } from '@data/repositories/products.repository';
@@ -28,10 +30,10 @@ import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHea
         <div class="form-heading"><h2 id="category-form-title">{{ editingId() ? 'Edit category' : 'Add category' }}</h2><button type="button" (click)="categoryDialog.close()" [disabled]="isSaving()">Close</button></div>
         <app-form-field label="Name" [control]="form.controls.name"><input [formControl]="form.controls.name" /></app-form-field>
         <app-form-field label="Arabic name" [control]="form.controls.nameAr"><input [formControl]="form.controls.nameAr" /></app-form-field>
-        <app-form-field label="Slug" [control]="form.controls.slug" hint="Leave empty to generate from the English name"><input [formControl]="form.controls.slug" /></app-form-field>
+        <app-form-field label="Slug" [control]="form.controls.slug" hint="Optional. Use letters or numbers separated by hyphens, e.g. event-planning or تخطيط-فعاليات. Leave empty to generate automatically."><input [formControl]="form.controls.slug" /></app-form-field>
         <app-form-field label="Icon" [control]="form.controls.icon"><input [formControl]="form.controls.icon" /></app-form-field>
         <app-form-field label="Sort order" [control]="form.controls.sortOrder"><input type="number" [formControl]="form.controls.sortOrder" /></app-form-field>
-        <label>Type <select [formControl]="form.controls.type"><option value="product">Product</option><option value="service">Service</option><option value="venue">Venue</option><option value="catering">Catering</option></select></label>
+        <label>Type <select [formControl]="form.controls.type"><option value="product">Product</option><option value="service">Service</option>@for (group of serviceGroups; track group.value) { <option [value]="group.value">{{ group.label }}</option> }</select></label>
         <label class="active-field"><input type="checkbox" [formControl]="form.controls.isActive" /> Active</label>
         <div class="form-actions"><button class="primary" type="submit" [disabled]="isSaving()">{{ editingId() ? 'Save changes' : 'Add category' }}</button>
         <button type="button" (click)="reset()" [disabled]="isSaving()">Reset</button></div>
@@ -67,13 +69,14 @@ import { ConfirmDialogComponent, DataStateComponent, FormFieldComponent, PageHea
   `,
 })
 export class AdminCategoriesPage {
+  readonly serviceGroups = ADMIN_SERVICE_GROUPS;
   private readonly repository = inject(CategoriesRepository);
   private readonly services = inject(ServicesRepository);
   private readonly venues = inject(VenuesRepository);
   private readonly catering = inject(CateringRepository);
   private readonly products = inject(ProductsRepository);
   readonly items = signal<Category[]>([]);
-  readonly sorted = computed(() => [...this.items()].sort((first, second) => first.sortOrder - second.sortOrder));
+  readonly sorted = computed(() => newestFirst(this.items()));
   readonly isLoading = signal(true);
   readonly isSaving = signal(false);
   readonly error = signal('');
@@ -83,10 +86,10 @@ export class AdminCategoriesPage {
   readonly form = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(80), Validators.pattern(/\S/)] }),
     nameAr: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(80), Validators.pattern(/\S/)] }),
-    slug: new FormControl('', { nonNullable: true, validators: [Validators.pattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)] }),
+    slug: new FormControl('', { nonNullable: true, validators: [Validators.pattern(/^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u)] }),
     icon: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(100)] }),
     sortOrder: new FormControl(0, { nonNullable: true, validators: [Validators.required, Validators.min(0), Validators.pattern(/^\d+$/)] }),
-    type: new FormControl<Category['type']>('product', { nonNullable: true, validators: [Validators.required] }),
+    type: new FormControl<string>('product', { nonNullable: true, validators: [Validators.required] }),
     isActive: new FormControl(true, { nonNullable: true }),
   });
   private readonly categoryDialog = viewChild.required<ElementRef<HTMLDialogElement>>('categoryDialog');
@@ -104,22 +107,29 @@ export class AdminCategoriesPage {
   }
   edit(item: Category): void {
     this.editingId.set(item.id);
-    this.form.patchValue({ ...item, nameAr: item.nameAr ?? '' });
+    this.form.patchValue({ ...item, type: item.type === 'service' ? item.serviceKind ?? 'service' : item.type, nameAr: item.nameAr ?? '' });
     this.actionError.set('');
     this.categoryDialog().nativeElement.showModal();
   }
   reset(): void { this.editingId.set(''); this.form.reset(); }
   async save(): Promise<void> {
     this.form.markAllAsTouched();
-    if (this.form.invalid || this.isSaving()) return;
+    if (this.isSaving()) return;
+    if (this.form.invalid) {
+      this.actionError.set(this.form.controls.slug.invalid ? 'Use letters or numbers separated by hyphens in Slug, or leave it empty to generate automatically.' : 'Please complete the required fields and correct the highlighted values.');
+      return;
+    }
     const values = this.form.getRawValue();
-    const slug = values.slug || values.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const slug = values.slug || values.name.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
     if (!slug || this.items().some(item => item.slug === slug && item.id !== this.editingId())) { this.actionError.set('Choose a unique non-empty slug.'); return; }
     this.isSaving.set(true); this.actionError.set('');
     try {
-      const payload = { ...values, name: values.name.trim(), nameAr: values.nameAr.trim(), slug };
-      if (this.editingId()) await firstValueFrom(this.repository.update(this.editingId(), payload));
-      else await firstValueFrom(this.repository.create(payload));
+      const isServiceGroup = !['product', 'service', 'venue', 'catering'].includes(values.type);
+      const type = (isServiceGroup ? 'service' : values.type) as Category['type'];
+      const serviceKind = isServiceGroup ? values.type as Category['serviceKind'] : null;
+      const payload = { ...values, type, serviceKind, name: values.name.trim(), nameAr: values.nameAr.trim(), slug };
+      if (this.editingId()) await firstValueFrom(this.repository.update(this.editingId(), payload).pipe(timeout(15000)));
+      else await firstValueFrom(this.repository.create(payload).pipe(timeout(15000)));
       this.categoryDialog().nativeElement.close(); this.reset(); await this.load();
     } catch { this.actionError.set('Could not save category. Please retry.'); }
     finally { this.isSaving.set(false); }

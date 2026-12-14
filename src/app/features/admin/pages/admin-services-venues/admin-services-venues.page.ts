@@ -1,3 +1,5 @@
+import { newestFirst } from '@shared/utils/newest-first';
+import { ADMIN_SERVICE_GROUPS } from '../../services/admin-service-groups';
 import { CompaniesRepository } from '@data/repositories/companies.repository';
 import type { Company } from '@data/models/company.model';
 // URL: /admin/services-venues
@@ -25,7 +27,7 @@ type Listing = Service | Venue | CateringOffer;
         <app-page-header title="Services, venues and catering" subtitle="Curate the services, spaces, and catering behind memorable occasions." />
       </header>
       <div class="filters" role="group" aria-label="Filter results">
-        <label>Type <select #kindInput (change)="changeKind(kindInput.value)" [disabled]="isSaving()"><option value="service">Services</option><option value="venue">Venues</option><option value="catering">Catering</option></select></label>
+        <label>Type <select #kindInput (change)="changeKind(kindInput.value)" [disabled]="isSaving()"><option value="service">All services</option>@for (group of serviceGroups; track group.value) { <option [value]="group.value">{{ group.label }}</option> }</select></label>
         <label>Company <select #companyInput [value]="company()" (change)="company.set(companyInput.value); page.set(1)"><option value="">All companies</option>@for (item of companies(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }</select></label>
         <label>Search <input #searchInput (input)="search.set(searchInput.value); page.set(1)" /></label>
         @if (kind() === 'service') { <label>Service category <select #serviceKind [value]="serviceType()" (change)="serviceType.set(serviceKind.value); page.set(1)"><option value="">All services</option>@for (value of serviceTypes; track value) { <option [value]="value">{{ value }}</option> }</select></label> }
@@ -69,6 +71,7 @@ export class AdminServicesVenuesPage {
   readonly companies = signal<Company[]>([]);
   readonly search = signal('');
   readonly serviceType = signal('');
+  readonly serviceGroups = ADMIN_SERVICE_GROUPS;
   readonly serviceTypes = ['planning', 'decoration', 'photography', 'technical', 'transport', 'other'];
   private readonly services = inject(ServicesRepository);
   private readonly venues = inject(VenuesRepository);
@@ -83,10 +86,15 @@ export class AdminServicesVenuesPage {
   readonly error = signal('');
   readonly actionError = signal('');
   readonly pendingDelete = signal<Listing | null>(null);
-  readonly filtered = computed(() => this.items().filter(item => (!this.company() || item.companyId === this.company()) && (!this.status() || item.status === this.status()) && item.name.toLowerCase().includes(this.search().trim().toLowerCase()) && (this.kind() !== 'service' || !this.serviceType() || ('kind' in item && item.kind === this.serviceType())) ));
+  readonly filtered = computed(() => newestFirst(this.items()).filter(item => (!this.company() || item.companyId === this.company()) && (!this.status() || item.status === this.status()) && item.name.toLowerCase().includes(this.search().trim().toLowerCase()) && (this.kind() !== 'service' || !this.serviceType() || ('kind' in item && item.kind === this.serviceType())) ));
   readonly visible = computed(() => pageSlice(this.filtered(), this.page(), 10));
   constructor() { void this.load(); }
-  changeKind(kind: string): void { if (!this.isSaving() && ['service', 'venue', 'catering'].includes(kind)) { this.kind.set(kind); this.page.set(1); this.pendingDelete.set(null); void this.load(); } }
+  changeKind(value: string): void {
+    if (this.isSaving() || !['service', ...this.serviceGroups.map(group => group.value)].includes(value)) return;
+    const kind = value === 'venue' || value === 'catering' ? value : 'service';
+    this.kind.set(kind); this.serviceType.set(value === 'service' || kind !== 'service' ? '' : value);
+    this.page.set(1); this.pendingDelete.set(null); void this.load();
+  }
   async load(): Promise<void> {
     const kind = this.kind();
     this.isLoading.set(true); this.error.set('');

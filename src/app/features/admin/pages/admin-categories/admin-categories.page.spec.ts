@@ -107,4 +107,25 @@ describe('AdminCategoriesPage', () => {
     expect(fixture.componentInstance.actionError()).toContain('other listings');
   });
 
-});
+  it('submits the add form with an Arabic slug and saves a linked service group', async () => {
+    const fixture = TestBed.createComponent(AdminCategoriesPage); await fixture.whenStable();
+    const page = fixture.componentInstance; const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+    Object.defineProperty(dialog, 'close', { value: vi.fn() });
+    repository.create.mockReturnValue(of(category));
+    page.form.patchValue({ name: 'Photography', nameAr: 'تصوير', slug: 'تصوير-فعاليات', type: 'photography' });
+    fixture.detectChanges();
+    const event = new Event('submit', { bubbles: true, cancelable: true });
+    dialog.querySelector('form')!.dispatchEvent(event); await fixture.whenStable();
+    expect(event.defaultPrevented).toBe(true);
+    expect(repository.create).toHaveBeenCalledWith(expect.objectContaining({ type: 'service', serviceKind: 'photography', slug: 'تصوير-فعاليات' }));
+    expect(dialog.close).toHaveBeenCalled();
+  });
+  it('explains invalid slugs and generates a slug from an Arabic name when left empty', async () => {
+    const fixture = TestBed.createComponent(AdminCategoriesPage); await fixture.whenStable();
+    const page = fixture.componentInstance;
+    page.form.patchValue({ name: 'تصوير فعاليات', nameAr: 'تصوير فعاليات', slug: 'bad slug!' });
+    await page.save(); expect(repository.create).not.toHaveBeenCalled(); expect(page.actionError()).toContain('hyphens');
+    Object.defineProperty(fixture.nativeElement.querySelector('dialog'), 'close', { value: vi.fn() });
+    repository.create.mockReturnValue(of(category)); page.form.controls.slug.setValue('');
+    await page.save(); expect(repository.create).toHaveBeenCalledWith(expect.objectContaining({ slug: 'تصوير-فعاليات' }));
+  });});

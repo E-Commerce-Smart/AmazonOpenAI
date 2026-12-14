@@ -1,3 +1,4 @@
+import { newestFirst } from '@shared/utils/newest-first';
 // URL: /admin/orders-rentals
 // Monitor purchase and rental transactions.
 // Data used: orders, rentals
@@ -144,8 +145,8 @@ export class AdminOrdersRentalsPage {
   readonly isLoading = signal(true);
   readonly error = signal('');
   readonly rows = computed<TransactionRow[]>(() => {
-    if (this.kind() === 'order') return this.orders().map(item => ({ id: item.id, number: item.orderNo, userId: item.userId, companyId: item.companyId, date: item.createdAt.slice(0, 10), total: item.totals.total, currency: item.totals.currency, status: item.status }));
-    return this.rentals().map(item => ({ id: item.id, number: item.rentalNo, userId: item.userId, companyId: item.companyId, date: item.createdAt.slice(0, 10), total: item.totalDue, currency: item.currency, status: item.status }));
+    if (this.kind() === 'order') return newestFirst(this.orders()).map(item => ({ id: item.id, number: item.orderNo, userId: item.userId, companyId: item.companyId, date: item.createdAt.slice(0, 10), total: item.totals.total, currency: item.totals.currency, status: item.status }));
+    return newestFirst(this.rentals()).map(item => ({ id: item.id, number: item.rentalNo, userId: item.userId, companyId: item.companyId, date: item.createdAt.slice(0, 10), total: item.totalDue, currency: item.currency, status: item.status }));
   });
   readonly filtered = computed(() => {
     if (this.from() && this.to() && this.from() > this.to()) return [];
@@ -153,7 +154,7 @@ export class AdminOrdersRentalsPage {
       (!this.company() || item.companyId === this.company()) && (!this.status() || item.status === this.status()) &&
       (!this.from() || item.date >= this.from()) && (!this.to() || item.date <= this.to()));
   });
-  readonly totals = computed(() => Array.from(new Set(this.filtered().map(item => item.currency))).map(currency => ({ currency, amount: this.filtered().filter(item => item.currency === currency).reduce((sum, item) => sum + item.total, 0) })));
+  readonly totals = computed(() => Array.from(new Set(this.filtered().map(item => item.currency))).sort().map(currency => ({ currency, amount: this.filtered().filter(item => item.currency === currency).reduce((sum, item) => sum + item.total, 0) })));
   constructor() { void this.load(); }
   async load(): Promise<void> {
     this.isLoading.set(true); this.error.set('');

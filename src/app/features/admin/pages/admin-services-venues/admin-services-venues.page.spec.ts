@@ -59,4 +59,15 @@ describe('AdminServicesVenuesPage', () => {
     await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain('Could not load listings');
   });
-});
+  it('offers all service groups and filters service subtypes without mixing repositories', async () => {
+    services.list.mockReturnValue(of([{ id: 'photo', name: 'Photography', status: 'published', company: { name: 'Studio' }, kind: 'photography' }, { id: 'truck', name: 'Delivery', status: 'published', company: { name: 'Transport' }, kind: 'transport' }]));
+    const fixture = TestBed.createComponent(AdminServicesVenuesPage); await fixture.whenStable();
+    const page = fixture.componentInstance;
+    const labels = Array.from(fixture.nativeElement.querySelectorAll('.filters select:first-of-type option') as NodeListOf<HTMLOptionElement>).map(option => option.textContent);
+    expect(labels).toContain('Photography & Media Production Services');
+    page.changeKind('photography'); await fixture.whenStable();
+    expect(page.kind()).toBe('service'); expect(page.filtered().map(item => item.id)).toEqual(['photo']);
+    page.changeKind('transport'); await fixture.whenStable();
+    expect(page.filtered().map(item => item.id)).toEqual(['truck']);
+    page.changeKind('venue'); await fixture.whenStable(); expect(venues.list).toHaveBeenCalled(); expect(page.serviceType()).toBe('');
+  });});

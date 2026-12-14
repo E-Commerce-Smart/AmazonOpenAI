@@ -1,3 +1,4 @@
+import { newestFirst } from '@shared/utils/newest-first';
 import { Component, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type { Company } from '@data/models/company.model';
@@ -58,7 +59,7 @@ export class AdminReportsPage {
   readonly exportError = signal('');
   readonly companyOptions = computed(() => [...this.companies()].sort((a, b) => a.name.localeCompare(b.name)));
   readonly matchingCompanies = computed(() => this.companyOptions().filter(company => !this.selectedCompanyId() || company.id === this.selectedCompanyId()));
-  readonly companySummaries = computed(() => this.matchingCompanies().map(company => {
+  readonly companySummaries = computed(() => newestFirst(this.matchingCompanies()).map(company => {
     const orders = this.orders().filter(item => item.companyId === company.id && this.inPeriod(item.createdAt));
     const rentals = this.rentals().filter(item => item.companyId === company.id && this.inPeriod(item.createdAt));
     const bookings = this.bookings().filter(item => item.companyId === company.id && this.inPeriod(item.createdAt));

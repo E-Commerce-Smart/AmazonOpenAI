@@ -1,3 +1,4 @@
+import { newestFirst } from '@shared/utils/newest-first';
 import type { Order } from '@data/models/order.model';
 import type { Rental } from '@data/models/rental.model';
 import { productTracking } from './product-tracking';
@@ -164,7 +165,7 @@ export class AdminProductsPage {
   });
   readonly categoryOptions = computed(() => Array.from(new Set(this.items().map(product => product.categoryId).filter(Boolean)))
     .map(id => ({ id, name: this.categoryName(id) })).sort((first, second) => first.name.localeCompare(second.name)));
-  readonly filtered = computed(() => this.items().filter(item =>
+  readonly filtered = computed(() => newestFirst(this.items()).filter(item =>
     item.name.toLowerCase().includes(this.search().trim().toLowerCase()) &&
     (!this.company() || item.companyId === this.company()) &&
     (!this.category() || item.categoryId === this.category()) &&
