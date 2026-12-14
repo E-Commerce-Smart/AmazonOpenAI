@@ -6,12 +6,14 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { firstValueFrom, map } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { quantity } from '@core/validation/validators';
+import type { Booking } from '@data/models/booking.model';
 import type { CateringOffer } from '@data/models/catering-offer.model';
 import type { EventPackage } from '@data/models/event-package.model';
 import type { Product } from '@data/models/product.model';
 import type { Service } from '@data/models/service.model';
 import type { Venue } from '@data/models/venue.model';
 import { CateringRepository } from '@data/repositories/catering.repository';
+import { BookingsRepository } from '@data/repositories/bookings.repository';
 import { PackagesRepository } from '@data/repositories/packages.repository';
 import { ProductsRepository } from '@data/repositories/products.repository';
 import { ServicesRepository } from '@data/repositories/services.repository';
@@ -86,7 +88,7 @@ import { SellerSuccessDialogComponent } from '../../seller-success-dialog.compon
                   <td class="action-cell">
                     <div class="row-actions">
                       <button type="button" (click)="openEdit(row.item)">Edit</button>
-                      <button class="danger-text" type="button" (click)="itemToDelete.set(row.item)">Delete</button>
+                      <button class="danger-text" type="button" [disabled]="isCheckingDelete() || isDeleting()" (click)="requestDelete(row.item)">{{ isCheckingDelete() ? 'Checking…' : 'Delete' }}</button>
                     </div>
                   </td>
                 </tr>
@@ -176,7 +178,8 @@ import { SellerSuccessDialogComponent } from '../../seller-success-dialog.compon
             </div>
           </ng-template>
       </div></div> }
-      <app-confirm-dialog [open]="itemToDelete() !== null" title="Delete this offer?" message="This offer will disappear from the marketplace." confirmLabel="Delete" [danger]="true" (confirmed)="deleteItem()" (cancelled)="itemToDelete.set(null)" />
+      @if (isCheckingDelete()) { <p class="notice" role="status">Checking for active bookings…</p> }
+      <app-confirm-dialog [open]="itemToDelete() !== null" title="Delete this offer?" [message]="deleteMessage()" [confirmLabel]="deleteBlocked() ? 'Close' : 'Delete offer'" [cancelLabel]="deleteBlocked() ? 'Close' : 'Cancel'" [danger]="!deleteBlocked()" (confirmed)="deleteItem()" (cancelled)="cancelDelete()" />
     </section>
   `,
   styles: `
@@ -202,8 +205,9 @@ import { SellerSuccessDialogComponent } from '../../seller-success-dialog.compon
   `,
 })
 export class ManageServicesPage {
-  private readonly auth = inject(AuthService); private readonly servicesRepository = inject(ServicesRepository); private readonly venuesRepository = inject(VenuesRepository); private readonly cateringRepository = inject(CateringRepository); private readonly packagesRepository = inject(PackagesRepository); private readonly productsRepository = inject(ProductsRepository);
+  private readonly auth = inject(AuthService); private readonly servicesRepository = inject(ServicesRepository); private readonly venuesRepository = inject(VenuesRepository); private readonly cateringRepository = inject(CateringRepository); private readonly packagesRepository = inject(PackagesRepository); private readonly productsRepository = inject(ProductsRepository); private readonly bookingsRepository = inject(BookingsRepository);
   readonly services = signal<Service[]>([]); readonly venues = signal<Venue[]>([]); readonly catering = signal<CateringOffer[]>([]); readonly packages = signal<EventPackage[]>([]); readonly products = signal<Product[]>([]); readonly isLoading = signal(true); readonly loadError = signal<string | null>(null); readonly actionError = signal<string | null>(null); readonly message = signal<string | null>(null); readonly saveError = signal<string | null>(null); readonly isSaving = signal(false); readonly formOpen = signal(false); readonly editingItem = signal<ManagedItem | null>(null); readonly itemToDelete = signal<ManagedItem | null>(null);
+  readonly isCheckingDelete = signal(false); readonly isDeleting = signal(false); readonly deleteBlocked = signal(false); readonly deleteMessage = signal('Check for active bookings before deleting this offer.');
   readonly categories = OFFER_CATEGORIES;
   readonly filter = signal<OfferCategory | 'all'>('all');
   readonly formCategory = signal<OfferCategory>('planning');
@@ -358,12 +362,53 @@ export class ManageServicesPage {
   async saveVenue(): Promise<void> { if (!this.valid(this.venueForm)) return; const value = this.venueForm.getRawValue(); if (value.capacityMax < value.capacityMin) { this.venueForm.controls.capacityMax.setErrors({ min: { min: value.capacityMin, actual: value.capacityMax } }); this.venueForm.controls.capacityMax.markAsTouched(); this.saveError.set('Maximum capacity must be equal to or greater than minimum capacity.'); return; } const old = this.editingItem() as Venue | null; await this.persist('venues', { companyId: this.companyId(), company: old?.company ?? this.companySnapshot(), name: value.name.trim(), description: value.description.trim(), images: value.imageUrl ? [value.imageUrl.trim()] : [], location: { city: value.city.trim(), address: value.address.trim() }, capacity: { min: value.capacityMin, max: value.capacityMax }, areaSqm: value.areaSqm, eventTypes: old?.eventTypes ?? ['event'], amenities: this.comma(value.amenities), includedEquipment: old?.includedEquipment ?? [], pricing: { model: value.priceModel, price: value.price, currency: old?.pricing.currency ?? 'JOD' }, bookingTerms: value.bookingTerms.trim(), availability: this.availability(value), rating: old?.rating ?? { average: 0, count: 0 }, status: old?.status ?? 'draft' } as Omit<Venue, 'id' | 'createdAt' | 'updatedAt'>); }
   async saveCatering(): Promise<void> { if (!this.valid(this.cateringForm)) return; const value = this.cateringForm.getRawValue(); if (value.maximumGuests < value.minimumGuests) { this.cateringForm.controls.maximumGuests.setErrors({ min: { min: value.minimumGuests, actual: value.maximumGuests } }); this.cateringForm.controls.maximumGuests.markAsTouched(); this.saveError.set('Maximum guests must be equal to or greater than minimum guests.'); return; } const old = this.editingItem() as CateringOffer | null; await this.persist('catering', { companyId: this.companyId(), company: old?.company ?? this.companySnapshot(), categoryId: old?.categoryId ?? 'catering-general', kind: value.kind, name: value.name.trim(), description: value.description.trim(), images: value.imageUrl ? [value.imageUrl.trim()] : [], menu: value.menu.split(/\r?\n/).map((name) => name.trim()).filter(Boolean).map((name) => ({ name, description: '', dietaryTags: [] })), pricePerPerson: value.pricePerPerson, minimumOrderGuests: value.minimumGuests, maxGuests: value.maximumGuests, leadTimeHours: value.leadTimeHours, packages: old?.packages ?? [], availability: this.availability(value), rating: old?.rating ?? { average: 0, count: 0 }, status: old?.status ?? 'draft' } as Omit<CateringOffer, 'id' | 'createdAt' | 'updatedAt'>); }
   async savePackage(): Promise<void> { if (!this.valid(this.packageForm) || this.packageItems.length === 0) { if (this.packageItems.length === 0) this.saveError.set('Add at least one item to the package.'); return; } const value = this.packageForm.getRawValue(); if (value.guestMax < value.guestMin) { this.packageForm.controls.guestMax.setErrors({ min: { min: value.guestMin, actual: value.guestMax } }); this.packageForm.controls.guestMax.markAsTouched(); this.saveError.set('Maximum guests must be equal to or greater than minimum guests.'); return; } const old = this.editingItem() as EventPackage | null; const items = value.items.map((item) => { const option = this.packageOptions().find((row) => `${row.type}:${row.id}` === item.optionKey); if (!option) throw new Error('Invalid package item'); return { itemType: option.type, itemId: option.id, name: option.name, quantity: item.quantity, unitPrice: item.unitPrice }; }); await this.persist('packages', { companyId: this.companyId(), company: old?.company ?? this.companySnapshot(), name: value.name.trim(), description: value.description.trim(), eventType: value.eventType.trim(), guestRange: { min: value.guestMin, max: value.guestMax }, items, totalPrice: this.totalOf(items), currency: old?.currency ?? 'JOD', isAiGenerated: old?.isAiGenerated ?? false, status: value.status } as Omit<EventPackage, 'id' | 'createdAt' | 'updatedAt'>); }
+  async requestDelete(item: ManagedItem): Promise<void> {
+    if (this.isCheckingDelete() || this.isDeleting()) return;
+    this.actionError.set(null);
+    this.deleteBlocked.set(false);
+    this.isCheckingDelete.set(true);
+    try {
+      const activeBookings = await this.activeBookingsFor(item);
+      this.deleteBlocked.set(activeBookings.length > 0);
+      this.deleteMessage.set(this.bookingDeleteMessage(item, activeBookings));
+      this.itemToDelete.set(item);
+    } catch {
+      this.deleteBlocked.set(true);
+      this.deleteMessage.set(`Bookings for ${item.name} could not be checked, so this offer was not deleted. Close this message and try again.`);
+      this.itemToDelete.set(item);
+    } finally {
+      this.isCheckingDelete.set(false);
+    }
+  }
+
+  cancelDelete(): void {
+    this.itemToDelete.set(null);
+    this.deleteBlocked.set(false);
+  }
+
   async deleteItem(): Promise<void> {
     const item = this.itemToDelete();
-    this.itemToDelete.set(null);
     if (!item) return;
+    if (this.deleteBlocked()) { this.cancelDelete(); return; }
+    if (this.isDeleting()) return;
     this.actionError.set(null);
+    this.isDeleting.set(true);
     try {
+      let activeBookings: Booking[];
+      try {
+        activeBookings = await this.activeBookingsFor(item);
+      } catch {
+        this.deleteBlocked.set(true);
+        this.deleteMessage.set(`Bookings for ${item.name} could not be rechecked, so this offer was not deleted. Close this message and try again.`);
+        return;
+      }
+      if (activeBookings.length > 0) {
+        this.deleteBlocked.set(true);
+        this.deleteMessage.set(this.bookingDeleteMessage(item, activeBookings));
+        return;
+      }
+
+      this.cancelDelete();
       if ('eventType' in item) {
         await firstValueFrom(this.packagesRepository.delete(item.id));
         this.packages.update((rows) => rows.filter((row) => row.id !== item.id));
@@ -380,7 +425,32 @@ export class ManageServicesPage {
       this.message.set(item.name + ' was deleted.');
     } catch {
       this.actionError.set('The item could not be deleted. Please try again.');
+    } finally {
+      this.isDeleting.set(false);
     }
+  }
+
+  private async activeBookingsFor(item: ManagedItem): Promise<Booking[]> {
+    const companyId = this.companyId();
+    if (!companyId) throw new Error('Missing company');
+    const bookings = await firstValueFrom(this.bookingsRepository.list({ companyId }));
+    return bookings.filter((booking) => {
+      if (booking.companyId !== companyId || !['pending', 'accepted'].includes(booking.status)) return false;
+      if ('eventType' in item) return booking.packageId === item.id;
+      const kind: Booking['kind'] = 'pricePerPerson' in item ? 'catering' : 'kind' in item ? 'service' : 'venue';
+      return booking.kind === kind && booking.refId === item.id;
+    });
+  }
+
+  private bookingDeleteMessage(item: ManagedItem, activeBookings: Booking[]): string {
+    if (activeBookings.length === 0) return `No active bookings are linked to ${item.name}. Are you sure you want to delete this offer?`;
+    const pending = activeBookings.filter((booking) => booking.status === 'pending').length;
+    const accepted = activeBookings.filter((booking) => booking.status === 'accepted').length;
+    const states = [
+      pending > 0 ? `${pending} pending` : '',
+      accepted > 0 ? `${accepted} accepted` : '',
+    ].filter(Boolean).join(' and ');
+    return `${item.name} cannot be deleted because it has ${activeBookings.length} active booking${activeBookings.length === 1 ? '' : 's'} (${states}). Reject or complete the booking${activeBookings.length === 1 ? '' : 's'} first.`;
   }
   private async persist(tab: OfferCollection, payload: Omit<Service, 'id' | 'createdAt' | 'updatedAt'> | Omit<Venue, 'id' | 'createdAt' | 'updatedAt'> | Omit<CateringOffer, 'id' | 'createdAt' | 'updatedAt'> | Omit<EventPackage, 'id' | 'createdAt' | 'updatedAt'>): Promise<void> {
     this.saveError.set(null);

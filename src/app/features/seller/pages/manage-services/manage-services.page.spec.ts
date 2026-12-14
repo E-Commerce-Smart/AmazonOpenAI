@@ -3,11 +3,13 @@ import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from '@core/auth/auth.service';
+import type { Booking } from '@data/models/booking.model';
 import type { CateringOffer } from '@data/models/catering-offer.model';
 import type { EventPackage } from '@data/models/event-package.model';
 import type { Service } from '@data/models/service.model';
 import type { Venue } from '@data/models/venue.model';
 import { CateringRepository } from '@data/repositories/catering.repository';
+import { BookingsRepository } from '@data/repositories/bookings.repository';
 import { PackagesRepository } from '@data/repositories/packages.repository';
 import { ProductsRepository } from '@data/repositories/products.repository';
 import { ServicesRepository } from '@data/repositories/services.repository';
@@ -27,13 +29,14 @@ const catering: CateringOffer = { id: 'catering-1', ...timestamps, companyId: 'c
 const eventPackage: EventPackage = { id: 'package-1', ...timestamps, companyId: 'company-1', company, name: 'Wedding essentials', description: 'A coordinated package for a complete and elegant wedding celebration.', eventType: 'Wedding', guestRange: { min: 20, max: 200 }, items: [{ itemType: 'service', itemId: 'service-1', name: 'Event photography', quantity: 1, unitPrice: 450 }], totalPrice: 450, currency: 'JOD', isAiGenerated: false, status: 'draft' };
 
 async function setup(initialServices: Service[] = [], offers: {
-  venues?: Venue[]; catering?: CateringOffer[]; packages?: EventPackage[];
+  venues?: Venue[]; catering?: CateringOffer[]; packages?: EventPackage[]; bookings?: Booking[];
 } = {}) {
   let serviceReadback = initialServices[0] ?? service();
   const services = { list: vi.fn(() => of(initialServices)), create: vi.fn(() => of(serviceReadback)), update: vi.fn(() => of(serviceReadback)), get: vi.fn(() => of(serviceReadback)), delete: vi.fn() };
   const venues = { list: vi.fn(() => of(offers.venues ?? [])), create: vi.fn(() => of(venue)), update: vi.fn(() => of(venue)), get: vi.fn(() => of(venue)), delete: vi.fn() };
   const cateringOffers = { list: vi.fn(() => of(offers.catering ?? [])), create: vi.fn(() => of(catering)), update: vi.fn(() => of(catering)), get: vi.fn(() => of(catering)), delete: vi.fn(() => of(undefined)) };
   const packages = { list: vi.fn(() => of(offers.packages ?? [])), create: vi.fn(() => of(eventPackage)), update: vi.fn(() => of(eventPackage)), get: vi.fn(() => of(eventPackage)), delete: vi.fn() };
+  const bookings = { list: vi.fn(() => of(offers.bookings ?? [])) };
   await TestBed.configureTestingModule({
     imports: [ManageServicesPage],
     providers: [
@@ -44,11 +47,12 @@ async function setup(initialServices: Service[] = [], offers: {
       { provide: CateringRepository, useValue: cateringOffers },
       { provide: PackagesRepository, useValue: packages },
       { provide: ProductsRepository, useValue: { list: vi.fn(() => of([])) } },
+      { provide: BookingsRepository, useValue: bookings },
     ],
   }).compileComponents();
   const fixture = TestBed.createComponent(ManageServicesPage);
   await fixture.whenStable();
-  return { fixture, page: fixture.componentInstance, services, venues, cateringOffers, packages, setServiceReadback: (value: Service) => { serviceReadback = value; } };
+  return { fixture, page: fixture.componentInstance, services, venues, cateringOffers, packages, bookings, setServiceReadback: (value: Service) => { serviceReadback = value; } };
 }
 
 describe('ManageServicesPage', () => {
@@ -133,6 +137,59 @@ describe('ManageServicesPage', () => {
     expect(cateringOffers.delete).toHaveBeenCalledWith(catering.id);
     expect(services.delete).not.toHaveBeenCalled();
     expect(page.catering()).toEqual([]);
+  });
+
+  it('blocks deletion and shows why when any offer type has an active booking', async () => {
+    const photoService = service();
+    const eventCatering = catering;
+    const eventVenue = venue;
+    const packageOffer = eventPackage;
+    const booking = (id: string, kind: Booking['kind'], refId: string, status: Booking['status'] = 'accepted', packageId?: string): Booking => ({
+      id, ...timestamps, bookingNo: id, kind, refId, refName: id, companyId: 'company-1', userId: 'customer-1', eventType: 'Wedding', date: '2027-06-01', guests: 20, notes: '', price: { total: 100, currency: 'JOD' }, status, statusHistory: [], ...(packageId ? { packageId } : {}),
+    });
+    const rows = [
+      booking('service-booking', 'service', photoService.id, 'pending'),
+      booking('venue-booking', 'venue', eventVenue.id),
+      booking('catering-booking', 'catering', eventCatering.id),
+      booking('package-booking', 'service', 'service-other', 'accepted', packageOffer.id),
+    ];
+    const { fixture, page, services, venues, cateringOffers, packages } = await setup([photoService], {
+      venues: [eventVenue], catering: [eventCatering], packages: [packageOffer], bookings: rows,
+    });
+    const offers = [photoService, eventVenue, eventCatering, packageOffer];
+
+    for (const offer of offers) {
+      await page.requestDelete(offer);
+      expect(page.deleteBlocked()).toBe(true);
+      expect(page.deleteMessage()).toContain('cannot be deleted because it has 1 active booking');
+      fixture.detectChanges();
+      expect((fixture.nativeElement as HTMLElement).querySelector('[role="alertdialog"]')?.textContent).toContain('Reject or complete');
+      await page.deleteItem();
+      expect(page.itemToDelete()).toBeNull();
+    }
+
+    expect(services.delete).not.toHaveBeenCalled();
+    expect(venues.delete).not.toHaveBeenCalled();
+    expect(cateringOffers.delete).not.toHaveBeenCalled();
+    expect(packages.delete).not.toHaveBeenCalled();
+  });
+
+  it('offers the same confirmation for an offer with no active bookings and rechecks before deletion', async () => {
+    const photoService = service();
+    const { page, services, bookings } = await setup([photoService]);
+    bookings.list.mockReturnValueOnce(of([])).mockReturnValue(of([{
+      id: 'new-booking', ...timestamps, bookingNo: 'B-1', kind: 'service', refId: photoService.id, refName: photoService.name,
+      companyId: photoService.companyId, userId: 'customer-1', eventType: 'Wedding', date: '2027-06-01', guests: 20, notes: '',
+      price: { total: 100, currency: 'JOD' }, status: 'accepted', statusHistory: [],
+    } as Booking]));
+
+    await page.requestDelete(photoService);
+    expect(page.deleteBlocked()).toBe(false);
+    expect(page.deleteMessage()).toContain('No active bookings are linked');
+    await page.deleteItem();
+    expect(services.delete).not.toHaveBeenCalled();
+    expect(page.deleteBlocked()).toBe(true);
+    expect(page.deleteMessage()).toContain('1 active booking');
   });
 
   it('validates date and time order and saves a same-day availability window', async () => {

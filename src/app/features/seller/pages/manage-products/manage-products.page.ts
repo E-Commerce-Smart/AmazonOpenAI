@@ -71,7 +71,7 @@ import { SellerSuccessDialogComponent } from '../../seller-success-dialog.compon
         @if (saveError()) { <p class="error" role="alert">{{ saveError() }}</p> }<div class="modal-actions"><button type="button" (click)="closeForm()">Cancel</button><button class="primary" type="submit" [disabled]="isSaving() || form.pending">{{ isSaving() ? 'Saving…' : 'Save product' }}</button></div>
       </form></div> }
       @if (isCheckingDelete()) { <p class="notice" role="status">Checking for customer orders and rental requests…</p> }
-      <app-confirm-dialog [open]="productToDelete() !== null" title="Delete this product?" [message]="deleteMessage()" confirmLabel="Delete product" [danger]="true" (confirmed)="deleteProduct()" (cancelled)="cancelDelete()" />
+      <app-confirm-dialog [open]="productToDelete() !== null" title="Delete this product?" [message]="deleteMessage()" [confirmLabel]="deleteBlocked() ? 'Close' : 'Delete product'" [cancelLabel]="deleteBlocked() ? 'Close' : 'Cancel'" [danger]="!deleteBlocked()" (confirmed)="deleteProduct()" (cancelled)="cancelDelete()" />
     </section>
   `,
   styles: `
@@ -93,6 +93,7 @@ export class ManageProductsPage {
   readonly isDeleting = signal(false);
   readonly isCheckingDelete = signal(false);
   readonly deleteHasLinkedRequests = signal(false);
+  readonly deleteBlocked = signal(false);
   readonly deleteMessage = signal('Check for linked customer orders and rental requests before deleting this product.');
   readonly search = signal(''); readonly categoryFilter = signal('all'); readonly page = signal(1); readonly pageSize = PAGE_SIZE; readonly formOpen = signal(false); readonly editingProduct = signal<Product | null>(null); readonly productToDelete = signal<Product | null>(null);
   private availabilityDate(field: 'from' | 'to'): ValidatorFn {
@@ -113,19 +114,23 @@ export class ManageProductsPage {
     if (this.isCheckingDelete() || this.isDeleting()) return;
 
     this.actionError.set(null);
+    this.deleteBlocked.set(false);
+    this.deleteHasLinkedRequests.set(false);
     this.isCheckingDelete.set(true);
     try {
       const references = await this.productDeleteReferences(product);
-      if (references.hasTrackedUnits) {
-        this.actionError.set(`${product.name} has tracked inventory and cannot be deleted.`);
-        return;
-      }
-
       this.deleteHasLinkedRequests.set(references.hasLinkedRequests);
       this.deleteMessage.set(this.deletePrompt(product, references.linkedOrderCount, references.rentalCount));
+      if (references.hasTrackedUnits) {
+        this.deleteBlocked.set(true);
+        this.deleteMessage.set(this.productInventoryBlockMessage(product, references));
+      }
+
       this.productToDelete.set(product);
     } catch {
-      this.actionError.set('Could not check customer orders or rental requests. Please try again.');
+      this.deleteBlocked.set(true);
+      this.deleteMessage.set('Customer orders, rental requests, and inventory could not be checked. The product was not deleted. Close this message and try again.');
+      this.productToDelete.set(product);
     } finally {
       this.isCheckingDelete.set(false);
     }
@@ -134,11 +139,13 @@ export class ManageProductsPage {
   cancelDelete(): void {
     this.productToDelete.set(null);
     this.deleteHasLinkedRequests.set(false);
+    this.deleteBlocked.set(false);
   }
 
   async deleteProduct(): Promise<void> {
     const product = this.productToDelete();
     if (!product || this.isDeleting()) return;
+    if (this.deleteBlocked()) { this.cancelDelete(); return; }
 
     this.actionError.set(null);
     this.isDeleting.set(true);
@@ -148,14 +155,16 @@ export class ManageProductsPage {
       try {
         references = await this.productDeleteReferences(product);
       } catch {
-        this.actionError.set('Could not recheck customer orders or rental requests.');
-        this.deleteMessage.set('The product was not deleted because its customer orders and rental requests could not be rechecked. You can try confirming again.');
+        this.deleteBlocked.set(true);
+        this.actionError.set('Customer orders, rental requests, and inventory could not be rechecked.');
+        this.deleteMessage.set('The product was not deleted because its customer orders, rental requests, and inventory could not be rechecked. Close this message and try again.');
         return;
       }
 
       if (references.hasTrackedUnits) {
-        this.cancelDelete();
-        this.actionError.set(`${product.name} has tracked units and cannot be deleted.`);
+        this.deleteBlocked.set(true);
+        this.actionError.set(null);
+        this.deleteMessage.set(this.productInventoryBlockMessage(product, references));
         return;
       }
 
@@ -213,6 +222,14 @@ export class ManageProductsPage {
 
     const status = product.status.replace('-', ' ');
     return `No customer orders or rental requests were found for this ${status} product. Are you sure you want to delete ${product.name}?`;
+  }
+
+  private productInventoryBlockMessage(product: Product, references: ProductDeleteReferences): string {
+    const linkedRecords = [
+      references.linkedOrderCount > 0 ? `${references.linkedOrderCount} customer order${references.linkedOrderCount === 1 ? '' : 's'}` : '',
+      references.rentalCount > 0 ? `${references.rentalCount} rental request${references.rentalCount === 1 ? '' : 's'}` : '',
+    ].filter(Boolean).join(' and ');
+    return `${product.name} cannot be deleted because tracked inventory units are linked to it. Remove or transfer the inventory first.${linkedRecords ? ` It is also linked to ${linkedRecords}.` : ''}`;
   }
   private resetForm(): void { this.form.reset({ name: '', categoryId: '', description: '', condition: 'new', offerType: 'sale', salePrice: 0, rentPriceDaily: 0, rentPriceWeekly: 0, quantityTotal: 0, city: '', tags: '', status: 'draft', availableFrom: todayKey(), availableTo: addDays(todayKey(), 365), specifications: [], images: [] }); this.specifications.clear(); this.images.clear(); this.addSpecification(); this.addImage(); }
 }

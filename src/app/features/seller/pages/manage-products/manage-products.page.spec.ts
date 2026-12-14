@@ -93,14 +93,14 @@ describe('ManageProductsPage', () => {
     }));
     expect(page.products()[0].name).toBe(persisted.name);
   });
-  it('checks tracked units before deleting and keeps the product when the check fails', async () => {
+  it('shows a reason in the dialog when inventory blocks deletion and fails closed if checks fail', async () => {
     const microphone = product();
     const products = { list: vi.fn(() => of([microphone])), delete: vi.fn(() => of(undefined)) };
     const units = {
       list: vi.fn()
         .mockReturnValueOnce(of([{ productId: microphone.id }]))
         .mockReturnValueOnce(throwError(() => new Error('Tracking unavailable')))
-        .mockReturnValueOnce(of([])),
+        .mockReturnValue(of([])),
     };
     TestBed.configureTestingModule({
       imports: [ManageProductsPage],
@@ -118,19 +118,24 @@ describe('ManageProductsPage', () => {
     await fixture.whenStable();
     const page = fixture.componentInstance;
 
-    page.productToDelete.set(microphone);
-    await page.deleteProduct();
+    await page.requestDelete(microphone);
     expect(units.list).toHaveBeenCalledWith({ productId: microphone.id, limit: 1 });
     expect(products.delete).not.toHaveBeenCalled();
-    expect(page.actionError()).toContain('has tracked units');
+    expect(page.deleteBlocked()).toBe(true);
+    expect(page.deleteMessage()).toContain('tracked inventory units are linked');
     expect(page.products()).toEqual([microphone]);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alertdialog"]')?.textContent).toContain('tracked inventory units are linked');
 
-    page.productToDelete.set(microphone);
-    await page.deleteProduct();
+    page.cancelDelete();
+    await page.requestDelete(microphone);
     expect(products.delete).not.toHaveBeenCalled();
-    expect(page.actionError()).toContain('Could not recheck');
+    expect(page.deleteBlocked()).toBe(true);
+    expect(page.deleteMessage()).toContain('could not be checked');
 
-    page.productToDelete.set(microphone);
+    page.cancelDelete();
+    await page.requestDelete(microphone);
+    expect(page.deleteBlocked()).toBe(false);
     await page.deleteProduct();
     expect(products.delete).toHaveBeenCalledOnce();
     expect(products.delete).toHaveBeenCalledWith(microphone.id);
