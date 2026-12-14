@@ -128,6 +128,8 @@
           @for (product of visible(); track product.id) {
             <app-product-card
               [product]="product"
+              [showAvailability]="true"
+              [availabilityDate]="params().get('date') ?? ''"
               [saved]="(usingGuestWishlist() && guestWishlist.productIds().includes(product.id)) || savedProducts().has(product.id)"
               [compared]="comparison.ids().includes(product.id)"
               (compare)="compare($event)"
