@@ -1,4 +1,4 @@
-// Owner: Sara Alrjoub — the URLs of the "Company / seller dashboard" feature.
+// The URLs of the "Company / seller dashboard" feature.
 // You may add routes here for new pages of YOUR feature. Never edit app.routes.ts.
 import { Routes } from '@angular/router';
 

@@ -1,4 +1,4 @@
-// Owner: Alaa — module #18 AI Contract & Quote Analyzer
+// AI Contract & Quote Analyzer
 import { Routes } from '@angular/router';
 
 export const QUOTE_ANALYZER_ROUTES: Routes = [

@@ -1,7 +1,6 @@
-// Page #54   |   Owner: Raghad   |   URL: /admin/products
+// URL: /admin/products
 // Review/moderate products.
 // Data used: products
-// YOUR PROMPT: run  npm run task -- 54  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
 import { CurrencyPipe } from '@angular/common';
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { firstValueFrom } from 'rxjs';

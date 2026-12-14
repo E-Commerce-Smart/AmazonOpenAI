@@ -1,6 +1,3 @@
-// GENERATED from team/entities/rentals.json — DO NOT EDIT BY HAND.
-// Owner: Wadea (wadea). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Rental order — ONE product per rental record (so availability can be queried with ?productId=...). Overlap check = fetch active rentals of that product and compare dates on the client. */
 export interface Rental {
   id: string; // assigned by MockAPI

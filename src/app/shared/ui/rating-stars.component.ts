@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — shared UI kit. Read-only stars.   <app-rating-stars [value]="product.rating.average" [showNumber]="true" />
+// Shared UI kit. Read-only stars.   <app-rating-stars [value]="product.rating.average" [showNumber]="true" />
 import { Component, computed, input } from '@angular/core';
 
 /** Number of filled stars for a rating (rounded to the nearest whole star, kept between 0 and max). */

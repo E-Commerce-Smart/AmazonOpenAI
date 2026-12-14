@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the page header (plain and hero look).
+// Tests of the page header (plain and hero look).
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { PageHeaderComponent } from './page-header.component';

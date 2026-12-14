@@ -1,4 +1,4 @@
-// Module #24   |   Owner: Alaa   |   URL: /modules/digital-contracts
+// URL: /modules/digital-contracts
 // The list of the user's contracts with their status, and a way to start a contract for a rental that has none.
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';

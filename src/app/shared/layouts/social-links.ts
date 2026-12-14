@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the VELORA social media accounts shown in the footer.
+// The VELORA social media accounts shown in the footer.
 // Paste the real address into `url` to make the footer icon a link. With an empty `url` the icon is shown but is not a link, so the footer never sends anyone to an account that does not exist.
 export interface SocialLink {
   name: string;

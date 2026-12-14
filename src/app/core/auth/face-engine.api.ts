@@ -1,8 +1,8 @@
-// OWNER: Eyad (eyad) — the ONLY place that touches the camera and the face library (@vladmandic/human).
+// The ONLY place that touches the camera and the face library (@vladmandic/human).
 // FaceUnlockService uses this class, so tests can give it a fake one (no camera, no models).
 //
 // The library is about 2 MB, so it is loaded with a dynamic import() the first time somebody presses a face button.
-// Its models are served by the app at /models/human/ (angular.json, Wadea).
+// Its models are served by the app at /models/human/ (see angular.json).
 import { Injectable } from '@angular/core';
 import type { Config, FaceResult, Human } from '@vladmandic/human';
 

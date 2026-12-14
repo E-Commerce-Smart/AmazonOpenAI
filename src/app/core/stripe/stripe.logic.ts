@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — plain rules of the browser side of Stripe (no Angular, easy to test).
+// Plain rules of the browser side of Stripe (no Angular, easy to test).
 // The browser never sees a card number and never holds a secret: it only asks OUR server for a Stripe page and goes there.
 
 /** What can be paid with Stripe. */
@@ -27,7 +27,7 @@ export interface StripeSettings {
 
 const STRIPE_CHECKOUT_HOST = 'checkout.stripe.com';
 
-/** Reads the two optional values from the environment file (they do not exist until Wadea adds them). */
+/** Reads the two optional values from the environment file (they may be missing). */
 export function readStripeSettings(environment: object): StripeSettings {
   const values = environment as Record<string, unknown>;
   const read = (name: string): string => (typeof values[name] === 'string' ? (values[name] as string) : '');

@@ -1,6 +1,3 @@
-// GENERATED from team/entities/packages.json — DO NOT EDIT BY HAND.
-// Owner: Sara Alrjoub (sara-alrjoub). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Package — A company bundle of products/services/venue/catering for an event type, with a total price. */
 export interface EventPackage {
   id: string; // assigned by MockAPI

@@ -1,4 +1,4 @@
-// Page #36   |   Owner: Eyad   |   URL: /auth/login
+// URL: /auth/login
 // Three ways in, all start with the email: (1) email + password, (2) email + face scan, (3) email + passkey (fingerprint / Face ID).
 // Google stays as an extra button. The face and passkey choices are hidden when the browser cannot do them.
 // The page only calls AuthService: it never stores a password or a token.

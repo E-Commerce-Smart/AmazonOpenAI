@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea). Fill the REPLACE_ME values once; everyone then pulls them.
+// Fill the REPLACE_ME values once; everyone then pulls them.
 // Firebase web config is public by design. NEVER put AI provider keys or any secret in this file.
 export const environment = {
   // Firebase project settings (Firebase console -> Project settings -> Your apps -> Web app)
@@ -23,10 +23,10 @@ export const environment = {
   // Pictures (the product image enhancer): the proxy adds the same key and forwards to NVIDIA's image model.
   aiImageApiUrl: '/api/image',
 
-  // URL of the server-side email function (Alaa's `functions/`). The SMTP password lives ONLY on that server.
+  // URL of the server-side email function (`functions/`). The SMTP password lives ONLY on that server.
   emailApiUrl: 'https://REPLACE_ME/sendEmail',
 
-  // Card payment with Stripe in TEST mode (Eyad's `core/stripe`). While it says REPLACE_ME the mock payment is used.
-  // After Eyad deploys the functions, put the real address of `createCheckoutSession` here. The secret key is NEVER here.
+  // Card payment with Stripe in TEST mode (`core/stripe`). While it says REPLACE_ME the mock payment is used.
+  // After the functions are deployed, put the real address of `createCheckoutSession` here. The secret key is NEVER here.
   stripeCheckoutApiUrl: 'https://REPLACE_ME/createCheckoutSession',
 };

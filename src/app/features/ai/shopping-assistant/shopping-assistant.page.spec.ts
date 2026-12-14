@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the AI Shopping Assistant page and its service.
+// Tests of the AI Shopping Assistant page and its service.
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { of } from 'rxjs';

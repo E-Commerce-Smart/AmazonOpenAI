@@ -1,4 +1,4 @@
-// OWNER: Alaa (alaa) — tests for module #21 AI Sustainability Advisor.
+// Tests for module #21 AI Sustainability Advisor.
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';

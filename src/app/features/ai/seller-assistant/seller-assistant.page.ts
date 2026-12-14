@@ -1,4 +1,4 @@
-// Module #9   |   Owner: Eyad   |   URL: /ai/seller-assistant[?productId=<id>]   (company / provider only, the route guard is set)
+// URL: /ai/seller-assistant[?productId=<id>]   (company / provider only, the route guard is set)
 // The company sends a product photo and the AI writes a listing. The company edits it and confirms: a new product is
 // ALWAYS saved as a draft, never published. With ?productId the text of an existing product is improved instead.
 import { Component, computed, inject, signal } from '@angular/core';

@@ -1,4 +1,3 @@
-// OWNER: Wadea (wadea)
 import { availableQuantity, quoteRental, rangesOverlap, rentalDays } from './rental-engine';
 
 describe('rental engine', () => {

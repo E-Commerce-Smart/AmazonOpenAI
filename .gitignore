@@ -43,16 +43,14 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-# local files of AI tools and personal settings: never commit (the team rules live in RULES.md and its copies)
+# local files of AI tools and personal settings: never commit
 .claude/
 *.local.json
 .env
 .env.*
 !.env.example
 
-# generated locally (npm run gen / npm run blueprint)
-docs/blueprint/data.js
-docs/blueprint/blueprint-standalone.html
+# made locally by the seed scripts
 mock-data/database.json
 
 # demo account passwords (never commit)

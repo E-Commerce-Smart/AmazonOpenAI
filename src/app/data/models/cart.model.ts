@@ -1,6 +1,3 @@
-// GENERATED from team/entities/carts.json — DO NOT EDIT BY HAND.
-// Owner: Wadea (wadea). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Shopping cart — One cart per user. Lines are either "buy" or "rent" (rent lines carry dates). Prices are snapshots; re-validate at checkout. */
 export interface Cart {
   id: string; // assigned by MockAPI

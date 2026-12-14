@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the pretend payment company. There is NO real gateway in this project.
+// The pretend payment company. There is NO real gateway in this project.
 import { Injectable } from '@angular/core';
 
 export const PAYMENT_DELAY_MS = 1500;

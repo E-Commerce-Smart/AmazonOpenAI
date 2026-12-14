@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — pure rental maths (no Angular, easy to unit test). Used by product details, cart,
+// Pure rental maths (no Angular, easy to unit test). Used by product details, cart,
 // checkout, seller dashboard and the AI rental/availability assistants.
 //
 // DAY COUNTING RULE (confirm with the team): dates are `YYYY-MM-DD`; the END date is the RETURN day and is NOT billed.

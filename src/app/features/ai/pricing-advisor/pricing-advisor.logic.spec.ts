@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the pricing advisor maths.
+// Tests of the pricing advisor maths.
 import type { Product } from '@data/models/product.model';
 import type { Rental } from '@data/models/rental.model';
 import { cleanSuggestion, daysInWindow, hasPriceChange, limitPrice, priceChanges, statsFor, type PriceSuggestion, type ProductStats } from './pricing-advisor.logic';

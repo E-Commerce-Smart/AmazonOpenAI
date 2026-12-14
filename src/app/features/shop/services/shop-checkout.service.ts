@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — checks the "buy" lines of the cart one last time and turns them into pending orders.
+// Checks the "buy" lines of the cart one last time and turns them into pending orders.
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { NotificationService } from '@core/notifications';

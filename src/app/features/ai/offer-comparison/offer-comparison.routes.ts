@@ -1,4 +1,4 @@
-// Owner: Taimaa — module #4 AI Smart Offer Comparison
+// AI Smart Offer Comparison
 import { Routes } from '@angular/router';
 
 export const OFFER_COMPARISON_ROUTES: Routes = [

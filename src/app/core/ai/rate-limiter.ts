@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — "no more than N calls per window, per user". It lives in memory, so it protects against
+// "no more than N calls per window, per user". It lives in memory, so it protects against
 // accidental spamming from one browser tab. It is NOT real security (a server must do that when we have one).
 export class RateLimiter {
   private readonly callTimes = new Map<string, number[]>();

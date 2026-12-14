@@ -1,4 +1,4 @@
-// Owner: Eyad — module #11 AI Equipment Condition Checker
+// AI Equipment Condition Checker
 import { Routes } from '@angular/router';
 
 export const CONDITION_CHECKER_ROUTES: Routes = [

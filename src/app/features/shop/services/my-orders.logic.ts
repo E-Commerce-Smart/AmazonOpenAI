@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — small plain functions for the "My Orders" page (easy to test, no Angular).
+// Small plain functions for the "My Orders" page (easy to test, no Angular).
 import type { Order } from '@data/models/order.model';
 
 export type OrderFilter = 'all' | Order['status'];

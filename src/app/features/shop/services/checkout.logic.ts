@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — pure checkout maths for page #31 (no Angular, easy to unit test).
+// Pure checkout maths for page #31 (no Angular, easy to unit test).
 // A cart with products of several companies becomes one order per company (see the Order model).
 import type { NewOrder, Order } from '@data/models/order.model';
 import type { CartEntry } from './cart.logic';

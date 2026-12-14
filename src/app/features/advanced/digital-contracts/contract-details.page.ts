@@ -1,4 +1,4 @@
-// Module #24   |   Owner: Alaa   |   URL: /modules/digital-contracts/:id
+// URL: /modules/digital-contracts/:id
 // One contract: terms, two signatures, condition reports and the deposit decision. Payments are MOCK.
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';

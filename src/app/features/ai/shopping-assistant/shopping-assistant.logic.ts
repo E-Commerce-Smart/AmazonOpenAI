@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — plain functions of the AI Shopping Assistant (no Angular, easy to unit test).
+// Plain functions of the AI Shopping Assistant (no Angular, easy to unit test).
 // Money and stock are calculated here, never by the model.
 import type { Cart } from '@data/models/cart.model';
 import type { NewEventRequirement } from '@data/models/event-requirement.model';

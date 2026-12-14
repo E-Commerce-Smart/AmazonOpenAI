@@ -1,4 +1,4 @@
-// Module #21   |   Owner: Alaa   |   URL: /ai/sustainability-advisor
+// URL: /ai/sustainability-advisor
 // Suggests greener real catalog alternatives for an event and replaces them in requirements.
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';

@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the prompt of the AI Shopping Assistant. The AI only writes the reply and the search words;
+// The prompt of the AI Shopping Assistant. The AI only writes the reply and the search words;
 // the page searches the real catalog itself, so nothing can be invented.
 import type { AiPrompt } from '@core/ai';
 

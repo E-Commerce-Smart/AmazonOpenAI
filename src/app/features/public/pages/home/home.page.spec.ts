@@ -59,13 +59,13 @@ describe('HomePage hero', () => {
     expect(page.querySelector('.hero-text-link')?.getAttribute('href')).toBe('/events/create');
   });
 
-  it('plays the full-bleed hero video silently with a still fallback', () => {
+  it('plays the full-bleed hero video silently without a still image', () => {
     const page = createHomePage();
     const video = page.querySelector('.hero-video') as HTMLVideoElement;
     const source = video.querySelector('source');
 
     expect(source?.getAttribute('src')).toBe('/home/velora-hero.mp4');
-    expect(video.getAttribute('poster')).toBe('/home/olive-grove-reception.webp');
+    expect(video.hasAttribute('poster')).toBe(false);
     expect(video.hasAttribute('autoplay')).toBe(true);
     expect(video.hasAttribute('muted')).toBe(true);
     expect(video.hasAttribute('loop')).toBe(true);

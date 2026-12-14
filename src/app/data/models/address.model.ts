@@ -1,6 +1,3 @@
-// GENERATED from team/entities/addresses.json — DO NOT EDIT BY HAND.
-// Owner: Alaa (alaa). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Saved address — Delivery addresses and event locations of a user. */
 export interface Address {
   id: string; // assigned by MockAPI

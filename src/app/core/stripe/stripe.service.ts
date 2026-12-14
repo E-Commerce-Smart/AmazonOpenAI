@@ -1,6 +1,6 @@
-// OWNER: Eyad (eyad) — the ONLY way the app starts a Stripe (TEST mode) card payment.
+// The ONLY way the app starts a Stripe (TEST mode) card payment.
 //
-// HOW TO USE (Wadea wires it into the payment pages):
+// HOW TO USE (the payment pages call it):
 //   private stripe = inject(StripeService);
 //   if (this.stripe.isEnabled()) {
 //     const result = await this.stripe.startCheckout({

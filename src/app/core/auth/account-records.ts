@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — builds the database records that are created when somebody registers.
+// Builds the database records that are created when somebody registers.
 // Kept as plain functions (no Angular) so they are easy to read and to test.
 import type { NewCompany } from '@data/models/company.model';
 import type { NewUser, User } from '@data/models/user.model';

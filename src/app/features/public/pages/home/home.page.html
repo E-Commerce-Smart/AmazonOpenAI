@@ -8,7 +8,6 @@
         loop
         playsinline
         preload="metadata"
-        poster="/home/olive-grove-reception.webp"
       >
         <source src="/home/velora-hero.mp4" type="video/mp4" />
       </video>
@@ -17,10 +16,12 @@
     <div class="hero-copy">
       @if (hero()?.title; as title) {
         <h1 id="home-title">{{ title }}</h1>
-      } @else if (i18n.language() === 'ar') {
-        <h1 id="home-title">{{ i18n.t('hero.title') }}</h1>
       } @else {
-        <h1 id="home-title">Every occasion deserves<br />an <em>extraordinary</em> experience.</h1>
+        <h1 id="home-title">
+          <span>{{ i18n.t('hero.title.lineOne') }}</span>
+          <span>{{ i18n.t('hero.title.lineTwoLead') }} <em>{{ i18n.t('hero.title.emphasis') }}</em></span>
+          <span>{{ i18n.t('hero.title.lineThree') }}</span>
+        </h1>
       }
       <p class="intro">{{ hero()?.body || i18n.t('hero.description') }}</p>
 

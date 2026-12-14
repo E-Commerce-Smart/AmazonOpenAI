@@ -1,4 +1,3 @@
-// Page #67 logic   |   Owner: Wadea
 // Plain functions for the AI tools page: no Angular, easy to test.
 import { AI_TOOLS, GROUP_ORDER, type AiTool, type ToolAccess, type ToolGroup } from './ai-tools.data';
 

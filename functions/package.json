@@ -1,7 +1,7 @@
 {
   "name": "functions",
   "private": true,
-  "description": "Server-side functions of the Smart Event Platform (owner: Alaa). SMTP e-mail sending.",
+  "description": "Server-side functions of the Smart Event Platform. SMTP e-mail sending.",
   "main": "lib/index.js",
   "engines": {
     "node": "20"

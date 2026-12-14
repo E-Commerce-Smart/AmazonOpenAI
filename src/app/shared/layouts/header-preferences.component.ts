@@ -1,5 +1,5 @@
-// OWNER: Wadea (wadea) — the language and currency pickers of the navbar.
-// They only change the two signals of I18nService (Taimaa's core/i18n), which also saves the choice on this device.
+// The language and currency pickers of the navbar.
+// They only change the two signals of I18nService (core/i18n), which also saves the choice on this device.
 import { Component, inject } from '@angular/core';
 import { I18nService } from '@core/i18n/i18n.service';
 

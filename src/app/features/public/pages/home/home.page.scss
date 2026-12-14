@@ -62,7 +62,7 @@ input {
   position: relative;
   z-index: 3;
   box-sizing: border-box;
-  inline-size: min(68%, 56rem);
+  inline-size: min(100%, 42rem);
   animation: hero-copy-in 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
@@ -96,16 +96,17 @@ h2 {
 }
 .hero h1 {
   margin-block-end: 1.1rem;
-  max-inline-size: 23ch;
-  font-size: clamp(2.75rem, 4.3vw, 4.25rem);
-  line-height: 1.08;
+  max-inline-size: 15ch;
+  font-size: clamp(2.8rem, 5vw, 4rem);
+  line-height: 1.06;
   text-wrap: balance;
 }
+.hero h1 span { display: block; }
 .hero h1 em {
   color: var(--accent);
 }
 .intro {
-  max-inline-size: 34rem;
+  max-inline-size: 25rem;
   color: #F1E8DE;
   font-size: clamp(0.98rem, 1.25vw, 1.12rem);
   line-height: 1.6;
@@ -146,7 +147,7 @@ h2 {
   position: absolute;
   z-index: 0;
   inset: 0;
-  background: var(--hero) url('/home/olive-grove-reception.webp') center 54% / cover no-repeat;
+  background: var(--hero);
   overflow: hidden;
 }
 .hero-video {
@@ -321,8 +322,8 @@ h3 {
     inline-size: min(100%, 38rem);
   }
   .hero h1 {
-    max-inline-size: 11ch;
-    font-size: clamp(2.35rem, 7.5vw, 3.7rem);
+    max-inline-size: 14ch;
+    font-size: clamp(2.35rem, 8vw, 3.2rem);
   }
   .planning {
     grid-template-columns: minmax(0, 1fr);
@@ -338,9 +339,6 @@ h3 {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-video {
-    display: none;
-  }
   * {
     animation: none !important;
     transition: none !important;

@@ -1,4 +1,4 @@
-// Owner: Wadea — plain functions for page #68 (Reviews & Comments): one list built from reviews and comments,
+// Plain functions for page #68 (Reviews & Comments): one list built from reviews and comments,
 // its filters, its order, and the link to the thing each row is about. No Angular here, so it is easy to test.
 import type { Comment } from '@data/models/comment.model';
 import type { Review } from '@data/models/review.model';

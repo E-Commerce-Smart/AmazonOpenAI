@@ -1,7 +1,6 @@
-// Page #58   |   Owner: Raghad   |   URL: /admin/bookings
+// URL: /admin/bookings
 // Monitor venue and service bookings.
 // Data used: bookings
-// YOUR PROMPT: run  npm run task -- 58  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
 import { CurrencyPipe } from '@angular/common';
 import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';

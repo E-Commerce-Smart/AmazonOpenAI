@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — shared UI kit. "Are you sure?" box for every delete / cancel (the rules require a confirm step).
+// Shared UI kit. "Are you sure?" box for every delete / cancel (the rules require a confirm step).
 //
 //   <app-confirm-dialog [open]="askDelete()" title="Delete this event?" message="This cannot be undone."
 //                       confirmLabel="Delete" [danger]="true" (confirmed)="remove()" (cancelled)="askDelete.set(false)" />

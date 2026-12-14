@@ -1,4 +1,4 @@
-// Module #4   |   Owner: Alaa   |   URL: /ai/offer-comparison
+// URL: /ai/offer-comparison
 // Pick 2-5 offers: the facts table comes from the catalog, the AI explains which one is the best pick.
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';

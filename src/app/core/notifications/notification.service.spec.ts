@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the notification service (notify, unread, mark read, polling).
+// Tests of the notification service (notify, unread, mark read, polling).
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';

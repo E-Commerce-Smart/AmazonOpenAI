@@ -1,5 +1,5 @@
-// OWNER: Wadea (wadea) — THE AI CONTRACT. Every AI feature in the app codes against this and nothing else.
-// Wadea keeps it stable (additive changes only) and swaps the real provider behind it.
+// THE AI CONTRACT. Every AI feature in the app codes against this and nothing else.
+// Keep it stable (only add things) so the real provider can be swapped behind it.
 // Rule for all AI answers: suggestions must reference REAL catalog ids (products/services/venues/catering). Never invent items.
 
 export type AiItemType = 'product' | 'service' | 'venue' | 'catering';

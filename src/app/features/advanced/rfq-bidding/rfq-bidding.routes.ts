@@ -1,4 +1,4 @@
-// Owner: Sara Aldoulat — module #22 RFQ & Vendor Bidding System
+// RFQ & Vendor Bidding System
 import { Routes } from '@angular/router';
 
 export const RFQ_BIDDING_ROUTES: Routes = [

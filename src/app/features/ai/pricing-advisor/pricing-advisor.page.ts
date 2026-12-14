@@ -1,4 +1,4 @@
-// Module #19   |   Owner: Wadea   |   URL: /ai/pricing-advisor[?product=<id>]   (company / provider only, the route guard is set)
+// URL: /ai/pricing-advisor[?product=<id>]   (company / provider only, the route guard is set)
 // The company picks a product, sees its statistics and gets a price idea from the AI.
 // Statistics and price limits are calculated in code. The price changes only after the company confirms.
 import { DecimalPipe } from '@angular/common';

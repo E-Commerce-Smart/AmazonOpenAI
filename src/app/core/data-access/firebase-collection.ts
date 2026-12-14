@@ -1,5 +1,5 @@
-// OWNER: Wadea (wadea) — reads and writes ONE collection that stays in Firebase Realtime Database (data/<collection>/<id>).
-// Used by MockApiRepository for FIREBASE_COLLECTIONS (users, aiRuns, notifications, reviews), protected by
+// Reads and writes ONE collection that stays in Firebase Realtime Database (data/<collection>/<id>).
+// Used by MockApiRepository for FIREBASE_COLLECTIONS (users, orders, rentals, payments, aiRuns, notifications, reviews), protected by
 // database.rules.json. A page never uses this file: it keeps calling its repository as before.
 //
 // The Realtime Database does not store empty lists or empty objects, so the repository puts `[]` back after reading.

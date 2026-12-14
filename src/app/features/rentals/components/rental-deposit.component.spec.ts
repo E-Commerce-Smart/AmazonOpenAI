@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the "Pay the deposit by card" box.
+// Tests of the "Pay the deposit by card" box.
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';

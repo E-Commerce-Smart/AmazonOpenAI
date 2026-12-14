@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the rental checkout service.
+// Tests of the rental checkout service.
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { NotificationService } from '@core/notifications';

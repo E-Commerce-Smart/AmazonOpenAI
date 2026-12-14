@@ -1,4 +1,4 @@
-// Module #13   |   Owner: Eyad   |   URL: /ai/schedule-generator[?event=<id>]
+// URL: /ai/schedule-generator[?event=<id>]
 // The user gives the day, the sessions, the breaks and the speakers. The AI suggests the rows; the code puts them in
 // order and removes overlaps. The user edits the table, and the schedule is saved on the event only after a confirmation.
 import { Component, computed, inject, signal } from '@angular/core';

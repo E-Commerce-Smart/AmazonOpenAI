@@ -1,6 +1,3 @@
-// GENERATED from team/entities/aiRuns.json — DO NOT EDIT BY HAND.
-// Owner: Wadea (wadea). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** AI run log — Every call through the AI Service is logged here (history, rate limiting, debugging, cost tracking). */
 export interface AiRun {
   id: string; // assigned by MockAPI

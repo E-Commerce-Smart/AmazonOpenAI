@@ -1,4 +1,4 @@
-// Page #46   |   Owner: Sara Alrjoub   |   URL: /seller/bookings
+// URL: /seller/bookings
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';

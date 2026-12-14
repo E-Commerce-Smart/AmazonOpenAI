@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the rental rules.
+// Tests of the rental rules.
 import {
   addDays,
   adminCancelChanges,

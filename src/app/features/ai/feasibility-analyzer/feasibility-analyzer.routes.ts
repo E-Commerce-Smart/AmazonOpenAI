@@ -1,4 +1,4 @@
-// Owner: Raghad — module #16 AI Event Feasibility Analyzer
+// AI Event Feasibility Analyzer
 import { Routes } from '@angular/router';
 
 export const FEASIBILITY_ANALYZER_ROUTES: Routes = [

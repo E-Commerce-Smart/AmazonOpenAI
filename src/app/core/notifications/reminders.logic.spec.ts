@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the reminders (delivery day, return day, payment waiting).
+// Tests of the reminders (delivery day, return day, payment waiting).
 import type { Order } from '@data/models/order.model';
 import type { Rental } from '@data/models/rental.model';
 import { newRemindersOnly, remindersFor } from './reminders.logic';

@@ -1,5 +1,5 @@
-// OWNER: Eyad (eyad) — keeps the face template (a list of numbers, never a photo or video) on THIS device only.
-// It is never written to the database, never sent anywhere and never logged (rule from Wadea's answer, 2026-12-08).
+// Keeps the face template (a list of numbers, never a photo or video) on THIS device only.
+// It is never written to the database, never sent anywhere and never logged.
 import { Injectable } from '@angular/core';
 
 const KEY_PREFIX = 'smart-event.face-template.';

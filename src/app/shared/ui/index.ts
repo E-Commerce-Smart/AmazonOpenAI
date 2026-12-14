@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — import everything from the shared UI kit in one line:
+// Import everything from the shared UI kit in one line:
 //   import { DataStateComponent, PageHeaderComponent, pageSlice } from '@shared/ui';
 export * from './confirm-dialog.component';
 export * from './data-state.component';

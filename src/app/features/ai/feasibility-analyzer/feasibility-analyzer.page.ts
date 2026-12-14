@@ -1,4 +1,4 @@
-// Module #16   |   Owner: Alaa   |   URL: /ai/feasibility-analyzer
+// URL: /ai/feasibility-analyzer
 // Pick an event: get a feasibility score, challenges, budget gaps and missing resources. Suggestions can become requirements.
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';

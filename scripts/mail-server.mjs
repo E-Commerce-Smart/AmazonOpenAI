@@ -1,8 +1,8 @@
-// OWNER: Wadea (wadea) — LOCAL e-mail server for development. proxy.conf.mjs starts it together with `npm start`.
+// LOCAL e-mail server for development. proxy.conf.mjs starts it together with `npm start`.
 // The website posts to /api/email, the dev proxy forwards it here, and this server sends the e-mail through SMTP
 // (for example Gmail) with the settings from the local .env file. So the SMTP password is never in the Angular code.
 //
-// It uses the same rules and templates as the real function in functions/src (Alaa's zone), with ONE difference:
+// It uses the same rules and templates as the real function in functions/src, with ONE difference:
 // it does not check the Firebase login. It listens only on 127.0.0.1, so only your own computer can call it.
 //
 // .env settings (copy .env.example to .env):  SMTP_USER and SMTP_PASS are needed, the rest has a default.

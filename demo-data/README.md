@@ -1,6 +1,6 @@
 # demo-data — fake but varied data so every page has something to show
 
-Made by `scripts/seed-demo-data.mjs` (owner: Wadea). Do not edit the JSON by hand: change the script and run it again.
+Made by `scripts/seed-demo-data.mjs`. Do not edit the JSON by hand: change the script and run it again.
 
 | Collection | Records | Notes |
 |---|---|---|

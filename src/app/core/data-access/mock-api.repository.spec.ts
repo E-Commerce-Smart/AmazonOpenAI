@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the repository base (a fake MockAPI in memory is used, no network).
+// Tests of the repository base (a fake MockAPI in memory is used, no network).
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { TestBed } from '@angular/core/testing';

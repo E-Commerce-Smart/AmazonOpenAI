@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — shared UI kit. Page buttons for any list.
+// Shared UI kit. Page buttons for any list.
 //
 //   page = signal(1);
 //   <app-pagination [total]="items().length" [pageSize]="12" [(page)]="page" />

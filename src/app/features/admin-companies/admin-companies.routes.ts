@@ -1,4 +1,4 @@
-// Owner: Alaa — the URLs of the "Admin: companies" feature.
+// The URLs of the "Admin: companies" feature.
 // You may add routes here for new pages of YOUR feature. Never edit app.routes.ts.
 import { Routes } from '@angular/router';
 

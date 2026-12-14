@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — FROZEN. App-wide setup, written once.
+// App-wide setup, written once.
 import { provideHttpClient } from '@angular/common/http';
 import { type ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter } from '@angular/router';

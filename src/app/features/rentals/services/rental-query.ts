@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — reads the rental choice from a link such as /rentals/details/p1?start=2026-12-20&end=2026-12-23&quantity=2
+// Reads the rental choice from a link such as /rentals/details/p1?start=2026-12-20&end=2026-12-23&quantity=2
 // The AI Availability Assistant sends `start` and `end`; the product page sends `startDate` and `endDate`.
 // Both names work, so the customer never picks the dates twice. Only values that look right are used.
 import type { RentalChoice } from './rental-cart.service';

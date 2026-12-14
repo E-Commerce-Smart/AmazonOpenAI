@@ -1,4 +1,4 @@
-// Owner: Sara Aldoulat — the URLs of the "Catering marketplace" feature.
+// The URLs of the "Catering marketplace" feature.
 // You may add routes here for new pages of YOUR feature. Never edit app.routes.ts.
 import { Routes } from '@angular/router';
 import { authGuard } from '@core/auth/guards';

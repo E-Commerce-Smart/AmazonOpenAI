@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the checkout maths of page #31.
+// Tests of the checkout maths of page #31.
 import type { Product } from '@data/models/product.model';
 import { buildEntry, type CartLine } from './cart.logic';
 import {

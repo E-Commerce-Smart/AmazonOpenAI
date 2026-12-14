@@ -1,6 +1,3 @@
-// GENERATED from team/entities/services.json — DO NOT EDIT BY HAND.
-// Owner: Sara Aldoulat (sara-aldoulat). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Service — Event services: planning, decoration, photography, technical setup, transport/delivery. */
 export interface Service {
   id: string; // assigned by MockAPI

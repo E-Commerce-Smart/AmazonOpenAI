@@ -1,7 +1,6 @@
-// Page #59   |   Owner: Raghad   |   URL: /admin/reports
+// URL: /admin/reports
 // Platform performance reports (company/provider/admin reports on everything).
 // Data used: users, companies, orders, rentals, bookings, products
-// YOUR PROMPT: run  npm run task -- 59  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
 import { Component, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type { Order } from '@data/models/order.model';

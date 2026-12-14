@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the cart maths of page #30.
+// Tests of the cart maths of page #30.
 import { addDays } from '@core/rental-engine';
 import type { Product } from '@data/models/product.model';
 import {

@@ -1,4 +1,4 @@
-// Page #15   |   Owner: Wadea   |   URL: /rentals/:id
+// URL: /rentals/:id
 // Everything about one rental: seller, equipment, period, costs, payment, delivery, return, contract and timeline.
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';

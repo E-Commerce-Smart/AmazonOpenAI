@@ -1,5 +1,5 @@
-// OWNER: Wadea (wadea) — Firebase foundation. ONE place that creates the Firebase app, so nobody initialises it twice.
-// Eyad builds login and passkeys (core/auth) ON TOP of this. Other features never import Firebase.
+// Firebase foundation. ONE place that creates the Firebase app, so nobody initialises it twice.
+// Login and passkeys (core/auth) are built ON TOP of this. Other features never import Firebase.
 import { Injectable } from '@angular/core';
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';

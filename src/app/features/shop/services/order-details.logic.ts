@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — small rules of page #35 Order Details (no Angular, easy to unit test).
+// Small rules of page #35 Order Details (no Angular, easy to unit test).
 import type { Order } from '@data/models/order.model';
 
 /** The customer can cancel only an order that is still "pending" (not paid, the seller has not started). */

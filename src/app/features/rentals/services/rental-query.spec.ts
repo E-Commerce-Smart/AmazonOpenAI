@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the rental choice read from a link.
+// Tests of the rental choice read from a link.
 import { choiceFromQuery, daysFromQuery } from './rental-query';
 
 function queryOf(values: Record<string, string>) {

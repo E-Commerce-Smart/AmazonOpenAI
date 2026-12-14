@@ -1,8 +1,7 @@
 import { EventPhotoUploadComponent } from '../../components/event-photo-upload.component';
-// Page #27   |   Owner: Raghad   |   URL: /events
+// URL: /events
 // List with edit / delete / track.
 // Data used: events
-// YOUR PROMPT: run  npm run task -- 27  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
 // TODO: replace the placeholder below with the real page.
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';

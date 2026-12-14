@@ -1,4 +1,4 @@
-// Owner: Alaa — module #27 Multi-Event Management
+// Multi-Event Management
 import { Routes } from '@angular/router';
 
 export const MULTI_EVENT_ROUTES: Routes = [

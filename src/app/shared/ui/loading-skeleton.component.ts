@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — shared UI kit.
+// Shared UI kit.
 // Grey placeholder lines shown while data loads.   <app-loading-skeleton [lines]="4" />
 import { Component, computed, input } from '@angular/core';
 

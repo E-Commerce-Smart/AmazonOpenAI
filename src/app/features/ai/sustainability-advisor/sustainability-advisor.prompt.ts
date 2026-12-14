@@ -1,4 +1,4 @@
-// OWNER: Alaa (alaa) — AI prompt and parser for module #21 AI Sustainability Advisor.
+// AI prompt and parser for module #21 AI Sustainability Advisor.
 import type { AiPrompt } from '@core/ai';
 
 export interface SustainabilityAlternative {

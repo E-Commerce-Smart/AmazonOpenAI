@@ -1,4 +1,4 @@
-// OWNER: Eyad (eyad) — where to send somebody after they log in.
+// Where to send somebody after they log in.
 import type { User } from '@data/models/user.model';
 
 /** The home page of each role: customer -> /, company / provider -> /seller, admin -> /admin. */

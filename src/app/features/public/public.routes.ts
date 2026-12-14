@@ -1,4 +1,4 @@
-// Owner: Taimaa — the URLs of the "Public pages" feature.
+// The URLs of the "Public pages" feature.
 // You may add routes here for new pages of YOUR feature. Never edit app.routes.ts.
 import { Routes } from '@angular/router';
 

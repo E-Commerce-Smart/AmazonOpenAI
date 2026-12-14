@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the AI Dynamic Pricing Advisor page.
+// Tests of the AI Dynamic Pricing Advisor page.
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { AiError, AiGateway } from '@core/ai';

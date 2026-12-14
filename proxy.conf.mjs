@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — used by `npm start` only. The website calls /api/ai and /api/email; this file forwards them.
+// Used by `npm start` only. The website calls /api/ai and /api/email; this file forwards them.
 //  - /api/ai    : the proxy adds the secret AI key and forwards the call to NVIDIA.
 //  - /api/image : the same for pictures (NVIDIA image model flux-3-image-klein).
 //  - /api/email : forwards to the local mail server (scripts/mail-server.mjs, started below) which sends the e-mail through SMTP.

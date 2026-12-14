@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — reads the products and rentals of a company and saves a confirmed price (repositories only).
+// Reads the products and rentals of a company and saves a confirmed price (repositories only).
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type { Product } from '@data/models/product.model';

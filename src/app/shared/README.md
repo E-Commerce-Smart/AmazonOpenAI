@@ -1,4 +1,4 @@
-# Shared UI kit (`@shared/ui`) — owner: Wadea
+# Shared UI kit (`@shared/ui`)
 
 Small standalone components every page can reuse, so all pages look and behave the same. Import from one place:
 
@@ -43,8 +43,7 @@ Add the ones you use to your component's `imports: [...]`. Colours and spacing c
 
 ## Rules
 
-- Need something the kit does not have (a chart, a calendar, a card)? Build it **inside your own feature** (`features/<feature>/components/`). Ask Wadea only if three or more features need the same thing.
-- Never edit these files unless you are Wadea; send a request file (`team/requests/`).
+- Need something the kit does not have (a chart, a calendar, a card)? Build it **inside your own feature** (`features/<feature>/components/`). Move it here only when three or more features need the same thing.
 - Tests are in `src/app/shared/ui/ui.spec.ts`.
 - **See every component live:** run `npm start` and open `/ui-kit`. It has switches for dark mode and right-to-left. Check your own pages the same way.
 - Colours, shadow and motion speed come from the tokens in `src/styles/_tokens.scss` (`--c-*`, `--shadow`, `--speed`, `--ease`). Dark mode and `prefers-reduced-motion` are already handled there.

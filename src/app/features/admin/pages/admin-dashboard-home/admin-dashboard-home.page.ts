@@ -1,7 +1,6 @@
-// Page #51   |   Owner: Raghad   |   URL: /admin
+// URL: /admin
 // Platform-wide statistics.
 // Data used: users, companies, products, services, orders, rentals, bookings
-// YOUR PROMPT: run  npm run task -- 51  (or open the TASKS.md / TASK.md next to this folder). Pull first: npm run sync.
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';

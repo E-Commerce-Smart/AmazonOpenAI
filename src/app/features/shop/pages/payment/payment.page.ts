@@ -1,4 +1,4 @@
-// Page #32   |   Owner: Wadea   |   URL: /shop/payment?order=<id>[,<id>]
+// URL: /shop/payment?order=<id>[,<id>]
 // Pay the order by card. The card goes to Stripe's own page (TEST mode) when it is set up; without Stripe (local development)
 // the payment is a MOCK. There is no card number field on our page and no card is ever saved.
 import { DecimalPipe } from '@angular/common';

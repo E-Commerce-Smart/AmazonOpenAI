@@ -1,4 +1,4 @@
-# Notifications — how to send one (for every feature owner)
+# Notifications — how to send one
 
 Never write the `notifications` collection yourself. Call `notify()`:
 
@@ -24,4 +24,4 @@ await this.notifications.notify(
 - `notify()` never throws. If the notification cannot be saved it returns `false` and your own work (order, payment, booking) is not affected.
 - The bell in the header checks for new notifications every 30 seconds (the database has no push). The page is `/modules/notifications`.
 - Optional email for important types (payment deadline, delivery/return reminder): call `EmailService.send(...)` yourself next to `notify()`. The in-app notification stays the main channel.
-- Need another type or field? Ask Wadea (the shape is `team/entities/notifications.json`).
+- Need another type or field? Change `src/app/data/models/app-notification.model.ts`.

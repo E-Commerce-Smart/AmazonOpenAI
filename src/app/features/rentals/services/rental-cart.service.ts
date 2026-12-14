@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — puts a rental choice into the user's cart.
+// Puts a rental choice into the user's cart.
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type { Cart } from '@data/models/cart.model';

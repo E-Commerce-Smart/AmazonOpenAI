@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the prompt of the AI Rental Advisor. The numbers come from code; the AI only writes one sentence.
+// The prompt of the AI Rental Advisor. The numbers come from code; the AI only writes one sentence.
 import type { AiPrompt } from '@core/ai';
 import type { Comparison } from './rental-advisor.logic';
 

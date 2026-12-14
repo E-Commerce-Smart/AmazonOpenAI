@@ -1,4 +1,4 @@
-// Module #32   |   Owner: Alaa   |   URL: /modules/aramex-shipping?order=<orderId>
+// URL: /modules/aramex-shipping?order=<orderId>
 // The tracking page of one order. The customer follows the parcel; the company of the order (or an admin) moves it one step.
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';

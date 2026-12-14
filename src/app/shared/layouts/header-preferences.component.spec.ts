@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the language and currency pickers in the navbar.
+// Tests of the language and currency pickers in the navbar.
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { I18nService } from '@core/i18n/i18n.service';

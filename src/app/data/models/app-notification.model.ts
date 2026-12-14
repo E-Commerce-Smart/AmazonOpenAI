@@ -1,6 +1,3 @@
-// GENERATED from team/entities/notifications.json — DO NOT EDIT BY HAND.
-// Owner: Wadea (wadea). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Notification — In-app notifications / reminders created by the system when statuses change. */
 export interface AppNotification {
   id: string; // assigned by MockAPI

@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — tests of the notification helpers.
+// Tests of the notification helpers.
 import type { AppNotification } from '@data/models/app-notification.model';
 import { buildNotification, filterNotifications, newestFirst, safeLink, unreadCount } from './notifications.logic';
 

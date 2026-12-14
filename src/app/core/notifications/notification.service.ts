@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the notification centre of one user: notify(), unread count, 30-second polling.
+// The notification centre of one user: notify(), unread count, 30-second polling.
 // Other features call notify(); they never write the `notifications` collection by hand (see README.md).
 import { Injectable, Injector, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';

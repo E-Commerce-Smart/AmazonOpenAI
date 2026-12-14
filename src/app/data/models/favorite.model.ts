@@ -1,6 +1,3 @@
-// GENERATED from team/entities/favorites.json — DO NOT EDIT BY HAND.
-// Owner: Taimaa (taimaa). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Wishlist item — One row per saved item (not an array on the user) so toggling is a simple create/delete. */
 export interface Favorite {
   id: string; // assigned by MockAPI

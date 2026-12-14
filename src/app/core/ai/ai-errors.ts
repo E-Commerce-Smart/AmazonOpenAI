@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the limits of every AI call and the friendly error messages shown to users.
+// The limits of every AI call and the friendly error messages shown to users.
 
 export const AI_LIMITS = {
   /** one user can make this many AI calls per minute */

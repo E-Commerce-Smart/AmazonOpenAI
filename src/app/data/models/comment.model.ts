@@ -1,6 +1,3 @@
-// GENERATED from team/entities/comments.json — DO NOT EDIT BY HAND.
-// Owner: Taimaa (taimaa). To change this shape: edit the JSON, then run `npm run gen`.
-
 /** Social comment — Social-style comments with replies. Replies are separate rows with `parentId`. */
 export interface Comment {
   id: string; // assigned by MockAPI

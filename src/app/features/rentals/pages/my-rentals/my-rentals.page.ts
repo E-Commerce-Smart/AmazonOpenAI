@@ -1,4 +1,4 @@
-// Page #14   |   Owner: Wadea   |   URL: /rentals
+// URL: /rentals
 // All rentals of the user: filter by active / upcoming / past, cancel a requested rental, return early.
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';

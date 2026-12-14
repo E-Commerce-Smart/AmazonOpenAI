@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — the prompt of the AI Dynamic Pricing Advisor. The AI gets finished statistics and suggests prices;
+// The prompt of the AI Dynamic Pricing Advisor. The AI gets finished statistics and suggests prices;
 // the code limits the prices and the company always confirms.
 import type { AiPrompt } from '@core/ai';
 import { STATS_DAYS, type PriceSuggestion, type ProductStats } from './pricing-advisor.logic';

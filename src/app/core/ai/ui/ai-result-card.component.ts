@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — shows an AI answer the same way in every AI feature, with the "check before you rely on it" note.
+// Shows an AI answer the same way in every AI feature, with the "check before you rely on it" note.
 //
 //   <app-ai-result-card title="Suggested equipment" [text]="result.text" [items]="result.suggestedItems"
 //                       actionLabel="Add to cart" (itemAction)="addToCart($event)" />

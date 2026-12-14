@@ -1,4 +1,4 @@
-// Module #1   |   Owner: Eyad   |   URL: /ai/event-designer[?event=<id>]
+// URL: /ai/event-designer[?event=<id>]
 // A 3-step wizard. The AI names what the event needs; real products, prices and totals are found and calculated in code.
 // Nothing goes to the cart or to the event until the user confirms.
 import { Component, computed, inject, signal } from '@angular/core';

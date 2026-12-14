@@ -1,4 +1,4 @@
-// OWNER: Wadea (wadea) — plain functions behind the customer dashboard (counts, "coming up" list, recent orders). No Angular here, so they are easy to test.
+// Plain functions behind the customer dashboard (counts, "coming up" list, recent orders). No Angular here, so they are easy to test.
 import type { Booking } from '@data/models/booking.model';
 import type { EventPlan } from '@data/models/event-plan.model';
 import type { Order } from '@data/models/order.model';

@@ -1,4 +1,4 @@
-// Page #60   |   Owner: Wadea   |   URL: /provider
+// URL: /provider
 // Your offers, new booking requests, upcoming events and rating at a glance.
 // Data used: bookings, services, venues, catering
 import { CurrencyPipe, DatePipe } from '@angular/common';

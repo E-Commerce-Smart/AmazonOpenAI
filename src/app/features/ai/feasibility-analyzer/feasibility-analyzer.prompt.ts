@@ -1,4 +1,4 @@
-// OWNER: Alaa (alaa) — AI prompt and parser for #16 AI Event Feasibility Analyzer.
+// AI prompt and parser for #16 AI Event Feasibility Analyzer.
 import type { AiPrompt } from '@core/ai';
 import { clampScore, cleanSuggestion, type EventFacts, type FeasibilitySuggestion } from './feasibility-analyzer.logic';
 
