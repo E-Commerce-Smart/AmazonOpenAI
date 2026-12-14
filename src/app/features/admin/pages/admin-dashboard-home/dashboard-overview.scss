@@ -23,11 +23,21 @@
 .pending-list a { display: flex; justify-content: space-between; gap: 1rem; padding-block: .8rem; color: var(--c-text); text-decoration: none; font-size: .85rem; }
 .pending-list a:hover { color: var(--c-accent); text-decoration: underline; }
 .pending-list a span { color: var(--c-accent); }
-.monthly-orders { display: flex; gap: 1.5rem; min-block-size: 14rem; overflow-x: auto; padding: 1rem .8rem .3rem; }
-.month-column { display: flex; flex-direction: column; align-items: center; flex: 1 0 3rem; gap: .6rem; }
-.month-column strong, .month-column > span { font-weight: 400; color: var(--c-muted); font-size: .7rem; }
-.bar-track { display: flex; align-items: end; justify-content: center; inline-size: 100%; block-size: 10rem; border-block-end: 1px solid var(--c-border); }
-.month-bar { inline-size: min(65%, 3rem); min-block-size: 3px; background: var(--c-accent); border-start-start-radius: .4rem; border-start-end-radius: .4rem; }
+.monthly-panel { background: #fffcf8; border: 1px solid #d8c5cf; }
+.trend-heading { margin-block-end: 2rem; align-items: center; }
+.period-switch { display: inline-flex; padding: .25rem; border-radius: 1rem; background: #faf5ee; }
+.period-switch button { border: 0; border-radius: .8rem; padding: .65rem 1rem; color: #241b24; background: transparent; font: 750 .95rem var(--font); cursor: pointer; }
+.period-switch button.active { background: #60344e; color: #fff; }
+.period-switch button:hover:not(.active) { background: #f3e6ec; }
+.period-switch button:focus-visible { outline: 3px solid #f4be82; outline-offset: 2px; }
+.orders-trend { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: clamp(.5rem, 2vw, 1.75rem); padding-block-start: .5rem; border-block-end: 1px solid #d8c5cf; }
+.trend-column { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: .4rem; }
+.trend-column strong { color: #7a5e6b; font: 650 .8rem var(--font); }
+.trend-track { display: flex; align-items: flex-end; width: 100%; height: 14rem; }
+.trend-bar { width: 100%; min-height: 5px; background: #f4be82; border-radius: .65rem .65rem 0 0; transition: height .2s ease; }
+.trend-column > span { color: #7a5e6b; font-size: .8rem; padding-block: .1rem .2rem; }
+@media (max-width: 450px) { .period-switch button { padding: .5rem .65rem; font-size: .85rem; } .trend-track { height: 11rem; } .trend-heading { gap: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .trend-bar { transition: none; } }
 .empty-note { margin: .6rem .4rem; color: var(--c-muted); font-size: .8rem; }
 .quick-links { gap: .6rem; margin: 0; padding: .3rem .4rem .5rem; }
 .quick-links a { display: inline-flex; align-items: center; justify-content: space-between; gap: 1rem; min-block-size: 2.5rem; padding: .6rem 1rem; }

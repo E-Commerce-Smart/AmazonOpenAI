@@ -51,7 +51,7 @@ const AREAS = {
     groups: [
       { title: 'Overview', paths: ['/admin'] },
       { title: 'People', paths: ['/admin/users', '/admin/companies'] },
-      { title: 'Catalog', paths: ['/admin/products', '/admin/services-venues', '/admin/categories'] },
+      { title: 'Catalog', paths: ['/admin/categories', '/admin/products', '/admin/services-venues'] },
       { title: 'Operations', paths: ['/admin/orders-rentals', '/admin/bookings', '/admin/reports'] },
     ],
   },

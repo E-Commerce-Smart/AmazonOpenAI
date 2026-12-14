@@ -43,3 +43,13 @@ dt { color: var(--c-muted); font-size: .8rem; } dd { margin: .35rem 0 0; overflo
   .product-table td::before { content: attr(data-label); color: var(--c-muted); font-weight: 600; }
 }
 @media (max-width: 480px) { .dialog-summary { flex-direction: column; } .dialog-fields { grid-template-columns: 1fr; } }
+
+.row-actions button:disabled { cursor:not-allowed; opacity:.55; }
+.product-tracking { padding:1rem; border:1px solid var(--c-border); border-radius:.75rem; background:var(--c-bg); margin-top:1rem; }
+.product-tracking h3 { margin-top:0; } .product-tracking p { font-size:.85rem; }
+.product-tracking ul { list-style:none; padding:0; margin:0; }
+.product-tracking li { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem; padding:.6rem 0; border-bottom:1px solid var(--c-border); font-size:.85rem; }
+.product-tracking li:last-child { border:0; }
+
+.delete-actions { display:flex; justify-content:flex-end; gap:.75rem; margin-top:1.5rem; }
+.delete-actions button { margin:0; }

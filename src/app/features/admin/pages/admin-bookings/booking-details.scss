@@ -17,3 +17,7 @@ dt { color: var(--c-muted); font-size: .8rem; }
 dd { margin: .35rem 0 0; overflow-wrap: anywhere; }
 .booking-notes { white-space: pre-wrap; }
 @media (max-width: 480px) { .details-grid { grid-template-columns: 1fr; } }
+
+.booking-timeline { display:grid; gap:.75rem; list-style:none; padding:0; margin:1rem 0; }
+.booking-timeline li { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; padding:.75rem; border-inline-start:3px solid var(--c-gold); background:var(--c-bg); border-radius:.5rem; }
+.booking-timeline span { color:var(--c-muted); font-size:.85rem; }

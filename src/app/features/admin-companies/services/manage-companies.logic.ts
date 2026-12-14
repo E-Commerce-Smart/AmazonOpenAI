@@ -3,10 +3,11 @@ import type { EmailRequest } from '@core/email/email.service';
 import type { Company } from '@data/models/company.model';
 import type { User } from '@data/models/user.model';
 
-export type CompanyStatus = Company['status'];
+export type CompanyStatus = Company['status'] | 'all';
 export type CompanyAction = 'approve' | 'reject' | 'suspend' | 'reactivate';
 
 export const COMPANY_TABS: Array<{ status: CompanyStatus; label: string }> = [
+  { status: 'all', label: 'All companies' },
   { status: 'pending', label: 'Pending' },
   { status: 'approved', label: 'Active' },
   { status: 'suspended', label: 'Suspended' },
@@ -18,7 +19,7 @@ export const MAX_REASON_LENGTH = 300;
 
 /** The companies of one tab, newest first. */
 export function companiesInTab(companies: Company[], status: CompanyStatus): Company[] {
-  return companies.filter((company) => company.status === status).sort((first, second) => second.createdAt.localeCompare(first.createdAt));
+  return companies.filter((company) => status === 'all' || company.status === status).sort((first, second) => second.createdAt.localeCompare(first.createdAt));
 }
 
 /** The buttons of a row: what an admin may do with a company in this status. */
@@ -35,7 +36,7 @@ export function needsReason(action: CompanyAction): boolean {
 }
 
 /** The new status of the company and of its owner (both are always changed together). */
-export function statusesAfter(action: CompanyAction): { company: CompanyStatus; user: User['status'] } {
+export function statusesAfter(action: CompanyAction): { company: Company['status']; user: User['status'] } {
   if (action === 'approve' || action === 'reactivate') return { company: 'approved', user: 'active' };
   if (action === 'reject') return { company: 'rejected', user: 'rejected' };
   return { company: 'suspended', user: 'suspended' };

@@ -1,3 +1,6 @@
+import { CateringRepository } from '@data/repositories/catering.repository';
+import { VenuesRepository } from '@data/repositories/venues.repository';
+import { ServicesRepository } from '@data/repositories/services.repository';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { vi } from 'vitest';
@@ -14,7 +17,7 @@ describe('AdminCategoriesPage', () => {
     vi.resetAllMocks();
     repository.list.mockReturnValue(of([category]));
     products.list.mockReturnValue(of([]));
-    TestBed.configureTestingModule({ providers: [{ provide: CategoriesRepository, useValue: repository }, { provide: ProductsRepository, useValue: products }] });
+    TestBed.configureTestingModule({ providers: [{ provide: CateringRepository, useValue: { list: () => of([]) } }, { provide: VenuesRepository, useValue: { list: () => of([]) } }, { provide: ServicesRepository, useValue: { list: () => of([]) } }, { provide: CategoriesRepository, useValue: repository }, { provide: ProductsRepository, useValue: products }] });
   });
   it('renders the category table with edit and delete confirmation without reorder actions', async () => {
     repository.list.mockReturnValue(of([category, { ...category, id: 'second', name: 'Tables', sortOrder: 1, isActive: false }]));
@@ -96,4 +99,12 @@ describe('AdminCategoriesPage', () => {
     await fixture.componentInstance.move(second, -1);
     expect(repository.update).toHaveBeenCalledWith('category', { sortOrder: 1 });
   });
+  it('refuses to delete a category used by services', async () => {
+    TestBed.overrideProvider(ServicesRepository, { useValue: { list: () => of([{ id: 'service', categoryId: category.id }]) } });
+    const fixture = TestBed.createComponent(AdminCategoriesPage); await fixture.whenStable();
+    await fixture.componentInstance.askDelete(category);
+    expect(fixture.componentInstance.pendingDelete()).toBeNull(); expect(repository.delete).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.actionError()).toContain('other listings');
+  });
+
 });

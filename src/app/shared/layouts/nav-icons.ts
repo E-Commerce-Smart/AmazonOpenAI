@@ -42,7 +42,7 @@ const SHORT_LABELS: Record<string, string> = {
   'Admin Dashboard Home': 'Dashboard',
   'Dashboard Home': 'Dashboard',
   'Provider Home': 'Dashboard',
-  'Manage Services & Venues': 'Services & venues',
+  'Manage Services & Venues': 'Services',
   'Manage Orders & Rentals': 'Orders & rentals',
   'Reports & Analytics': 'Reports',
   'Reviews & Comments': 'Reviews',

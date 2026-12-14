@@ -1,3 +1,5 @@
+import { CompaniesRepository } from '@data/repositories/companies.repository';
+import type { Company } from '@data/models/company.model';
 // URL: /admin/services-venues
 // Moderate services and venues.
 // Data used: services, venues, catering
@@ -24,7 +26,9 @@ type Listing = Service | Venue | CateringOffer;
       </header>
       <div class="filters" role="group" aria-label="Filter results">
         <label>Type <select #kindInput (change)="changeKind(kindInput.value)" [disabled]="isSaving()"><option value="service">Services</option><option value="venue">Venues</option><option value="catering">Catering</option></select></label>
-        <label>Company id <input #companyInput (input)="company.set(companyInput.value); page.set(1)" /></label>
+        <label>Company <select #companyInput [value]="company()" (change)="company.set(companyInput.value); page.set(1)"><option value="">All companies</option>@for (item of companies(); track item.id) { <option [value]="item.id">{{ item.name }}</option> }</select></label>
+        <label>Search <input #searchInput (input)="search.set(searchInput.value); page.set(1)" /></label>
+        @if (kind() === 'service') { <label>Service category <select #serviceKind [value]="serviceType()" (change)="serviceType.set(serviceKind.value); page.set(1)"><option value="">All services</option>@for (value of serviceTypes; track value) { <option [value]="value">{{ value }}</option> }</select></label> }
         <label>Status <select #statusInput (change)="status.set(statusInput.value); page.set(1)"><option value="">All</option><option value="published">Published</option><option value="hidden">Hidden</option><option value="pending-review">Pending review</option><option value="draft">Draft</option><option value="rejected">Rejected</option></select></label>
       </div>
       <app-data-state [loading]="isLoading()" [error]="error()" [empty]="filtered().length === 0" emptyTitle="No listings found" (retry)="load()">
@@ -61,6 +65,11 @@ type Listing = Service | Venue | CateringOffer;
   `,
 })
 export class AdminServicesVenuesPage {
+  private readonly companiesRepository = inject(CompaniesRepository);
+  readonly companies = signal<Company[]>([]);
+  readonly search = signal('');
+  readonly serviceType = signal('');
+  readonly serviceTypes = ['planning', 'decoration', 'photography', 'technical', 'transport', 'other'];
   private readonly services = inject(ServicesRepository);
   private readonly venues = inject(VenuesRepository);
   private readonly catering = inject(CateringRepository);
@@ -74,7 +83,7 @@ export class AdminServicesVenuesPage {
   readonly error = signal('');
   readonly actionError = signal('');
   readonly pendingDelete = signal<Listing | null>(null);
-  readonly filtered = computed(() => this.items().filter(item => (!this.company() || item.companyId === this.company()) && (!this.status() || item.status === this.status())));
+  readonly filtered = computed(() => this.items().filter(item => (!this.company() || item.companyId === this.company()) && (!this.status() || item.status === this.status()) && item.name.toLowerCase().includes(this.search().trim().toLowerCase()) && (this.kind() !== 'service' || !this.serviceType() || ('kind' in item && item.kind === this.serviceType())) ));
   readonly visible = computed(() => pageSlice(this.filtered(), this.page(), 10));
   constructor() { void this.load(); }
   changeKind(kind: string): void { if (!this.isSaving() && ['service', 'venue', 'catering'].includes(kind)) { this.kind.set(kind); this.page.set(1); this.pendingDelete.set(null); void this.load(); } }
@@ -82,6 +91,8 @@ export class AdminServicesVenuesPage {
     const kind = this.kind();
     this.isLoading.set(true); this.error.set('');
     try {
+      const companies = await firstValueFrom(this.companiesRepository.list());
+      this.companies.set(companies);
       let items: Listing[];
       if (kind === 'service') items = await firstValueFrom(this.services.list());
       else if (kind === 'venue') items = await firstValueFrom(this.venues.list());
