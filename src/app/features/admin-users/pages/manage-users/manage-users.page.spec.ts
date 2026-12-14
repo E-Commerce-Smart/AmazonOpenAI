@@ -46,7 +46,7 @@ async function createPage(options: { users?: User[]; listResult?: unknown; notif
 describe('manage-users logic', () => {
   const users = [
     makeUser({ id: 'a', displayName: 'Sara Ali', role: 'customer', createdAt: '2026-01-01T00:00:00.000Z' }),
-    makeUser({ id: 'b', displayName: 'Omar Shop', email: 'omar@shop.com', role: 'company', status: 'suspended', createdAt: '2026-02-01T00:00:00.000Z' }),
+    makeUser({ id: 'b', displayName: 'Omar Shop', email: 'omar@shop.com', role: 'admin', status: 'suspended', createdAt: '2026-02-01T00:00:00.000Z' }),
   ];
 
   it('searches in name and e-mail', () => {
@@ -55,9 +55,14 @@ describe('manage-users logic', () => {
   });
 
   it('filters by role and status and shows the newest first', () => {
-    expect(filterUsers(users, { ...NO_FILTERS, role: 'company' }).map((user) => user.id)).toEqual(['b']);
+    expect(filterUsers(users, { ...NO_FILTERS, role: 'admin' }).map((user) => user.id)).toEqual(['b']);
     expect(filterUsers(users, { ...NO_FILTERS, status: 'active' }).map((user) => user.id)).toEqual(['a']);
     expect(filterUsers(users, NO_FILTERS).map((user) => user.id)).toEqual(['b', 'a']);
+  });
+
+  it('does not list company and provider accounts', () => {
+    const accounts = [...users, makeUser({ id: 'c', role: 'company' }), makeUser({ id: 'd', role: 'provider' })];
+    expect(filterUsers(accounts, NO_FILTERS).map((user) => user.id)).toEqual(['b', 'a']);
   });
 
   it('gives suspend to active users, reactivate to suspended users and nothing to pending users', () => {
@@ -165,5 +170,33 @@ describe('ManageUsersPage', () => {
     expect(update).toHaveBeenCalledWith('u1', { status: 'suspended' });
     expect(page.actionError()).toBeNull();
     expect(text()).toContain('Sara Ali was suspended.');
+  });
+
+  it('shows a new account at the top without reloading the page', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      const older = makeUser({ id: 'a', displayName: 'Older User' });
+      const newer = makeUser({ id: 'n', displayName: 'New User', createdAt: '2026-03-01T00:00:00.000Z' });
+      const options = { listResult: of([older]) };
+      const { page } = await createPage(options);
+
+      options.listResult = of([older, newer]);
+      await vi.advanceTimersByTimeAsync(15_000);
+
+      expect(page.visibleUsers().map((user) => user.id)).toEqual(['n', 'a']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps the list on screen when a background refresh fails', async () => {
+    const options = { listResult: of([makeUser()]) as unknown };
+    const { page } = await createPage(options);
+
+    options.listResult = throwError(() => new Error('offline'));
+    await page.refresh();
+
+    expect(page.users().length).toBe(1);
+    expect(page.loadError()).toBeNull();
   });
 });

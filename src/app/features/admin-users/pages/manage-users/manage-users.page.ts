@@ -1,7 +1,7 @@
 // URL: /admin/users
 // View and manage customer accounts: search, filters, suspend / reactivate (only the `status` changes).
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
@@ -30,6 +30,8 @@ import {
 } from '../../services/manage-users.logic';
 
 const PAGE_SIZE = 10;
+// How often the open page looks for new accounts.
+const REFRESH_EVERY_MS = 15_000;
 const LOAD_ERROR = 'We could not load the users. Please try again.';
 const ACTION_ERROR = 'We could not save the change. Please try again.';
 
@@ -48,15 +50,13 @@ const ACTION_ERROR = 'We could not save the change. Please try again.';
   ],
   template: `
     <section class="page">
-      <app-page-header title="Manage users" subtitle="View accounts, suspend or reactivate them." />
+      <app-page-header title="Manage users" subtitle="View customer and admin accounts, suspend or reactivate them." />
 
       <div class="filters">
         <input type="search" aria-label="Search by name or e-mail" placeholder="Search by name or e-mail" [value]="filters().search" (input)="setSearch($any($event.target).value)" />
         <select aria-label="Filter by role" [value]="filters().role" (change)="setRole($any($event.target).value)">
           <option value="">All roles</option>
           <option value="customer">Customer</option>
-          <option value="company">Company</option>
-          <option value="provider">Provider</option>
           <option value="admin">Admin</option>
         </select>
         <select aria-label="Filter by status" [value]="filters().status" (change)="setStatus($any($event.target).value)">
@@ -202,6 +202,8 @@ export class ManageUsersPage {
 
   constructor() {
     void this.load();
+    const timer = setInterval(() => void this.refresh(), REFRESH_EVERY_MS);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 
   actionFor(user: User): UserAction | null {
@@ -233,6 +235,19 @@ export class ManageUsersPage {
       this.loadError.set(LOAD_ERROR);
     } finally {
       this.isLoading.set(false);
+    }
+  }
+
+  /** Reads the users again without the loading spinner, so a new account shows up at the top by itself. */
+  async refresh(): Promise<void> {
+    if (document.hidden || this.isLoading() || this.loadError()) return;
+    const shownBefore = this.users();
+    try {
+      const fresh = (await firstValueFrom(this.usersRepository.list())) ?? [];
+      // If a suspend / reactivate changed the list while we were reading, the answer is already old.
+      if (this.users() === shownBefore) this.users.set(fresh);
+    } catch {
+      // Keep the list that is on screen; the next round tries again.
     }
   }
 
