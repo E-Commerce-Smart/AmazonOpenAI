@@ -34,7 +34,6 @@
           <!-- On a phone this box is the drop-down menu, so the pickers sit inside it. -->
           <app-header-preferences class="menu-preferences" />
           @if (auth.isAuthenticated()) {
-            <a class="plan-event" routerLink="/events/new">Plan an event</a>
             <div class="my-space">
               <button
                 class="space-toggle"
@@ -57,7 +56,6 @@
               }
             </div>
           } @else {
-            <a class="plan-event" routerLink="/events/new">Plan an event</a>
             <a class="login" routerLink="/auth/login">Log in</a>
             <a class="signup" routerLink="/auth/register">Sign up</a>
           }
