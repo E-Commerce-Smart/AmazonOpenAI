@@ -1,5 +1,4 @@
 // The URLs of the "Company / seller dashboard" feature.
-// You may add routes here for new pages of YOUR feature. Never edit app.routes.ts.
 import { Routes } from '@angular/router';
 
 export const SELLER_ROUTES: Routes = [
