@@ -1,5 +1,4 @@
 // The URLs of the "Admin: users" feature.
-// You may add routes here for new pages of YOUR feature. Never edit app.routes.ts.
 import { Routes } from '@angular/router';
 
 export const ADMIN_USERS_ROUTES: Routes = [
