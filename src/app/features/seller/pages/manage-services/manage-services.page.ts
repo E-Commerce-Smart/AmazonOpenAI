@@ -179,7 +179,7 @@ import { SellerSuccessDialogComponent } from '../../seller-success-dialog.compon
           </ng-template>
       </div></div> }
       @if (isCheckingDelete()) { <p class="notice" role="status">Checking for active bookings…</p> }
-      <app-confirm-dialog [open]="itemToDelete() !== null" title="Delete this offer?" [message]="deleteMessage()" [confirmLabel]="deleteBlocked() ? 'Close' : 'Delete offer'" [cancelLabel]="deleteBlocked() ? 'Close' : 'Cancel'" [danger]="!deleteBlocked()" (confirmed)="deleteItem()" (cancelled)="cancelDelete()" />
+      <app-confirm-dialog [open]="itemToDelete() !== null" title="Delete this offer?" [message]="deleteMessage()" [confirmLabel]="deleteBlocked() ? 'Close' : 'Delete offer'" [cancelLabel]="deleteBlocked() ? '' : 'Cancel'" [danger]="!deleteBlocked()" (confirmed)="deleteItem()" (cancelled)="cancelDelete()" />
     </section>
   `,
   styles: `

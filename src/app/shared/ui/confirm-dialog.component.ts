@@ -13,7 +13,7 @@ import { Component, HostListener, input, output } from '@angular/core';
           <h2>{{ title() }}</h2>
           @if (message()) { <p>{{ message() }}</p> }
           <div class="buttons">
-            <button type="button" (click)="cancelled.emit()">{{ cancelLabel() }}</button>
+            @if (cancelLabel()) { <button type="button" (click)="cancelled.emit()">{{ cancelLabel() }}</button> }
             <button type="button" class="ok" [class.danger]="danger()" (click)="confirmed.emit()">{{ confirmLabel() }}</button>
           </div>
         </div>

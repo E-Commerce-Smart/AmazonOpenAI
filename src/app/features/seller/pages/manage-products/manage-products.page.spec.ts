@@ -98,7 +98,7 @@ describe('ManageProductsPage', () => {
     const products = { list: vi.fn(() => of([microphone])), delete: vi.fn(() => of(undefined)) };
     const units = {
       list: vi.fn()
-        .mockReturnValueOnce(of([{ productId: microphone.id }]))
+        .mockReturnValueOnce(of([{ id: 'unit-1', productId: microphone.id, companyId: microphone.companyId, status: 'rented', currentRentalId: 'rental-1' }]))
         .mockReturnValueOnce(throwError(() => new Error('Tracking unavailable')))
         .mockReturnValue(of([])),
     };
@@ -119,13 +119,13 @@ describe('ManageProductsPage', () => {
     const page = fixture.componentInstance;
 
     await page.requestDelete(microphone);
-    expect(units.list).toHaveBeenCalledWith({ productId: microphone.id, limit: 1 });
+    expect(units.list).toHaveBeenCalledWith({ productId: microphone.id });
     expect(products.delete).not.toHaveBeenCalled();
     expect(page.deleteBlocked()).toBe(true);
-    expect(page.deleteMessage()).toContain('tracked inventory units are linked');
+    expect(page.deleteMessage()).toContain('inventory unit(s) are in use');
     expect(page.products()).toEqual([microphone]);
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alertdialog"]')?.textContent).toContain('tracked inventory units are linked');
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alertdialog"]')?.textContent).toContain('inventory unit(s) are in use');
 
     page.cancelDelete();
     await page.requestDelete(microphone);
@@ -140,6 +140,36 @@ describe('ManageProductsPage', () => {
     expect(products.delete).toHaveBeenCalledOnce();
     expect(products.delete).toHaveBeenCalledWith(microphone.id);
     expect(page.products()).toEqual([]);
+  });
+
+  it('removes unused inventory records after confirmation when no customers requested the product', async () => {
+    const item = { ...product(), status: 'published' as const };
+    const records = ['unit-1', 'unit-2'].map((id) => ({ id, companyId: item.companyId, productId: item.id, status: 'available', history: [{ action: 'inspection', notes: 'Unit created and added to inventory.' }] }));
+    const units = { list: vi.fn(() => of(records)), delete: vi.fn(() => of(undefined)) };
+    const products = { list: vi.fn(() => of([item])), delete: vi.fn(() => of(undefined)) };
+    await TestBed.configureTestingModule({
+      imports: [ManageProductsPage],
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { whenReady: async () => {}, profile: () => ({ companyId: item.companyId }) } },
+        { provide: ProductsRepository, useValue: products },
+        { provide: CategoriesRepository, useValue: { list: () => of([]) } },
+        { provide: InventoryItemsRepository, useValue: units },
+        { provide: OrdersRepository, useValue: { list: () => of([]) } },
+        { provide: RentalsRepository, useValue: { list: () => of([]) } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(ManageProductsPage);
+    await fixture.whenStable();
+    const page = fixture.componentInstance;
+    await page.requestDelete(item);
+    expect(page.deleteBlocked()).toBe(false);
+    expect(page.deleteMessage()).toContain('2 unused inventory record(s)');
+    expect(units.delete).not.toHaveBeenCalled();
+    await page.deleteProduct();
+    expect(units.delete).toHaveBeenCalledWith('unit-1');
+    expect(units.delete).toHaveBeenCalledWith('unit-2');
+    expect(products.delete).toHaveBeenCalledWith(item.id);
   });
 
   it('tells the seller a draft with no customer links is safe to delete', async () => {

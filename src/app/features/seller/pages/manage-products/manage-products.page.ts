@@ -6,6 +6,7 @@ import { firstValueFrom } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { dateRange, futureDate, quantity } from '@core/validation/validators';
 import type { Category } from '@data/models/category.model';
+import type { InventoryItem } from '@data/models/inventory-item.model';
 import type { Product } from '@data/models/product.model';
 import { CategoriesRepository } from '@data/repositories/categories.repository';
 import { InventoryItemsRepository } from '@data/repositories/inventory-items.repository';
@@ -18,7 +19,7 @@ import { addDays, todayKey } from '../../seller.logic';
 
 const PAGE_SIZE = 8;
 type OfferType = Product['offerType'];
-interface ProductDeleteReferences { hasTrackedUnits: boolean; hasLinkedRequests: boolean; linkedOrderCount: number; rentalCount: number; }
+interface ProductDeleteReferences { trackedUnits: InventoryItem[]; protectedUnits: InventoryItem[]; linkedOrderCount: number; rentalCount: number; }
 
 import { SELLER_IMAGE_SOURCE, SellerImagePickerComponent } from '../../seller-image-picker.component';
 import { SellerSuccessDialogComponent } from '../../seller-success-dialog.component';
@@ -71,7 +72,7 @@ import { SellerSuccessDialogComponent } from '../../seller-success-dialog.compon
         @if (saveError()) { <p class="error" role="alert">{{ saveError() }}</p> }<div class="modal-actions"><button type="button" (click)="closeForm()">Cancel</button><button class="primary" type="submit" [disabled]="isSaving() || form.pending">{{ isSaving() ? 'Saving…' : 'Save product' }}</button></div>
       </form></div> }
       @if (isCheckingDelete()) { <p class="notice" role="status">Checking for customer orders and rental requests…</p> }
-      <app-confirm-dialog [open]="productToDelete() !== null" title="Delete this product?" [message]="deleteMessage()" [confirmLabel]="deleteBlocked() ? 'Close' : 'Delete product'" [cancelLabel]="deleteBlocked() ? 'Close' : 'Cancel'" [danger]="!deleteBlocked()" (confirmed)="deleteProduct()" (cancelled)="cancelDelete()" />
+      <app-confirm-dialog [open]="productToDelete() !== null" title="Delete this product?" [message]="deleteMessage()" [confirmLabel]="deleteBlocked() ? 'Close' : 'Delete product'" [cancelLabel]="deleteBlocked() ? '' : 'Cancel'" [danger]="!deleteBlocked()" (confirmed)="deleteProduct()" (cancelled)="cancelDelete()" />
     </section>
   `,
   styles: `
@@ -92,8 +93,9 @@ export class ManageProductsPage {
   private readonly rentalsRepository = inject(RentalsRepository);
   readonly isDeleting = signal(false);
   readonly isCheckingDelete = signal(false);
-  readonly deleteHasLinkedRequests = signal(false);
+  private readonly deleteLinkCounts = signal('');
   readonly deleteBlocked = signal(false);
+  private readonly deleteInventoryIds = signal<string[]>([]);
   readonly deleteMessage = signal('Check for linked customer orders and rental requests before deleting this product.');
   readonly search = signal(''); readonly categoryFilter = signal('all'); readonly page = signal(1); readonly pageSize = PAGE_SIZE; readonly formOpen = signal(false); readonly editingProduct = signal<Product | null>(null); readonly productToDelete = signal<Product | null>(null);
   private availabilityDate(field: 'from' | 'to'): ValidatorFn {
@@ -115,13 +117,14 @@ export class ManageProductsPage {
 
     this.actionError.set(null);
     this.deleteBlocked.set(false);
-    this.deleteHasLinkedRequests.set(false);
+    this.deleteLinkCounts.set('');
     this.isCheckingDelete.set(true);
     try {
       const references = await this.productDeleteReferences(product);
-      this.deleteHasLinkedRequests.set(references.hasLinkedRequests);
-      this.deleteMessage.set(this.deletePrompt(product, references.linkedOrderCount, references.rentalCount));
-      if (references.hasTrackedUnits) {
+      this.deleteLinkCounts.set(`${references.linkedOrderCount}:${references.rentalCount}`);
+      this.deleteInventoryIds.set(references.trackedUnits.map((unit) => unit.id));
+      this.deleteMessage.set(this.deletePrompt(product, references));
+      if (references.protectedUnits.length) {
         this.deleteBlocked.set(true);
         this.deleteMessage.set(this.productInventoryBlockMessage(product, references));
       }
@@ -138,8 +141,9 @@ export class ManageProductsPage {
 
   cancelDelete(): void {
     this.productToDelete.set(null);
-    this.deleteHasLinkedRequests.set(false);
+    this.deleteLinkCounts.set('');
     this.deleteBlocked.set(false);
+    this.deleteInventoryIds.set([]);
   }
 
   async deleteProduct(): Promise<void> {
@@ -161,24 +165,33 @@ export class ManageProductsPage {
         return;
       }
 
-      if (references.hasTrackedUnits) {
+      if (references.protectedUnits.length) {
         this.deleteBlocked.set(true);
         this.actionError.set(null);
         this.deleteMessage.set(this.productInventoryBlockMessage(product, references));
         return;
       }
 
-      if (references.hasLinkedRequests && !this.deleteHasLinkedRequests()) {
-        this.deleteHasLinkedRequests.set(true);
-        this.deleteMessage.set(this.deletePrompt(product, references.linkedOrderCount, references.rentalCount));
+      const previousIds = this.deleteInventoryIds();
+      const inventoryChanged = references.trackedUnits.length !== previousIds.length || references.trackedUnits.some((unit) => !previousIds.includes(unit.id));
+      const linkCounts = `${references.linkedOrderCount}:${references.rentalCount}`;
+      if (inventoryChanged || linkCounts !== this.deleteLinkCounts()) {
+        this.deleteLinkCounts.set(linkCounts);
+        this.deleteInventoryIds.set(references.trackedUnits.map((unit) => unit.id));
+        this.deleteMessage.set(this.deletePrompt(product, references));
         return;
       }
 
       this.cancelDelete();
+      let removedUnits = 0;
       try {
+        for (const unit of references.trackedUnits) {
+          await firstValueFrom(this.inventoryItemsRepository.delete(unit.id));
+          removedUnits++;
+        }
         await firstValueFrom(this.productsRepository.delete(product.id));
       } catch {
-        this.actionError.set('The product could not be deleted. Please try again.');
+        this.actionError.set(`The product could not be deleted. ${removedUnits} unused inventory record(s) were removed. Please try again.`);
         return;
       }
       this.products.update((all) => all.filter((item) => item.id !== product.id));
@@ -190,38 +203,41 @@ export class ManageProductsPage {
 
   private async productDeleteReferences(product: Product): Promise<ProductDeleteReferences> {
     const [trackedUnits, companyOrders, rentals] = await Promise.all([
-      firstValueFrom(this.inventoryItemsRepository.list({ productId: product.id, limit: 1 })),
+      firstValueFrom(this.inventoryItemsRepository.list({ productId: product.id })),
       firstValueFrom(this.ordersRepository.list({ companyId: product.companyId })),
       firstValueFrom(this.rentalsRepository.list({ companyId: product.companyId, productId: product.id })),
     ]);
     const linkedOrderCount = companyOrders.filter((order) => (order.items ?? []).some((item) => item.productId === product.id)).length;
     const rentalCount = rentals.length;
     return {
-      hasTrackedUnits: trackedUnits.length > 0,
-      hasLinkedRequests: linkedOrderCount > 0 || rentalCount > 0,
+      trackedUnits,
+      protectedUnits: trackedUnits.filter((unit) => unit.companyId !== product.companyId || unit.status !== 'available' || !!unit.currentRentalId ||
+        (unit.history ?? []).some((entry) => entry.action !== 'inspection' || entry.notes !== 'Unit created and added to inventory.')),
       linkedOrderCount,
       rentalCount,
     };
   }
 
-  private deletePrompt(product: Product, orderCount: number, rentalCount: number): string {
+  private deletePrompt(product: Product, references: ProductDeleteReferences): string {
+    const { linkedOrderCount: orderCount, rentalCount } = references;
+    const inventoryNote = references.trackedUnits.length ? ` ${references.trackedUnits.length} unused inventory record(s) will also be removed.` : '';
     if (orderCount > 0 || rentalCount > 0) {
       const linkedRecords = [
         orderCount > 0 ? `${orderCount} customer order${orderCount === 1 ? '' : 's'}` : '',
         rentalCount > 0 ? `${rentalCount} rental request${rentalCount === 1 ? '' : 's'}` : '',
       ].filter(Boolean).join(' and ');
-      return `${product.name} is linked to ${linkedRecords}. A customer has ordered or requested this product. Are you sure you still want to delete it?`;
+      return `${product.name} is linked to ${linkedRecords}. A customer has ordered or requested this product. Are you sure you still want to delete it?${inventoryNote}`;
     }
 
     if (product.status === 'draft') {
-      return `This draft has no customer orders or rental requests, so it is safe to delete. Do you want to delete ${product.name}?`;
+      return `This draft has no customer orders or rental requests, so it is safe to delete. Do you want to delete ${product.name}?${inventoryNote}`;
     }
     if (product.status === 'published') {
-      return `No customer orders or rental requests were found. Deleting this published product will remove it from the marketplace. Continue?`;
+      return `No customer orders or rental requests were found. Deleting this published product will remove it from the marketplace. Continue?${inventoryNote}`;
     }
 
     const status = product.status.replace('-', ' ');
-    return `No customer orders or rental requests were found for this ${status} product. Are you sure you want to delete ${product.name}?`;
+    return `No customer orders or rental requests were found for this ${status} product. Are you sure you want to delete ${product.name}?${inventoryNote}`;
   }
 
   private productInventoryBlockMessage(product: Product, references: ProductDeleteReferences): string {
@@ -229,7 +245,7 @@ export class ManageProductsPage {
       references.linkedOrderCount > 0 ? `${references.linkedOrderCount} customer order${references.linkedOrderCount === 1 ? '' : 's'}` : '',
       references.rentalCount > 0 ? `${references.rentalCount} rental request${references.rentalCount === 1 ? '' : 's'}` : '',
     ].filter(Boolean).join(' and ');
-    return `${product.name} cannot be deleted because tracked inventory units are linked to it. Remove or transfer the inventory first.${linkedRecords ? ` It is also linked to ${linkedRecords}.` : ''}`;
+    return `${product.name} cannot be deleted because ${references.protectedUnits.length} inventory unit(s) are in use or have recorded activity. Resolve their inventory status first.${linkedRecords ? ` It is also linked to ${linkedRecords}.` : ''}`;
   }
   private resetForm(): void { this.form.reset({ name: '', categoryId: '', description: '', condition: 'new', offerType: 'sale', salePrice: 0, rentPriceDaily: 0, rentPriceWeekly: 0, quantityTotal: 0, city: '', tags: '', status: 'draft', availableFrom: todayKey(), availableTo: addDays(todayKey(), 365), specifications: [], images: [] }); this.specifications.clear(); this.images.clear(); this.addSpecification(); this.addImage(); }
 }
